@@ -89,6 +89,10 @@ export const KNOCK = { melee: 5.76, blast: 307, lift: 0.9 };
    11:07Z: 30% slower); deeper, swum, SWIM (the Hangout pool too) */
 export const WET = { WADE: 0.7, SWIM: 0.55, FREE: 5, DEEP: 16 };
 
+/* a zombie's room on the floor, as the ducks' (world.js crowd): an ellipse RX across and RY deep; every zombie the
+   same, whatever its size. Its claw reaches CLAW of that, a little past touching (l4ddrules.js; a duck's wing reaches
+   as far, guns.js ARMS.wing) */
+export const ZOMBIE_ROOM = { RX: 56, RY: 25.6, CLAW: 1.35 };
 /* zombies (Nov 20 21:17Z: "zombies should have a slightly slower attack speed by, let's say, 0.2 seconds") */
 export const ZOMBIE_SWIPE_SLOWER = 200; // ms added to the wait between one swipe and the next, every zombie
 /* a round's first ms on the zombie maps: half as many zombies come, and none comes twice as fast off the ducks' screens

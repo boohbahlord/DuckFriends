@@ -394,7 +394,8 @@ export function playFx(f) {
       return;
     } // (Mad God Justin's throws: they fly from the room's state)
     if (isL4dd(s) && ARMS[f.what]) {
-      if (inHand(f.what))
+      if (inHand(f.what) && f.what !== "wing")
+        // (the wing: nothing held out; its frames are Noah's, to come)
         shows[f.by] = {
           what: f.what,
           t: now,
@@ -410,6 +411,7 @@ export function playFx(f) {
         axe: sfx.axe,
         sword: sfx.sword,
         pan: sfx.pan,
+        wing: sfx.swipe,
         dagger: sfx.throw,
         shotgun: sfx.shotgun,
         medkit: sfx.medkit,
@@ -444,6 +446,10 @@ export function playFx(f) {
       };
       sfx.shotgun(heard(f.by));
       setTimeout(() => sfx.pump(heard(f.by)), 520);
+      return;
+    }
+    if (f.what === "wing") {
+      sfx.swipe(heard(f.by)); // (the wing: nothing held out; its frames are Noah's, to come)
       return;
     }
     if (BOARD_WEAPONS.includes(f.what)) {

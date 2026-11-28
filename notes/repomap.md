@@ -3,12 +3,12 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the profile
-actplay.js 871 a game's actions
+actplay.js 874 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
 ammo.js 98 THE ONE AMMO RULE, every
 armpage.js 142 a page of Customize's tiles
-armspeed.js 34 how fast the weapons work,
+armspeed.js 36 how fast the weapons work,
 art.js 403 pictures drawn in code
 audioimport.js 186 a player's own song, made
 awards.js 43 the stats' awards: one card,
@@ -18,7 +18,7 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood: the
-boardfire.js 1168 the board's weapons: hits, shots,
+boardfire.js 1170 the board's weapons: hits, shots,
 boardjustin.js 499 Justin on the boards
 boardzombies.js 122 the zombies on a board
 botduck.js 90 a computer's duck: a random
@@ -70,9 +70,9 @@ game.js 4475 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 265 the game's own numbers, for
-gamefx.js 697 the board's specials and the
-gamehand.js 532 the hand: the number-key specials,
+gamedefaults.js 269 the game's own numbers, for
+gamefx.js 703 the board's specials and the
+gamehand.js 536 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
@@ -88,7 +88,7 @@ gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
 gunart.js 467 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 660 every weapon's numbers: one sheet
+guns.js 676 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 93 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
@@ -120,7 +120,7 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4963 the rules of Quacky Zombies
+l4ddrules.js 4962 the rules of Quacky Zombies
 l4ddsfx.js 514 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
@@ -182,7 +182,7 @@ roomrules.js 347 room governance: groups and permissions
 rooms.js 256 Play: create a room, and
 roundline.js 36 Dead Ducks Arcade's round line,
 router.js 112 screens
-rules.js 1669 the rules of Agree or
+rules.js 1670 the rules of Agree or
 sandbox.js 1348 Sandbox: the key windows
 sandboxrules.js 2033 Sandbox: which map it plays
 saybubble.js 78 a duck's speech bubble kept

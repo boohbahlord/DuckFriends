@@ -3510,10 +3510,10 @@ function keydown(e) {
     e.preventDefault();
     if (heldNow())
       drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it)
-    else if (hand.lastKey >= 0) useKey(hand.lastKey, false);
-    else if (bar) bar.show();
+    else if (hand.lastKey >= 0 && !isL4dd(R.state)) useKey(hand.lastKey, false);
+    else fire("wing"); // (nothing in hand: my wing, guns.js)
     return;
-  } // V: the weapon in hand, or else the one I used last
+  } // V: the weapon in hand, or else the one I used last, or my wing
   if (e.code === "KeyQ" && isQuack(R.state)) {
     e.preventDefault();
     peek(true);
@@ -3899,8 +3899,8 @@ function l4Press(e) {
   if (draws(w)) return void fire(w);
   holdTrigger(() => {
     if (!R || !isL4dd(R.state) || meterOn()) return 0; // (a Flyer took hold while I held the button: one strike a click from now)
-    const w = heldNow();
-    if (w) fire(w);
+    const w = heldNow() || "wing"; // (nothing in hand: my wing, guns.js)
+    fire(w);
     return Math.max(60, l4Cool(R.state, R.me, w));
   });
 }

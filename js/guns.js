@@ -3,7 +3,7 @@
    it; its kind). A mode that does a weapon its own way gives only the numbers that differ (Type Object: GUN_BREEDS);
    the rules ask through their own functions (rules.js coolFor; every gun's ammo: ammo.js). Drawings:
    gunart.js */
-import { HANDGUN } from "./gamedefaults.js";
+import { HANDGUN, ZOMBIE_ROOM } from "./gamedefaults.js";
 import { ARM_SPEED, ARM_COOL, ARM_SWING, ARM_RELOAD } from "./armspeed.js";
 import { FLAME } from "./flamer.js";
 import { draws, cooks, drawCrit } from "./bowdraw.js";
@@ -212,6 +212,19 @@ export const ARMS = {
     at: 54,
     r: 40,
     knock: 30, // (blunt: next to the hammer)
+  },
+  /* a duck's wing, swiped when nothing is in hand, in every mode (the owner's, Nov 28 20:20Z and 20:30Z,
+     cmsg_01LTpp6fzv8sfYUR5KoHADKt3s1B5F7vNSJ7kjhid5tLdd, cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A): 0.5 a
+     hit, one every 0.75 s, it never breaks, and it reaches as far as a zombie's claw (its bubble, at + r + a zombie's 22,
+     ends there: l4ddrules.js meleeHits; the board's, boardfire.js REACH). It pushes as a swing does, little: push.js */
+  wing: {
+    kind: "melee",
+    cool: ARM_COOL.wing,
+    dmg: 0.5,
+    swing: ARM_SWING.wing,
+    at: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2,
+    r: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2 - 22,
+    knock: 2, // (as the knife: almost nothing; more for a heavier, bigger duck, push.js meleePush)
   },
   handgun: {
     kind: "ranged",
@@ -520,6 +533,7 @@ export const GUN_NAMES = {
   axe: "Fire axe",
   sword: "Short sword",
   pan: "Cast iron pan",
+  wing: "Wing",
   handgun: HANDGUN.name,
   bow: "Bow",
   dagger: "Dagger",
@@ -600,6 +614,7 @@ export const BOARD_WEAPONS = [
   "axe",
   "sword",
   "pan",
+  "wing",
   "shotgun",
   "grenade",
   "bow",
@@ -622,6 +637,7 @@ export const GUN_BREEDS = {
       axe: ARM_COOL.axe,
       sword: ARM_COOL.sword,
       pan: ARM_COOL.pan,
+      wing: ARM_COOL.wing,
       shotgun: ARM_COOL.shotgun,
       grenade: 12000,
       confetti: 15000,

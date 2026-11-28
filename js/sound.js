@@ -260,7 +260,7 @@ const GROUPS = {
     ...["axe", "sword", "pan", "axeHit", "swordHit", "panHit", "break"],
     ...["sbPlace", "sbCut", "sbOrb", "cheatOn", "cheatOff", "seRun", "seStop"],
     ...["boom", "boomSmall", "meteor", "tileIn", "quack"],
-    ...["laser", "laserHiss", "laserSteam", "gore", "miss"],
+    ...["laser", "laserHiss", "laserSteam", "gore", "miss", "swipe"], // (swipe: the zombies' and cats' claws, and the wing)
     ...Object.keys(VOL).filter((n) => /^(reload|hit|land)[A-Z]/.test(n)),
   ],
   l4dd: [
@@ -285,7 +285,7 @@ const GROUPS = {
   cabin: [
     ...WORLD,
     ...["lampOn", "lampOff", "lever", "fireOut", "candleOut", "relight"],
-    ...["tvClick", "card", "chips", "bite", "gulp", "whoosh", "swipe"],
+    ...["tvClick", "card", "chips", "bite", "gulp", "whoosh"],
     ...["meow", "purr", "hiss", "static", "hum", "powerUp", "powerDown"],
   ],
 };

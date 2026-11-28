@@ -146,8 +146,12 @@ export function slidTap(i) {
     fire(id); // (a weapon picked: a tap on it uses it)
   else useKey(i, false);
 }
-/* phones: the weapon in the slider's middle, which the attack button uses (or null) */
+/* phones: the weapon in the slider's middle, which the attack button uses: nothing in hand, the wing (guns.js); null
+   when what's in hand doesn't attack */
 export function padWeapon() {
+  return padArm() || (heldNow() ? null : "wing");
+}
+function padArm() {
   if (downGunNow()) return "handgun"; // (down: the down pistol, whatever the slider shows)
   const id = bar && bar.current && bar.current();
   if (id && R && isL4dd(R.state)) {

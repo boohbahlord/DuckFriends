@@ -757,6 +757,7 @@ export const PRESS = [
   "axe",
   "sword",
   "pan",
+  "wing",
   "shotgun",
   "grenade",
   "bow",

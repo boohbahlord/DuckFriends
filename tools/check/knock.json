@@ -25,6 +25,11 @@
    0,
    0
   ],
+  "wing": [
+   0.0054,
+   0,
+   0
+  ],
   "grenade 0.3": [
    0.0903,
    0,
@@ -75,6 +80,14 @@
   ],
   "pan corpse": [
    32,
+   0
+  ],
+  "wing zombie": [
+   2,
+   0
+  ],
+  "wing corpse": [
+   2,
    0
   ],
   "hammer duck": [

@@ -65,6 +65,7 @@ import {
   ZOMBIE_GRACE,
   DIRECTOR,
   NADE,
+  ZOMBIE_ROOM,
 } from "./gamedefaults.js";
 import { hpHeal, hpHurt, hundredths, hpBreed, regenOf } from "./hpmath.js";
 import {
@@ -483,12 +484,9 @@ const CABIN_SPOTS = { butler: { ...BUTLER } },
   DP_SPOTS = { butler: { x: GS.PRIEST.x, y: GS.PRIEST.y } };
 const SHOP_REACH = 130;
 const SHOT_LIFE = 2000;
-/* a zombie's room on the floor, as the ducks' (world.js crowd): an ellipse 56 across and 25.6 deep; every zombie the
-   same, whatever its size. Its claw reaches a little past touching */
-export const RX = 56,
-  RY = 25.6,
-  CLAW = 1.35,
-  ROOF_BACK = 1.25; // (on a roof: one pushed back by the others (separate) goes for its duck again only past this, still in reach, so it doesn't shake there)
+/* a zombie's room on the floor and its claw's reach (gamedefaults.js ZOMBIE_ROOM) */
+export const { RX, RY, CLAW } = ZOMBIE_ROOM;
+export const ROOF_BACK = 1.25; // (on a roof: one pushed back by the others (separate) goes for its duck again only past this, still in reach, so it doesn't shake there)
 /* a new zombie's HP (the owner's, Nov 16 21:47Z: 3, then a 50% roll for 4; if that fails, a 50% roll for 5): 5 a
    quarter of the time, 3 a quarter, 4 half. Rolled the rarer first (the owner's, Nov 18 10:38Z), the same odds */
 export const hp0 = () => {
@@ -3164,7 +3162,8 @@ export function l4Use(s, a, now) {
     return false;
   if (Object.values(s.hang.zj || {}).some((j) => j.length === 2 && j[1] === id))
     return flyHit(s, id, a.fm, now); // (a Flyer holds me (zombies.js flyerStep's z.j): my click strikes it on the meter, whatever's in hand)
-  if (!down && kind !== "grenade" && !m0.sl.includes(what)) return false;
+  if (!down && kind !== "grenade" && what !== "wing" && !m0.sl.includes(what))
+    return false; // (the wing: every duck has its own, never in a slot, guns.js)
   if ((kind === "melee" || kind === "ranged") && swims(s, id)) return false; // (swimming: put away)
   if (what === "safekeep") return false; // (never by hand: it works by itself)
   const m = { ...m0, u: { ...m0.u }, am: { ...m0.am } };
@@ -4825,7 +4824,7 @@ function l4Tick(s, now) {
   store(s, left, false);
   return true; // (the zombies move every heartbeat)
 }
-export const Z_ROOM = { RX, RY, CLAW };
+export const Z_ROOM = ZOMBIE_ROOM;
 export { standing as l4Up };
 
 /* what the screens ask: a duck's HP, its bleeding out, the round */

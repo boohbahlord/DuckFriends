@@ -435,7 +435,10 @@ export function act_use({ state, s, a, now, me, boss }) {
   if (isSb(s) && me.dead) return state; // (Sandbox: a downed duck can't use a weapon either)
   if (
     !PRESS.includes(sp) ||
-    !(isSb(s) ? sbSlots(s, a.id).includes(sp) : onKeys(me.duck, sp))
+    !(
+      sp === "wing" || // (every duck has its wing, never on a key: guns.js)
+      (isSb(s) ? sbSlots(s, a.id).includes(sp) : onKeys(me.duck, sp))
+    )
   )
     return state;
   if ((BOARD_WEAPONS.includes(sp) || sp === "chair") && !s.options.fun)

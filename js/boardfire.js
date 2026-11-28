@@ -3,6 +3,7 @@
    mode's own phases. It imports back from rules.js as duncerules.js does; rules.js calls it from the phase table and the
    actions. */
 import { CRIT_DOWN } from "./wounds.js";
+import { ZOMBIE_ROOM } from "./gamedefaults.js";
 
 import { critOf, armOfShot, armDmg } from "./guns.js";
 import { drawDmg } from "./bowdraw.js";
@@ -274,9 +275,10 @@ const REACH = {
   axe: [3, 0.5],
   sword: [2.3, 0.5],
   pan: [2.3, 0.5],
+  wing: [ZOMBIE_ROOM.CLAW, 0.5], // (as far as a zombie's claw: guns.js ARMS.wing)
 }; // how far (duck lengths), and how wide (the cosine of the half angle): the fire axe swings as far as the hammer, the short sword and the pan not as far out
 /* the melees, swung or stabbed up close (the fire axe, the short sword and the pan: the owner's, Nov 16) */
-export const MELEE = ["knife", "hammer", "axe", "sword", "pan"];
+export const MELEE = ["knife", "hammer", "axe", "sword", "pan", "wing"];
 function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
   // (from: where the swing starts; Justin on the boards isn't in s.pos)
   const p0 = from,
