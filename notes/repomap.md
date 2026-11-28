@@ -30,7 +30,7 @@ brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card
 carpush.js 100 a car pushed: Downpour's cars
 chair.js 14 the chair: one thing in
-chat.js 427 text chat
+chat.js 433 text chat
 chatmutes.js 284 The chat's suggestions, mutes and
 cheatflag.js 16 a game with test commands
 cheats.js 78 test commands: round N, give
@@ -73,7 +73,7 @@ gameboard.js 582 the board: each mode's board
 gamedefaults.js 267 the game's own numbers, for
 gamefx.js 697 the board's specials and the
 gamehand.js 532 the hand: the number-key specials,
-gamemsg.js 108 lines by the chat button:
+gamemsg.js 109 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
 gameround.js 551 round

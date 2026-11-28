@@ -9,7 +9,7 @@
 import { el } from "./ui.js";
 import { sfx } from "./sound.js";
 
-const MOST = 6; // lines at once: the oldest goes
+const MOST = { game: 3, chat: 6 }; // lines of each kind at once: its oldest goes (a game message never pushes out a chat line)
 let box = null;
 /* the column, by the chat button: on a computer to its right, just above its top (clear of the map in the corner over
    it); on a phone, over it and the weapons beside it; on the right side of the screen, the other way round */
@@ -74,7 +74,8 @@ export function floatLine(html, kind) {
       p.remove();
   });
   box.append(p);
-  while (box.children.length > MOST) box.firstElementChild.remove();
+  const mine = box.querySelectorAll(".gmsg." + kind);
+  for (let i = 0; i < mine.length - MOST[kind]; i++) mine[i].remove();
   return p;
 }
 const again = (p) => {

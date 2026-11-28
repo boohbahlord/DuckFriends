@@ -56,6 +56,7 @@ function optsWords(m) {
 }
 
 /* ---------- the widget ---------- */
+const HELD_MS = 9000; // (as long as a chat line floats: css .gmsg.chat.on)
 const ui = {
   open: false,
   ping: false,
@@ -198,8 +199,11 @@ export function chatWidget() {
     inp.focus();
     refresh(); // always open on the newest message
   };
+  const held = []; // floats that came while the chat was open: [state, me, message, when]
   const closePanel = () => {
     ui.open = false;
+    for (const [s, me, m, at] of held.splice(0))
+      if (Date.now() - at < HELD_MS) showFloat(s, me, m);
     ui.long.clear();
     panel.hidden = true;
     btn.setAttribute("aria-pressed", "false");
@@ -383,11 +387,13 @@ export function chatWidget() {
         }
       }
       const fl =
-        !ui.open &&
-        profile.settings.chatFloat !== false &&
-        btn.isConnected &&
-        [...fresh].reverse().find((m) => floatable(s, r.me, m));
-      if (fl) showFloat(s, r.me, fl);
+        profile.settings.chatFloat !== false && btn.isConnected
+          ? fresh.filter((m) => floatable(s, r.me, m))
+          : [];
+      /* while the chat is open they wait, and float when it closes if they're still new (mine, sent from the open chat,
+         included) */
+      if (ui.open) for (const m of fl) held.push([s, r.me, m, Date.now()]);
+      else for (const m of fl) showFloat(s, r.me, m);
       drawLog();
     }
   };
