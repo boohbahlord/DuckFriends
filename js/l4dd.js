@@ -95,7 +95,7 @@ import {
   zombieLook,
   magIn,
   fullFor,
-  downArmed,
+  downArm,
   wilds,
   pierceOf,
   shotArm,
@@ -2389,9 +2389,9 @@ function coolBar(tag, s, me) {
   let left = 0,
     all = 1;
   if (m) {
-    if (m.rl > now && m.rw && (ARMS[m.rw] || m.rw === "dg")) {
+    if (m.rl > now && m.rw && ARMS[m.rw]) {
       left = m.rl - now;
-      all = m.rt || reloadOf(s, me, m.rw === "dg" ? "handgun" : m.rw); // (the down pistol's: the pistol's)
+      all = m.rt || reloadOf(s, me, m.rw);
     }
     for (const [w, t] of Object.entries(m.u || {})) {
       const k = kindOf(w);
@@ -2429,12 +2429,8 @@ export function l4Ammo(s, me, w) {
   const m = kitOf(s, me),
     now = clockNow();
   if (!m) return null;
-  if (downArmed(s, me)) w = "dg"; // (down: the down pistol)
+  w = downArm(s, me) || w; // (down: what it uses, l4ddrules.js)
   const rl = !!w && m.rw === w && m.rl > now;
-  if (w === "dg")
-    return m.dg === undefined
-      ? null
-      : { f: rl ? 0 : m.dg / ARMS.handgun.mag, rl, dry: false }; // (its bullets never run out)
   if (w === "grenade")
     return { f: m.g / ARMS.grenade.most, rl: false, dry: m.g <= 0 };
   if (!w || !ARMS[w] || kindOf(w) !== "ranged") return null;

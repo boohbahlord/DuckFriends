@@ -13,7 +13,7 @@ import { BOARD_WEAPONS, THROWS, loadTo } from "./guns.js";
 import { capOf, magOf, reloadTo } from "./ammo.js";
 import { unlimited } from "./actplay.js";
 import { l4Ammo } from "./l4dd.js";
-import { isL4dd, downArmed, kitOf, l4Hp, slotsOf } from "./l4ddrules.js";
+import { isL4dd, downArm, kitOf, l4Hp, slotsOf } from "./l4ddrules.js";
 import { GRENADE, slotOfPick, staysPick } from "./kitslots.js";
 import { whyNot } from "./sandbox.js";
 import { sbHotOn, mountHotWin } from "./sbhotview.js";
@@ -83,7 +83,7 @@ const ROWS = {
     },
     backTo: (s) => (slotsOf(s, C.R.me)[hand.back] ? hand.back : 0),
     reloads: () => heldNow(),
-    /* a gun with a magazine, or the down pistol (the bow's and the flamethrower's have none) */
+    /* a gun with a magazine (the bow's and the flamethrower's have none) */
     ready: (s, w) => {
       const a = l4Ammo(s, C.R.me, w);
       return (
@@ -92,7 +92,7 @@ const ROWS = {
         !a.dry &&
         !a.nr &&
         (a.up || a.f < 0.999) &&
-        (a.nr !== undefined || downArmed(s, C.R.me))
+        a.nr !== undefined
       );
     },
     dry: (s, w) => {
@@ -176,7 +176,8 @@ export const pickWith = (c) => (C = c);
 export function heldNow() {
   if (C.R && isL4dd(C.R.state)) {
     settle(C.R.state); // (the last grenade thrown, or the item used up: the weapon before it comes back)
-    if (downArmed(C.R.state, C.R.me)) return "handgun"; // (down: the down pistol)
+    const da = downArm(C.R.state, C.R.me);
+    if (da) return da === "wing" ? "" : da; // (down: what it uses, l4ddrules.js; the wing: nothing in hand)
     if (l4Hp(C.R.state, C.R.me) <= 0 || hand.bare) return ""; // (bare: an empty slot picked)
     return hand.in === GRENADE
       ? "grenade"

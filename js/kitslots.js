@@ -24,7 +24,7 @@ const slotsOfKind = (kind) =>
   SLOT_KINDS.map((k, i) => (k === kind ? i : -1)).filter((i) => i >= 0);
 export const ITEM_SLOTS = slotsOfKind("special");
 const GUN_SLOTS = slotsOfKind("ranged");
-const SECONDARY = GUN_SLOTS[0];
+export const SECONDARY = GUN_SLOTS[0];
 export const PRIMARY = GUN_SLOTS.slice(1);
 /* is weapon w a secondary (the pistols, the revolver, the bow, the daggers)? */
 const isSecondary = (w) => KIT.SECONDARY.includes(w);

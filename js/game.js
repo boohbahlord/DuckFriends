@@ -78,7 +78,7 @@ import {
   canReloadNow,
   cool,
   dots,
-  downGunNow,
+  downNow,
   fire,
   graceLeft,
   graceLeftMs,
@@ -292,7 +292,7 @@ import {
   dodging,
   L4,
   l4Hp,
-  downArmed,
+  downArm,
   l4Dying,
   l4Down,
   l4Cool,
@@ -1448,8 +1448,8 @@ function drawDucks(now = clockNow()) {
       shows[id].what; // (a dagger or a grenade thrown without keeping it out: only the one in the air)
     const w =
       (isL4dd(s)
-        ? downArmed(s, id)
-          ? "handgun" // (down: the down pistol, the owner's, Nov 17 11:07Z)
+        ? downArm(s, id)
+          ? downArm(s, id) !== "wing" && downArm(s, id) // (down: what it uses, l4ddrules.js; the wing is never held out)
           : l4Hp(s, id) > 0 &&
             !l4Swims(s, id) && // (Downpour: swimming, it's put away)
             inHand(mine ? heldNow() : pos.w, s, id)
@@ -4115,10 +4115,10 @@ register("game", {
         onBoardPhase() &&
         !windowOpen() &&
         !!me &&
-        (downGunNow() ||
+        (downNow() ||
           (!(R.state.players[R.me] || {}).dead &&
             !(isL4dd(R.state) && !(l4Hp(R.state, R.me) > 0)))),
-      noJump: downGunNow, // (down: only the attack stick, for the down pistol)
+      noJump: downNow, // (down: only the attack stick, for what it uses)
       weapon: padWeapon,
       aim: (dx, dy) => {
         setKeyAim(dx == null ? null : [dx, dy]);

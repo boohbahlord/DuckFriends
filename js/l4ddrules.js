@@ -111,7 +111,7 @@ import { MERCHANTS, merchantById, merchantLook } from "./merchants.js";
 import { seenBy, crowdSide } from "./crowd.js";
 import { linesOf } from "./merchantlines.js";
 import { invuln } from "./hangout/death.js";
-import { kitSlots, gunSlotFor, ITEM_SLOTS } from "./kitslots.js";
+import { kitSlots, gunSlotFor, ITEM_SLOTS, SECONDARY } from "./kitslots.js";
 import { drawDmg, drawFast, cookedOut } from "./bowdraw.js";
 import {
   hOk,
@@ -812,7 +812,6 @@ export const magIn = (m, w) =>
   ARMS[w] && ARMS[w].mag
     ? ARMS[w].mag *
       (w === "handgun" &&
-      m.dg === undefined &&
       m.ang &&
       m.ang[w] &&
       (m.sl || []).includes(w)
@@ -998,7 +997,6 @@ function bringBack(s, id, now, k, fresh) {
     s.hang.l4jhp = { ...(s.hang.l4jhp || {}), [id]: hp0() }; // (Justin out there: his HP rolled as a zombie's, each game)
   p4[id] = { hp: isWild(s, id) ? wildMax(s, id) : L4.HP, at: now };
   s.hang.l4p = p4;
-  downGun(s, id, false);
   if (fresh) {
     s.hang.l4a = { ...(s.hang.l4a || {}), [id]: freshKit(s) };
     s.hang.l4pt = {
@@ -1748,7 +1746,7 @@ export const HELPER = { on: false };
 export const isHelper = (s, id) => !!(s.players[id] && s.players[id].helper);
 /* Justin in Dead Ducks Arcade (the owner's, Nov 17; Duck Cabin too, by default, Nov 17 20:02Z: "he spawns in cabin now
    by default the same, without a weapon and cannot get a weapon"): the map starts with him out there, unarmed and
-   running from the zombies, for good: nobody can give him a weapon, and he has no down pistol. He has WILD.hp HP and
+   running from the zombies, for good: nobody can give him a weapon, and he has nothing to use when he is down. He has WILD.hp HP and
    gets 1 back every WILD.regen ms; zombies and players can hurt and kill him (ex: dead for good: his body stays, nobody
    can revive him, he never comes back, not at a new round either). He joins as a player (helperIn) with no weapon and
    no points */
@@ -3101,9 +3099,7 @@ function finishReload(m, now, inf) {
   if (!m.rl || now < m.rl) return false;
   const w = m.rw,
     c = m.am && m.am[w];
-  if (w === "dg" && m.dg !== undefined)
-    m.dg = ARMS.handgun.mag; // (the down pistol: its bullets never run out)
-  else if (c && magIn(m, w))
+  if (c && magIn(m, w))
     m.am = { ...m.am, [w]: refill(c, m.rf || magIn(m, w), inf) }; // (rf: what it fills to, one more for a full one)
   m.rl = 0;
   m.rw = "";
@@ -3111,13 +3107,6 @@ function finishReload(m, now, inf) {
 }
 /* R: the ranged weapon in hand reloads (one with a magazine, not full, with bullets left) */
 function startReload(s, id, m, w, now) {
-  if (w === "dg") {
-    if (m.rl || m.dg === undefined || m.dg >= ARMS.handgun.mag) return false;
-    m.rt = reloadOf(s, id, "handgun", [m.dg, ARMS.handgun.mag]);
-    m.rl = now + m.rt;
-    m.rw = "dg";
-    return true;
-  } // (the down pistol)
   const c = m.am[w];
   if (!magIn(m, w) || !c || m.rl) return false;
   if (m.lm && m.lm[w] && m.lm[w].r === 0) return false; // (Sandbox's loot: Reload off, sbloot.js)
@@ -3132,8 +3121,8 @@ function startReload(s, id, m, w, now) {
 }
 export function l4Reload(s, a, now) {
   const m0 = kitOf(s, a.id),
-    down = downArmed(s, a.id),
-    w = down ? "dg" : l4Holds(s, a.id, a.w) ? a.w : (s.pos[a.id] || {}).w;
+    down = downArm(s, a.id),
+    w = down || (l4Holds(s, a.id, a.w) ? a.w : (s.pos[a.id] || {}).w);
   if (!m0 || !(down || (standing(s, a.id) && l4Holds(s, a.id, w))))
     return false;
   const m = { ...m0 };
@@ -3189,10 +3178,10 @@ export function l4Use(s, a, now) {
     m0 = kitOf(s, id),
     A = ARMS[what],
     kind = kindOf(what),
-    down = what === "handgun" && downArmed(s, id), // (the down pistol: the only thing a downed duck uses)
-    rw = down ? "dg" : what;
+    down = !!downArm(s, id); // (down: only what downArm gives it)
   if (!L || L.over || !p || !m0 || !(down || standing(s, id)) || !A)
     return false;
+  if (down && what !== downArm(s, id)) return false;
   if (Object.values(s.hang.zj || {}).some((j) => j.length === 2 && j[1] === id))
     return flyHit(s, id, a.fm, now); // (a Flyer holds me (zombies.js flyerStep's z.j): my click strikes it on the meter, whatever's in hand)
   if (!down && kind !== "grenade" && what !== "wing" && !m0.sl.includes(what))
@@ -3210,8 +3199,8 @@ export function l4Use(s, a, now) {
     )
   )
     return false; // (weaponuse.js: full auto's shots may come a little bunched over the network)
-  const c = down ? [m.dg, ARMS.handgun.mag] : m.am[what];
-  if (kind === "grenade" ? m.g <= 0 : c && (c[0] <= 0 || m.rw === rw))
+  const c = m.am[what];
+  if (kind === "grenade" ? m.g <= 0 : c && (c[0] <= 0 || m.rw === what))
     return false; // (empty, or reloading)
   if (
     (what === "medkit" || what === "bandage") &&
@@ -3220,7 +3209,7 @@ export function l4Use(s, a, now) {
     return false; // (nothing to heal)
   if (heldBack(s, what, () => laserHeat(s, id, now).over)) return false; // (one zebra cake in the room at a time; the Laser Rifle overheated)
   m.u[what] = now;
-  if (m.rw && m.rw !== rw) {
+  if (m.rw && m.rw !== what) {
     m.rl = 0;
     m.rw = ""; // (something else used before the reload was done: it's lost, the owner's, Nov 16)
   }
@@ -3247,12 +3236,6 @@ export function l4Use(s, a, now) {
     spare = godHas(s, id, item ? "items" : "ammo");
   if (kind === "grenade") {
     if (!spare) m.g--;
-  } else if (down) {
-    if (!spare) {
-      const shot = afterShots(c[0], 1);
-      m.dg = shot.left;
-      if (shot.empty) startReload(s, id, m, "dg", now);
-    }
   } else if (c && !spare) {
     if (godHas(s, id, "reload") && c[1] > 0)
       m.am[what] = [c[0], Math.max(0, c[1] - many)];
@@ -3902,7 +3885,6 @@ export function hurtDuck(s, p4, id, now, w = "", dmg = 1) {
     at: now,
     dn: isSb(s) && !sbRule(s, "down") ? now : now + L4.BLEED,
   };
-  downGun(s, id, true);
   if (hasSafe(s, id)) {
     /* Safe Keeping: it gets the duck up, or keeps its stuff if it dies; up at once when nobody else is standing (or a computer), else on E */
     const alone = !players(s).some((o) => {
@@ -3922,24 +3904,20 @@ export function hurtDuck(s, p4, id, now, w = "", dmg = 1) {
   s.hang.l4b = b;
   return true;
 }
-/* the down pistol (the owner's, Nov 17 11:07Z): a downed duck holds a pistol of its own with endless bullets that still
-   reloads (8 to a magazine, as the pistol's), kept in its kit as dg (the bullets in the magazine); it goes when the duck
-   is up again or bleeds out. Never Angelic, whatever pistol the duck has besides */
-function downGun(s, id, on) {
-  if (on && isWild(s, id)) return; // (Justin out there: no down pistol, the owner's, Nov 17 20:02Z "when he goes down he doesnt have a pistol")
+/* what a downed duck uses, by itself in this order (the owner's, Nov 28 20:30Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A;
+   it replaced the endless down pistol): the weapon in its secondary slot (the pistol, the revolver, the bow, the
+   daggers ...) while it has rounds, else its melee weapon while it isn't broken, else its wing. Each with its own
+   ammo and wear. null when it isn't down, and for Justin out there (no weapon when he's down: Nov 17 20:02Z) */
+export function downArm(s, id) {
   const kit = kitOf(s, id);
-  if (!kit || (!on && kit.dg === undefined)) return;
-  const m = { ...kit };
-  if (m.rw === "dg" || on) {
-    m.rl = 0;
-    m.rw = "";
-  } // (a reload I was in the middle of: lost)
-  if (on) m.dg = ARMS.handgun.mag;
-  else delete m.dg;
-  s.hang.l4a = { ...s.hang.l4a, [id]: m };
+  if (!kit || !isDown(s, id) || isWild(s, id)) return null;
+  const sec = kit.sl[SECONDARY],
+    c = sec && (kit.am || {})[sec],
+    mel = kit.sl[0];
+  if (c && c[0] + c[1] > 0) return sec;
+  return mel && kindOf(mel) === "melee" ? mel : "wing";
 }
-export const downArmed = (s, id) =>
-  isDown(s, id) && !!kitOf(s, id) && kitOf(s, id).dg !== undefined;
+export const downArmed = (s, id) => !!downArm(s, id);
 /* a downed duck up again at once: by a medkit (full HP, and the max HP it bought back) or by its own Safe Keeping (spent;
    INV ms of nothing hurting it; it lost nothing) */
 function getUp(s, id, now, full, safe) {
@@ -3948,7 +3926,6 @@ function getUp(s, id, now, full, safe) {
   if (!p) return;
   p4[id] = { hp: full ? maxHp(s, id) : L4.BACK_HP, at: now };
   s.hang.l4p = p4;
-  downGun(s, id, false);
   if (s.players[id]) delete s.players[id].dead;
   const still = { ...(s.hang.still || {}) };
   delete still[id];
@@ -4088,7 +4065,7 @@ function meleeHits(s, now) {
   for (const k of ks) {
     const p = s.pos[k.by],
       A = ARMS[k.w] || ARMS.knife;
-    if (!p || k.miss || !standing(s, k.by)) continue;
+    if (!p || k.miss || !(standing(s, k.by) || downArmed(s, k.by))) continue; // (down: its melee or wing still hits, downArm)
     const sz = sizeOf(s, k.by), // (my Size: a bigger duck's swing reaches farther and wider, a smaller one's not as far, as they're drawn; the owner's, Nov 19 16:50Z)
       R = (A.r + 22) * sz,
       hz = zOf(p, "body", now), // (in a jump: its arc now)
@@ -4617,7 +4594,6 @@ function l4Tick(s, now) {
         p = s.hang.l4p[id];
       } else if (rv && now - rv.at >= reviveMs(s, rv.by)) {
         p = { hp: L4.BACK_HP, at: now };
-        downGun(s, id, false);
         if (s.players[id]) delete s.players[id].dead;
         const still = { ...(s.hang.still || {}) };
         delete still[id];
@@ -4640,7 +4616,6 @@ function l4Tick(s, now) {
             };
           addFx(s, { kind: "l4safe", by: id, who: [id], t: now });
         } else s.hang.l4u = { ...(s.hang.l4u || {}), [id]: {} };
-        downGun(s, id, false);
         const q = s.pos[id];
         if (s.players[id]) delete s.players[id].dead;
         const still = { ...(s.hang.still || {}) };
@@ -4700,7 +4675,7 @@ function l4Tick(s, now) {
       s.hang.l4a = { ...s.hang.l4a, [id]: m };
     } else if (
       am[id].rl &&
-      am[id].rw !== "dg" &&
+      !downArmed(s, id) && // (down: what it uses isn't the one it holds)
       s.pos[id] &&
       s.pos[id].w !== am[id].rw
     )

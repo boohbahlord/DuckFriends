@@ -52,7 +52,7 @@ import {
 } from "./hotpick.js";
 import { ammoBar, stackBars, noReload, drawBar } from "./meters.js";
 
-import { isL4dd, downArmed, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
+import { isL4dd, downArm, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
 import { GRENADE, slotOfPick, kitKeys } from "./kitslots.js";
 
 import { ARMS, BOARD_WEAPONS, THROWS, AUTO } from "./guns.js";
@@ -121,9 +121,9 @@ export function toggleSight() {
   }
   sendMove(true);
 }
-/* down with the down pistol (Dead Ducks Arcade) */
-export const downGunNow = () =>
-  !!R && isL4dd(R.state) && downArmed(R.state, R.me);
+/* down, with what a downed duck uses (Dead Ducks Arcade, l4ddrules.js downArm) */
+export const downNow = () =>
+  !!R && isL4dd(R.state) && !!downArm(R.state, R.me);
 /* the effects kept on for my duck (in the room's state), and the jumps and the weapon kept on here */
 export function keptNow() {
   const out = new Set(
@@ -152,7 +152,7 @@ export function padWeapon() {
   return padArm() || (heldNow() ? null : "wing");
 }
 function padArm() {
-  if (downGunNow()) return "handgun"; // (down: the down pistol, whatever the slider shows)
+  if (downNow()) return downArm(R.state, R.me); // (down: what it uses, whatever the slider shows)
   const id = bar && bar.current && bar.current();
   if (id && R && isL4dd(R.state)) {
     if (id === "grenade") return id;
@@ -371,7 +371,7 @@ export function heardReloads(s) {
     seen = {};
   if (isL4dd(s)) {
     const k = kitOf(s, R.me);
-    if (k && k.rl > now && k.rw) seen[k.rw === "dg" ? "handgun" : k.rw] = k.rl; // (the down pistol's: the pistol's sound)
+    if (k && k.rl > now && k.rw) seen[k.rw] = k.rl;
   } else
     for (const [key, m] of Object.entries(s.mag || {}))
       if (m && m.r > now && (key === R.me || key.startsWith(R.me + " ")))
