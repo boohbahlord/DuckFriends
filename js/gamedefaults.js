@@ -49,13 +49,6 @@ export const NADE = {
    `down` times less for each elevation less (0.25 HP at 1.5) */
 export const FALL = { from: 1.5, mid: 2, hp: 2, up: 2, down: 64 };
 
-/* my duck speeds up and slows down instead of starting and stopping at once (the owner's, Nov 28 03:28Z, "I APPROVE",
-   cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7; playerinput.js easeWalk): up, the seconds from standing to full
-   speed (or a turn right round); down, from full speed to standing. up is 0: a key pressed moves me at once, no
-   speeding up ("There should not be a delay for when you start moving", the owner's, Nov 28 20:56Z,
-   cmsg_01LTpp6fzv8sfYUR5KoHADKtTF3RzjZZkp1RGG3wMgH53z) */
-export const WALK_EASE = { up: 0, down: 0.1 };
-
 /* my aim sways as I move, the flashlight, the laser sight, my gun and my shots together (the owner's, Nov 28 03:28Z,
    cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "swaying gets worse with sprinting"; game.js myAim, Dead Ducks
    Arcade's): at most `walk` degrees either way walking, `sprint` sprinting, one sway back and forth each `ms`; it grows
@@ -101,6 +94,24 @@ export const ZOMBIE_SWIPE_SLOWER = 200; // ms added to the wait between one swip
    (the owner's, Nov 23 00:32Z: "slow down the spawn rate to about half as much for about a 6 to 10 second grace period
    ... Let's just say 8 seconds") */
 export const ZOMBIE_GRACE = 8000;
+/* where a round's zombies come from on Downpour (the owner's spawn plan, Nov 28 19:48Z and 19:58Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtFaeiHCvGRBkEdmHrZ3mNwk, cmsg_01LTpp6fzv8sfYUR5KoHADKt2z23KnMDb2RjMgFJSfiZww; Adam's numbers, told to
+   the owner 21:3xZ): for the first OPEN ms only a few, one at a time; then most come as hordes of HORDE over one stretch of
+   the fences, its side the director's (zombies.js fenceSpot: out of sight, away from the crowd), and SOLO of them one at a
+   time, half over the fences anywhere and half anywhere on open ground out of every duck's sight and FAR world px from
+   each (about a screen and a half). The rest's walkers join the round at the bell's third strike (BELL, seconds after
+   it starts: l4ddsfx.js rings it), with the horde sound, turning to the ducks and easing up to their speed over RISE ms */
+export const BELL = [0.01, 2.12, 4.24, 6.35];
+export const SPAWN = {
+  OPEN: 15000,
+  FEW: 0.12, // (the opening's share of the round's pace: one now and then)
+  HORDE: [6, 10],
+  SOLO: 1 / 3,
+  FAR: 1900,
+  JOIN: BELL[2] * 1000,
+  RISE: 2000,
+  SPREAD: 90, // (world px along its fence either way of a horde's spot)
+};
 
 /* the handgun, one gun everywhere (Nov 20 21:38Z: "one gun named M1911"; 7 rounds, Nov 21 18:16Z): the specials' pistol
    and the zombie modes' handgun both read this */

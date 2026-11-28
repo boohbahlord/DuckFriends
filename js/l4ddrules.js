@@ -12,7 +12,7 @@
    It is Duck Cabin's world (rules.js' isHang is true for it too), with only the activities it keeps (keepOnly below),
    and its own rule 'l4'. s.hang, each key online as its own string (so the zombies walking never send the boards again):
      l4   { r: round, t0: when its zombies start coming (the round's "Round N" shows BREAK before), n: zombies in it,
-            made: how many came so far, owe: held back while the board is full, acc, sec: the spawning's clock, next:
+            made: how many came so far, owe: the next horde's, gathering, os: lone ones owed (comeIn), hz: the next horde's size, acc, sec: the spawning's clock, next:
             the next zombie's number, over: { at, r } once nobody is standing, bp: { "id opening": points for boards there this round } }
      zp   [i, x, y, k, i, x, y, k, …]: every zombie's spot in world px (whole numbers) and k = hp · 16 + st (st 0 coming,
           1 tearing the boards, 4 climbing in, 2 in, 3 dead; Downpour: 5 over the fence, 6 up a wall onto a roof, 7 on a
@@ -66,6 +66,7 @@ import {
   DIRECTOR,
   NADE,
   ZOMBIE_ROOM,
+  SPAWN,
 } from "./gamedefaults.js";
 import { hpHeal, hpHurt, hundredths, hpBreed, regenOf } from "./hpmath.js";
 import {
@@ -107,7 +108,7 @@ import * as GS from "./hangout/stationmap.js";
 import { daggerZ, inWorld, FASTER, shareOf, say, shovePx } from "./rules.js";
 import { JUSTIN, ETHAN, jerseyOf } from "./hangout/npcart.js";
 import { MERCHANTS, merchantById, merchantLook } from "./merchants.js";
-import { seenBy } from "./crowd.js";
+import { seenBy, crowdSide } from "./crowd.js";
 import { linesOf } from "./merchantlines.js";
 import { invuln } from "./hangout/death.js";
 import { kitSlots, gunSlotFor, ITEM_SLOTS } from "./kitslots.js";
@@ -197,6 +198,8 @@ import {
   store,
   minus,
   newZombie,
+  farSpot,
+  fenceSpot,
   specialTick,
   zArmor,
   flyerOff,
@@ -971,6 +974,8 @@ export function newRound(s, r, now, wait) {
     n: countFor(s, r),
     made: 0,
     owe: 0,
+    os: 0,
+    hz: 0,
     acc: 0,
     sec: -1,
     bp: {},
@@ -2235,6 +2240,34 @@ function wayOut(x, y) {
       jump: 1,
     },
   ];
+}
+/* the zombies owed come in, at most room of them (SPAWN, the owner's spawn plan): L.os one a beat (on Downpour half
+   anywhere out of sight and far: farSpot, half over the fences: newZombie), L.owe as hordes of L.hz over one stretch
+   of fence, the director's pick (fenceSpot: out of sight, away from the crowd). ids: the ducks */
+function comeIn(s, L, zs, T, room, ids) {
+  const pts = ids.filter((id) => s.pos[id]).map((id) => toPx(s.pos[id]));
+  if (L.made >= L.n) return void (L.os = L.owe = 0); // (the round's all come: none owed)
+  let one = 1; // (lone ones come one a beat, never a bunch at once)
+  while (L.os > 0 && room > 0 && one--) {
+    const z = newZombie(s, L, T, zs),
+      far = dp() && Math.random() < 0.5 && farSpot(pts);
+    if (far) [z.x, z.y, z.st] = [...far, 2]; // (already inside, out of sight)
+    zs.push(z);
+    L.made++; // (one by one: newZombie reads it for the round's last tenth)
+    L.os--;
+    room--;
+  }
+  if (!(L.owe > 0)) return;
+  if (!L.hz) L.hz = Math.round(rnd(...SPAWN.HORDE));
+  const k = Math.min(L.hz, L.n - L.made - (L.os || 0));
+  if (L.owe < k || room < k) return; // (the horde gathers out there till it's whole)
+  const at = fenceSpot(pts, crowdSide(zs, pts));
+  for (let q = 0; q < k; q++) {
+    zs.push(newZombie(s, L, T, zs, "", at));
+    L.made++;
+  }
+  L.owe -= k;
+  L.hz = 0;
 }
 /* ---------- what the director sends in a rest (the owner approved the plan, Nov 28) ---------- */
 function restCome(s, now) {
@@ -4746,39 +4779,43 @@ function l4Tick(s, now) {
     live = zs.filter((z) => z.st !== 3).length,
     extra = Math.max(0, ids.length - 1),
     L2 = { ...s.hang.l4 };
-  if (L2.wk) {
+  if (L2.wk && (T >= SPAWN.JOIN || !dp())) {
     for (let i = zs.length; i--; )
       if (zs[i].wk && zs[i].st === 3) zs.splice(i, 1); // (the rest's dead go: their time of death was on the rest's clock)
-    for (const z of zs) if (z.wk) walkerJoins(z);
+    let joined = 0;
+    for (const z of zs) if (z.wk) (walkerJoins(z, T), joined++);
+    if (joined) addFx(s, { kind: "l4horde", who: [], t: now }); // (the horde sound: l4ddsfx.js)
     L2.wk = null;
-  } // (the rest's walkers still up come with the round)
-  if (T >= 0 && !isSb(s) && L2.made + L2.owe < L2.n) {
+  } // (the rest's walkers still up come with the round, at the bell's third strike: SPAWN)
+  if (T >= 0 && !isSb(s) && L2.made + L2.owe + (L2.os || 0) < L2.n) {
     const sec = Math.floor(T / 1000);
     if (sec > L2.sec) {
       L2.sec = sec;
       if (Math.random() >= SKIP) {
         const fast = dp() ? 4 : T >= LATER ? 2 : 1; // (after a round's first 10 s: twice as fast again. Downpour: twice that, from the start, the map's so big: the owner's, Nov 16 23:23Z)
-        const half = T < ZOMBIE_GRACE ? 0.5 : 1; // (a round's first 8 s: half as many)
+        const half = dp()
+          ? T < SPAWN.OPEN
+            ? SPAWN.FEW
+            : 1
+          : T < ZOMBIE_GRACE
+            ? 0.5
+            : 1; // (a round's first 8 s: half as many; Downpour's first SPAWN.OPEN ms: only a few, SPAWN)
         L2.acc += 2 * fast * half * Math.pow(1.5, extra); // (twice as fast: the owner's, Nov 16 21:21Z)
         const k = Math.min(
           Math.floor(L2.acc),
           (10 + 6 * extra) * fast * half,
-          L2.n - L2.made - L2.owe,
+          L2.n - L2.made - L2.owe - (L2.os || 0),
         );
         L2.acc -= Math.floor(L2.acc);
-        L2.owe += Math.max(0, k);
+        for (let q = 0; q < k; q++)
+          if (!dp() || T < SPAWN.OPEN || Math.random() < SPAWN.SOLO)
+            L2.os = (L2.os || 0) + 1;
+          else L2.owe++; // (os: one at a time; owe: the next horde's: comeIn)
       }
     }
   }
-  if (L2.owe > 0) {
-    const room = Math.max(0, R[1] - live),
-      k = Math.min(L2.owe, room);
-    for (let q = 0; q < k; q++) {
-      zs.push(newZombie(s, L2, T, zs));
-      L2.made++; // (one by one: newZombie reads it for the round's last tenth)
-    }
-    L2.owe -= k;
-  }
+  if (L2.owe > 0 || L2.os > 0)
+    comeIn(s, L2, zs, T, Math.max(0, R[1] - live), ids);
   if (T >= 0 && !isSb(s)) specialTick(s, L2, zs, T); // (the Flyer and the Giant: zombies.js)
   /* the zombies walk, tear boards down, climb in, swipe: at every duck standing, Justin out there too (the owner's,
      Nov 17 20:02Z: "zombies will attack justin now, because they literally arent"; he only doesn't keep the game going) */

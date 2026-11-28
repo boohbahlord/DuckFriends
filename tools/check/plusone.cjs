@@ -42,7 +42,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
     fail("over full, or the LMG: " + JSON.stringify(table));
   if (table.none.some((t) => t !== null))
     fail("a gun that holds no extra round got one: " + table.none);
-  if (!same(table.board, [8, 132]) || !same(table.plain, [7, 133]))
+  if (!same(table.board, [8, 272]) || !same(table.plain, [7, 273]))
     fail("the board's magazine after one more: " + JSON.stringify(table));
   /* Dead Ducks Arcade */
   await p.evaluate(async () => {

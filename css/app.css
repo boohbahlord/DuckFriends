@@ -17350,7 +17350,7 @@ html.keyboard .hp-pop:not(.small) {
   z-index: 40;
   translate: -50% -100%;
   pointer-events: none;
-  font-size: clamp(1.25rem, 2.7vw, 1.8rem);
+  font-size: clamp(1.05rem, 2.3vw, 1.5rem); /* (about 15% smaller: the owner's, Nov 28 21:20Z, "a little bit more than" a smidgen) */
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -18361,7 +18361,7 @@ body:has(> .vt) .win-back {
 
 /* a crit on a duck outside Quacky Zombies (game.js pcrit): the same CRIT, smaller */
 .l4-crit.small {
-  font-size: clamp(1.1rem, 2.35vw, 1.6rem);
+  font-size: clamp(0.95rem, 2vw, 1.35rem);
 }
 
 /* the frame-rate readout (perf.js, fps on): small, see-through, never in the way of a click */
