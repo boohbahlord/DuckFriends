@@ -1,7 +1,7 @@
 /* I want the one ammo rule checked in every mode with guns (js/ammo.js; the owner's, Nov 22 19:29Z: "WHEN THE GUNS ARE
    SELECTED, THEY HAVE AMMO OF DEAD DUCKS ARCADE UNLESS UNLIMITED AMMO IS SELECTED"). In Agree or Disagree's board and
    Dead Ducks Arcade, with my pistol's last round in its magazine and nothing left besides:
-   1. a game starts my pistol full, Dead Ducks Arcade's 7 and 133 more;
+   1. a game starts my pistol full, Dead Ducks Arcade's 7 and 273 more (280 in all, Nov 28 21:10Z);
    2. a click fires the last round; another click fires nothing and R reloads nothing (out of ammo);
    3. with G's Unlimited ammo on, R reloads it full and the rest stays as it was.
    And a room's ammo kept the old way ({ n, r }) reads as full.
@@ -141,10 +141,10 @@ const reload = async (p) => {
   await p0.close();
   noErrors(errs);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  if (!same(out.old, [7, 133]))
+  if (!same(out.old, [7, 273]))
     fail(`a room's ammo kept the old way isn't read as full (${out.old})`);
   for (const r of out) {
-    if (!same(r.full, [7, 133]))
+    if (!same(r.full, [7, 273]))
       fail(`${r.name}: the pistol didn't start full (${r.full})`);
     if (!same(r.last, [0, 0]))
       fail(`${r.name}: a click didn't fire the last round (${r.last})`);

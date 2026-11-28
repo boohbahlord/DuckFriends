@@ -1,10 +1,10 @@
 /* I want a gun's heat checked (K2, heat.js; the owner's, Nov 21 17:25Z and 17:48Z, the plan in plain English in
    /mnt/project-files/adam/calibers.md, Spread):
-   1. the pistol's first shot goes exactly where it's aimed; five at its top rate (a second's worth) bring it to full
-      heat, each adding 1 over its fire rate;
+   1. the pistol's first shot goes exactly where it's aimed; each shot adds 0.1 and the heat drains between shots too
+      (e^(-t/0.8 s), Nov 28 21:23Z), so held at its top rate the M1911 settles at about 45%, the Barrett 16%, the MP5 full;
    2. a shot flies off its aim by up to its widest cone times the heat it found (15 degrees a point of its recoil score,
       the owner's pick Nov 22 13:02Z: the M1911's 0.49 is 7.35 degrees at full);
-   3. half a second after it stops (past its wait between shots) it is cool again: that shot goes where it's aimed;
+   3. three seconds after it stops, it has drained to almost nothing;
    4. the dagger and the grenade never spread and keep no heat; the bow spreads but doesn't shake;
    5. a hot gun kicks and shakes up to 30% more;
    6. the crosshair has its ticks at 5 heat levels, each its own picture;
@@ -26,16 +26,24 @@ const { chromium } = require("playwright");
       s = {},
       out = { shots: [] };
     Math.random = () => 1; // (every roll at the cone's edge)
-    for (let k = 0; k < 6; k++) {
-      out.shots.push(deg(H.spreadAim(s, "a", "handgun", [1, 0], k * 200)));
-      out.shots.push(s.heat["a handgun"][0]);
-    }
+    const settle = (w, ms) => {
+      const q = {};
+      for (let k = 0; k < 60; k++) H.spreadAim(q, "a", w, [1, 0], k * ms);
+      return q.heat["a " + w][0];
+    };
+    out.first = deg(H.spreadAim(s, "a", "handgun", [1, 0], 0));
+    out.second = deg(H.spreadAim(s, "a", "handgun", [1, 0], 200));
+    out.settled = [
+      settle("handgun", 200),
+      settle("sniper", 750),
+      settle("smg", 80),
+    ];
+    const hot = { heat: { "a handgun": [1, 0] } };
     out.shake = [
-      H.heatShake(s, "a", "handgun", 1000),
+      H.heatShake(hot, "a", "handgun", 0),
       H.heatShake({}, "a", "handgun", 1000),
     ];
-    out.cool = deg(H.spreadAim(s, "a", "handgun", [1, 0], 1000 + 200 + 500));
-    out.coolHeat = s.heat["a handgun"][0];
+    out.cool = H.heatShake(hot, "a", "handgun", 3000);
     const t = {};
     out.dagger = H.spreadAim(t, "a", "dagger", [1, 0], 0);
     H.spreadAim(t, "a", "grenade", [1, 0], 0);
@@ -57,13 +65,19 @@ const { chromium } = require("playwright");
     );
     return out;
   });
-  const want = [0, 0.3, 3.31, 0.6, 6.61, 0.9, 9.92, 1, 11.03, 1, 11.03, 1]; // (each shot: its angle off, then the heat after it)
-  if (JSON.stringify(got.shots) !== JSON.stringify(want))
-    C.fail("the pistol's heat and spread: " + JSON.stringify(got.shots));
+  const [m1911, barrett, mp5] = got.settled;
+  if (
+    got.first !== 0 ||
+    !(got.second > 0) ||
+    Math.abs(m1911 - 0.452) > 0.01 ||
+    Math.abs(barrett - 0.164) > 0.01 ||
+    mp5 !== 1
+  )
+    C.fail("the heat's leaky bucket: " + JSON.stringify(got));
   if (got.shake[0] !== 1.3 || got.shake[1] !== 1)
     C.fail("a hot gun's shake: " + got.shake);
-  if (got.cool !== 0 || got.coolHeat !== 0.3)
-    C.fail("not cool half a second after: " + got.cool + ", " + got.coolHeat);
+  if (!(got.cool < 1.01))
+    C.fail("not drained three seconds after: " + got.cool);
   if (JSON.stringify(got.dagger) !== "[1,0]" || got.kept.length)
     C.fail("the dagger or grenade spread: " + JSON.stringify(got));
   if (!(got.bow > 0) || got.bowShake !== 1)
