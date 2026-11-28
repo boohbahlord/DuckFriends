@@ -3265,6 +3265,9 @@ export function l4Use(s, a, now) {
       now,
     );
     meleeHits(s, now);
+    const worn = kitOf(s, id);
+    m.du = worn.du;
+    m.sl = worn.sl; // (its first hits' wear, and a break: wearDown wrote them into the kit, and m is written over it below. It wasn't kept, so a knife sat at 25%: the owner's, Nov 28 21:10Z)
   } else if (what === "medkit") {
     const p4 = s.hang.l4p || {};
     s.hang.l4p = { ...p4, [id]: { ...p4[id], hp: maxHp(s, id), at: now } };

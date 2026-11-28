@@ -96,7 +96,7 @@ heights.js 97 a shot's height, Doom's way
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
 hotbar.js 515 the specials on the number
-hotpick.js 278 What goes in my duck's
+hotpick.js 279 What goes in my duck's
 hpmath.js 63 HP in hundredths
 hpmeter.js 311 HP meters and the little
 idbstore.js 38 One place that opens a
@@ -108,11 +108,11 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 56 the walk-around hotbar: which key
-l4dd.js 3504 Quacky Zombies on every screen
-l4ddangel.js 147 Dead Ducks Arcade's Angel machine
+l4dd.js 3500 Quacky Zombies on every screen
+l4ddangel.js 146 Dead Ducks Arcade's Angel machine
 l4ddangelui.js 204 Dead Ducks Arcade's Angel machine
 l4ddart.js 608 Quacky Zombies' pictures
-l4ddbar.js 335 Quacky Zombies' weapons bar
+l4ddbar.js 333 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
 l4ddcatalog.js 214 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
@@ -121,7 +121,7 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4999 the rules of Quacky Zombies
+l4ddrules.js 4977 the rules of Quacky Zombies
 l4ddsfx.js 516 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number

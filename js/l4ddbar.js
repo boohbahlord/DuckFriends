@@ -45,8 +45,8 @@ import { gameMsg } from "./gamemsg.js";
 import { noteOf } from "./l4ddcatalog.js";
 import { draws } from "./bowdraw.js";
 
-/* what a slot says under it: the magazine and the rest, or how many are left */
-const count = (w, m) => {
+/* what a slot says under it: the magazine and the rest, or how many are left (tools/check/wear.cjs reads it) */
+export const count = (w, m) => {
   if (!m) return "";
   if (w === "grenade") return String(m.g);
   const c = (m.am || {})[w];
