@@ -80,15 +80,6 @@ ${part("M56.6 9.8V5H58.4L59.4 9.8Z", M1, 0.95)}${box(49.6, 7.2, 7.6, 2, 0.8, M2,
 ${box(38, 9.6, 12.4, 5, 1.8, AKWOOD, 1.1)}<path d="M40 12.4H48.4" stroke="${GRAIN}" stroke-width=".7" opacity=".6"/>${box(38.4, 6.8, 11.6, 2.8, 1.2, "#9a5224", 1)}
 ${box(17.6, 8.2, 21, 6, 1.2, M1, 1.15)}${shine("M19.4 9.5H36.4", 0.26)}<path d="M21 11.8H30" stroke="${INK}" stroke-width=".9" opacity=".45"/>${box(34.6, 10.4, 3.4, 1.8, 0.6, M2, 0.8)}${part("M36.4 8.2V6.6H38.4V8.2", M1, 0.8)}</svg>`;
 
-/* the revolver: silver, with a curved wooden grip. The frame, the hammer cocked back at its top, the fluted cylinder,
-   the long barrel with the ejector rod under it and the front sight */
-const REVOLVER = `<svg viewBox="0 0 44 24">${part("M7.2 9.6H14.8L13.6 19Q13.2 21.6 10.6 21.6H7.4Q4.4 21.6 4.9 18.8L6.1 12.4Q6.4 10.6 7.2 9.6Z", WOOD, 1.15)}<circle cx="9.8" cy="15.4" r="1.4" fill="#c9a24a" stroke="${INK}" stroke-width=".7"/><path d="M7.6 11.6L6.8 17.4" stroke="#fff" stroke-width=".7" opacity=".25"/>
-${part("M11.4 5.8L7.4 1.9Q5.9 1 5.4 2.4Q5.5 3.4 6.8 4.4L8.6 6.8Z", "#6b7280", 1)}
-<path d="M14.4 12.4Q14 16.4 17 16.4Q19.8 16.4 19.4 12.4" fill="none" stroke="${INK}" stroke-width="1.1"/><path d="M16.4 12.2L17.2 14.8" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>
-${box(24.4, 8.6, 13.2, 2.2, 0.8, STEEL_D, 1)}${box(24.4, 5, 17.4, 3.6, 1, STEEL, 1.1)}${shine("M26 6H40", 0.5, 0.7)}${part("M39.4 5.2L40.6 3.2H41.6V5.2", "#6b7280", 0.8)}
-${part("M8.8 5.4H24.8V9.4L21.4 12.6H10.2Q8.8 12.6 8.8 11.2Z", STEEL, 1.15)}${shine("M10.4 6.6H15", 0.45, 0.7)}
-${box(15.4, 4, 9.4, 8.6, 2.4, STEEL_D, 1.1)}<path d="M17.2 6.2H23M17.2 8.3H23M17.2 10.4H23" stroke="${INK}" stroke-width=".7" opacity=".5"/>${shine("M17.4 5.2H22.8", 0.5, 0.6)}</svg>`;
-
 /* the grenade launcher: olive, with a revolving drum of six grenades. A skeleton stock, the grip, the drum between
    its two plates, the fat barrel with a rail on top, the foregrip under it, and a grenade's green tip in the muzzle */
 const LAUNCHER = `<svg viewBox="0 0 64 30">${part("M2.4 8.2L14 10V14.2L5.2 17.8Q1.4 18.8 1.4 15.4V9.6Q1.4 8.1 2.4 8.2Z", OLIVE_D, 1.15)}<path d="M5.4 11.2L11.4 12.2V13.2L5.6 15.2Z" fill="#14161c" opacity=".55"/><path d="M1.6 9.8V15.8" stroke="#14161c" stroke-width="2.2"/>
@@ -321,7 +312,34 @@ const M29 = pixelsSVG(
     w: "#6e4426",
   },
 );
-/* a pistol's slot picture: its pixels at the one size for all six, unturned, in the middle of a square as wide as the
+/* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, the vent rib
+   with its posts, the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
+const PYTHON = pixelsSVG(
+  [
+    "..K............K.",
+    "..KKKKKKKK.K.K.KK",
+    "..KWWWWWWWWWWWWWK",
+    "..KSSKCCCKSSSSSSK",
+    "..KSSKkkkKSSSSSSK",
+    "..KwSKKKKKKKKKKKK",
+    ".KwwSKs.K........",
+    ".KwyKKKK.........",
+    "KwwwK............",
+    "KwwwK............",
+    ".KKK.............",
+  ],
+  {
+    C: "#d4d8de",
+    K: PK,
+    S: "#b9bec8",
+    W: "#eef1f5",
+    k: "#6a707d",
+    s: "#959ba7",
+    w: "#6e4426",
+    y: "#c9a24a",
+  },
+);
+/* a pistol's slot picture: its pixels at the one size for all of them, unturned, in the middle of a square as wide as the
    longest (the Model 29), on whole pixels */
 const PISTOL_SLOT = 21;
 const slotPic = (svg) => {
@@ -334,6 +352,12 @@ const slotPic = (svg) => {
   );
 };
 
+/* a pixel gun in the hand and in its slot: as long in the hand as its pixels on a duck of 32 (Noah's) */
+const pixelGun = (svg) => ({
+  held: svg,
+  icon: slotPic(svg),
+  w: +svg.match(/viewBox="0 0 (\d+)/)[1] / 32,
+});
 /* every new gun: its picture in the hand, its icon, and how wide it is in the hand (duck sizes) */
 export const GUNS = {
   sniper: { held: SNIPER, icon: iconOf(SNIPER, 0.8, true), w: 1.25 },
@@ -341,24 +365,13 @@ export const GUNS = {
   tommy: { held: TOMMY, icon: iconOf(TOMMY, 0.8, true), w: 0.92 }, // (almost the AK-47's size: the owner's, Nov 18 10:38Z)
   ump: { held: UMP, icon: iconOf(UMP, 0.78, true), w: 0.78 }, // (a little shorter than the Tommy gun, as the real ones are)
   ak: { held: AK, icon: iconOf(AK, 0.8, true), w: 1 },
-  revolver: { held: REVOLVER, icon: iconOf(REVOLVER, 0.72, true), w: 0.44 },
-  ...Object.fromEntries(
-    [
-      ["glock", GLOCK],
-      ["beretta", BERETTA],
-      ["shield", SHIELD],
-      ["ppk", PPK],
-      ["deagle", DEAGLE],
-      ["m29", M29],
-    ].map(([w, svg]) => [
-      w,
-      {
-        held: svg,
-        icon: slotPic(svg),
-        w: +svg.match(/viewBox="0 0 (\d+)/)[1] / 32,
-      }, // (as long in the hand as its pixels on a duck of 32: Noah's)
-    ]),
-  ),
+  glock: pixelGun(GLOCK),
+  beretta: pixelGun(BERETTA),
+  shield: pixelGun(SHIELD),
+  ppk: pixelGun(PPK),
+  deagle: pixelGun(DEAGLE),
+  m29: pixelGun(M29),
+  revolver: pixelGun(PYTHON),
   glauncher: { held: LAUNCHER, icon: iconOf(LAUNCHER, 0.8, true), w: 0.9 },
   lmg: { held: LMG, icon: iconOf(LMG, 0.8, true), w: 1.2 },
   dbarrel: { held: DBARREL, icon: iconOf(DBARREL, 0.8, true), w: 1.15 },

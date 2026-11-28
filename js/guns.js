@@ -602,7 +602,7 @@ export const GUN_NAMES = {
   tommy: "Tommy gun",
   ump: "UMP-45",
   ak: "AK-47",
-  revolver: "Revolver",
+  revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
   glock: "Glock 17",
   beretta: "Beretta 92",
   shield: "S&W Shield",
