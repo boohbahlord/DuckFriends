@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the profile
-actplay.js 874 a game's actions
+actplay.js 876 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
 aimsnap.js 39 my shot goes where I
@@ -24,8 +24,8 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 122 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
-bots.js 1330 computers
-bowdraw.js 91 the bow, drawn to shoot
+bots.js 1327 computers
+bowdraw.js 101 held to charge: the bow,
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card
@@ -66,14 +66,14 @@ friends.js 236 friends
 front.js 150 the front page
 fx.js 1198 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
-fxmotion.js 234 how a held weapon and
-game.js 4443 the game screen
+fxmotion.js 239 how a held weapon and
+game.js 4444 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 288 the game's own numbers, for
+gamedefaults.js 286 the game's own numbers, for
 gamefx.js 703 the board's specials and the
-gamehand.js 535 the hand: the number-key specials,
+gamehand.js 536 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
@@ -112,16 +112,16 @@ l4dd.js 3519 Quacky Zombies on every screen
 l4ddangel.js 35 Dead Ducks Arcade's Angel machine:
 l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 608 Quacky Zombies' pictures
-l4ddbar.js 320 Quacky Zombies' weapons bar
+l4ddbar.js 322 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
-l4ddcatalog.js 220 Quacky Zombies: the Butler's Items
+l4ddcatalog.js 222 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
 l4ddloot.js 58 Dead Ducks Arcade: what lies
 l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4878 the rules of Quacky Zombies
+l4ddrules.js 4869 the rules of Quacky Zombies
 l4ddsfx.js 516 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number

@@ -1,16 +1,13 @@
-/* I want the bow drawn to shoot checked (K2b, js/bowdraw.js; the owner's, Nov 21 17:48Z: "every 1/2 second that it's
-   pulled back, it does a guarantee of +1 damage ... it shows that in your cooldown meter ... light red ... dark red";
-   18:05Z: a sure crit at full; 18:16Z: up to 40% faster; the director plan, Nov 28: a click shoots at once, the right
-   button draws it in half the time, its damage building the same way; 300 arrows):
-   1. a draw of 0.25 s adds 1 damage (0.2 a whole twentieth), 1.25 s adds 5 and is a sure crit, 0.5 s is 25%; the arrow
-      flies up to 40% faster;
-   2. in Dead Ducks Arcade, a left click with the bow out shoots one undrawn arrow at once, out of 300; the right button
+/* I want the bow drawn to shoot checked (js/bowdraw.js; the owner's, Nov 21 18:16Z: up to 40% faster; Nov 28 23:20Z:
+   the bow follows the swings' charge rule, full after twice its own wait between shots, a sure crit; a left button
+   held shoots again and again; 300 arrows):
+   1. a full draw is 800 ms (twice the bow's 400) and a sure crit, one ms short its plain crit; the arrow flies up to
+      40% faster;
+   2. in Dead Ducks Arcade, a left press with the bow out shoots one undrawn arrow at once, out of 300; the right button
       held fires nothing while held, the white bar under my duck fills, and letting go shoots one arrow carrying its
-      draw (about 0.5 s), a little faster;
-   3. one bow rule for every arrow hit (Adam, Nov 22 11:20Z: "every arrow hit read bowdraw.js' crit ... no old path
-      left"): guns.js critOf of the bow is its draw's, and what a zombie, a Sandbox NPC or a gunman takes from it
-      (l4ddrules.js zombieTakes) is always a crit at full draw and never undrawn, with the draw's damage;
-   4. a computer player draws again the moment it lets go (bots.js botActions), so its arrows carry a draw too.
+      draw, a little faster;
+   3. one bow rule for every arrow hit: what a zombie, a Sandbox NPC or a gunman takes from a full draw (l4ddrules.js
+      zombieTakes) is always a crit.
    Run: node tools/check/run.mjs bowdraw */
 const { chromium } = require("playwright");
 const { url, fail, noErrors } = require("./lib.cjs");
@@ -25,19 +22,15 @@ const { url, fail, noErrors } = require("./lib.cjs");
     const B = await import("./js/bowdraw.js"),
       G = await import("./js/guns.js");
     return {
-      dmg: [0, 49, 50, 249, 250, 500, 1250].map(B.drawDmg),
-      crit: [0, 500, 1000, 1249, 1250].map(B.drawCrit),
-      fast: [0, 625, 1250].map(B.drawFast),
-      critOf: [undefined, 0, 500, 1250].map((d) => G.critOf("bow", d)),
+      full: B.drawMost("bow"),
+      fast: [0, 400, 800].map(B.drawFast),
+      critOf: [undefined, 0, 799, 800].map((d) => G.critOf("bow", d)),
     };
   });
   const same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
-  if (!same(t.dmg, [0, 0, 0.2, 0.8, 1, 2, 5]))
-    fail("a draw's damage: " + t.dmg);
-  if (!same(t.crit, [0, 0.25, 0.5, 0.6245, 1]))
-    fail("a draw's crit: " + t.crit);
+  if (t.full !== 800) fail("a full draw: " + t.full);
   if (!same(t.fast, [1, 1.2, 1.4])) fail("a draw's speed: " + t.fast);
-  if (!same(t.critOf, [0, 0, 0.25, 1]))
+  if (!same(t.critOf, [0.1, 0.1, 0.1, 1]))
     fail("guns.js critOf of the bow: " + t.critOf);
   /* Dead Ducks Arcade */
   await p.evaluate(async () => {
@@ -118,22 +111,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
         Array.from({ length: 40 }, () =>
           R.zombieTakes(r.state, r.me, "bow", dr),
         ).filter(Boolean);
-    return { full: of(1250), none: of(0) };
-  });
-  const bot = await p.evaluate(async () => {
-    const r = window._r,
-      R = await import("./js/l4ddrules.js"),
-      id = r.state.seat.find((q) => q !== r.me);
-    R.give(r.state, id, "bow", "knife");
-    r.state.pos[id] = { ...r.state.pos[id], w: "bow" };
-    r.send({ t: "hang", k: "l4", do: "endturn", on: true }); // (I'm ready too: the zombies come)
-    const seen = new Map();
-    for (let i = 0; i < 160 && seen.size < 3; i++) {
-      for (const s of r.state.shots || [])
-        if (s.k === "arrow" && s.by === id) seen.set(s.n, s.dr);
-      await new Promise((ok) => setTimeout(ok, 250));
-    }
-    return [...seen.values()];
+    return { full: of(800) };
   });
   await b.close();
   noErrors(errs);
@@ -149,7 +127,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
     );
   if (mid.shots !== before)
     fail("the bow shot while still drawn: " + JSON.stringify(mid));
-  if (!mid.draw || !(mid.cl > 0.3 && mid.cl < 0.55))
+  if (!mid.draw || !(mid.cl > 0.45 && mid.cl < 0.8))
     fail("the white bar while drawing: " + JSON.stringify(mid));
   if (got.length !== 1 || !(got[0].dr >= 400 && got[0].dr <= 800))
     fail("letting go: " + JSON.stringify(got));
@@ -157,16 +135,5 @@ const { url, fail, noErrors } = require("./lib.cjs");
     fail(
       "a full draw's hit is not always a crit: " +
         JSON.stringify(takes.full.slice(0, 3)),
-    );
-  if (takes.none.some((q) => q.crit)) fail("an undrawn arrow's hit was a crit");
-  if (!(takes.full[0].dmg > takes.none[0].dmg))
-    fail(
-      "a full draw's hit does no more: " +
-        JSON.stringify([takes.full[0], takes.none[0]]),
-    );
-  if (bot.length < 2 || !bot.slice(1).every((d) => d > 0))
-    fail(
-      "a computer player's arrows after its first carry no draw: " +
-        JSON.stringify(bot),
     );
 })();

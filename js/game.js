@@ -302,9 +302,9 @@ import {
   isWild,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
-import { draws, cooks } from "./bowdraw.js";
+import { cooks, charges } from "./bowdraw.js";
 
-import { AUTO, armOfShot } from "./guns.js";
+import { armOfShot } from "./guns.js";
 import { armedView, heatShake } from "./heat.js";
 
 import { watching, watchNext } from "./spectate.js";
@@ -3477,9 +3477,9 @@ function keydown(e) {
   if (e.code === "KeyV" && !e.repeat && onBoardPhase()) {
     e.preventDefault();
     if (heldNow())
-      drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it)
+      drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it; a swinging melee charges)
     else if (hand.lastKey >= 0 && !isL4dd(R.state)) useKey(hand.lastKey, false);
-    else fire("wing"); // (nothing in hand: my wing, guns.js)
+    else drawHold("wing") || fire("wing"); // (nothing in hand: my wing, guns.js; held, it charges)
     return;
   } // V: the weapon in hand, or else the one I used last, or my wing
   if (e.code === "KeyQ" && isQuack(R.state)) {
@@ -3828,9 +3828,9 @@ function holdTrigger(shoot) {
   };
   go();
 }
-/* the full-auto guns kept out (outside Quacky Zombies): fires while the left button is down; the bow draws while held
-   (gamehand.js drawHold) */
-const repeats = (w) => AUTO.includes(w);
+/* a weapon kept out (outside Quacky Zombies): used again and again while the left button is down, each as soon as it
+   can, every weapon (the owner's, Nov 28 23:20Z); a grenade is cooked while held instead (gamehand.js drawHold) */
+const repeats = (w) => !!w && !cooks(w);
 let autoDid = false;
 function autoPress(e) {
   if (
@@ -3855,8 +3855,8 @@ function autoPress(e) {
     return Math.max(60, coolFor(hand.held) / grCool(R.state, R.me)); // (Sandbox: a group's Cooldown speed)
   });
 }
-/* Quacky Zombies: the left button down uses the weapon in hand, again as soon as it can while held (a grenade: cooked
-   while held; the bow: one arrow a click, at once) */
+/* Quacky Zombies: the left button down uses the weapon in hand, again as soon as it can while held, every weapon (a
+   grenade: cooked while held) */
 function l4Press(e) {
   if (!R || !isL4dd(R.state) || e.pointerType !== "mouse" || e.button !== 0)
     return;
@@ -3864,7 +3864,6 @@ function l4Press(e) {
   if (!onBoardPhase() || !aimHere(e)) return;
   if (meterOn()) return void (w && fire(w)); // (a Flyer holds me: one strike on its meter a click, flymeter.js)
   if (cooks(w) && drawHold(w, true)) return; // (gamehand.js)
-  if (draws(w)) return void fire(w);
   holdTrigger(() => {
     if (!R || !isL4dd(R.state) || meterOn()) return 0; // (a Flyer took hold while I held the button: one strike a click from now)
     const w = heldNow() || "wing"; // (nothing in hand: my wing, guns.js)
@@ -3873,15 +3872,17 @@ function l4Press(e) {
   });
 }
 /* the bow, every mode: the right button held draws it, let go it shoots (the director plan, Nov 28; gamehand.js
-   drawHold); over the board its menu never opens while one is in hand */
-const bowIn = () =>
-  R && draws(heldNow()) && !cooks(heldNow()) ? heldNow() : "";
+   drawHold); a swinging melee (my wing with nothing in hand) charges the same way (bowdraw.js charges); over the board
+   its menu never opens while one is in hand */
+const bowIn = () => {
+  const w = R ? heldNow() || "wing" : "";
+  return charges(w) ? w : "";
+};
 function drawPress(e) {
   if (e.button !== 2 || e.pointerType !== "mouse" || !onBoardPhase()) return;
   const w = bowIn();
   if (!w || !aimHere(e)) return;
-  e.preventDefault();
-  drawHold(w, "right");
+  drawHold(w, "right"); // (no preventDefault here: it held back the mouse's moves till the button was up, so the aim stuck while charging; the menu is noMenu's)
 }
 const noMenu = (e) => {
   if (bowIn() && aimHere(e)) e.preventDefault();

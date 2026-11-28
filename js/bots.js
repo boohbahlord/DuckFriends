@@ -72,7 +72,7 @@ import {
   hasLeft,
 } from "./l4ddrules.js";
 import { kindOf } from "./guns.js";
-import { draws } from "./bowdraw.js";
+import { cooks } from "./bowdraw.js";
 import { ANGEL } from "./l4ddangel.js";
 import { powerOn } from "./l4ddpower.js";
 import { gunsIn, itemsIn } from "./kitslots.js";
@@ -373,14 +373,11 @@ function tvBot(s, id, now, late, out) {
     j: !p.j && Math.random() < 0.3 ? now : 0,
   });
 }
-/* what the computers do now; returns a list of actions. A computer draws the bow again the moment it lets go, as a
-   player holding the button would (bowdraw.js): its next arrow flies with the draw it held since */
+/* what the computers do now; returns a list of actions (a grenade: its pin out, then thrown at once, bowdraw.js) */
 export const botActions = (s, now) =>
   botThink(s, now).flatMap((a) =>
-    a.t === "use" && draws(a.what)
-      ? a.what === "grenade"
-        ? [{ t: "draw", id: a.id, w: a.what }, a] // (a grenade: its pin out, then thrown at once)
-        : [a, { t: "draw", id: a.id, w: a.what }]
+    a.t === "use" && cooks(a.what)
+      ? [{ t: "draw", id: a.id, w: a.what }, a]
       : [a],
   );
 function botThink(s, now) {

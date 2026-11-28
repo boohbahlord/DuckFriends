@@ -114,7 +114,7 @@ import { seenBy, crowdSide } from "./crowd.js";
 import { linesOf } from "./merchantlines.js";
 import { invuln } from "./hangout/death.js";
 import { kitSlots, gunSlotFor, ITEM_SLOTS, SECONDARY } from "./kitslots.js";
-import { drawDmg, drawFast, cookedOut } from "./bowdraw.js";
+import { drawFast, cookedOut } from "./bowdraw.js";
 import {
   hOk,
   hLock,
@@ -3230,6 +3230,7 @@ export function l4Use(s, a, now) {
         t: now,
         hit: [],
         ...(swingMisses(what) ? { miss: 1 } : {}), // (the pan: it swings through nothing)
+        ...(a.dr ? { dr: a.dr } : {}), // (its charge, a full one a sure crit: bowdraw.js)
       },
       now,
     );
@@ -3366,7 +3367,7 @@ export function zombieTakes(s, by, w, dr = 0) {
   return {
     dmg: all
       ? ALL_HP
-      : lootDmg(s, by, w, dmgOf(A) + drawDmg(dr)) *
+      : lootDmg(s, by, w, dmgOf(A)) *
         (crit ? 2 : 1) *
         (A.kind === "melee" ? sizeOf(s, by) : 1), // (a melee's, times its swinger's Size: push.js)
     crit,
@@ -4040,7 +4041,7 @@ function meleeHits(s, now) {
         ? A.dmg[0] + Math.floor(Math.random() * (A.dmg[1] - A.dmg[0] + 1))
         : A.dmg; // (the fire axe: 1 to 4; times my Size, push.js)
       const hp0 = z.hp,
-        crit = critRoll(s, k.by, k.w),
+        crit = critRoll(s, k.by, k.w, k), // (k.dr: its charge)
         dead = strike(s, z, dmg * sz, crit, k.by, k.w, now);
       wearDown(s, k.by, k.w, hp0 - Math.max(0, z.hp)); // (the HP it took off, not the overkill)
       if (dead) die(z, T);
@@ -4270,7 +4271,7 @@ export function l4Shots(s, now) {
               crit = (sniper && !!sh.crit) || critRoll(s, sh.by, w, sh),
               dmg = sniper
                 ? Math.max(1, dmgOf(A) - (sh.hit || []).length)
-                : dmgOf(A) + drawDmg(sh.dr); // (a drawn arrow: its draw counts, bowdraw.js)
+                : dmgOf(A);
             if (sniper && crit) sh.crit = 1;
             sh.hit = [...(sh.hit || []), z.i];
             if (strike(s, z, dmg, crit, sh.by, w, now)) die(z, T);
@@ -4284,17 +4285,7 @@ export function l4Shots(s, now) {
       }
       const z = nearby(grid, zs, x, y).find((z) => near(z) && !past(sh, w, z));
       if (z) {
-        if (
-          strike(
-            s,
-            z,
-            dmgOf(A) + drawDmg(sh.dr),
-            critRoll(s, sh.by, w, sh),
-            sh.by,
-            w,
-            now,
-          ) // (a drawn arrow: more, bowdraw.js)
-        )
+        if (strike(s, z, dmgOf(A), critRoll(s, sh.by, w, sh), sh.by, w, now))
           die(z, T);
         hitAny = true;
         gone = true;
