@@ -94,7 +94,6 @@ import {
   l4Cool,
   zombieLook,
   magIn,
-  fullFor,
   downArmed,
   wilds,
   pierceOf,
@@ -106,7 +105,6 @@ import {
   nearestMerchant,
   merchantKey,
   slotFor,
-  upOffer,
   stockPrice,
   MERCH,
   ZHATS,
@@ -117,6 +115,7 @@ import {
 import { SLOT_KINDS } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
 import { kindOf, ARMS, loadTo } from "./guns.js";
+import { fullAmmo } from "./ammo.js";
 import { fenceZ, zombiesOf } from "./zombies.js";
 import { zSortY } from "./zombieroofs.js";
 import { hOk, hLock, zOf, nearH } from "./heights.js";
@@ -143,11 +142,9 @@ import { powerOn, powerNext, PW, gasFull, pumpZone } from "./l4ddpower.js";
 import {
   angelMount,
   angelUnmount,
-  angelSee,
   angelDraw,
   angelTarget,
   angelLabel,
-  angelTap,
 } from "./l4ddangelui.js";
 import { DROP_ICONS } from "./l4dddrops.js";
 import { popHP } from "./hpmeter.js";
@@ -158,8 +155,8 @@ import { pixelOn, gridPx, raster, rasterReady } from "./pixel.js";
 import { olAdd, olAway, olRoofed, olPic, DROP_OL } from "./outlines.js";
 import { belowBody } from "./below.js";
 import { ducksOn, kept, windowOpen, esc } from "./ui.js";
-import { angelOf, ANGEL } from "./l4ddangel.js";
-import { angelic, jerrySVG } from "./powerart.js"; // (after l4ddart.js, as game.js imports it)
+import { ANGEL, atMachine } from "./l4ddangel.js";
+import { jerrySVG } from "./powerart.js"; // (after l4ddart.js, as game.js imports it)
 import { hashText } from "./pxdom.js";
 import {
   zombieURL,
@@ -2450,7 +2447,7 @@ export function l4Ammo(s, me, w) {
       dry: !rl && c[0] <= 0 && c[1] <= 0,
       nr: !rl && c[1] <= 0 && c[0] < mag, // (no ammo left to reload it with)
     };
-  const all = (fullFor(s, me, w) || [0])[0];
+  const all = (fullAmmo(w) || [0])[0];
   return all > 1 ? { f: c[0] / all, rl: false, dry: c[0] <= 0 } : null; // (the bow: its arrows left)
 }
 let dryW = "";
@@ -2492,7 +2489,7 @@ function peek(tag, s, me) {
     tag.append(el);
   }
   const one = (x, i) =>
-    x ? [x, `k-${SLOT_KINDS[i]} ${tintOf(x, angelOf(s, me, x))}`.trim()] : null; // (each in its own color: l4ddrules.js tintOf)
+    x ? [x, `k-${SLOT_KINDS[i]} ${tintOf(x)}`.trim()] : null; // (each in its own color: l4ddrules.js tintOf)
   const list = [
     ...m.sl.map(one), // (then the grenades, as on the bar: kitslots.js)
     m.g > 0 ? ["grenade", "k-grenade"] : null,
@@ -2506,7 +2503,7 @@ function peek(tag, s, me) {
   track.replaceChildren(
     ...list.map(([x, cls]) =>
       kept(
-        `<span class="sp-slot ${cls}"><i>${angelOf(s, me, x) ? angelic(weaponIcon(x, (s.players[me] || {}).duck)) : weaponIcon(x, (s.players[me] || {}).duck)}</i></span>`,
+        `<span class="sp-slot ${cls}"><i>${weaponIcon(x, (s.players[me] || {}).duck)}</i></span>`,
       ),
     ),
   ); // (each slot made once and kept: ui.js kept)
@@ -2536,6 +2533,7 @@ const say = (text) => gameMsg(text); // (what can't be done, and why: a game mes
 /* ---------- the merchant's shop: a page over the board, as the guestbook's ---------- */
 function shopFill(s, ctx) {
   if (shop.crate) return crateFill(s, ctx);
+  if (shop.angel) return machineFill(s, ctx);
   const me = ctx.me,
     up = upOf(s, me),
     pts = ptsOf(s, me),
@@ -2552,7 +2550,6 @@ function shopFill(s, ctx) {
       kit && kit.g,
       m && [m.v, m.id, m.roll],
       stock,
-      upOffer(s, me, m),
       gasFull(s),
     ]);
   if (sig === shop.sig) return;
@@ -2569,20 +2566,7 @@ function shopFill(s, ctx) {
         ? merchantSVG(m.who, m.roll, { size: 40, title: shopName(s, m) })
         : "";
   }
-  /* the one upgrade he offers me this visit (the owner's, Nov 18 14:20Z: "they only sell one per visit") */
-  const offer = SHOP.filter((it) => it.id === upOffer(s, me, m));
-  shop.list.innerHTML = offer.length
-    ? offer
-        .map((it) => {
-          const n = up[it.id] || 0,
-            max = n >= it.most,
-            price = priceFor(s, me, it.id, n),
-            was =
-              price < priceOf(it.id, n) ? `<s>${priceOf(it.id, n)}</s> ` : ""; // (a Sale: the old price struck through)
-          return `<li class="l4-up"><i class="l4-up-ic">${UP_ICONS[it.id]}</i><span class="l4-up-t"><b>${it.name}</b><small>${it.what}</small></span><span class="l4-up-lv" aria-label="${isFinite(it.most) ? `${n} of ${it.most}` : `bought ${n}`}">${isFinite(it.most) ? Array.from({ length: it.most }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("") : `x${n}`}</span><button type="button" class="btn small ${max ? "" : "yellow"} l4-up-buy" data-buy="${it.id}"${max || pts < price ? " disabled" : ""}>${max ? "Max" : was + price}</button></li>`;
-        })
-        .join("")
-    : '<li class="l4-up l4-sold">No upgrade for you this visit</li>';
+  shop.list.innerHTML = ""; // (no upgrades: the Angel machine's, machineFill)
   /* what he has this visit (the rules' merchantStock): Buy (its price), Owned when I have it (an item of mine that's used
      up can be bought full again); a Sale strikes the old price through */
   shop.guns.innerHTML = stock.length
@@ -2602,6 +2586,28 @@ function shopFill(s, ctx) {
     const full = gasFull(s);
     shop.guns.innerHTML += `<li class="l4-up l4-buyw"><i class="l4-up-ic"><span class="l4orb c-orange"><i>${jerrySVG(25)}</i></span></i><span class="l4-up-t"><b>Gas</b><small>25% of a jerry can</small></span><button type="button" class="btn small ${full ? "" : "yellow"} l4-up-buy" data-buy="gas"${full || pts < PW.PUMP ? " disabled" : ""}>${full ? "Full" : PW.PUMP}</button></li>`;
   }
+}
+/* the Angel machine's page (the owner's, Nov 28 21:12Z): every upgrade, listed the way a merchant lists his stock, each
+   bought by holding it (l4ddangel.js) */
+function machineFill(s, ctx) {
+  const me = ctx.me,
+    up = upOf(s, me),
+    pts = ptsOf(s, me),
+    sig = JSON.stringify(["angel", up, pts, s.hang.l4sale, saleOn(s)]);
+  if (sig === shop.sig) return;
+  shop.sig = sig;
+  shop.who = "";
+  shop.title.textContent = "Angel Machine";
+  shop.me.innerHTML = "";
+  shop.pts.textContent = pts;
+  shop.guns.innerHTML = "";
+  shop.list.innerHTML = SHOP.map((it) => {
+    const n = up[it.id] || 0,
+      max = n >= it.most,
+      price = priceFor(s, me, it.id, n),
+      was = price < priceOf(it.id, n) ? `<s>${priceOf(it.id, n)}</s> ` : ""; // (a Sale: the old price struck through)
+    return `<li class="l4-up"><i class="l4-up-ic">${UP_ICONS[it.id]}</i><span class="l4-up-t"><b>${it.name}</b><small>${it.what}</small></span><span class="l4-up-lv" aria-label="${`${n} of ${it.most}`}">${Array.from({ length: it.most }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("")}</span><button type="button" class="btn small ${max ? "" : "yellow"} l4-up-buy" data-buy="${it.id}"${max || pts < price ? " disabled" : ""}>${max ? "Max" : was + price}</button></li>`;
+  }).join("");
 }
 /* the supply crate opened (the rules' crateTake): its things on the merchant's page, each taken by holding it */
 function crateFill(s, ctx) {
@@ -2672,10 +2678,12 @@ function pickTab(el, name) {
   for (const p of el.querySelectorAll("[data-pane]"))
     p.hidden = p.dataset.pane !== name;
 }
-function openShop(ctx, crate = false) {
+function openShop(ctx, crate = false, angel = false) {
   if (!shop || shop.open) return;
   shop.open = true;
   shop.crate = crate; // (the supply crate's things, not a merchant's: crateFill)
+  shop.angel = angel; // (the Angel machine's upgrades: machineFill)
+  shop.el.querySelector(".l4-shop-h").hidden = angel;
   shop.el.querySelector('[data-tab="buy"]').textContent = crate
     ? "Crate"
     : "Shop";
@@ -2749,15 +2757,20 @@ function shopEl(ctx) {
           el.querySelector(`[data-buy="${w}"]`)
         );
         holdStop(el, true);
-        if (!ok || ok.disabled || (!shop.crate && shop.mk !== mk)) return; // (another merchant's page now: the hold ends, nothing bought)
+        if (
+          !ok ||
+          ok.disabled ||
+          (!shop.crate && !shop.angel && shop.mk !== mk)
+        )
+          return; // (another merchant's page now: the hold ends, nothing bought)
         sfx.holdClick(); // (full: a click, as the Vote button's)
         ctx.send({
           t: "hang",
           k: "l4",
-          do: shop.crate ? "crate" : "buy",
+          do: shop.crate ? "crate" : shop.angel ? "angel" : "buy",
           what: w,
           hand: heldFn(),
-          ...(shop.crate ? {} : { mk }), // (the merchant whose page it is, l4ddrules.js buy)
+          ...(shop.crate || shop.angel ? {} : { mk }), // (the merchant whose page it is, l4ddrules.js buy)
         }); // (a gun takes the place of the ranged one in hand, as the fireplace's)
       }, BUY_HOLD),
     };
@@ -2796,6 +2809,7 @@ function shopEl(ctx) {
     el,
     open: false,
     crate: false,
+    angel: false,
     sig: "",
     pts: el.querySelector(".l4-shop-pts b"),
     list: el.querySelector(".l4-shop-ups"),
@@ -2872,7 +2886,11 @@ function tap(t, ctx) {
     if (gasFull(s)) return say("The jerry cans are full");
     if (ptsOf(s, me) < PW.PUMP) return say("Not enough points");
     ctx.send({ t: "hang", k: "l4", do: "pump" });
-  } else if (t.kind === "angel") angelTap(ctx, heldFn(), say);
+  } else if (t.kind === "angel") {
+    if (shop.open) return closeShop();
+    if (!powerOn(s)) return say("It needs power");
+    openShop(ctx, false, true);
+  }
 }
 /* E at the generator: held PW_HOLD ms, its switch; let go before, a tap; and whether I'm at it (its tip, once each
    time I come up to it) */
@@ -2914,7 +2932,7 @@ function holdLabel(t, s, ctx, now) {
   if (t.kind === "sk") return "Get up (Safe Keeping)";
   if (t.kind === "power") return pwLabel(s);
   if (t.kind === "pump") return pumpLabel(s);
-  if (t.kind === "angel") return angelLabel(s, ctx.me, heldFn());
+  if (t.kind === "angel") return angelLabel(s, !!(shop && shop.open));
   if (t.kind === "rev") {
     const rv = (P4(s, t.on) || {}).rv;
     if (rv && rv.by === ctx.me)
@@ -3084,7 +3102,6 @@ activity({
     seeBoards(s);
     seeDrops(s);
     pwSee(s, ctx);
-    angelSee(s);
     ctx.world.board.classList.toggle("blackout", !powerOn(s)); // (the balcony's bulbs and the stage's lights: off till the power's on)
     seeOn(s);
     restSquares(s, ctx);
@@ -3123,9 +3140,11 @@ activity({
         (!up(ctx.state(), ctx.me) ||
           (shop.crate
             ? !crateNear(ctx.state(), ctx, x, y, AWAY)
-            : !ctx.world.inside ||
-              !mm ||
-              Math.hypot(mm.x - x, mm.y - y) > AWAY))
+            : shop.angel
+              ? !atMachine(x, y) || !powerOn(ctx.state())
+              : !ctx.world.inside ||
+                !mm ||
+                Math.hypot(mm.x - x, mm.y - y) > AWAY))
       )
         closeShop(); // (walked off, down, or he ran: it closes)
       if (holding) {

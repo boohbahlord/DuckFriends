@@ -470,10 +470,6 @@ js/l4dd.js TS2339 Property 'style' does not exist on type 'ChildNode'.
 js/l4dd.js TS2339 Property 'toFixed' does not exist on type 'number | boolean'.
 js/l4dd.js TS2345 Argument of type 'boolean' is not assignable to parameter of type 'string'.
 js/l4dd.js TS2365 Operator '>=' cannot be applied to types 'number | boolean' and 'number'.
-js/l4ddangelui.js TS2339 Property 'fizz' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; orbSig: string; }'.
-js/l4ddangelui.js TS2339 Property 'fizz' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; orbSig: string; }'.
-js/l4ddangelui.js TS2339 Property 'img' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; orbSig: string; }'.
-js/l4ddangelui.js TS2339 Property 'orb' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; orbSig: string; }'.
 js/l4ddart.js TS2345 Argument of type '{ face?: { id: string; }; outfit?: { id: string; }; hat?: { id: string; }; color: string; pattern: string; metal: string; style: string; beak: string; beakColor: string; beakColor2: string; size: any; build: any; }' is not assignable to parameter of type '{ color: string; pattern: string; patternColor: string; metal: string; image: any; hat: any; face: any; eyes: string; beak: string; beakColor: string; beakColor2: string; build: number; size: number; special: any; keys: any; spc: any; style: string; outfit: any; }'.
 js/l4ddart.js TS2345 Argument of type '{ face?: { id: string; }; outfit?: { id: string; }; hat?: { id: string; }; color: string; pattern: string; metal: string; style: string; beak: string; beakColor: string; beakColor2: string; size: any; build: any; }' is not assignable to parameter of type '{ color: string; pattern: string; patternColor: string; metal: string; image: any; hat: any; face: any; eyes: string; beak: string; beakColor: string; beakColor2: string; build: number; size: number; special: any; keys: any; spc: any; style: string; outfit: any; }'.
 js/l4ddbar.js TS2339 Property '_k' does not exist on type 'Element'.

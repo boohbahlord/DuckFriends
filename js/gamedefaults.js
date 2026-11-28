@@ -131,6 +131,10 @@ export const BELOW = { PER: 0.2, WATER: 20 }; // (WATER: each level of water ove
 /* the director (director.js; the owner approved the plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H):
    a duck is low on ammo under AMMO_LOW of its guns' rounds and low on health under HP_LOW of its most HP; the team does
    well over WELL.hp average health and WELL.ammo average ammo */
+/* how far (world px) a merchant keeps from where E works the Angel machine: twice how near E works at either, so no
+   spot is near both and E at a merchant never reaches the machine (the owner's, Nov 28 21:10Z:
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk) */
+export const MACHINE_CLEAR = 260;
 export const DIRECTOR = {
   AMMO_LOW: 0.3,
   HP_LOW: 0.4,

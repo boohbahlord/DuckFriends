@@ -19,7 +19,7 @@ const MAX = 2000, // (particles at most: the oldest give way; on Low graphics ha
   SMOKE = 4,
   FLASH = 5,
   FIRE = 6, // (the flamethrower's: a flame pixel flying out, cooling from white to red as it goes)
-  SPARK = 7; // (the Angel machine's: a spark thrown up, falling, gone where it lands)
+  SPARK = 7; // (a spark thrown up, falling, gone where it lands: fxSparks)
 const X = new Float32Array(MAX),
   Y = new Float32Array(MAX),
   Z = new Float32Array(MAX),
@@ -265,8 +265,7 @@ const BLEED_OF = {
    screen shake). game.js sets them every frame from the options; every blood and smoke maker below checks them.
    And my own Low graphics (Settings → Performance: Graphics Low, Data saving or Poor connection; html.low), on my
    screen only (the owner's, Nov 16 19:41Z: everyone's gun effects and animations still show): no smoke and no screen
-   shake, only a tiny muzzle flash, half the particles, pools that last half as long, the Angel machine's sparks one
-   every 120 ms, and this canvas drawn 30 times a second instead of every frame */
+   shake, only a tiny muzzle flash, half the particles, pools that last half as long, sparks one every 120 ms, and this canvas drawn 30 times a second instead of every frame */
 let noGore = false,
   noHeavy = false,
   low = false;
@@ -859,8 +858,8 @@ export function fxSmolder(x, y, h, n = 4) {
   }
 }
 
-/* the Angel machine at work (the owner's, Nov 16): sparks thrown up out of its hatch at (x, y) on the screen, h px over
-   the floor, falling back; now and then a puff of light smoke */
+/* sparks thrown up at (x, y) on the screen, h px over the floor, falling back; now and then a puff of light smoke (the
+   bell, l4ddbell.js; a smoldering thing, gamefx.js) */
 let sparkAt = 0;
 export function fxSparks(x, y, h, n = 2) {
   const u = unit;

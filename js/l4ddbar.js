@@ -8,15 +8,8 @@
    my duck's green bar. */
 import { el, kept } from "./ui.js";
 import { ICONS, weaponIcon } from "./l4ddart.js";
-import { angelic } from "./powerart.js";
-import { angelOf } from "./l4ddangel.js";
 /* my duck's look (its pistol's colors) */
 const duckOf = (s, me) => (s.players[me] || {}).duck;
-/* an Angelic weapon's icon: Noah's look on a drawing; an emoji (the pistol's) gets the same glow and halo from css */
-const holy = (icon) => {
-  const a = angelic(icon);
-  return a !== icon ? a : `<span class="l4-holy">${icon}</span>`;
-};
 import {
   slotsOf,
   kitOf,
@@ -54,9 +47,7 @@ const count = (w, m) => {
   if (w === "flamer" && c)
     return Math.ceil((c[0] / ARMS.flamer.all) * 100) + "%"; // (its tank left)
   if (ARMS[w] && ARMS[w].kind === "melee" && ARMS[w].dur)
-    return m.ang && m.ang[w]
-      ? "∞"
-      : Math.ceil((durLeft(m, w) / ARMS[w].dur) * 100) + "%"; // (a melee weapon's bar, in percent: it breaks at 0; Angelic: never)
+    return Math.ceil((durLeft(m, w) / ARMS[w].dur) * 100) + "%"; // (a melee weapon's bar, in percent: it breaks at 0)
   if (!c || ARMS[w].all <= 1) return "";
   return ARMS[w].mag ? `${m.rw === w ? "…" : c[0]} | ${c[1]}` : String(c[0]);
 };
@@ -156,12 +147,10 @@ export function mountL4Bar(S, api) {
         icon =
           w === "fl"
             ? ICONS.flashlight(!off)
-            : w && angelOf(s, me, w)
-              ? holy(weaponIcon(w, duckOf(s, me))) // (Angelic: l4ddangel.js)
-              : w
-                ? weaponIcon(w, duckOf(s, me))
-                : "";
-      const tint = w && w !== "fl" ? tintOf(w, angelOf(s, me, w)) : ""; // (its own color: l4ddrules.js tintOf)
+            : w
+              ? weaponIcon(w, duckOf(s, me))
+              : "";
+      const tint = w && w !== "fl" ? tintOf(w) : ""; // (its own color: l4ddrules.js tintOf)
       const into = does === String(to); // (what I'm about to take goes here)
       ics.push(icon);
       return `<button type="button" class="l4s k-${kind}${tint ? " " + tint : ""}${w && w === held ? " sel" : ""}${empty ? " empty" : ""}${into ? " l4s-to" : ""}" data-l4w="${does}"${w && w !== "fl" ? ` data-item="${w}"` : ""} aria-label="${name}${n ? ", " + n : ""}"${out || (!w && does !== "fl") ? " disabled" : ""}>${w ? reloadMeter(s, me, w, m) : ""}${into ? toGlow(toW) : ""}<i></i><kbd>${key}</kbd>${n ? `<small>${n}</small>` : ""}</button>`;
@@ -259,7 +248,7 @@ export function l4Slider(api) {
             keep: false,
             cls: "k-ranged c-plain",
           }
-        : null; // (down: the down pistol, never Angelic; a plain slot, as the pistol's always is)
+        : null; // (down: the down pistol; a plain slot)
     const i =
       id === "grenade"
         ? GRENADE
@@ -273,12 +262,10 @@ export function l4Slider(api) {
       icon:
         id === "fl"
           ? ICONS.flashlight(!lightOff(k))
-          : angelOf(k.s, k.me, id)
-            ? holy(weaponIcon(id, duckOf(k.s, k.me)))
-            : weaponIcon(id, duckOf(k.s, k.me)),
+          : weaponIcon(id, duckOf(k.s, k.me)),
       off: out(k.s, k.me) || (i !== LIGHT && spent(id, k.m)),
       keep: isItem(i) || i === LIGHT,
-      cls: `k-${kindAt(i)}${id === "fl" ? "" : " " + tintOf(id, angelOf(k.s, k.me, id))}${i === toSlot(k.s, k.me, api)[0] ? " l4s-to" : ""}`.trim(), // (its own color; the ring where what I'm about to take goes)
+      cls: `k-${kindAt(i)}${id === "fl" ? "" : " " + tintOf(id)}${i === toSlot(k.s, k.me, api)[0] ? " l4s-to" : ""}`.trim(), // (its own color; the ring where what I'm about to take goes)
     };
   };
   return {

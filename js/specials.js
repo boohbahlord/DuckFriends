@@ -653,16 +653,6 @@ const MUG = ([a, b]) =>
   `<svg viewBox="0 0 30 30"><path d="M5 9h16v13a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="${a}" stroke="#1c1c28" stroke-width="1.6"/><path d="M21 12h3a3.5 3.5 0 0 1 0 7h-3" fill="none" stroke="#1c1c28" stroke-width="1.6"/><path d="M6.5 11h13" stroke="${b}" stroke-width="2.4"/><path d="M9 4c1 2-1 3 0 5M13 3c1 2-1 3 0 5M17 4c1 2-1 3 0 5" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/></svg>`;
 const WGUN = ([a, b]) =>
   `<svg viewBox="0 0 40 24"><path d="M4 8h24l4-3h5v8h-5l-2 2H18l-2 7h-6l2-7H4Z" fill="${a}" stroke="#1c1c28" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="2" width="9" height="6" rx="2" fill="${b}" stroke="#1c1c28" stroke-width="1.3"/></svg>`;
-/* the Angelic default pistol (the owner's, Nov 16): two pistols, one in each hand, the far one a little behind and
-   up, darker. Set further apart (the owner, Nov 17): the far one's muzzle at DUAL.far, the near one's at DUAL.near (in
-   its viewBox, DUAL.box), so each gets its own laser sight (game.js). As wide in the hand as DUAL.w duck sizes (one
-   pistol is 0.34) */
-export const DUAL = { box: [48, 42], far: [42, 8], near: [34, 26], w: 0.56 };
-export function dualPistolHTML(duck) {
-  const c = colorsOf(duck, "handgun"),
-    one = PISTOL(c).replace(/^<svg[^>]*>|<\/svg>$/g, "");
-  return `<svg viewBox="0 0 48 42"><defs><filter id="dual-far"><feComponentTransfer><feFuncR type="linear" slope=".62"/><feFuncG type="linear" slope=".62"/><feFuncB type="linear" slope=".62"/></feComponentTransfer></filter></defs><g transform="translate(8 0)" filter="url(#dual-far)">${one}</g><g transform="translate(0 18)">${one}</g></svg>`;
-}
 const DOG =
   '<svg viewBox="0 0 40 20"><rect x="2" y="5" width="36" height="10" rx="5" fill="#eab36a" stroke="#1c1c28" stroke-width="1.4"/><rect x="5" y="7" width="30" height="6" rx="3" fill="#c0502b"/><path d="M7 9l3 2 3-2 3 2 3-2 3 2 3-2 3 2 3-2" stroke="#ffd23f" stroke-width="1.4" fill="none"/></svg>';
 export function pressFX(id, x, y, size, face, duck) {

@@ -1142,7 +1142,7 @@ SOUNDS = {
             "https://freesound.org/people/alienistcog/sounds/124711/",
         ),
     ),
-    # ==== batch 6: Dead Ducks Arcade's power box and the Angel machine (the owner, Nov 16 17:22Z) ====
+    # ==== batch 6: Dead Ducks Arcade's power box (the owner, Nov 16 17:22Z) ====
     # the power on: the breaker thrown, a motor starting, the machines' hum coming up under it
     "powerUp": dict(
         layers=[
@@ -1200,31 +1200,6 @@ SOUNDS = {
             "https://opengameart.org/content/202-more-sound-effects",
         ),
     ),
-    # the Angel machine at work, its whole 5 s: the machine's hum, its glow rising, sparks snapping
-    "angelWork": dict(
-        layers=[
-            ("gh:power-hum/machinery.ogg~5", 0, 5.0, 0, 0.6, 1500),
-            ("gh:angel/charge.opus", 0, 4.1, 0.2, 0.45),
-            ("gh:angel/snaploop.opus", 0.4, 4.4, 0.4, 0.7),
-        ],
-        lp=7000,
-        kbps=48,
-        credit=(
-            "joe_anderson22, machinery (freesound 392983); Electricity Game Sound Pack (charge, snaploop)",
-            "https://opengameart.org/content/electricity-game-sound-pack",
-        ),
-    ),
-    # the orb out: a magic shimmer and a zap
-    "angelOrb": dict(
-        layers=[
-            ("gh:angel/magical_1.opus", 0.05, 1.5, 0, 1),
-            ("gh:angel/teleport.opus", 0, 0.7, 0, 0.4),
-        ],
-        credit=(
-            "JaggedStone, Magic Spell SFX (magical_1); Electricity Game Sound Pack (teleport)",
-            "https://opengameart.org/content/magic-spell-sfx",
-        ),
-    ),
     # ==== batch 7: the Sad Trombone special and fire (the owner, Nov 16 17:44Z) ====
     "trombone": dict(
         sf="sad_trombone",
@@ -1252,7 +1227,7 @@ SOUNDS = {
         ),
     ),
     # ==== batch 8 (the owner, Nov 17) ====
-    # the Angelic pistol's blast: the grenade's boom made a little weaker (a touch higher, less low end, a shorter tail)
+    # a smaller blast (the grenade launcher's): the grenade's boom made a little weaker (a touch higher, less low end, a shorter tail)
     "boomSmall": dict(
         layers=[
             ("oga:explosion-big/explosion.wav", 0, 0.8, 0, 1),

@@ -18,7 +18,7 @@ import { draws, cooks, drawCrit } from "./bowdraw.js";
 const ITEM_COOL = 750;
 /* a melee weapon breaks (the owner's, Nov 19 22:41Z): its bar is 100% of the damage it can deal, HP actually taken off
    (not overkill), 450 for each, the cast iron pan only 50 ("cast irons is only 50 damage"). At 0% it is gone for good
-   and its slot is empty; it is never refilled. An Angelic melee weapon never breaks. One number for each weapon: ARMS'
+   and its slot is empty; it is never refilled. One number for each weapon: ARMS'
    dur */
 const MELEE_DUR = 150; // (a third of 450: the owner's, Nov 23 00:32Z, "make it only a third as much durability on a melee weapon ... just make every melee just have less durability"; the hotbar's percent was right, it went down slowly)
 /* every pistol carries 20 magazines (the owner's, Nov 21 18:16Z) */
@@ -409,9 +409,7 @@ export const ARMS = {
   /* the Laser Rifle (the owner's, Nov 17 11:07Z): a red beam once a second, at once, through every zombie on its line
      to the first wall, 1 damage to each, never a crit or a miss; no ammo to run out of. It heats up a fifth for each
      beam (heat: 5 in a row is its limit) and cools a fifth a second once it stops; a beam past its limit overheats it:
-     it hisses, burns its duck's look (no damage) and can't fire for 8 s while it cools back to nothing (over).
-     Angelic (ANGEL.LASER): a beam every 0.75 s, cooling a sixth every 0.75 s, a limit of 6, and each zombie it goes
-     through has a 1 in 3 chance of taking 2 */
+     it hisses, burns its duck's look (no damage) and can't fire for 8 s while it cools back to nothing (over) */
   laser: {
     kind: "ranged",
     auto: true,
@@ -476,8 +474,7 @@ for (const [g, ws] of Object.entries(DW_GROUPS))
    about 0.78 a second). The cast iron pan keeps its own (crit: half its hits). A crit doubles the damage; it blows the
    head off only when it kills (the rules: l4ddrules.js strike, rules.js wounded, wounds.js WOUND_BREEDS). The
    grenades, the grenade launcher, the flamethrower and the Laser Rifle never crit. The bow's is its draw's (dr: how
-   many ms its arrow was drawn, bowdraw.js drawCrit), the one bow rule for every hit. Upgrades and Angelic: l4ddrules.js
-   headOf */
+   many ms its arrow was drawn, bowdraw.js drawCrit), the one bow rule for every hit. Upgrades: l4ddrules.js headOf */
 const CRIT_AT_ONE = 0.25;
 const NO_CRIT = ["grenade", "glauncher", "flamer", "laser"];
 /* a gun's shots a second at its top rate (a burst's rounds each count; heat.js reads it too) */
@@ -489,9 +486,6 @@ const perSecond = (A) =>
   A.critReload
     ? (A.mag * 1000) / (A.mag * A.cool + A.mag * A.shell)
     : ((A.burst || 1) * 1000) / A.cool;
-/* a weapon's shots (a melee weapon's swings) a second, as its crits count them (Angelic reads it too: l4ddangel.js) */
-export const shotsOf = (w) =>
-  ARMS[w] && ARMS[w].cool ? perSecond(ARMS[w]) : 0;
 export const critOf = (w, dr = 0) => {
   if (draws(w) && !cooks(w)) return drawCrit(dr);
   const A = ARMS[w];
