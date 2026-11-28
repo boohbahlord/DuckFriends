@@ -7,6 +7,7 @@
    and the bow, the medkit, the chair and the zebra cake. Preview: tools/l4dd-art.html */
 import { LASER } from "./laserart.js";
 import { INK, M0, M1, M2, POLY, shine, box, part } from "./gunparts.js";
+import { withLooks } from "./guns.js";
 /* the colors only the guns have: two woods and their grain, olive, steel and brass (the dark metals are gunparts.js') */
 const WOOD = "#8a4b2a",
   AKWOOD = "#b0602a",
@@ -173,6 +174,166 @@ export const iconOf = (svg, k = 1, gun = false) => {
     .replace(/<\/svg>$/, "</g></svg>");
 };
 
+/* a drawing made as pixels (the owner's, Nov 19 23:41Z: all art pixels first): its rows, one letter a pixel and its color
+   in pal ('.' none); each run of one color is one rect */
+const pixelsSVG = (rows, pal) =>
+  `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows
+    .flatMap((r, y) =>
+      [...r.matchAll(/([^.])\1*/g)].map(
+        (m) =>
+          `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${pal[m[1]]}"/>`,
+      ),
+    )
+    .join("")}</svg>`;
+
+/* the owner's six new pistols (their art approved Nov 28 20:48Z: cmsg_01LTpp6fzv8sfYUR5KoHADKt1TqgDW7Qo3tK3vRgRgY4LJ),
+   Noah's pixels as he drew them: one letter a pixel on a duck 32 pixels tall, each gun at its real length on that scale
+   (a pixel about 0.6 in), the outline first and the small parts only hinted. Each carries its own 1 px ink (K) */
+const PK = "#16181f";
+const GLOCK = pixelsSVG(
+  [
+    "...KKKKKKKKKK",
+    "..KWWWWWWWWWK",
+    "..KkSSSKSSSSK",
+    ".KGGPPPPPPPPK",
+    ".KKGGKkKKKKK.",
+    "..KGgKKKK....",
+    ".KgGGK.......",
+    ".KGgGK.......",
+    ".KKKK........",
+  ],
+  {
+    G: "#363a44",
+    K: PK,
+    P: "#30343d",
+    S: "#535968",
+    W: "#7c8292",
+    g: "#4a4f5c",
+    k: "#2a2d36",
+  },
+);
+const BERETTA = pixelsSVG(
+  [
+    "..KKKKKKKKKKKK.",
+    ".KWWWKKKKKKKWWK",
+    ".KSkSKBBBBBBKSK",
+    ".KsssssssssssSK",
+    ".KGGGsssssssKK.",
+    ".KGyGKkK.KKK...",
+    ".KGgGK.KKK.....",
+    ".KgGGK.........",
+    "KGGgK..........",
+    "KKKK...........",
+  ],
+  {
+    B: "#b8bdc6",
+    G: "#2a2d36",
+    K: PK,
+    S: "#3e4350",
+    W: "#646a7a",
+    g: "#3c404c",
+    k: "#14161c",
+    s: "#2e323c",
+    y: "#c9a24a",
+  },
+);
+const SHIELD = pixelsSVG(
+  [
+    "..KKKKKKKK.",
+    ".KWWWWWWWWK",
+    ".KkkSSKSSSK",
+    "KGGPPPPPPK.",
+    "KKGgKkKKK..",
+    ".KGGKKK....",
+    ".KtttK.....",
+    "..KKK......",
+  ],
+  {
+    G: "#363a44",
+    K: PK,
+    P: "#30343d",
+    S: "#a9aeb8",
+    W: "#eef1f5",
+    g: "#4a4f5c",
+    k: "#6c727e",
+    t: "#5d636f",
+  },
+);
+const PPK = pixelsSVG(
+  [
+    "KKKKKKKKK.",
+    "KhWWWWWWWK",
+    ".KSkSSSSSK",
+    ".KGGsssKK.",
+    ".KGgKkK...",
+    ".KGGKKK...",
+    ".KgGGK....",
+    "..KKK.....",
+  ],
+  {
+    G: "#3a3436",
+    K: PK,
+    S: "#4a5674",
+    W: "#9aa8c4",
+    g: "#56494c",
+    h: "#5c6888",
+    k: "#22283a",
+    s: "#343e58",
+  },
+);
+const DEAGLE = pixelsSVG(
+  [
+    "..KKKKKKKKKKKKKKKK",
+    "KKWWWWWWWWWWWWWWWK",
+    ".KSSSSSSSSSSSSSSSK",
+    ".KSSSSSSSSSSSSSSSK",
+    ".KGGGKKKKKKKKKKKKK",
+    ".KGGGKs.K.........",
+    ".KGGGKKKK.........",
+    ".KGGGK............",
+    "KGGGK.............",
+    "KGGGK.............",
+    ".KKK..............",
+  ],
+  { G: "#2c2f38", K: PK, S: "#b9bec8", W: "#eef1f5", s: "#959ba7" },
+);
+const M29 = pixelsSVG(
+  [
+    "..K................K.",
+    "..KKKKKKKKKKKKKKKKKKK",
+    "..KWWWWWWWWWWWWWWWWWK",
+    "..KBBKCCCKBBBBBBBBBBK",
+    "..KBBKkkkKBBBBBKKKKKK",
+    "..KwBKKKKKKKKKKK.....",
+    ".KwwBKs.K............",
+    ".KwwKKKK.............",
+    "KwwwK................",
+    "KwwwK................",
+    ".KKK.................",
+  ],
+  {
+    B: "#3a4866",
+    C: "#56688c",
+    K: PK,
+    W: "#7f93b8",
+    k: "#1c2333",
+    s: "#56688c",
+    w: "#6e4426",
+  },
+);
+/* a pistol's slot picture: its pixels at the one size for all six, unturned, in the middle of a square as wide as the
+   longest (the Model 29), on whole pixels */
+const PISTOL_SLOT = 21;
+const slotPic = (svg) => {
+  const [, w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/),
+    x = Math.floor((PISTOL_SLOT - w) / 2),
+    y = Math.floor((PISTOL_SLOT - h) / 2);
+  return svg.replace(
+    /viewBox="[^"]+"/,
+    `viewBox="${-x} ${-y} ${PISTOL_SLOT} ${PISTOL_SLOT}"`,
+  );
+};
+
 /* every new gun: its picture in the hand, its icon, and how wide it is in the hand (duck sizes) */
 export const GUNS = {
   sniper: { held: SNIPER, icon: iconOf(SNIPER, 0.8, true), w: 1.25 },
@@ -181,6 +342,23 @@ export const GUNS = {
   ump: { held: UMP, icon: iconOf(UMP, 0.78, true), w: 0.78 }, // (a little shorter than the Tommy gun, as the real ones are)
   ak: { held: AK, icon: iconOf(AK, 0.8, true), w: 1 },
   revolver: { held: REVOLVER, icon: iconOf(REVOLVER, 0.72, true), w: 0.44 },
+  ...Object.fromEntries(
+    [
+      ["glock", GLOCK],
+      ["beretta", BERETTA],
+      ["shield", SHIELD],
+      ["ppk", PPK],
+      ["deagle", DEAGLE],
+      ["m29", M29],
+    ].map(([w, svg]) => [
+      w,
+      {
+        held: svg,
+        icon: slotPic(svg),
+        w: +svg.match(/viewBox="0 0 (\d+)/)[1] / 32,
+      }, // (as long in the hand as its pixels on a duck of 32: Noah's)
+    ]),
+  ),
   glauncher: { held: LAUNCHER, icon: iconOf(LAUNCHER, 0.8, true), w: 0.9 },
   lmg: { held: LMG, icon: iconOf(LMG, 0.8, true), w: 1.2 },
   dbarrel: { held: DBARREL, icon: iconOf(DBARREL, 0.8, true), w: 1.15 },
@@ -200,7 +378,7 @@ export const GUNS = {
    SMG's, a small pointed one, not tiny (owner 2026-11-04 03:16Z), and cheap since many fly at once (no glow); the AK-47's, a pointed copper
    one; the revolver's, a big round-nosed slug; the LMG's, a tracer with a red streak. Each: its picture and how wide
    it shows (px) */
-export const ROUNDS_ART = {
+export const ROUNDS_ART = withLooks({
   sniper: {
     w: 56,
     svg: `<svg viewBox="0 0 48 10"><path d="M2 5h30" stroke="#ffd84a" stroke-width="2" opacity=".6"/><path d="M27 2.6h12.6q6 .2 8.2 2.4q-2.2 2.2-8.2 2.4H27Z" fill="#c9a24a" stroke="#5a4310" stroke-width="1"/><path d="M33 2.8v4.4" stroke="#5a4310" stroke-width=".7" opacity=".6"/></svg>`,
@@ -237,7 +415,7 @@ export const ROUNDS_ART = {
     w: 32,
     svg: `<svg viewBox="0 0 30 10"><path d="M1 5h19" stroke="#ff6a3d" stroke-width="2.4" opacity=".75"/><path d="M16 2.7h6.6q5 .4 6.6 2.3q-1.6 1.9-6.6 2.3H16Z" fill="#c98a3a" stroke="#5a3510" stroke-width="1"/><path d="M25.4 3.3q2.6.6 3.6 1.7q-1 1.1-3.6 1.7Z" fill="#ff5a1a"/></svg>`,
   },
-};
+});
 /* a shot drawn as a thin yellow line out to what it hit, flashing in and out (Sandbox's NPCs' guns: sbnpcart.js npcShot) */
 export const TRACE = {
   color: "#ffe066",
@@ -357,18 +535,6 @@ export const MEDKIT = `<svg viewBox="0 0 48 40" aria-hidden="true">
 <rect x="9" y="10.6" width="4" height="3" rx="1" fill="#9aa1b0" stroke="${INK_DARK}" stroke-width=".9"/><rect x="35" y="10.6" width="4" height="3" rx="1" fill="#9aa1b0" stroke="${INK_DARK}" stroke-width=".9"/>
 <path d="M20.4 15H27.6V20.4H33V27.6H27.6V33H20.4V27.6H15V20.4H20.4Z" fill="#e63946" stroke="${INK_DARK}" stroke-width="1.4" stroke-linejoin="round"/>
 <path d="M7 13.6Q7 12 9 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M21.6 16.4V20" stroke="#fff" stroke-width="1" opacity=".5" stroke-linecap="round"/></svg>`;
-
-/* a drawing made as pixels (the owner's, Nov 19 23:41Z: all art pixels first): its rows, one letter a pixel and its color
-   in pal ('.' none); each run of one color is one rect */
-const pixelsSVG = (rows, pal) =>
-  `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows
-    .flatMap((r, y) =>
-      [...r.matchAll(/([^.])\1*/g)].map(
-        (m) =>
-          `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${pal[m[1]]}"/>`,
-      ),
-    )
-    .join("")}</svg>`;
 
 /* the bandage: a pale roll lying on its side, the end toward us showing its spiral, a red band round its middle with a
    white cross, its loose end over the top (the owner's reference, Nov 28 05:21Z, made our own) */

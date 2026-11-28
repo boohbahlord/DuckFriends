@@ -79,7 +79,7 @@ import { carsAt } from "./carpush.js";
 
 import { helperOut, tornDown, crateSolid } from "./l4ddrules.js";
 
-import { ARMS, GUN_BREEDS, BOARD_GUNS } from "./guns.js";
+import { ARMS, GUN_BREEDS, BOARD_GUNS, PISTOLS } from "./guns.js";
 import { magKey } from "./ammo.js";
 
 import { MAPS, MAP_FORMS, mapForm, mapName } from "./maps.js";
@@ -765,7 +765,7 @@ export const PRESS = [
   "tommy",
   "ump",
   "ak",
-  "revolver",
+  ...PISTOLS.slice(1), // (the M1911 is above, the board's own)
   "lmg",
   "glauncher",
   "dbarrel",

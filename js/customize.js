@@ -68,7 +68,7 @@ import { who } from "./who.js";
 import { NAV_HINTS, items } from "./keynav.js";
 import { unlocked, isLocked, lockHint } from "./unlocks.js";
 import { touchOnly } from "./pointer.js";
-import { BOARD_GUNS, AUTO, BOARD_WEAPONS } from "./guns.js";
+import { BOARD_GUNS, AUTO, BOARD_WEAPONS, modelOf } from "./guns.js";
 import { pxWords } from "./pxtext.js";
 import { botDuck, BOT_DUCKS, any } from "./botduck.js";
 import { weaponName } from "./l4ddrules.js";
@@ -660,7 +660,7 @@ export function openCustomize(page = lastPage, opts = {}) {
               },
               sound: sfx.quack,
               trombone: sfx.trombone,
-            })[id]?.();
+            })[modelOf(id)]?.();
           }
         };
         const changed = (redraw = true) => {
