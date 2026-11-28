@@ -43,6 +43,7 @@ import { sbNoLight } from "./sandboxrules.js";
 import { mountItemTip } from "./itemtip.js";
 import { gameMsg } from "./gamemsg.js";
 import { noteOf } from "./l4ddcatalog.js";
+import { draws } from "./bowdraw.js";
 
 /* what a slot says under it: the magazine and the rest, or how many are left */
 const count = (w, m) => {
@@ -65,6 +66,8 @@ const heldTag = (w) => armTag(w, weaponName(w));
    an item its name and what it does */
 const switchWords = (w) => {
   const A = ARMS[w];
+  if (A && A.kind === "ranged" && draws(w) && noteOf(w))
+    return `${heldTag(w)}: ${noteOf(w)}`; // (the bow says how to draw it, the owner's, Nov 28 20:30Z)
   if (!w || (A && (A.kind === "melee" || A.kind === "ranged")))
     return heldTag(w);
   const note = noteOf(w);
