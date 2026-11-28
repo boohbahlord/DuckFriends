@@ -392,8 +392,14 @@ export function chatWidget() {
           : [];
       /* while the chat is open they wait, and float when it closes if they're still new (mine, sent from the open chat,
          included) */
-      if (ui.open) for (const m of fl) held.push([s, r.me, m, Date.now()]);
-      else for (const m of fl) showFloat(s, r.me, m);
+      if (ui.open) {
+        for (const m of fl) held.push([s, r.me, m, Date.now()]);
+        while (
+          held.length &&
+          (held.length > 6 || Date.now() - held[0][3] >= HELD_MS)
+        )
+          held.shift(); // (only what could still show: the newest six, under 9 s old)
+      } else for (const m of fl) showFloat(s, r.me, m);
       drawLog();
     }
   };
