@@ -1,6 +1,6 @@
 /* I want the director's merchants checked (the owner's, Nov 28; l4ddrules.js merchantCome, favStock, merchantDrops):
    1. one comes on round zero's rest (every roll held low), and he is the less likely one next time (MERCH.AGAIN);
-   2. his stock is his own: the same again when he comes back, full, plus a bandage for each duck low on health;
+   2. his stock is his own: the same again when he comes back, full, plus 1 or 2 bandages for each duck while one is low on health;
    3. several can come at once (MERCH.CHAIN, every roll held low: all of them), each a different one;
    4. he comes in by the chapel's entrance, never a window; shot at, he runs with that duck as his foe;
    5. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them.
@@ -46,6 +46,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     };
     out.band =
       (R.favStock(s, m.id).find(([w]) => w === "bandage") || [])[2] || 0;
+    out.nd = (await import("./js/director.js")).ducks(s).length;
     R.merchantHurt(s, me, 0.5, (now += 100));
     out.ran = R.merchantOf(s).st === "out" && R.merchantOf(s).foe === me;
     Math.random = () => 0.01;
@@ -65,6 +66,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.many < 2 || !got.apart) bad("several at once, each a different one");
   if (!got.door) bad("in by the entrance");
   if (!got.ran) bad("shot at, he runs with his foe");
-  if (got.band < 1) bad("a bandage while a duck is low");
+  if (got.band < got.nd || got.band > 2 * got.nd)
+    bad("1 or 2 bandages for each duck while one is low");
   if (got.purse !== 1000) bad("killed, a purse of 1,000 points");
 })();

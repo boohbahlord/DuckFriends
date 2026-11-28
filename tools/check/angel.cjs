@@ -74,10 +74,15 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
         }
       };
     out.critBefore = hit();
+    const hp = () => s().hang.l4p[me].hp;
+    s().hang.l4p = { ...s().hang.l4p, [me]: { ...s().hang.l4p[me], hp: 1 } }; // (hurt: the new HP still comes)
+    out.hpGain = [];
     for (const it of R.SHOP)
       for (let n = 0; n <= it.most; n++) {
         const p0 = pts(),
+          h0 = hp(),
           ok = buy(it.id);
+        if (it.id === "hp" && ok) out.hpGain.push(hp() - h0);
         out.buys.push([
           it.id,
           n,
@@ -110,6 +115,8 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
       bad(`${id}: buy ${n + 1} at ${price}`);
     if (n >= most && (ok || paid !== 0)) bad(`${id}: none past ${most}`);
   }
+  if (got.hpGain.length !== 5 || got.hpGain.some((g) => g !== 1))
+    bad("each Increase HP bought fills its new HP");
   if (got.merchantBuy) bad("a merchant sells no upgrade");
   if (got.critBefore || !got.critAfter)
     bad("Critical Chance: 25% more crit chance a buy");
