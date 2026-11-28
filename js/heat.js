@@ -7,10 +7,14 @@
    "The bow and the dagger doesn't have recoil because they're not guns ... the bow's accuracy changes"; 18:59Z: "Heat
    and recoil count up and down in decimals, never on or off". The plan in plain English
    (/mnt/project-files/adam/calibers.md, Spread):
-   - each gun has a heat from 0 to 1; every shot adds 1 over its fire rate (guns.js fireRate), so a full second at its
-     top rate reaches full heat on any gun;
-   - it keeps its heat while the gun fires as fast as it can, and once it stops it cools back to 0 in half a second
-     (HEAT.COOL a second);
+   - each gun has a heat from 0 to 1; every shot adds the same HEAT.STEP, and the heat drains all the time, between
+     shots too, by e^(-t / HEAT.TAU) (a leaky bucket: the owner's, Nov 28 21:20Z and 21:23Z,
+     cmsg_01LTpp6fzv8sfYUR5KoHADKtUCYDgCZQRjVTE5ttFbtRNp, cmsg_01LTpp6fzv8sfYUR5KoHADKtHx9NTavWSswSdomk7Yv2cE: "it should also
+     take that into account for the time in between shots in which I can't shoot"). Held at its top rate a gun settles
+     where a shot adds what drains till the next: the MP5 full, the AK-47 about 77%, the M1911 45%, the Desert Eagle
+     25%, the Barrett 16%. Only the fire rate's part works this way; how wide its cone is (its recoil score: caliber,
+     weight, barrel, rate) is as it was. (It was 1.5 over its fire rate a shot, cooling only once it fired slower than
+     its top rate: one Barrett shot was full heat);
    - a shot flies off its aim by up to its widest cone times the heat it found (none on the first shot): the widest cone
      is HEAT.CONE (15°, the owner's pick, Nov 22 13:02Z) for each point of its recoil score (guns.js recoilOf), the
      bow HEAT.BOW; the grenade launcher kicks but never spreads (the owner's pick, the same card), and the dagger and
@@ -21,16 +25,16 @@
    Where it lives: s.heat { "id weapon": [heat, ms] } (the host's, so every screen draws the same), its heat just after
    the shot fired at ms. Why its own file: one rule for every mode's guns (the boards, Mad God Justin, Sandbox and Dead
    Ducks Arcade) and for what my screen shows of it */
-import { ARMS, fireRate, recoilOf } from "./guns.js";
+import { ARMS, recoilOf } from "./guns.js";
 import { crossLevel } from "./pixel.js";
 
 const DEG = Math.PI / 180;
 /* CONE and BUILD: 50% more scatter, built up 50% faster (the owner's, Nov 23 00:32Z: recoil "50% worse ... Maybe it can
    stack up a little bit faster too"; CONE was 15 degrees) */
 const HEAT = {
-  COOL: 2,
+  STEP: 0.1,
+  TAU: 0.8, // (seconds: about 70% of the heat drains in a second)
   CONE: 22.5 * DEG,
-  BUILD: 1.5,
   BOW: 6 * DEG,
   SHAKE: 0.3,
   TICKS: 4,
@@ -43,8 +47,7 @@ const coneOf = (w) =>
 function heatOf(s, id, w, now) {
   const e = s && s.heat && s.heat[id + " " + w];
   if (!e) return 0;
-  const rest = now - e[1] - 1000 / (fireRate(w) || 1); // (cooling only once it's slower than its top rate)
-  return Math.max(0, e[0] - (HEAT.COOL * Math.max(0, rest)) / 1000);
+  return e[0] * Math.exp(-Math.max(0, now - e[1]) / 1000 / HEAT.TAU);
 }
 /* how wide it spreads now, 0 … 1: its heat, and HEAT.RUN more while duck id sprints (s.pos sp) */
 const spreadOf = (s, id, w, now) =>
@@ -68,7 +71,7 @@ export function spreadAim(
   const cone = coneOf(w);
   if (!cone || !aim) return aim;
   const h = heatOf(s, id, w, now),
-    up = Math.min(1, h + (HEAT.BUILD * n) / (fireRate(w) || 1)),
+    up = Math.min(1, h + HEAT.STEP * n),
     k = spreadOf(s, id, w, now);
   s.heat = { ...(s.heat || {}), [id + " " + w]: [+up.toFixed(3), now] };
   if (!k) return aim; // (the first shot goes where it's aimed, unless I'm sprinting)
