@@ -302,7 +302,7 @@ import {
   isWild,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
-import { cooks, charges } from "./bowdraw.js";
+import { cooks, charges, drawOf } from "./bowdraw.js";
 
 import { armOfShot } from "./guns.js";
 import { armedView, heatShake } from "./heat.js";
@@ -578,6 +578,7 @@ let thrown = 0; // how far the last hit threw my duck (world px), till it lands:
 export let shovedAt = 0,
   putAt = 0; // the handgun or dagger kept out (Shift and its key), and where the mouse is on the screen
 export let shows = {}; // a handgun just fired, shown turned toward its aim for a moment: by player id
+export let wingAt = {}; // a duck's wing just swiped (nothing in hand): when, by player id
 let scene = null; // the map: its world fills the page behind the game
 /* the place the screen was made for: Duck Cabin's games or not, and the map in its form */
 const placeKey = (s) =>
@@ -1009,6 +1010,11 @@ function drawDucks(now = clockNow()) {
           : s.players[id] && !g && s.pw
             ? pwCodes(s, id, now)
             : "", // (its wounds: wounds.js; Justin on the board's by his hits, boardjustin.js justinHit)
+      wing = drawOf(s, id, "wing")
+        ? "up"
+        : now - (wingAt[id] ?? -Infinity) < ARM_SWING.wing
+          ? "swipe"
+          : null, // (my wing with nothing in hand: raised while it charges, swung down as it swipes; Noah's poses, duck.js)
       sig = JSON.stringify([
         look,
         p.name,
@@ -1018,6 +1024,7 @@ function drawDucks(now = clockNow()) {
         hidesLooks(s),
         wc,
         noGoreOf(s),
+        wing,
       ]); // a new look shows at once, mid-game too (Duncelation: a dunce's hat)
     if (dead && d._dead === false && !g && !wq) {
       sfx.hit();
@@ -1040,6 +1047,7 @@ function drawDucks(now = clockNow()) {
         title: p.name,
         dead,
         ...woundLook(noGoreOf(s) ? goreFree(wc) : wc), // (Gore off: only a hat knocked off shows)
+        wing,
         grow: true,
       });
       const F = picFrame(look); // (a thin or sparse cut-out picture, drawn bigger: its box is wider than the duck's)
@@ -3956,6 +3964,7 @@ register("game", {
     handReset();
     kept.clear();
     shows = {};
+    wingAt = {};
     setMouse(null);
     removeEventListener("mousemove", aimAt);
     removeEventListener("wheel", onWheel);

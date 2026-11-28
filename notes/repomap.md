@@ -67,12 +67,12 @@ front.js 150 the front page
 fx.js 1198 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 239 how a held weapon and
-game.js 4453 the game screen
+game.js 4462 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
 gamedefaults.js 286 the game's own numbers, for
-gamefx.js 703 the board's specials and the
+gamefx.js 706 the board's specials and the
 gamehand.js 536 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
 gameplace.js 480 where things are put on

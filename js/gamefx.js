@@ -13,6 +13,7 @@ import {
   neckSpray,
   podLift,
   shows,
+  wingAt,
   toScreen,
   world,
 } from "./game.js";
@@ -394,8 +395,9 @@ export function playFx(f) {
       return;
     } // (Mad God Justin's throws: they fly from the room's state)
     if (isL4dd(s) && ARMS[f.what]) {
-      if (inHand(f.what) && f.what !== "wing")
-        // (the wing: nothing held out; its frames are Noah's, to come)
+      if (f.what === "wing")
+        wingAt[f.by] = now; // (the wing: nothing held out, the duck's own wing swipes: game.js)
+      else if (inHand(f.what))
         shows[f.by] = {
           what: f.what,
           t: now,
@@ -449,7 +451,8 @@ export function playFx(f) {
       return;
     }
     if (f.what === "wing") {
-      sfx.swipe(heard(f.by)); // (the wing: nothing held out; its frames are Noah's, to come)
+      wingAt[f.by] = now; // (the wing: nothing held out, the duck's own wing swipes: game.js)
+      sfx.swipe(heard(f.by));
       return;
     }
     if (BOARD_WEAPONS.includes(f.what)) {
