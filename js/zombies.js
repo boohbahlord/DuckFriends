@@ -668,8 +668,8 @@ const hats = () =>
 function lookOf(arm = 0) {
   const dress = Math.random() < 0.2 ? Math.random() : -1, // (20% wear something: a hat, an outfit or both)
     hat =
-      arm === Z_BREED.helmet || arm === Z_BREED.swat
-        ? ZHATS.indexOf("helmet")
+      arm === Z_BREED.helmet
+        ? ZHATS.indexOf("helmet") // (SWAT gear has its own helmet: l4ddrules.js zombieLook)
         : arm
           ? -1
           : dress >= 0 && dress < 0.6

@@ -190,7 +190,7 @@ export const DIRECTOR = {
    badly: times 1 - 2 x (ducks doing badly / ducks), director.js */
 export const ARMOR = {
   HATS: ["helmet", "fire"],
-  FACES: ["moto", "scifi"],
+  FACES: ["moto", "scifi", "swat"],
   SWAT: 0.5,
   BOOM: 0.5,
   PIERCE: [".50 BMG", ".50 AE", "hammer", "axe"],

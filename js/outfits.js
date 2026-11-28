@@ -707,6 +707,25 @@ export const OUTFITS = [
     },
   },
   {
+    /* SWAT gear (the owner's, Nov 28: armor that covers the body like its own skin, as the other clothes do, never a
+       block sat on top): black fatigues, and over them a plate carrier cut to the body, its hem curving with the
+       belly, webbing rows round it, three magazine pouches low on the chest and a light ID patch */
+    id: "swat",
+    name: "SWAT gear",
+    tip: "Black fatigues under a plate carrier with webbing and magazine pouches. The SWAT helmet goes with it.",
+    cloth: (o) =>
+      ALL(F("#23262e")) +
+      `<path d="M30 58H106V86C98 94 82 98 62 98C48 98 38 96 30 93Z" fill="${o.c1}" stroke="${dk(o.c1, 0.55)}" stroke-width="1.6"/>
+      <path d="M30 70C50 72 80 72 106 69M30 78C50 80 80 80 106 77" stroke="${dk(o.c1, 0.4)}" stroke-width="1.1" stroke-dasharray="3 1.6" fill="none"/>
+      <g fill="${lt(o.c1, 0.3)}" stroke="${dk(o.c1, 0.55)}" stroke-width=".9"><rect x="70" y="82" width="7" height="10" rx="1"/><rect x="79" y="82" width="7" height="10" rx="1"/><rect x="88" y="81" width="7" height="10" rx="1"/></g>
+      <path d="M70 84.6H77M79 84.6H86M88 83.6H95" stroke="${dk(o.c1, 0.5)}" stroke-width="1"/>
+      <path d="M40 60C44 70 46 80 46 94" stroke="${dk(o.c1, 0.3)}" stroke-width="5" fill="none"/><path d="M40 60C44 70 46 80 46 94" stroke="${dk(o.c1, 0.6)}" stroke-width="1" stroke-dasharray="2 2" fill="none"/>
+      <path d="M58 59.5C68 66 86 66.5 95 59.5" stroke="${dk(o.c1, 0.45)}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+    sleeve: () => sleeve(F("#23262e")),
+    colors: [["c1", "Carrier", "#465062"]],
+    fixed: {},
+  },
+  {
     id: "cloud",
     name: "Cloud outfit",
     tip: "Soft puffs of cloud.",

@@ -544,9 +544,12 @@ export const zombieLook = (l) => ({
   ...(l[6] >= 0 ? { outfit: { id: ZOUTFITS[l[6]] } } : {}),
   ...(l[7] ? { face: { id: "glasses" }, outfit: { id: "jeans" } } : {}),
   ...(l[8] === Z_BREED.moto ? { face: { id: "moto" } } : {}),
+  ...(l[8] === Z_BREED.swat
+    ? { outfit: { id: "swat" }, face: { id: "swat" } }
+    : {}), // (its vest, and its helmet and visor: faces.js ZFACES)
 });
 /* a zombie's breed (l[8]; 0 or none a plain one): its armor (zombies.js armorRoll: an army helmet, a motorcycle helmet,
-   or SWAT gear, until its own look is drawn an army helmet and a police uniform), or a special one (specialTick) */
+   or SWAT gear: its vest cut to the body, its helmet and visor), or a special one (specialTick) */
 export const Z_BREED = { helmet: 1, moto: 2, swat: 3, flyer: 4, giant: 5 };
 
 /* ---------- the map: only inside and the deck ----------

@@ -10,7 +10,7 @@
    (l4ddrules.js); the weapons bar is l4ddbar.js. */
 import { flyMeter } from "./flymeter.js";
 import { holdGame, offView } from "./gameready.js";
-import { clawMark, warmClaw, leanBack } from "./claw.js";
+import { clawMark, warmClaw, leanBack, wingPose } from "./claw.js";
 import { JPOOL, poolHTML, warmPool } from "./bloodpool.js";
 import { isInvisible } from "./invisible.js";
 import { invOn } from "./sbgod.js";
@@ -628,10 +628,11 @@ function relook(o, l) {
 /* its picture with the wounds it has now, made only when they changed and it's on a screen */
 function wounds(o, l, i) {
   const want = o.ng ? goreFree(o.want) : o.want; // (Gore off: none of them shows. o.ng, the setting as seeZombies last saw it: draw() asks too, and before, it left the setting out, so with Gore off a zombie on the screen got its gore back every frame and lost it again every update, a new picture each time)
-  if (o.hits === want) return;
+  if (o.hits === want && o.wp === o.pose) return;
   o.hits = want;
-  o.dk = want && pixelOn() ? zombieDK(l, i, want) : null; // (wounded: the gore layer, goreCanvas)
-  o.url = o.dk ? "" : zombieURL(l, i, o.hits);
+  o.wp = o.pose; // (its wing lifted in a swing, or null: draw)
+  o.dk = (want || o.pose) && pixelOn() ? zombieDK(l, i, want, o.pose) : null; // (wounded, or its wing lifted: the gore layer, goreCanvas)
+  o.url = o.dk ? "" : zombieURL(l, i, o.hits, o.pose);
   o.uk = "";
   o.pxk = "";
   if (!o.dk) plainImg(o);
@@ -646,7 +647,7 @@ function goreCanvas(o, w, h) {
   const g = gridPx(),
     cw = Math.max(1, Math.round(w / g)),
     ch = Math.max(1, Math.round(h / g)),
-    k = o.hits + "@" + cw + "x" + ch;
+    k = o.hits + (o.wp || "") + "@" + cw + "x" + ch;
   if (o.pxk === k) return;
   o.pxk = k;
   import("./duckparts.js")
@@ -655,7 +656,7 @@ function goreCanvas(o, w, h) {
       if (o.pxk !== k) return;
       if (!c) {
         o.dk = null;
-        o.url = zombieURL(o.l, o.i, o.hits);
+        o.url = zombieURL(o.l, o.i, o.hits, o.wp);
         o.pxk = "";
         plainImg(o);
         return;
@@ -3217,6 +3218,10 @@ activity({
         sbOl && o.st !== 3
           ? sbOlColor(st0, { k: "zombie", sp: o.sp }, o.x / W, o.y / H, z, W, H)
           : "";
+      o.pose =
+        o.l && o.l[8] === Z_BREED.giant && o.st !== 3
+          ? wingPose(o.a, o.wu, st0)
+          : null; // (the Giant swings with its wing: claw.js)
       if (o.st !== 3 || !hide) {
         wounds(o, o.l, o.i); // (its wounds, and its picture made into pixels wherever it is: ready before it comes into sight)
         pxPic(o, o.img, o.bw * sc, o.bh * sc);
