@@ -6,6 +6,7 @@ account.js 397 the Google account: the profile
 actplay.js 871 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
+aimsnap.js 39 my shot goes where I
 ammo.js 98 THE ONE AMMO RULE, every
 armpage.js 142 a page of Customize's tiles
 armspeed.js 34 how fast the weapons work,
@@ -66,11 +67,11 @@ front.js 150 the front page
 fx.js 1199 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 234 how a held weapon and
-game.js 4475 the game screen
+game.js 4479 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 265 the game's own numbers, for
+gamedefaults.js 278 the game's own numbers, for
 gamefx.js 697 the board's specials and the
 gamehand.js 532 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
@@ -88,9 +89,9 @@ gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
 gunart.js 633 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 729 every weapon's numbers: one sheet
+guns.js 734 every weapon's numbers: one sheet
 hats.js 1003 hats
-heat.js 93 a gun's heat: the spread
+heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -120,8 +121,8 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4975 the rules of Quacky Zombies
-l4ddsfx.js 514 Dead Ducks Arcade's sounds
+l4ddrules.js 5012 the rules of Quacky Zombies
+l4ddsfx.js 516 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
 laserart.js 95 the laser gun, drawn
@@ -161,7 +162,7 @@ phonepad.js 144 phones: the aim-and-attack stick and
 picrop.js 268 cropping a picture: every picture
 pixel.js 767 the pixel look
 pixelpalette.js 192 the pixel look's colors
-playerinput.js 41 what I ask my duck
+playerinput.js 26 what I ask my duck
 players.js 342 the player menu and the
 pointer.js 54 a computer or a phone
 powerart.js 377 Dead Ducks Arcade: the power
@@ -257,7 +258,7 @@ umaps.js 374 Made maps: making them, and
 units.js 12 the game's units, in one
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on an
-updates.js 3782 Updates
+updates.js 3793 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
 vellum.js 28 The King's Festival
@@ -269,7 +270,7 @@ who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
 zombieroofs.js 332 the zombies' walk over Downpour's
-zombies.js 1835 the zombies: one module for
+zombies.js 1880 the zombies: one module for
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so the

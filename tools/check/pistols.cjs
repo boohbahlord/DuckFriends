@@ -1,16 +1,16 @@
 /* I want the six new pistols pinned (the owner's, Nov 28; their numbers: /mnt/project-files/adam/briefs/2026-11-28-pistols.md):
-   each one's row, color and name; the one pistol bag, the small calibers twice; every pistol 140 rounds or the most
-   whole magazines under it; and in Dead Ducks Arcade each fires at its own rate, empties its magazine and reloads, a
+   each one's row, color and name; the one pistol bag, the small calibers twice; every pistol 280 rounds or the most
+   whole magazines under it (guns.js AMMO_TO); and in Dead Ducks Arcade each fires at its own rate, empties its magazine and reloads, a
    full one taking one more in the chamber except the Model 29 (a revolver).
    Run: node tools/check/run.mjs pistols */
 const { fakedPage, fail, noErrors } = require("./lib.cjs");
 const WANT = {
-  glock: [170, "9mm", "short", 17, 136, 1200, "green", "Glock 17"],
-  beretta: [190, "9mm", "short", 15, 135, 1200, "green", "Beretta 92"],
-  shield: [210, "9mm", "short", 7, 140, 1200, "plain", "S&W Shield"],
-  ppk: [190, ".380 ACP", "short", 7, 140, 1200, "plain", "Walther PPK"],
-  deagle: [400, ".50 AE", "medium", 7, 140, 1400, "purple", "Desert Eagle"],
-  m29: [450, ".44 Magnum", "medium", 6, 138, 1700, "purple", "S&W Model 29"],
+  glock: [170, "9mm", "short", 17, 272, 1200, "green", "Glock 17"],
+  beretta: [190, "9mm", "short", 15, 270, 1200, "green", "Beretta 92"],
+  shield: [210, "9mm", "short", 7, 280, 1200, "plain", "S&W Shield"],
+  ppk: [190, ".380 ACP", "short", 7, 280, 1200, "plain", "Walther PPK"],
+  deagle: [400, ".50 AE", "medium", 7, 280, 1400, "purple", "Desert Eagle"],
+  m29: [450, ".44 Magnum", "medium", 6, 276, 1700, "purple", "S&W Model 29"],
 };
 (async () => {
   const { b, p, errs } = await fakedPage();
@@ -125,9 +125,9 @@ const WANT = {
             : " takes one more in the chamber"),
       );
   }
-  if (got.handgun[0] !== 140 || got.handgun[1] !== "c-green")
-    bad("the M1911: 140 rounds, green");
-  if (got.revolver !== 138) bad("the revolver: 23 cylinders, 138");
+  if (got.handgun[0] !== 280 || got.handgun[1] !== "c-green")
+    bad("the M1911: 280 rounds, green");
+  if (got.revolver !== 276) bad("the revolver: 46 cylinders, 276");
   const n = (w) => got.bag.filter((x) => x === w).length;
   if (got.bag.length !== 13) bad("the pistol bag has 13 spots");
   for (const w of ["handgun", "glock", "beretta", "shield", "ppk"])

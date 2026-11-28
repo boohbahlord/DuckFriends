@@ -20,12 +20,17 @@ const ITEM_COOL = 750;
    (not overkill), 450 for each, the cast iron pan only 50 ("cast irons is only 50 damage"). At 0% it is gone for good
    and its slot is empty; it is never refilled. An Angelic melee weapon never breaks. One number for each weapon: ARMS'
    dur */
-const MELEE_DUR = 150; // (a third of 450: the owner's, Nov 23 00:32Z, "make it only a third as much durability on a melee weapon ... just make every melee just have less durability"; the hotbar's percent was right, it went down slowly)
-/* every pistol carries as many rounds as the M1911's 20 magazines, 140, in whole magazines, rounded down (the owner's,
-   Nov 28 20:15Z and 20:30Z: cmsg_01LTpp6fzv8sfYUR5KoHADKt6rk2uY45xSdnaNNAneVqfm, cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A):
-   a pistol with a magazine of mag carries floor(140 / mag) of them */
-const PISTOL_ALL = 140;
-const pistolAll = (mag) => mag * Math.floor(PISTOL_ALL / mag);
+const MELEE_DUR = 75; // (half again: the owner's, Nov 28 21:10Z, "Melee should have half as much durability", cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk)
+// (a third of 450: the owner's, Nov 23 00:32Z, "make it only a third as much durability on a melee weapon ... just make every melee just have less durability"; the hotbar's percent was right, it went down slowly)
+/* ammo by class (the owner's, Nov 28 20:15Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6rk2uY45xSdnaNNAneVqfm: "the amount of magazines they have
+   would match up to their counterparts ... Maybe rounded down ... the LMG should match the AK-47's amount of ammo ...
+   round up with the LMG"; 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk: "increase all pistol ammo by like 100% ... the ammo system still applies
+   to every gun"): each gun carries as many whole magazines as come closest to its class's total, rounded down (the LMG
+   up). The pistols' total is the M1911's 140 doubled; the SMGs' the MP5's, the rifles' the AK-47's. The sniper, the
+   shotguns and the specials are their own */
+const AMMO_TO = { pistol: 280, smg: 340, rifle: 330 };
+const matched = (mag, to, up = false) =>
+  (up ? Math.ceil : Math.floor)(to / mag) * mag;
 /* a hit's damage from a weapon's `dmg` range: one of its numbers a `step` apart (1 unless the weapon says: a gun's 0.05,
    the dagger's 0.5), every one as likely as the next. A gun with rolls (the Barrett's) first rolls which range it hits
    in, each as often as its weight. Kept to hundredths, so 0.05 steps never come out as 2.2499999 */
@@ -172,7 +177,7 @@ const pistol = (cool, cal, barrel, mag, reload, speed = ARM_SPEED.handgun) => ({
   barrel,
   speed,
   mag,
-  all: pistolAll(mag),
+  all: matched(mag, AMMO_TO.pistol),
   reload,
 });
 export const ARMS = {
@@ -221,7 +226,7 @@ export const ARMS = {
   },
   pan: {
     kind: "melee",
-    dur: 17, // (a third of its 50, Nov 23)
+    dur: 8.5, // (a third of its 50, Nov 23; half of that, Nov 28 21:10Z)
     cool: ARM_COOL.pan,
     dmg: 5, // (5: the owner's, Nov 18 15:28Z, "The pan has 5 damage"; 2 to 6 at 15:25Z)
     crit: 0.5,
@@ -238,7 +243,7 @@ export const ARMS = {
     barrel: "short",
     speed: ARM_SPEED.handgun,
     mag: HANDGUN.mag, // (the one M1911, 7 rounds: gamedefaults.js)
-    all: pistolAll(HANDGUN.mag),
+    all: matched(HANDGUN.mag, AMMO_TO.pistol),
     reload: ARM_RELOAD,
   },
   /* the owner's six new pistols (Nov 28; their numbers: /mnt/project-files/adam/briefs/2026-11-28-pistols.md, the
@@ -285,7 +290,7 @@ export const ARMS = {
     kind: "grenade",
     cool: ITEM_COOL,
     far: 300, // (its blast: blast.js rings)
-    start: 0, // (none at the start, bought from the merchant one at a time: the owner's, Nov 28 03:28Z)
+    start: 1, // (one at the start: the owner's, Nov 28 21:10Z, "players should get to start with 1 grenade")
     most: 4,
   }, // (r: 50% wider than its first 140, owner 2026-11-04)
   /* the owner's new ones (Stage 3). The sniper's bullet goes through every zombie to the wall, 2 or 3 to each, a bolt
@@ -313,7 +318,7 @@ export const ARMS = {
     barrel: "medium",
     speed: 1100,
     mag: 25, // (the owner's, Nov 19 19:27Z: "MP5 should have 25 bullets")
-    all: 20 * 17, // (13 magazines, 160 and 5 more: the owner's, Nov 16; then 25% more, rounded up: the owner's, Nov 18 16:43Z)
+    all: AMMO_TO.smg, // (the SMGs' total: 13 magazines, 160 and 5 more, the owner's, Nov 16; then 25% more, rounded up, Nov 18 16:43Z)
     reload: 1400,
     k: "smg",
   },
@@ -329,7 +334,7 @@ export const ARMS = {
     barrel: "medium",
     speed: 1100,
     mag: 50,
-    all: 50 * 6, // (more ammo than the SMG's 260, and the SMG's reload: "the same stats as the SMG but slower fire rate but larger ammo capacity", the owner's, Nov 17 11:07Z)
+    all: matched(50, AMMO_TO.smg), // (the SMG's reload: "the same stats as the SMG but slower fire rate", the owner's, Nov 17 11:07Z; its ammo matched to the SMGs' since Nov 28)
     reload: 1400,
     k: "tommy",
   },
@@ -342,7 +347,7 @@ export const ARMS = {
     barrel: "medium",
     speed: 1100,
     mag: 25, // (the owner's, Nov 18 16:43Z)
-    all: 25 * 6,
+    all: matched(25, AMMO_TO.smg),
     reload: 1400, // ("same reload", the owner's, Nov 17 11:21Z: the SMG's and the Tommy gun's)
     k: "ump",
   },
@@ -354,7 +359,7 @@ export const ARMS = {
     barrel: "long",
     speed: 1200,
     mag: 30,
-    all: 180 + 5 * 30, // (5 more magazines: the owner's, Nov 16)
+    all: AMMO_TO.rifle, // (the rifles' total: 180 and 5 more magazines, the owner's, Nov 16)
     reload: 1900,
     k: "ak",
   },
@@ -365,7 +370,7 @@ export const ARMS = {
     barrel: "short",
     speed: 1150,
     mag: 6, // (the owner's, Nov 21 18:16Z)
-    all: pistolAll(6),
+    all: matched(6, AMMO_TO.pistol),
     reload: 1700,
     k: "revolver",
   },
@@ -385,7 +390,7 @@ export const ARMS = {
     barrel: "long",
     speed: 1150,
     mag: 100, // (the owner's, Nov 17: 100 bullets and twice the reload time)
-    all: 225 + 3 * 75, // (3 more magazines: the owner's, Nov 16)
+    all: matched(100, AMMO_TO.rifle, true), // (the rifles' total, rounded up to whole belts: the owner's, Nov 28 20:15Z)
     reload: 5600,
     k: "lmg",
   },
@@ -427,7 +432,7 @@ export const ARMS = {
     barrel: "long",
     speed: 1250,
     mag: 21,
-    all: 21 * 10,
+    all: matched(21, AMMO_TO.rifle),
     reload: 2000,
     burst: 3,
     gap: 70, // ms between a burst's rounds
