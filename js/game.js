@@ -420,7 +420,7 @@ import { mountMap, mapKey } from "./maps.js";
 
 import { mountTouch, stick } from "./touch.js";
 
-import { walkIntent, easeWalk } from "./playerinput.js";
+import { walkIntent } from "./playerinput.js";
 
 import { jumpCfg, jumpZ, landsAt, jumpDodges, jumpSend } from "./jump.js";
 
@@ -2525,12 +2525,11 @@ export function step(dt, now) {
     countJump();
     sendMove(true);
   }
-  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
-    want = easeWalk(asked, dt), // (it speeds up and slows down: playerinput.js)
-    hx = want.x,
-    vy = want.y; // on screen: right, down
+  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks; it starts and stops at once, no easing: the owner's, Nov 28 20:56Z and 21:32Z)
+    hx = asked.x,
+    vy = asked.y; // on screen: right, down
   if (asked.x || asked.y) target = null;
-  sprinting = want.sprint || !!(target && target.sprint);
+  sprinting = asked.sprint || !!(target && target.sprint);
   sprinting = sprintStep(
     sprinting && !!(hx || vy || target),
     dt,
@@ -2715,12 +2714,11 @@ export function step(dt, now) {
 /* Hangout: the keys, the stick or a tap say which way; the world walks my duck (walls, steps, edges, falls) */
 function hangStep(dt, now) {
   if (!world || !geo) return;
-  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
-    want = easeWalk(asked, dt); // (it speeds up and slows down: playerinput.js)
-  let ax = want.x,
-    ay = want.y;
+  const asked = walkIntent(keys, arrowsAim()); // (the arrows aim: WASD walks; no easing)
+  let ax = asked.x,
+    ay = asked.y;
   if (asked.x || asked.y) target = null;
-  sprinting = want.sprint || !!(target && target.sprint);
+  sprinting = asked.sprint || !!(target && target.sprint);
   if (target) {
     // a click or a tap: there, or held up by something
     const a = world.aim(me, target);

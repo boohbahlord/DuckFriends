@@ -6,6 +6,7 @@ account.js 397 the Google account: the profile
 actplay.js 871 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
+aimsnap.js 39 my shot goes where I
 ammo.js 98 THE ONE AMMO RULE, every
 armpage.js 142 a page of Customize's tiles
 armspeed.js 34 how fast the weapons work,
@@ -66,11 +67,11 @@ front.js 150 the front page
 fx.js 1198 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 233 how a held weapon and
-game.js 4475 the game screen
+game.js 4479 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 267 the game's own numbers, for
+gamedefaults.js 260 the game's own numbers, for
 gamefx.js 697 the board's specials and the
 gamehand.js 532 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
@@ -88,9 +89,9 @@ gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
 gunart.js 467 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 660 every weapon's numbers: one sheet
+guns.js 668 every weapon's numbers: one sheet
 hats.js 1003 hats
-heat.js 93 a gun's heat: the spread
+heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -161,7 +162,7 @@ phonepad.js 144 phones: the aim-and-attack stick and
 picrop.js 268 cropping a picture: every picture
 pixel.js 767 the pixel look
 pixelpalette.js 192 the pixel look's colors
-playerinput.js 41 what I ask my duck
+playerinput.js 26 what I ask my duck
 players.js 342 the player menu and the
 pointer.js 54 a computer or a phone
 powerart.js 377 Dead Ducks Arcade: the power
