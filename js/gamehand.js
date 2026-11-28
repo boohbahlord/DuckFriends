@@ -122,8 +122,7 @@ export function toggleSight() {
   sendMove(true);
 }
 /* down, with what a downed duck uses (Dead Ducks Arcade, l4ddrules.js downArm) */
-export const downNow = () =>
-  !!R && isL4dd(R.state) && !!downArm(R.state, R.me);
+export const downNow = () => !!R && isL4dd(R.state) && !!downArm(R.state, R.me);
 /* the effects kept on for my duck (in the room's state), and the jumps and the weapon kept on here */
 export function keptNow() {
   const out = new Set(

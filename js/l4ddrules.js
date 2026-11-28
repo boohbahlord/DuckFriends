@@ -811,10 +811,7 @@ export const fullFor = (s, id, w) =>
 export const magIn = (m, w) =>
   ARMS[w] && ARMS[w].mag
     ? ARMS[w].mag *
-      (w === "handgun" &&
-      m.ang &&
-      m.ang[w] &&
-      (m.sl || []).includes(w)
+      (w === "handgun" && m.ang && m.ang[w] && (m.sl || []).includes(w)
         ? ANGEL.PISTOL.MAG
         : 1)
     : 0;

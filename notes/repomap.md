@@ -73,7 +73,7 @@ gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
 gamedefaults.js 282 the game's own numbers, for
 gamefx.js 703 the board's specials and the
-gamehand.js 536 the hand: the number-key specials,
+gamehand.js 535 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
@@ -121,7 +121,7 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4977 the rules of Quacky Zombies
+l4ddrules.js 4974 the rules of Quacky Zombies
 l4ddsfx.js 516 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
