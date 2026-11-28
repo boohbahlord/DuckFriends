@@ -34,7 +34,7 @@ chat.js 428 text chat
 chatmutes.js 284 The chat's suggestions, mutes and
 cheatflag.js 16 a game with test commands
 cheats.js 78 test commands: round N, give
-claw.js 68 a claw's marks: three white
+claw.js 77 a claw's marks: three white
 clock.js 5 one clock for the room
 collage.js 101 Shelter Sky & Null
 color.js 165 choosing a color
@@ -47,15 +47,15 @@ datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
 director.js 75 the director: how Dead Ducks
 dock.js 73 the docks: where Notes and
-duck.js 799 the rubber duck avatar
-duckparts.js 598 the ducks made from pixel
-ducksheets.js 11 made by tools/duck-parts.cjs:
+duck.js 841 the rubber duck avatar
+duckparts.js 599 the ducks made from pixel
+ducksheets.js 2 made by tools/duck-parts.cjs:
 duel.js 120 the cloud duel: two ducks
 dunce.js 139 Duncelation: what the screen shows
 duncerules.js 387 the rules of Duncelation
 euclid.js 351 Euclid's Squares
 eyes.js 187 eyes
-faces.js 264 face items
+faces.js 283 face items
 feet.js 70 footsteps in every mode
 flamer.js 49 the flamethrower
 flowfield.js 173 the zombies' flow field, worked
@@ -107,10 +107,10 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 56 the walk-around hotbar: which key
-l4dd.js 3504 Quacky Zombies on every screen
+l4dd.js 3509 Quacky Zombies on every screen
 l4ddangel.js 147 Dead Ducks Arcade's Angel machine
 l4ddangelui.js 204 Dead Ducks Arcade's Angel machine
-l4ddart.js 608 Quacky Zombies' pictures
+l4ddart.js 610 Quacky Zombies' pictures
 l4ddbar.js 332 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
 l4ddcatalog.js 214 Quacky Zombies: the Butler's Items
@@ -120,7 +120,7 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4964 the rules of Quacky Zombies
+l4ddrules.js 4966 the rules of Quacky Zombies
 l4ddsfx.js 514 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number

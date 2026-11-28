@@ -60,6 +60,15 @@ export function warmClaw(k) {
    game time its wind-ups keep (since the round's t0; Sandbox, no round: the clock).
    Gives a rotate() for its body (in its own frame, so back is back whichever way it faces), or "" */
 const LEAN = { ms: 500, deg: 12 }; // (ms: zombies.js SWIPE[0], the wind-up)
+/* its wing in the swing (duck.js POSES: the duck's own wing, lifted, at any duck's size; the owner's, Nov 28): raised
+   over its back through the wind-up (wu), swung down past its front for a moment as the hit lands (a, its last hit;
+   both the host's game time, as leanBack's), at rest otherwise. Gives "up", "swipe" or null */
+const SWUNG_MS = 300;
+export function wingPose(a, wu, s) {
+  if (wu) return "up";
+  const T = clockNow() - ((s.hang.l4 || {}).t0 ?? 0);
+  return a > 0 && T >= a && T - a < SWUNG_MS ? "swipe" : null;
+}
 export function leanBack(wu, s) {
   if (!wu) return "";
   const T = clockNow() - ((s.hang.l4 || {}).t0 ?? 0),

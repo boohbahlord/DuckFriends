@@ -330,6 +330,7 @@ export async function duckFromParts(d, cw, ch, frames = 1) {
       dead: !!d.dead,
       shadow: d.shadow !== false,
       ...(gone.head && !SKIN[layer] ? { gone: { head: true } } : {}), // (headless: a zombie's headshot. Its parts are their own)
+      ...(d.wp ? { wing: d.wp } : {}), // (its wing lifted: duck.js POSES)
     };
     /* its skin: a part for each mark */
     const marks = SKIN[layer]

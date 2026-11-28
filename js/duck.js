@@ -177,6 +177,26 @@ const BODY =
   "M30 62C24 60 18 56 12 49C11 60 13 72 18 81C23 98 40 106 60 106C82 106 98 98 100 82C101 72 96 64 88 60L60 60C48 60 38 62 30 62Z";
 const HEAD = { cx: 76, cy: 40, r: 23 };
 const WING = "M40 77C50 70 68 71 76 79C69 90 52 93 41 87C38 84 38 80 40 77Z";
+/* the wing lifted (the owner's, Nov 28 21:24Z: the duck's own wing, its shape and colors, only lifted; drawn in the
+   duck's own units, so it scales with every duck, a Giant's or anyone's): turned round the shoulder, where it meets
+   the body at its front, then moved. "up": raised over the back; "swipe": swung down past the front */
+const SHOULDER = [72, 79];
+const POSES = { up: [62, -15, -3.75], swipe: [196, 18.75, 3.75] }; // (degrees, then x and y in duck units)
+const turned = (pose) => {
+  const [deg, mx, my] = POSES[pose],
+    [cx, cy] = SHOULDER;
+  return `translate(${mx} ${my}) rotate(${deg} ${cx} ${cy})`;
+};
+const posedWing = (pose) => {
+  const [deg, mx, my] = POSES[pose],
+    a = (deg * Math.PI) / 180,
+    [cx, cy] = SHOULDER;
+  return WING.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => {
+    const X = x - cx,
+      Y = y - cy;
+    return `${(cx + X * Math.cos(a) - Y * Math.sin(a) + mx).toFixed(2)} ${(cy + X * Math.sin(a) + Y * Math.cos(a) + my).toFixed(2)}`;
+  });
+};
 
 /* patterns: big, bold tiles with a thin dark edge so they read on any color */
 function patternDef(id, kind, col) {
@@ -254,6 +274,7 @@ export function duckWhole(svg) {
       dead: d.dead,
       gone: d.gone,
       skin: d.sk,
+      wing: d.wp,
     });
   svg.removeAttribute("data-shell");
   svg.removeAttribute("data-dk");
@@ -270,6 +291,7 @@ function drawDuck(
     skin = null,
     gone = null,
     layer = null, // (one layer alone: duckparts.js)
+    wing: lift = null, // (its wing lifted: "up" or "swipe", POSES)
     grow = false, // (a cut-out picture as big a target as a duck: on the board and the maps, game.js)
   } = {},
 ) {
@@ -456,14 +478,16 @@ ${F.beak}${F.eyes}${F.face}${F.eyesZap}${F.hatFront}${k !== 1 ? "</g>" : ""}${ex
       ? {
           base: `url(#${id}rb)`,
           light: `url(#${id}rl)`,
+          lit: `url(#${id}rl)`,
           dark: `url(#${id}rd)`,
           edge: `url(#${id}re)`,
         }
       : M
-        ? { base: M[2], light: M[1], dark: M[5], edge: M[5] }
+        ? { base: M[2], light: M[1], lit: M[1], dark: M[5], edge: M[5] }
         : {
             base: c,
             light: mix(c, 255, MT ? 0.1 : 0.5),
+            lit: mix(c, 255, MT ? 0.08 : 0.22), // (a lifted wing's lit edge)
             dark: mix(c, 0, MT ? 0.14 : 0.32),
             edge: mix(c, 0, 0.45),
           };
@@ -565,6 +589,21 @@ ${F.beak}${F.eyes}${F.face}${F.eyesZap}${F.hatFront}${k !== 1 ? "</g>" : ""}${ex
   };
   /* the duck's layers, back to front (the ducks' part sheets make each one into pixels on its own: duckparts.js) */
   const sleeved = OF && OF.sleeve !== null;
+  /* its wing lifted (wing: POSES): out of the body's clip and over its edge, outlined as the body is. The light stays
+     at the top left (the owner's, Nov 28 20:20Z): raised, only its top edge is lit, almost no shadow; swung down, its
+     top edge lit and its bottom edge dark, its middle not. A sleeve, or a style's own wing, is turned with it */
+  const pose = lift && POSES[lift] ? lift : null,
+    px = 3.75; // (a pixel of the biggest sheet, in duck units)
+  const lifted = !pose
+    ? ""
+    : sleeved || SL.wing
+      ? `<g transform="${turned(pose)}"><g${bt}>${sleeved ? OF.sleeve : SL.wing}</g></g>`
+      : (() => {
+          const W = posedWing(pose);
+          return `<defs><clipPath id="${id}wp"><path d="${W}"/></clipPath>${pose === "swipe" ? `<mask id="${id}wm" maskUnits="userSpaceOnUse" x="-60" y="-60" width="240" height="240"><path d="${W}" fill="#fff"/><path d="${W}" fill="#000" transform="translate(0 ${-px})"/></mask>` : ""}</defs>
+<g${bt}><path d="${W}" fill="none" stroke="${edge}" stroke-width="4.4" stroke-linejoin="round"/>
+<g clip-path="url(#${id}wp)"><path d="${W}" fill="${TB.lit}"/><path d="${W}" fill="${TB.base}" transform="translate(0 ${px})"/>${pose === "swipe" ? `<path d="${W}" fill="${TB.dark}" mask="url(#${id}wm)"/>` : ""}</g></g>`;
+        })();
   const P = {
     shadow: shadow
       ? `<ellipse cx="58" cy="109" rx="${(44 * (1 + 0.16 * fat)).toFixed(1)}" ry="7" fill="#000" opacity=".22"/>`
@@ -585,8 +624,9 @@ ${noHead ? "" : `<circle cx="${HEAD.cx}" cy="${HEAD.cy}" r="${HEAD.r}" fill="url
         : "",
     shade: `<path d="${BODY}" fill="url(#${id}ao)"${bt}/>
   <ellipse cx="74" cy="63" rx="21" ry="5.5" fill="#000" opacity=".2" mask="url(#${id}nh)"/>`,
-    wingBare: sleeved ? (OF.bare ? solid + bare : "") : bare,
-    sleeve: sleeved ? ripped(`<g${bt}>${OF.sleeve}</g>`) : "",
+    wingBare: pose ? "" : sleeved ? (OF.bare ? solid + bare : "") : bare,
+    sleeve: sleeved && !pose ? ripped(`<g${bt}>${OF.sleeve}</g>`) : "",
+    wingPose: lifted,
     skinHead: SK ? SK.head.join("") : "",
     metal: M
       ? `<rect x="0" y="0" width="120" height="120" fill="url(#${id}env)"/>
@@ -628,7 +668,7 @@ ${
       ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-HAT_TOP} 120 ${120 + HAT_TOP}" width="120" height="${120 + HAT_TOP}">${defsOf(s)}${s}</svg>`
       : "";
   }
-  return `<svg class="duck${M ? " metal" : ""}${top ? " hatted" : ""}" viewBox="0 ${-top} 120 ${120 + top}" width="${size}" height="${((size * (120 + top)) / 120).toFixed(1)}" role="img" aria-label="${esc(title || "Rubber duck")}"${partsOK(L, { extra, gone }) ? ` data-dk="${esc(JSON.stringify({ L, dead, shadow, gone, ...(SK ? { sk: SK } : {}) }))}"` : ""}>
+  return `<svg class="duck${M ? " metal" : ""}${top ? " hatted" : ""}" viewBox="0 ${-top} 120 ${120 + top}" width="${size}" height="${((size * (120 + top)) / 120).toFixed(1)}" role="img" aria-label="${esc(title || "Rubber duck")}"${partsOK(L, { extra, gone }) ? ` data-dk="${esc(JSON.stringify({ L, dead, shadow, gone, ...(SK ? { sk: SK } : {}), ...(pose ? { wp: pose } : {}) }))}"` : ""}>
 ${defs}
 ${k !== 1 ? `<g transform="translate(60 108) scale(${k.toFixed(3)}) translate(-60 -108)">` : ""}
 ${P.shadow}
@@ -646,7 +686,7 @@ ${P.fill}
   ${M ? `<g${offCloth ? ` mask="url(#${id}nc)"` : ""}>${P.metal}</g>` : ""}
 </g>
 ${P.edge}
-${P.spots}
+${P.spots}${P.wingPose}
 ${P.slOver}
 ${P.ofOver}
 ${P.beak}
@@ -680,6 +720,7 @@ export const LAYERS = [
   "skinHead",
   "edge",
   "spots",
+  "wingPose",
   "slOver",
   "ofOver",
   "beak",

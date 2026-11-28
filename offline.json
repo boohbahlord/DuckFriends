@@ -1,5 +1,5 @@
 {
-"v": "202611282123",
+"v": "202611282225",
 "files": {
 "assets/app/apple-touch-icon.png": "cda48ff597",
 "assets/app/icon-192.png": "8e062adfdc",
@@ -64,9 +64,9 @@
 "assets/px/cards/base.webp": "e6bf46268f",
 "assets/px/cards/fixed.webp": "bbe9916c78",
 "assets/px/cards/tint.webp": "a8520388a0",
-"assets/px/ducks/32/index-9b7e56db.json": "9b7e56db7b",
+"assets/px/ducks/32/index-b00fc5a6.json": "b00fc5a6b3",
 "assets/px/ducks/32/main-e60ee716.webp": "e60ee71670",
-"assets/px/ducks/32/s-rubber-4ad599d3.webp": "4ad599d356",
+"assets/px/ducks/32/s-rubber-f0491cea.webp": "f0491cea1a",
 "assets/px/looks/cabin-checks.webp": "38a4555956",
 "assets/px/looks/cabin-deck.webp": "a8ec9b9b36",
 "assets/px/looks/cabin-grass.webp": "5f29ce253a",
