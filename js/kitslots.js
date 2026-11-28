@@ -7,9 +7,10 @@
    Why its own file: Dead Ducks Arcade, Survival, Downpour and Sandbox's zombies all read this one table (the rules, the
    hotbar, the keys, the computer players), so moving a key is one line here: SLOTS is the kit's slots by kind, and the
    grenades come right after the last of them */
+import { PISTOLS } from "./guns.js";
 const KIT = {
   SLOTS: ["melee", "ranged", "ranged", "ranged", "special", "special"],
-  SECONDARY: ["handgun", "revolver", "bow", "dagger"],
+  SECONDARY: [...PISTOLS, "bow", "dagger"],
 };
 /* each slot's kind (its color on the bar: k-melee, k-ranged, k-special) */
 export const SLOT_KINDS = KIT.SLOTS;

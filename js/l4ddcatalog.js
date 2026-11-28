@@ -37,6 +37,12 @@ const SAY = {
   pan: "Misses half the time, but half its hits are headshots.",
   handgun: "The gun you start with.",
   revolver: "Six big shots, three a second, then a reload.",
+  glock: "The fastest pistol, with a big magazine.",
+  beretta: "Quick, with a big magazine.",
+  shield: "A small, slower 9mm.",
+  ppk: "Small and light, with weaker .380 rounds.",
+  deagle: "Huge .50 rounds, slow to fire.",
+  m29: "Six big .44 shots, the slowest pistol, then a reload.",
   bow: "Click shoots at once. Hold the right button to draw it: the longer, the harder it hits. 300 arrows.",
   dagger: "Thrown. It falls to the floor after.",
   shotgun:

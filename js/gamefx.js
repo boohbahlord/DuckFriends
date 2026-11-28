@@ -38,7 +38,7 @@ import { BEAM } from "./laserart.js";
 
 import { isL4dd, inHand } from "./l4ddrules.js";
 
-import { ARMS, BOARD_WEAPONS, AUTO } from "./guns.js";
+import { ARMS, BOARD_WEAPONS, AUTO, modelOf } from "./guns.js";
 
 import { l4Got } from "./l4dd.js";
 import { l4Pick } from "./hotpick.js";
@@ -428,7 +428,7 @@ export function playFx(f) {
         ...NEW_GUN_SFX,
         zebra: sfx.cakeThrow,
         adrenaline: sfx.adrenaline,
-      })[f.what]?.(heard(f.by));
+      })[modelOf(f.what)]?.(heard(f.by));
       return;
     } // (Quacky Zombies: the weapon turns toward the aim; the shot flies from the room's state)
     if (f.what === "zebra") {
@@ -490,7 +490,7 @@ export function playFx(f) {
           axe: sfx.axe,
           sword: sfx.sword,
           pan: sfx.pan,
-        })[f.what] || sfx.throw
+        })[modelOf(f.what)] || sfx.throw
       )(heard(f.by)); // (the dagger and the grenade: thrown) // (every gun its own sound, as in Dead Ducks Arcade)
       if (f.what === "hammer" && f.hit && f.hit.length)
         setTimeout(() => sfx.bonk(), KB_LAND); // (the hammer's duck landed; a knife's hit is the hit sound as it goes down)

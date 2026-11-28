@@ -34,7 +34,7 @@ import {
   ZEBRA,
 } from "./gunart.js";
 import { HANDGUN } from "./gamedefaults.js";
-import { nameOf } from "./guns.js";
+import { nameOf, ARMS, NEW_PISTOLS } from "./guns.js";
 import { el } from "./ui.js";
 import { gridPx, pxSVG, rasterReady, pixelOn } from "./pixel.js";
 import { hashText } from "./pxdom.js";
@@ -359,8 +359,17 @@ export const SPECIALS = [
     get icon() {
       return GUNS.revolver.icon;
     },
-    tip: "A bullet toward your mouse, 2 HP a shot. Five in its cylinder, then it reloads (R reloads sooner). Shift and its key keeps it out: left click shoots. (Off when the host turns off the silly commands.)",
+    tip: "A bullet toward your mouse, 2 HP a shot. Six in its cylinder, then it reloads (R reloads sooner). Shift and its key keeps it out: left click shoots. (Off when the host turns off the silly commands.)",
   },
+  ...NEW_PISTOLS.map((id) => ({
+    id,
+    name: nameOf(id, "board"),
+    kind: "item",
+    get icon() {
+      return GUNS[id].icon;
+    },
+    tip: `A bullet toward your mouse. ${ARMS[id].mag} shots, then it reloads (R reloads sooner). Shift and its key keeps it out: left click shoots. (Off when the host turns off the silly commands.)`,
+  })), // (the owner's six new pistols, Nov 28)
   {
     id: "lmg",
     name: nameOf("lmg", "board"),

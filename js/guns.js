@@ -89,7 +89,11 @@ const DMG_STEP = 0.05;
    The Tommy gun fires from an open bolt, so it holds no round in its chamber either. loadTo(w, n, cap): what a reload
    of gun w with n rounds in a magazine of cap fills it to and how much of its time it takes, [rounds, share], or null
    when it can't reload */
-const CHAMBER = { MS: 0.5, LMG: 0.75, NONE: ["revolver", "dbarrel", "tommy"] };
+const CHAMBER = {
+  MS: 0.5,
+  LMG: 0.75,
+  NONE: ["revolver", "m29", "dbarrel", "tommy"],
+};
 export const loadTo = (w, n, cap) =>
   n < cap
     ? [cap, 1]
@@ -165,6 +169,17 @@ export const barrelOf = (w) => {
   const b = (ARMS[w] || {}).barrel;
   return b && b !== "none" ? b : "";
 };
+/* a pistol's row: its wait between shots, caliber, barrel, magazine and reload (ms), and its bullet's speed */
+const pistol = (cool, cal, barrel, mag, reload, speed = ARM_SPEED.handgun) => ({
+  kind: "ranged",
+  cool,
+  cal,
+  barrel,
+  speed,
+  mag,
+  all: matched(mag, AMMO_TO.pistol),
+  reload,
+});
 export const ARMS = {
   knife: {
     kind: "melee",
@@ -244,6 +259,15 @@ export const ARMS = {
     all: matched(HANDGUN.mag, AMMO_TO.pistol),
     reload: ARM_RELOAD,
   },
+  /* the owner's six new pistols (Nov 28; their numbers: /mnt/project-files/adam/briefs/2026-11-28-pistols.md, the
+     owner's answers to Adam). The M1911 is the benchmark at 200 ms; none fires faster than 170, so none feels like an
+     SMG. The Desert Eagle and the Model 29 have medium barrels and fly as the revolver's slug does */
+  glock: pistol(170, "9mm", "short", 17, ARM_RELOAD),
+  beretta: pistol(190, "9mm", "short", 15, ARM_RELOAD),
+  shield: pistol(210, "9mm", "short", 7, ARM_RELOAD),
+  ppk: pistol(190, ".380 ACP", "short", 7, ARM_RELOAD),
+  deagle: pistol(400, ".50 AE", "medium", 7, 1400, 1150),
+  m29: pistol(450, ".44 Magnum", "medium", 6, 1700, 1150),
   bow: {
     kind: "ranged",
     cool: ARM_COOL.bow,
@@ -470,6 +494,43 @@ for (const A of Object.values(ARMS))
         r.map((n) => cents(n + b)),
       ]);
   }
+/* every pistol, the small calibers then the magnums (the secondary slot holds them, kitslots.js) */
+export const PISTOLS = [
+  "handgun",
+  "glock",
+  "beretta",
+  "shield",
+  "ppk",
+  "revolver",
+  "deagle",
+  "m29",
+];
+/* the six new pistols (the owner's, Nov 28) */
+export const NEW_PISTOLS = [
+  "glock",
+  "beretta",
+  "shield",
+  "ppk",
+  "deagle",
+  "m29",
+];
+/* the new pistols look and sound like the M1911 or the revolver until each has its own: their muzzle flash, kick,
+   wounds and sounds (modelOf: the one whose look a weapon borrows; withLooks(T): table T, keyed by weapon, given a row
+   for each that has none, its model's) */
+const LOOKS = {
+  glock: "handgun",
+  beretta: "handgun",
+  shield: "handgun",
+  ppk: "handgun",
+  deagle: "revolver",
+  m29: "revolver",
+};
+export const modelOf = (w) => LOOKS[w] || w;
+export const withLooks = (T) => {
+  for (const [w, m] of Object.entries(LOOKS))
+    if (!(w in T) && m in T) T[w] = T[m];
+  return T;
+};
 /* dead weight (the owner's, Nov 21 16:53Z: "We can give guns different weight stats ... dead weight ... when it adds to
    your weight, it does not add to your knockback"): each weapon's group (ARMS dw) and what it weighs, in duck weights
    (the groups: 18:59Z, /mnt/project-files/adam/calibers.md). push.js weightOf adds it to its carrier's; recoilOf reads
@@ -482,7 +543,7 @@ export const DEAD_WEIGHT = {
   superheavy: 0.25,
 };
 const DW_GROUPS = {
-  light: ["handgun", "revolver", "knife", "dagger", "sword", "pan", "bow"],
+  light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
   medium: ["smg", "tommy", "ump", "axe"],
   rifle: ["ak", "burst", "shotgun", "dbarrel", "glauncher"],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
@@ -549,7 +610,13 @@ export const GUN_NAMES = {
   tommy: "Tommy gun",
   ump: "UMP-45",
   ak: "AK-47",
-  revolver: "Revolver",
+  revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
+  glock: "Glock 17",
+  beretta: "Beretta 92",
+  shield: "S&W Shield",
+  ppk: "Walther PPK",
+  deagle: "Desert Eagle",
+  m29: "S&W Model 29",
   glauncher: "Grenade launcher",
   lmg: "M249 SAW",
   dbarrel: "Slug double barrel",
@@ -571,8 +638,7 @@ export const WEAPONS = [
   "pan",
   "dagger",
   "bow",
-  "handgun",
-  "revolver",
+  ...PISTOLS,
   "shotgun",
   "dbarrel",
   "smg",
@@ -601,7 +667,7 @@ export const BOARD_GUNS = [
   "tommy",
   "ump",
   "ak",
-  "revolver",
+  ...PISTOLS.slice(1), // (every pistol but the M1911, which is the board's own special)
   "lmg",
   "glauncher",
   "dbarrel",

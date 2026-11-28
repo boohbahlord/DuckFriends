@@ -9,6 +9,7 @@
 import { gridPx } from "./pixel.js";
 import { applyPalette } from "./pixelpalette.js";
 import { sfx } from "./sound.js";
+import { withLooks } from "./guns.js";
 
 const NONE = 255;
 const MAX = 2000, // (particles at most: the oldest give way; on Low graphics half of them, LOW_MAX)
@@ -235,7 +236,7 @@ const BLEED = {
     big: 0.15,
   },
 };
-const BLEED_OF = {
+const BLEED_OF = withLooks({
   handgun: "small",
   smg: "small",
   tommy: "small",
@@ -260,7 +261,7 @@ const BLEED_OF = {
   bow: "arrow",
   claw: "claw",
   laser: "small",
-};
+});
 /* the room's two switches (Game Settings): gore off (no blood at all) and heavy effects off (no smoke, muzzle flashes or
    screen shake). game.js sets them every frame from the options; every blood and smoke maker below checks them.
    And my own Low graphics (Settings → Performance: Graphics Low, Data saving or Poor connection; html.low), on my
@@ -422,7 +423,7 @@ export function fxBurst(x, y, h, n, chunks = 0, body = "") {
    the big guns (the owner's, Nov 17 11:07Z: "LMG, Sniper, especially chain gun, shotguns somewhat, and high caliber
    weapons in general SHOULD shake the screen more"): the LMG fires fast enough that it builds up while held, the
    sniper the biggest single shake */
-export const MUZZLE = {
+export const MUZZLE = withLooks({
   handgun: {
     reach: 0.45,
     cone: 0.35,
@@ -567,7 +568,7 @@ export const MUZZLE = {
     shake: 0.35,
     kick: 1.1,
   },
-};
+});
 /* each shot's flash of light round the gun's end, for the dark (l4dd.js): [x, y (as fxMuzzle's), r (px), when]; a
    bigger gun's flash is bigger, and so is its light (the owner's, Nov 28 03:28Z,
    cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "gunshots cause a slight flash of light in a small area around a

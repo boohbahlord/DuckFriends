@@ -56,6 +56,7 @@ import {
   armDmg,
   critOf,
   START_WEAR,
+  PISTOLS,
 } from "./guns.js";
 import { fullAmmo, infAmmo, fire, reloadTo, refill, reloadMs } from "./ammo.js";
 import { JUMP, jumpDodges } from "./jump.js";
@@ -339,7 +340,12 @@ export const WEAPON_BAGS = {
   melee: ["axe", "sword", "hammer"],
   weak: ["dagger", "knife", "pan", "bow"],
   shotgun: ["shotgun", "dbarrel"],
-  pistol: ["revolver", "handgun"],
+  /* one pistol bag (the owner's, Nov 28 20:15Z: the smaller calibers more common): the small calibers twice each,
+     the magnums once */
+  pistol: [
+    ...["handgun", "glock", "beretta", "shield", "ppk"].flatMap((w) => [w, w]),
+    ...["revolver", "deagle", "m29"],
+  ],
   smg: ["tommy", "ump", "smg"],
   rifle: ["ak", "burst"],
   heavy: ["sniper", "glauncher", "lmg"],
@@ -347,7 +353,7 @@ export const WEAPON_BAGS = {
 const BAGS = { odds: SLOT_ODDS, slot: SLOT_BAGS, weapon: WEAPON_BAGS };
 export const weaponName = (w) => GUN_NAMES[w] || w;
 /* each one's own color, in its slot and as its orb (the owner's, Nov 18 12:19Z: "every weapon, melee, or item has a
-   corresponding color to it's slot now ... The purples all glow"): green, blue or purple (glowing). The dagger, the knife, the pistol, the pan, the adrenaline
+   corresponding color to it's slot now ... The purples all glow"): green, blue or purple (glowing). The dagger, the knife, the PPK, the Shield, the pan, the adrenaline
    shot and the bow have no color: a plain slot, as in the other games (the owner's, 12:32Z: "they are a normal looking
    slot like it is in the default game, so no color"). One not here keeps its slot's color (the grenades) */
 /* what each color costs at a merchant (MERCH.PRICES) */
@@ -360,7 +366,13 @@ const TIER_PRICES = {
 const TINTS = {
   dagger: "plain",
   knife: "plain",
-  handgun: "plain",
+  handgun: "green", // (the owner's, Nov 28 20:30Z: "It would be green")
+  ppk: "plain",
+  shield: "plain",
+  glock: "green",
+  beretta: "green",
+  deagle: "purple",
+  m29: "purple",
   pan: "plain",
   adrenaline: "plain",
   bow: "plain",
@@ -390,7 +402,7 @@ export const tintOf = (w) => (TINTS[w] ? "c-" + TINTS[w] : "");
 /* points (the owner's) */
 /* what flies a little faster, as in every mode (rules.js FASTER): the arrows, the bullets and the daggers */
 const BULLETS = new Set([
-  "handgun",
+  ...PISTOLS,
   "bow",
   "dagger",
   "sniper",
@@ -398,7 +410,6 @@ const BULLETS = new Set([
   "tommy",
   "ump",
   "ak",
-  "revolver",
   "lmg",
   "dbarrel",
   "burst",
@@ -1669,7 +1680,8 @@ function fromBag(left, all, has) {
     w = one(rest);
   }
   if (w === undefined) return [null, rest];
-  return [w, rest.filter((x) => x !== w)];
+  const i = rest.indexOf(w); // (one of it: a bag can hold a thing twice, the pistol bag)
+  return [w, [...rest.slice(0, i), ...rest.slice(i + 1)]];
 }
 function shuffled(xs) {
   const a = [...xs];

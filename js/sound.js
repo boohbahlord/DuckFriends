@@ -25,6 +25,7 @@ import { profile, SETTINGS_DEFAULT } from "./store.js";
 import { FILES } from "./sfxlist.js";
 import { MADE } from "./sfxmade.js";
 import { netLevel } from "./settings.js";
+import { withLooks } from "./guns.js";
 
 /* how loud each sound is, in dB, the owner's to change: 0 plays the file as it is (each file peaks a little under full
    scale). Tiers: the menus' sounds faint, footsteps quiet (a duck's very quiet, a zombie's far quieter), the weapons
@@ -708,7 +709,7 @@ function steam(id, heat, o = {}) {
 /* the weapons in hand, with a magazine: each its own reload, its file as long as the reload in the game (s: tools/sfx/
    build.py makes them so). Told how long this one takes (a Faster reload, or heard late), it plays faster or slower to
    end with it, within reason */
-const RELOAD_S = {
+const RELOAD_S = withLooks({
   handgun: 1.2,
   revolver: 1.7,
   smg: 1.4,
@@ -719,7 +720,7 @@ const RELOAD_S = {
   burst: 2,
   dbarrel: 2, // (a second a shell: one shell plays it faster)
   flamer: 4,
-};
+});
 function reload(w, o = {}) {
   if (!RELOAD[w]) return null;
   const rate =
@@ -728,7 +729,7 @@ function reload(w, o = {}) {
       : 0;
   return play(RELOAD[w], { ...o, ...(rate ? { rate } : {}) });
 }
-const RELOAD = {
+const RELOAD = withLooks({
   handgun: "reloadHandgun",
   revolver: "reloadRevolver",
   smg: "reloadSmg",
@@ -742,7 +743,7 @@ const RELOAD = {
   burst: "reloadBurst",
   dbarrel: "reloadDbarrel",
   flamer: "reloadFlamer",
-};
+});
 
 /* a round in flesh, by what fx.js's blood says went in (BLEED_OF: small, big, heavy, shot, blade, blunt, arrow, claw) */
 const FLESH = {
@@ -763,7 +764,7 @@ function flesh(kind, w) {
   play(OWN_HIT[w] || FLESH[kind] || "hitSmall");
 }
 /* a round that missed, by its kind (game.js' shots: a round's own kind, a pellet, an arrow, a dagger) */
-const LAND = {
+const LAND = withLooks({
   pellet: "landShot",
   arrow: "landArrow",
   dagger: "landDagger",
@@ -772,7 +773,7 @@ const LAND = {
   burst: "landBig",
   slug: "landHeavy",
   revolver: "landBig",
-};
+});
 const NO_LAND = ["grenade", "lgren", "controller", "chair", "laser"]; // (they land with their own sounds, or none)
 const land = (k) =>
   NO_LAND.includes(k) || play(LAND[k] || "landSmall", { k: 0.55 }); // (quieter than a hit: the owner, Nov 17 12:28Z)
