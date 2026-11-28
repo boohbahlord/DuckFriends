@@ -217,6 +217,7 @@ import { bbMatch, roundName } from "./bbrules.js";
 import { mountWorld } from "./hangout/world.js";
 
 import { W as HW, H as HH, floorH } from "./hangout/layout.js";
+import { aimTarget, aimLine } from "./aimsnap.js";
 
 import { zOf, fallHurt } from "./heights.js";
 
@@ -2391,7 +2392,12 @@ export function myAim() {
   const board = origin($(".board", S));
   if (!board) return [face, 0];
   const r = board.getBoundingClientRect(),
-    c = bodyAt(R.me, me),
+    t =
+      isL4dd(R.state) &&
+      world &&
+      aimTarget(R.state, world.place, mouse.x - r.left, mouse.y - r.top); // (on a zombie: from my feet to its, at any height, aimsnap.js)
+  if (t) return at(toBoard(...aimLine(world.place, me, t)));
+  const c = bodyAt(R.me, me),
     up = isL4dd(R.state) && world ? world.lift(R.me, me) : 0; // (Quacky Zombies, up in the air (a jump): it aims from where it stands, as its shot flies along the ground from its feet, so it goes where I point; the owner's, Nov 15)
   return at(toBoard(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up));
 }
