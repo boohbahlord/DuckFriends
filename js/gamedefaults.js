@@ -158,6 +158,8 @@ export const DIRECTOR = {
      else 1 or 2 for each duck, one ONE of the time; a box HALF world px each way from its middle and TALL high, opened
      from up to REACH from its middle */
   CRATE: { HEAR: 6000, SOLO: 2, ONE: 0.6, HALF: 22, TALL: 34, REACH: 90 },
+  /* the HP every standing duck gets back as a rest starts (l4ddrules.js restHeal; the owner's, Nov 28 21:10Z) */
+  REST_HP: 0.5,
   /* bandages (l4ddrules.js bandagesCome): 1 bandage ONE of the time, else 2, BY world px each side of the duck */
   BANDAGE: { ONE: 0.5, BY: 70 },
   /* walkers in a rest (l4ddrules.js walkersTick, zombies.js walkerAt; old Survival's): one turns up every EVERY ms, up to
