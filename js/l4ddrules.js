@@ -2085,17 +2085,20 @@ function merchantStock(s) {
   ]); // (grenades: enough for a full belt, one a buy)
 }
 /* merchant id's stock this visit: his own favorite stock, rolled on his first visit this game and the same, full
-   again, each time he comes back; on top of it, a bandage for each duck low on health (the director; the owner's,
-   Nov 28) */
+   again, each time he comes back; on top of it, while a duck is low on health (the director), 1 or 2 bandages for
+   each duck, 1 DIRECTOR.BANDAGE.ONE of the time (the owner's, Nov 28 23:02Z: "1 to 2 per player") */
 export function favStock(s, id) {
   const fav = { ...(mh(s).fav || {}) };
   if (!fav[id]) fav[id] = merchantStock(s);
   setMh(s, { fav });
   const stock = fav[id].map((x) => [...x]),
-    low = ducks(s).filter(lowHp).length,
+    ds = ducks(s),
+    n = ds.some(lowHp)
+      ? ds.reduce((t) => t + (Math.random() < DIRECTOR.BANDAGE.ONE ? 1 : 2), 0)
+      : 0,
     b = stock.find(([w]) => w === "bandage");
-  if (low && b) b[2] = Math.max(b[2], low);
-  else if (low) stock.push(["bandage", merchantPrice("bandage"), low]);
+  if (n && b) b[2] = Math.max(b[2], n);
+  else if (n) stock.push(["bandage", merchantPrice("bandage"), n]);
   return stock;
 }
 /* the fences round Downpour (its openings', their ends trimmed) */

@@ -426,7 +426,7 @@ export const ARMS = {
     far: 3000,
     heat: 5,
     over: 8000,
-    all: 300, // (300 shots, as the bow's arrows: nothing in a gun slot is endless, the director plan, Nov 28)
+    all: 200, // (200 shots: nothing in a gun slot is endless, the director plan, Nov 28; 300 was a lot, the owner's, Nov 28 23:02Z)
   },
   /* the new specials: the zebra cake (thrown; every zombie goes for it and bites it until it's gone), the
      adrenaline shot (my duck walks at the game's usual speed for
