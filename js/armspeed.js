@@ -13,7 +13,7 @@ export const ARM_SPEED = {
 };
 export const ARM_COOL = {
   handgun: 200,
-  knife: 250,
+  knife: 275, // (a little slower: the owner's, Nov 28 21:10Z, "decrease the knife speed slightly")
   hammer: 880, // (the fire axe's: the owner's, Nov 21 18:59Z; it was 1100)
   bow: 400,
   dagger: 600,
