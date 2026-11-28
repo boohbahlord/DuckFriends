@@ -77,6 +77,7 @@ export const FILES = {
   l4crack: { n: 3 },
   l4nail: { n: 3 },
   l4groan: { n: 4 },
+  horde: { n: 1 },
   zwindup: { n: 4 },
   merchantIn: { n: 1 },
   merchantOut: { n: 1 },

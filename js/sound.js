@@ -35,7 +35,7 @@ export const VOL = {
   voteTick: -25, // (the votes' seconds: very soft)
   l4round: -14,
   heli: -17, // (the supply crate's helicopter, a real rotor recording, Nov 28)
-  l4over: -17, // (everyone's down: the game's ending, a plain retro game over, Nov 28)
+  l4over: -19, // (everyone's down: the game's ending, a plain retro game over, soft, Nov 28)
   merchantIn: -18, // (the merchant at his spot; merchantOut: running off)
   merchantOut: -20,
   // moving
@@ -173,6 +173,7 @@ export const VOL = {
   l4nail: -14,
   l4groan: -20,
   zwindup: -22, // (a zombie's swing winding up: the tell, quiet; l4ddsfx.js)
+  horde: -16, // (the horde coming: a crowd of groans swelling up, heard everywhere, Nov 28)
   l4till: -16,
   dropIn: -16,
   dropGot: -12,
@@ -276,6 +277,7 @@ const GROUPS = {
       "l4nail",
       "l4groan",
       "zwindup",
+      "horde",
     ],
     ...["l4till", "dropIn", "dropGot", "flashOn", "flashOff"],
     ...["powerUp", "powerDown", "partGot", "partIn", "gasPour"],

@@ -136,7 +136,14 @@ export const DIRECTOR = {
   /* the supply crate (l4ddrules.js crateCome): heard HEAR ms before it lands by the flare; SOLO things for one duck,
      else 1 or 2 for each duck, one ONE of the time; a box HALF world px each way from its middle and TALL high, opened
      from up to REACH from its middle */
-  CRATE: { HEAR: 6000, SOLO: 2, ONE: 0.6, HALF: 22, TALL: 34, REACH: 90 },
+  CRATE: {
+    HEAR: 6000 /* (the helicopter is loudest here: tools/sfx/build.py heli) */,
+    SOLO: 2,
+    ONE: 0.6,
+    HALF: 22,
+    TALL: 34,
+    REACH: 90,
+  },
   /* bandages (l4ddrules.js bandagesCome): 1 bandage ONE of the time, else 2, BY world px each side of the duck */
   BANDAGE: { ONE: 0.5, BY: 70 },
   /* walkers in a rest (l4ddrules.js walkersTick, zombies.js walkerAt; old Survival's): one turns up every EVERY ms, up to

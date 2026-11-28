@@ -89,6 +89,7 @@ def ui(path, credit=("Kenney, Interface Sounds", KENNEY_IFACE)):
     return one(path, 0.6, credit, room=False, kbps=32)
 
 
+HORDE = ("zombie-1", "zombie-5", "zombie-10", "zombie-15", "zombieDeath1", "zombieYell1", "zombieYell5")
 GUNS = ("Still North Media, The Free Firearm Sound Library", OGA_URL["guns"])
 
 """Each sound: layers [(file, from s, length s, at s in the sound, gain[, low-pass Hz])], and how it's treated:
@@ -130,18 +131,23 @@ SOUNDS = {
         credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
     ),
     # everyone's down (Dead Ducks Arcade's ending, both maps): a plain retro game over, four notes falling (I want it
-    # "just retro and simple", Nov 28)
+    # "just retro and simple", Nov 28), its buzz taken off and each note's start held down so it's soft on the ears
+    # (it was "sharp, painful, and loud", Nov 28)
     "l4over": dict(
-        layers=[("gh:game-over/jingles_NES00.ogg", 0, 1.76, 0, 1)],
+        layers=[("gh:game-over/jingles_NES00.ogg", 0, 1.76, 0, 1, 1300)],
+        lp=1600,
+        pre="acompressor=threshold=0.12:ratio=6:attack=1:release=120:knee=4",
+        fin=0.02,
         room=False,
         kbps=48,
         credit=("Kenney, Music Jingles", "https://kenney.nl/assets/music-jingles"),
     ),
-    # the supply crate's helicopter (l4ddrules.js crateCome; it lands DIRECTOR.CRATE.HEAR, 6 s, in): a real rotor, its
-    # steady middle laid end to end for 7.5 s, coming in over 4.5 s, overhead, then gone over the last 1.7 s
+    # the supply crate's helicopter (l4ddrules.js crateCome): a real rotor, its steady middle laid end to end for 8 s,
+    # coming in over 6 s to its loudest right over the crate as it drops (it lands DIRECTOR.CRATE.HEAR, 6 s, in: I want
+    # its loudest point there, Nov 28; change both together), then gone over the last 2 s
     "heli": dict(
-        layers=[("gh:helicopter/osfx_24.wav", 0.6, 1.6, i * 1.35, 1) for i in range(6)],
-        pre="afade=t=in:st=0:d=4.5:curve=hsin,afade=t=out:st=5.8:d=1.7:curve=hsin,atrim=0:7.5",
+        layers=[("gh:helicopter/osfx_24.wav", 0.6, 1.6, i * 1.35, 1) for i in range(7)],
+        pre="afade=t=in:st=0:d=6:curve=qua,afade=t=out:st=6:d=2:curve=qua,atrim=0:8",
         room=False,
         credit=(
             "Lorenzo Sutton (lorenzosu), helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX",
@@ -690,6 +696,29 @@ SOUNDS = {
         lp=2600,
         rate=0.92,
         credit=("artisticdude, Zombies Sound Pack", OGA_URL["zombies"]),
+    ),
+    # the horde coming (Adam's cue for the walkers turning into a round's zombies after the bell, Nov 28; Left 4 Dead
+    # 2's horde as the model): the CC0 groans and yells, each at three lower pitches (SOURCES/miles/horde), 30 of them
+    # spread over 4 s and louder as they go, so a crowd swells up out of nothing and breaks off
+    "horde": dict(
+        layers=[
+            (
+                f"mi:horde/{HORDE[i % 7]}-{(0.78, 0.88, 0.97)[(i * 2) % 3]}.wav",
+                0,
+                1.2,
+                round(4.0 * i / 30 + 0.05 * ((i * 7) % 5), 3),
+                0.3 + 0.7 * i / 29,
+                1800 + 300 * ((i * 3) % 5),
+            )
+            for i in range(30)
+        ],
+        pre="afade=t=in:st=0:d=3.4:curve=qsin,afade=t=out:st=4.4:d=0.8",
+        lp=3000,
+        kbps=40,
+        credit=(
+            "artisticdude, Zombies Sound Pack; ArcadeParty, Zombie/Skeleton/Monster Voice Effects",
+            OGA_URL["zombies"],
+        ),
     ),
     # a zombie winding up its swing (the tell, from its wu: l4ddsfx.js): the owner's pick B2 (Nov 21, "More like it,
     # please"), and three CC0 zombie yells shaped like it (SOURCES/miles: slowed, darkened, drawn in to their peak)
