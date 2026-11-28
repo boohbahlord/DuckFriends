@@ -1044,6 +1044,21 @@ function seePool(s, ctx) {
    top middle (the owner's, Nov 16), under the points (and under the Ready button between rounds). While Instant Kill is
    on, a soft blood-crimson glow breathes over the board; while Sale is, the Butler breathes gold */
 let killEl = null;
+/* one quick see-through white blink over my screen when my duck goes down, and again when it's back up (by a teammate,
+   a medkit or Safe Keeping), just enough to tell me it happened (the owner's, Nov 28 23:55Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt275CyPvxuEo6FRt8BvpLGy). meNow: 1 down, 2 up, 0 neither (a ghost, or not playing) */
+let blinkEl = null,
+  meWas = 0;
+function blinkMe(s, me) {
+  const p = P4(s, me),
+    st = !p || p.gh ? 0 : p.dn ? 1 : 2;
+  if (meWas && st && st !== meWas && blinkEl)
+    blinkEl.animate([{ opacity: 0.3 }, { opacity: 0 }], {
+      duration: 380,
+      easing: "ease-out",
+    });
+  meWas = st;
+}
 function seeOn(s) {
   if (!onEl) return;
   const now = clockNow(),
@@ -2992,7 +3007,20 @@ activity({
     killEl.className = "l4-killglow";
     killEl.hidden = true;
     killEl.setAttribute("aria-hidden", "true");
-    ctx.world.board.append(hud, over, ptsEl, endEl, onEl, gotEl, killEl);
+    blinkEl = document.createElement("div");
+    blinkEl.className = "l4-blink";
+    blinkEl.setAttribute("aria-hidden", "true");
+    meWas = 0;
+    ctx.world.board.append(
+      hud,
+      over,
+      ptsEl,
+      endEl,
+      onEl,
+      gotEl,
+      killEl,
+      blinkEl,
+    );
     mapMount(ctx.world.board);
     rainMount(ctx.world.board); // (Downpour's rain: l4ddrain.js)
     pwMount(ctx, layer);
@@ -3061,6 +3089,7 @@ activity({
       onEl,
       gotEl,
       killEl,
+      blinkEl,
       vitEl,
       ...[...MDRAWN.values()].map((o) => o.butler && o.butler.el),
       egg && egg.el,
@@ -3071,7 +3100,7 @@ activity({
       e?.remove();
     sqEl = poolEl = null;
     cv = g = hud = endEl = over = layer = fxl = null;
-    ptsEl = onEl = gotEl = killEl = butler = shop = null;
+    ptsEl = onEl = gotEl = killEl = blinkEl = butler = shop = null;
     vitEl = null;
     bellReset();
     vitShown = "";
@@ -3285,6 +3314,7 @@ activity({
         );
       }
     mapDraw(t, ctx, ctx.state(), Z.values(), (id) => up(ctx.state(), id)); // (the minimap: l4ddmap.js)
+    blinkMe(ctx.state(), ctx.me);
     if (dp()) {
       const who = [];
       for (const id of ctx.state().seat) {

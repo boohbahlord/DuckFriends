@@ -16536,6 +16536,15 @@ body:has(> .win-back) .screen > .l4-srb,
     opacity: 0.85;
   }
 }
+/* my duck down, or back up: one quick see-through white blink over the screen (l4dd.js blinkMe) */
+.l4-blink {
+  position: absolute;
+  inset: 0;
+  z-index: 30950;
+  pointer-events: none;
+  background: #fff;
+  opacity: 0;
+}
 /* Sale: the Butler and the fireplace breathe a shiny gold */
 .l4-sale {
   animation: l4-sale 1.8s ease-in-out infinite;
@@ -17350,7 +17359,11 @@ html.keyboard .hp-pop:not(.small) {
   z-index: 40;
   translate: -50% -100%;
   pointer-events: none;
-  font-size: clamp(1.05rem, 2.3vw, 1.5rem); /* (about 15% smaller: the owner's, Nov 28 21:20Z, "a little bit more than" a smidgen) */
+  font-size: clamp(
+    1.05rem,
+    2.3vw,
+    1.5rem
+  ); /* (about 15% smaller: the owner's, Nov 28 21:20Z, "a little bit more than" a smidgen) */
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
