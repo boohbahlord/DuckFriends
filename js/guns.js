@@ -56,6 +56,7 @@ const CALIBERS = {
   ".44 Magnum": [1.45, 2.95], // (the Smith & Wesson Model 29's, once it's drawn: the owner's, Nov 21 18:16Z)
   ".50 AE": [1.75, 3.25], // (the Desert Eagle's, once it's drawn)
   "9mm": [0.5, 1.75],
+  ".380 ACP": [0.3, 1.3], // (the Walther PPK's, once it's drawn: weaker than 9mm, the owner's, Nov 28 19:44Z; its top raised to 1.3 so it stays usable, 19:48Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtFaeiHCvGRBkEdmHrZ3mNwk)
   "5.56mm": [1, 2.5],
   "7.62x39mm": [1.1, 2.6], // (Adam's pick, 18:05Z: 0.1 over 5.56mm, 0.15 under 7.62x51mm)
   "7.62x51mm": [1.25, 2.75],
@@ -98,6 +99,7 @@ export const loadTo = (w, n, cap) =>
    bow, the grenades, the flamethrower, the laser) has none */
 const PUSH = {
   "9mm": 2.9,
+  ".380 ACP": 1.9, // (a 6 g bullet at about 290 m/s, plus its gas: the Walther PPK's)
   ".45 ACP": 3.9,
   ".357 Magnum": 4.4,
   ".44 Magnum": 7,

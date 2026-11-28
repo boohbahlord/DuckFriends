@@ -1,5 +1,5 @@
-/* I want my duck's walk eased and a tired sprint try seen (the owner's, Nov 28 03:28Z): playerinput.js easeWalk
-   speeds up over WALK_EASE.up and slows over WALK_EASE.down; stamina.js flashes my sprint bar white on each try while
+/* I want my duck to start walking at once and slow down eased, and a tired sprint try seen (the owner's, Nov 28 03:28Z;
+   no start delay, 20:56Z): playerinput.js easeWalk is at full speed on the first frame and slows over WALK_EASE.down; stamina.js flashes my sprint bar white on each try while
    it can't sprint. Run: node tools/check/run.mjs walkease */
 const { fakedPage, fail, noErrors } = require("./lib.cjs");
 (async () => {
@@ -8,13 +8,11 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
     const W = await import("./js/playerinput.js"),
       S = await import("./js/stamina.js"),
       G = await import("./js/gamedefaults.js");
-    const up = G.WALK_EASE.up,
-      dn = G.WALK_EASE.down,
+    const dn = G.WALK_EASE.down,
       go = { x: 1, y: 0, sprint: false },
       stop = { x: 0, y: 0, sprint: false };
     const out = {
-      first: W.easeWalk(go, up / 2).x,
-      full: W.easeWalk(go, up).x,
+      first: W.easeWalk(go, 1 / 60).x,
       half: W.easeWalk(stop, dn / 2).x,
       still: W.easeWalk(stop, dn).x,
     };
@@ -34,8 +32,7 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
   await b.close();
   noErrors(errs);
   const bad = (m) => fail("walkease: " + m + " " + JSON.stringify(got));
-  if (Math.abs(got.first - 0.5) > 0.01 || got.full !== 1)
-    bad("it speeds up over WALK_EASE.up");
+  if (got.first !== 1) bad("it starts at full speed on the first frame");
   if (Math.abs(got.half - 0.5) > 0.01 || got.still !== 0)
     bad("it slows over WALK_EASE.down");
   if (got.before !== 0 || got.after !== 1 || got.held !== 1)

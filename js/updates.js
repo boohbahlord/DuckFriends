@@ -9,6 +9,17 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v290",
+    version: 290,
+    date: "Nov 28, 2026",
+    title: "Fixes",
+    news: [
+      "The game fills the window again: no scroll bar, no strip at the top, and the bottom bar isn't cut off.",
+      "Your duck moves the moment you press a key, with no speeding up first. It still slows down a little when you let go.",
+      "Switching to the bow tells you how to draw it.",
+    ],
+  },
+  {
     id: "v289",
     version: 289,
     date: "Nov 28, 2026",
