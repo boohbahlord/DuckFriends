@@ -1,14 +1,15 @@
 /* ---------- lines by the chat button: chat's newest message and the game's own messages ----------
    One column of see-through lines just above and beside the chat button, wherever Settings put it; every tap goes
-   through them, each one fades and is gone, and nothing of it is kept. chat.js floats the newest chat message here (one
-   at a time). gameMsg(text) is the game's (the owner's, Nov 28 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H,
+   through them, each one fades and is gone, and nothing of it is kept. chat.js floats each chat message here, mine
+   too, stacking upward, newest at the bottom, several at a time, each fading on its own, as Minecraft's chat does (the
+   owner's, Nov 28 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk). gameMsg(text) is the game's (the owner's, Nov 28 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H,
    his UI principle: one module): a line like chat's, only on my screen and never in the chat's history, its text a
    little bigger, with a soft double ding and two soft blinks as it comes. The same words again while they still show:
    that line blinks and dings again. "The Merchant has Arrived" stays big at the top (l4dd.js l4Got) */
 import { el } from "./ui.js";
 import { sfx } from "./sound.js";
 
-const MOST = 3; // lines at once: the oldest goes
+const MOST = 6; // lines at once: the oldest goes
 let box = null;
 /* the column, by the chat button: on a computer to its right, just above its top (clear of the map in the corner over
    it); on a phone, over it and the weapons beside it; on the right side of the screen, the other way round */
@@ -97,9 +98,8 @@ export function gameMsg(text) {
   }
   sfx.gameMsg();
 }
-/* chat's newest message: the one before it goes */
+/* a chat message, under the ones still showing */
 export function chatFloat(html) {
-  if (box) for (const p of box.querySelectorAll(".gmsg.chat")) p.remove();
   again(floatLine(html, "chat"));
 }
 /* leaving the room: every line gone */

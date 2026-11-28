@@ -321,15 +321,14 @@ export function chatWidget() {
 
   /* the newest message floats by the chat button for a few seconds (Settings → Chat → Floating messages, on unless turned
      off), see-through and in its writer's font; so do the room's rule changes, silly commands and group changes others
-     make. One at a time, never while the chat is open, and it lets every tap through (gamemsg.js, with the game's own
+     make. Several at a time, stacking up, never while the chat is open, and it lets every tap through (gamemsg.js, with the game's own
      messages) */
   const floatable = (s, me, m) => {
     if (m.npc || m.mine) return false;
     if (m.sys) return !!m.float && m.by !== me;
     return (
       !!s.players[m.from] &&
-      m.from !== me &&
-      (!m.to || m.to === me) &&
+      (!m.to || m.to === me || m.from === me) && // (mine too: the owner's, Nov 28 21:10Z)
       !isMuted(s, m.from, "text")
     );
   };

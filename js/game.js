@@ -1513,7 +1513,7 @@ function drawDucks(now = clockNow()) {
       d.classList.toggle("saying", saying);
     }
     if (saying && d._sayAt !== tr + lift + say.n + Math.floor(now / 250))
-      if (sayPlace(d, at, z, size))
+      if (sayPlace(d, at, z, size, hang))
         d._sayAt = tr + lift + say.n + Math.floor(now / 250); // (inside the board, under what sits on it: saybubble.js)
     /* free roam: a see-through bubble in the color of the column the duck stands on (its vote) */
     const bub =
@@ -4017,6 +4017,7 @@ register("game", {
           ? HINTS.replace("<kbd>Enter</kbd> End turn", "<kbd>E</kbd> Use") +
             KEEP_HINT
           : HINTS + KEEP_HINT,
+      { notes: !isL4dd(R.state) }, // (no Notes in Dead Ducks Arcade)
     );
     mbarOff = mountMusicBar(S);
     insetsOff = watchInsets(S);

@@ -30,7 +30,7 @@ brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card
 carpush.js 100 a car pushed: Downpour's cars
 chair.js 14 the chair: one thing in
-chat.js 428 text chat
+chat.js 427 text chat
 chatmutes.js 284 The chat's suggestions, mutes and
 cheatflag.js 16 a game with test commands
 cheats.js 78 test commands: round N, give
@@ -46,7 +46,7 @@ customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
 director.js 75 the director: how Dead Ducks
-dock.js 73 the docks: where Notes and
+dock.js 75 the docks: where Notes and
 duck.js 799 the rubber duck avatar
 duckparts.js 598 the ducks made from pixel
 ducksheets.js 11 made by tools/duck-parts.cjs:
@@ -66,7 +66,7 @@ front.js 150 the front page
 fx.js 1198 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 233 how a held weapon and
-game.js 4475 the game screen
+game.js 4476 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
@@ -107,7 +107,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 56 the walk-around hotbar: which key
-l4dd.js 3504 Quacky Zombies on every screen
+l4dd.js 3503 Quacky Zombies on every screen
 l4ddangel.js 147 Dead Ducks Arcade's Angel machine
 l4ddangelui.js 204 Dead Ducks Arcade's Angel machine
 l4ddart.js 608 Quacky Zombies' pictures
@@ -116,7 +116,7 @@ l4ddbell.js 136 Downpour: the church bell and
 l4ddcatalog.js 214 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
 l4ddloot.js 58 Dead Ducks Arcade: what lies
-l4ddmap.js 252 Quacky Zombies' minimap
+l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
@@ -185,7 +185,7 @@ router.js 112 screens
 rules.js 1669 the rules of Agree or
 sandbox.js 1348 Sandbox: the key windows
 sandboxrules.js 2033 Sandbox: which map it plays
-saybubble.js 78 a duck's speech bubble kept
+saybubble.js 87 a duck's speech bubble kept
 sbarms.js 124 Sandbox: a made NPC's weapons
 sbaudio.js 211 Sandbox: songs players bring in
 sbbody.js 196 Sandbox: an NPC's body, where

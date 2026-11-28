@@ -13519,7 +13519,7 @@ svg.defs {
   ); /* (a little bigger than chat's: the owner's, Nov 28) */
 }
 .gmsg.chat.on {
-  animation: gmsg-out-chat 5s ease forwards;
+  animation: gmsg-out-chat 9s ease forwards; /* (each its own while, as Minecraft's chat: the owner's, Nov 28 21:10Z) */
 }
 .gmsg.game.on {
   animation: gmsg-out-game 4.5s ease forwards;
@@ -14686,11 +14686,11 @@ html.still:not(.low) .l4z.dead.nuked {
 .hang-board.l4-board .hang-dark.l4-dark {
   z-index: 24000;
 }
-/* Quacky Zombies' minimap (l4ddmap.js): bottom left, just over the bottom bar (its bottom is set from the bar's height) */
+/* the zombie modes' minimap (l4ddmap.js): top left, under the words and buttons there (its top is set from them) */
 .l4-map {
   position: absolute;
   left: 14px;
-  bottom: 64px;
+  top: 64px;
   z-index: 31000;
   pointer-events: none;
   border-radius: 8px;
