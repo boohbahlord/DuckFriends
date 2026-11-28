@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 122 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
-bots.js 1337 computers
+bots.js 1324 computers
 bowdraw.js 91 the bow, drawn to shoot
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -64,14 +64,14 @@ flymeter.js 63 the Flyer's meter under my
 format.js 15 numbers as the settings ask
 friends.js 236 friends
 front.js 150 the front page
-fx.js 1198 the effects, drawn as pixels
+fx.js 1197 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 233 how a held weapon and
-game.js 4479 the game screen
+game.js 4443 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 282 the game's own numbers, for
+gamedefaults.js 286 the game's own numbers, for
 gamefx.js 703 the board's specials and the
 gamehand.js 535 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
@@ -89,7 +89,7 @@ gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
 gunart.js 467 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 684 every weapon's numbers: one sheet
+guns.js 678 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
@@ -108,11 +108,11 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 56 the walk-around hotbar: which key
-l4dd.js 3500 Quacky Zombies on every screen
-l4ddangel.js 146 Dead Ducks Arcade's Angel machine
-l4ddangelui.js 204 Dead Ducks Arcade's Angel machine
+l4dd.js 3519 Quacky Zombies on every screen
+l4ddangel.js 35 Dead Ducks Arcade's Angel machine:
+l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 608 Quacky Zombies' pictures
-l4ddbar.js 333 Quacky Zombies' weapons bar
+l4ddbar.js 320 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
 l4ddcatalog.js 214 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
@@ -121,7 +121,7 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4974 the rules of Quacky Zombies
+l4ddrules.js 4849 the rules of Quacky Zombies
 l4ddsfx.js 516 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
@@ -165,7 +165,7 @@ pixelpalette.js 192 the pixel look's colors
 playerinput.js 26 what I ask my duck
 players.js 342 the player menu and the
 pointer.js 54 a computer or a phone
-powerart.js 377 Dead Ducks Arcade: the power
+powerart.js 308 Dead Ducks Arcade: the power
 push.js 87 push and knock-back: one module
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made into
@@ -232,12 +232,12 @@ seriatrun.js 1671 Seriat: files that do things
 seriattheme.js 63 Seriat's and the command line's
 seriatwin.js 556 Sandbox: the Seriat window
 settings.js 298 Settings
-sfxlist.js 156 the sound files
+sfxlist.js 154 the sound files
 sfxmade.js 66 the sounds made in code,
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
-sound.js 897 the game's sounds: real recordings,
-specials.js 851 Specials
+sound.js 894 the game's sounds: real recordings,
+specials.js 841 Specials
 spectate.js 98 Sandbox: watching the others once
 splash.js 71 the start screen: your duck
 sprintblur.js 54 the sprint's blurred border of

@@ -360,7 +360,7 @@ export function playFx(f) {
     boomShake(at, f.wide || 1);
     (f.wide > 1 ? sfx.boomBig : f.wide < 1 ? sfx.boomSmall : sfx.boom)(
       geo.hang ? { x: f.x * HW, y: f.y * HH } : {},
-    ); // (a smaller blast, as the Angelic pistol's, its own, weaker)
+    ); // (a smaller blast, the grenade launcher's, its own, weaker)
     if (geo.hang)
       for (const [x, y] of f.gore || []) {
         const z = world.place({ x: x / HW, y: y / HH }, 0);

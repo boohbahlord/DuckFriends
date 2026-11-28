@@ -15337,7 +15337,7 @@ html.moving .l4-heat.hot::after {
   --cd: #8a8aa0;
 }
 /* each one's own color (l4ddrules.js tintOf; the owner's, Nov 18 12:19Z): green, blue, purple (it glows), the chair's
-   gold, an Angelic weapon's red; a jerry can's orb orange, glowing (l4ddpowerui.js) */
+   gold; a jerry can's orb orange, glowing (l4ddpowerui.js) */
 :is(.l4s, .l4orb, .sp-slot, .l4to).c-green {
   --c: #2fae4a;
   --cl: #a6f0b4;
@@ -15352,11 +15352,6 @@ html.moving .l4-heat.hot::after {
   --c: #9a4de0;
   --cl: #dcbcff;
   --cd: #461a80;
-}
-:is(.l4s, .l4orb, .sp-slot, .l4to).c-red {
-  --c: #e0463d;
-  --cl: #ffb0a6;
-  --cd: #7e1a15;
 }
 :is(.l4s, .l4orb, .sp-slot, .l4to).c-orange {
   --c: #f07a1a;
@@ -15385,26 +15380,6 @@ html.moving .l4-heat.hot::after {
   --c: #8a8f9c;
   --cl: #e4e6ec;
   --cd: #3c404c;
-}
-/* an Angelic weapon's orb, out of the Angel machine (the owner's, Nov 16): dark crimson (21:47Z, was white-gold), its
-   gold halo over it */
-.l4orb.k-angel {
-  --c: #9e1028;
-  --cl: #ff6f84;
-  --cd: #3e020c;
-}
-.l4orb.k-angel::before {
-  content: "";
-  position: absolute;
-  left: 22%;
-  top: -16%;
-  width: 56%;
-  height: 16%;
-  border-radius: 50%;
-  border: 0.18rem solid #ffd86a;
-  box-shadow:
-    0 0 0 0.08rem #1c1c28,
-    0 0 0.5rem #ff6f84;
 }
 .l4orb {
   position: relative;
@@ -16086,8 +16061,7 @@ body:has(> .win-back) .screen > .l4-srb,
 .l4-gas i.on {
   background: linear-gradient(#fff1a0 0 25%, #ffd92e 25% 65%, #d9a800 65%);
 }
-/* the Angel machine on the stage (l4ddangelui.js: 130 x 150, its foot 8 up from the bottom, in the middle), and the
-   orb over it once it's done, with its duck's name */
+/* the Angel machine on the stage (l4ddangelui.js: 130 x 150, its foot 8 up from the bottom, in the middle) */
 .l4-am {
   position: absolute;
   left: 0;
@@ -16102,9 +16076,6 @@ body:has(> .win-back) .screen > .l4-srb,
   top: calc(-142px * var(--k, 1));
   width: calc(130px * var(--k, 1));
   height: calc(150px * var(--k, 1));
-}
-.l4-am.working img {
-  filter: drop-shadow(0 0 calc(10px * var(--k, 1)) #fff3c4aa);
 }
 .l4-am.thru img,
 .l4-am.thru .l4-am-static,
@@ -16165,59 +16136,6 @@ body:has(> .win-back) .screen > .l4-srb,
   background: #0e0904d9;
   border: calc(1px * var(--k, 1)) solid #3d2410;
   border-radius: calc(2px * var(--k, 1));
-}
-.l4-am-orb {
-  position: absolute;
-  z-index: 1;
-  left: calc(-27px * var(--k, 1));
-  top: calc(-118px * var(--k, 1)); /* (out in front of its hatch) */
-  width: calc(54px * var(--k, 1));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.l4-am-ball {
-  width: calc(54px * var(--k, 1));
-  height: calc(54px * var(--k, 1));
-  animation: l4-bob 1.6s ease-in-out infinite;
-}
-.l4-am-ball .l4orb {
-  width: 100%;
-  height: 100%;
-  animation: l4-glow 0.8s ease-in-out infinite alternate;
-}
-.l4-am-ball .l4orb i {
-  font-size: calc(28px * var(--k, 1));
-}
-.l4-am-who {
-  position: static;
-  margin-top: 4px;
-  white-space: nowrap;
-}
-/* an Angelic weapon's emoji icon in the weapons bar (l4ddbar.js): a dark crimson glow (the owner's, Nov 16 21:47Z) and a
-   small gold halo over it */
-.l4-holy {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 0 1px #5e0412) drop-shadow(0 0 2px #b0102a); /* (thin, as on the drawings: the owner's, Nov 17 17:41Z) */
-}
-.l4-holy::before {
-  content: "";
-  position: absolute;
-  left: 30%;
-  top: -6%;
-  width: 40%;
-  height: 14%;
-  border-radius: 50%;
-  border: 2px solid #ffd86a;
-  box-shadow: 0 0 0 1px #c99a2e;
-}
-/* the Angelic pistol: two in the hand, a little over half a duck wide (one is 0.34; specials.js DUAL.w) */
-.held.dual i {
-  width: calc(var(--s) * 0.56);
 }
 .l4-pk {
   position: absolute;
@@ -19378,22 +19296,6 @@ html.phone-land .front-btns .btn.big {
   padding-bottom: 0.4rem;
 }
 
-/* ---------- an Angelic weapon's glow breathes (the owner, Nov 17) ----------
-   Its picture keeps only a thin crimson glow (powerart.js angelic, the same size on every weapon: angelGlow); round it
-   a soft crimson light comes and goes, slowly, and thin too (the owner's, Nov 17 17:41Z: not too thick) */
-html.moving svg.angelic {
-  animation: ang-breathe 2.6s ease-in-out infinite;
-}
-@keyframes ang-breathe {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 0.04rem #b0102a00);
-  }
-  50% {
-    filter: drop-shadow(0 0 0.07rem #d0203acc);
-  }
-}
-
 /* ---------- Dead Ducks Arcade's glows (the owner, Nov 17) ---------- */
 /* between rounds: the thin yellow square round each of Downpour's gas pumps (l4dd.js restSquares) */
 .l4-restsq {
@@ -19412,7 +19314,7 @@ html.moving svg.angelic {
   stroke-width: calc(2.4px * var(--k, 1));
   stroke-linejoin: round;
 }
-/* the Angel machine breathes a soft crimson, as the Angelic weapons do; the generator (the power box, and Downpour's)
+/* the Angel machine breathes a soft crimson; the generator (the power box, and Downpour's)
    an electric yellow; the Butler and the Priest a soft golden metal */
 html.moving .l4-board .l4-am img {
   animation: l4-glow-am 2.6s ease-in-out infinite;

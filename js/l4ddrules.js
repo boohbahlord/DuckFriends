@@ -66,6 +66,7 @@ import {
   DIRECTOR,
   NADE,
   ZOMBIE_ROOM,
+  MACHINE_CLEAR,
   SPAWN,
 } from "./gamedefaults.js";
 import { hpHeal, hpHurt, hundredths, hpBreed, regenOf } from "./hpmath.js";
@@ -167,15 +168,7 @@ import {
   powerGas,
   powerOn,
 } from "./l4ddpower.js";
-import {
-  ANGEL,
-  angelOf,
-  angelAmmo,
-  angelAct,
-  angelLeft,
-  angelDmg,
-  angelCrit,
-} from "./l4ddangel.js";
+import { machineBuy, ANGEL } from "./l4ddangel.js";
 
 import { NPC_RUN, NPC_DMG } from "./npcshared.js";
 import { ducks, lowHp, badly, needsCrate, pressure } from "./director.js";
@@ -297,7 +290,7 @@ const zombiesFor = (r, p) =>
    the owner's Nov 23 00:32Z, gamedefaults.js) */
 const SKIP = 0.25,
   LATER = 10000; // ms into a round before they come twice as fast
-const BLAST_HALF = 0.5; // (a grenade's wide here, which the Angelic ones' are against: its rings, blast.js; the owner's, Nov 19 19:27Z, "half the blast radius")
+const BLAST_HALF = 0.5; // (a grenade's wide here, which the grenade launcher's is against: its rings, blast.js; the owner's, Nov 19 19:27Z, "half the blast radius")
 /* a hit's damage: the weapon's, or a roll in its range (guns.js armDmg, every mode's) */
 const dmgOf = armDmg;
 /* fire (the owner's): a zombie burns 8 s and takes 1 every 2 s (the first as it's lit: 4 in all), and fire on a zombie
@@ -354,8 +347,7 @@ export const WEAPON_BAGS = {
 const BAGS = { odds: SLOT_ODDS, slot: SLOT_BAGS, weapon: WEAPON_BAGS };
 export const weaponName = (w) => GUN_NAMES[w] || w;
 /* each one's own color, in its slot and as its orb (the owner's, Nov 18 12:19Z: "every weapon, melee, or item has a
-   corresponding color to it's slot now ... The purples all glow. Any weapon made angelic now has a red slot color and
-   orb"): green, blue or purple (glowing). The dagger, the knife, the pistol, the pan, the adrenaline
+   corresponding color to it's slot now ... The purples all glow"): green, blue or purple (glowing). The dagger, the knife, the pistol, the pan, the adrenaline
    shot and the bow have no color: a plain slot, as in the other games (the owner's, 12:32Z: "they are a normal looking
    slot like it is in the default game, so no color"). One not here keeps its slot's color (the grenades) */
 /* what each color costs at a merchant (MERCH.PRICES) */
@@ -393,10 +385,8 @@ const TINTS = {
   flamer: "purple",
   laser: "purple",
 };
-/* its color's class (css .l4s, .l4orb, .sp-slot: c-plain, c-green, c-blue, c-purple, c-red), "" for its slot's own;
-   holy: an Angelic one, red */
-export const tintOf = (w, holy = false) =>
-  holy ? "c-red" : TINTS[w] ? "c-" + TINTS[w] : "";
+/* its color's class (css .l4s, .l4orb, .sp-slot: c-plain, c-green, c-blue, c-purple), "" for its slot's own */
+export const tintOf = (w) => (TINTS[w] ? "c-" + TINTS[w] : "");
 /* points (the owner's) */
 /* what flies a little faster, as in every mode (rules.js FASTER): the arrows, the bullets and the daggers */
 const BULLETS = new Set([
@@ -429,7 +419,7 @@ export const SHOP = [
   {
     id: "acc",
     name: "Critical Chance",
-    what: "+2.5% crits",
+    what: "25% more crits",
     most: 2,
   },
   {
@@ -470,7 +460,7 @@ const fives = (n, dir = 0) =>
 export const priceOf = (id, n) => UP_PRICE[id](n);
 /* how long duck `by` holds E to get a downed duck up: Quick Revive makes it 3 s */
 export const reviveMs = (s, by) => (upOf(s, by).qr ? L4.QUICK : L4.REVIVE);
-/* the price I pay now: a Sale (a drop) halves what I buy for the rest of the round, each of the Butler's upgrades only
+/* the price I pay now: a Sale (a drop) halves what I buy for the rest of the round, each of the Angel machine's upgrades only
    once (the owner's: "increased health or accuracy is only half off for that item once").
    It lasts 45 s (DROP.FOR, the owner's, Nov 16; it was the rest of the round) */
 export const saleOn = (s) => !!(s && s.hang && s.hang.l4sale); // (for DROP.FOR: dropTick ends it)
@@ -740,6 +730,17 @@ export const mapDeck = (d) => (d && !d.sb ? d : null);
 /* the map's own numbers in: its openings, the Butler's spot, the start spots, the zombies' grid.
    Called wherever they're read; it does something only when layout.js has turned to the other map */
 let mapRev = -1;
+/* is (x, y) far enough from the Angel machine for a merchant to stand (MACHINE_CLEAR)? And a spot moved straight away
+   from it till it is (Downpour's Priest stood 237 px from where E works it) */
+const machineClear = (x, y) =>
+  Math.hypot(x - ANGEL.E[0], y - ANGEL.E[1]) >= MACHINE_CLEAR;
+function machineAway({ x, y }) {
+  const [ex, ey] = ANGEL.E,
+    d = Math.hypot(x - ex, y - ey);
+  if (d >= MACHINE_CLEAR || !d) return { x, y };
+  const k = (MACHINE_CLEAR + 1) / d; // one pixel spare, so rounding never lands it inside
+  return { x: Math.round(ex + (x - ex) * k), y: Math.round(ey + (y - ey) * k) };
+}
 export function syncMap() {
   if (mapRev === layoutRev()) return;
   mapRev = layoutRev();
@@ -747,7 +748,7 @@ export function syncMap() {
   OPENINGS.length = 0;
   OPENINGS.push(...(on ? DP_OPENINGS : CABIN_OPENINGS));
   const sp = on ? DP_SPOTS : CABIN_SPOTS;
-  Object.assign(BUTLER, sp.butler);
+  Object.assign(BUTLER, machineAway(sp.butler));
   spots = null;
   setGrid(
     on
@@ -804,17 +805,8 @@ export const standing = (s, id) =>
 export const dodging = (s, p, now) => jumpDodges(p, now, JUMP.T * 1000);
 
 /* ---------- a duck's slots, points and upgrades ---------- */
-/* … and as full as duck id's own is (the Angelic pistols: one magazine twice as big, l4ddangel.js) */
-export const fullFor = (s, id, w) =>
-  angelOf(s, id, w) ? angelAmmo(fullAmmo(w), w) : fullAmmo(w);
-/* a magazine's size in kit m: the Angelic pistols' is twice the pistol's (l4ddangel.js) */
-export const magIn = (m, w) =>
-  ARMS[w] && ARMS[w].mag
-    ? ARMS[w].mag *
-      (w === "handgun" && m.ang && m.ang[w] && (m.sl || []).includes(w)
-        ? ANGEL.PISTOL.MAG
-        : 1)
-    : 0;
+/* a magazine's size */
+export const magIn = (m, w) => (ARMS[w] && ARMS[w].mag) || 0;
 function freshKit(s) {
   const am = {},
     sl = kitSlots(START, isSb(s) ? 1 : undefined); // (Sandbox: one item slot)
@@ -872,15 +864,7 @@ export const maxHp = (s, id) =>
    headshot chance (headOf, below) */
 export const l4Cool = (s, id, w) =>
   ARMS[w]
-    ? ((lmOf(s, id, w) || {}).c ||
-        (w === "laser" && angelOf(s, id, w)
-          ? ANGEL.LASER.cool // (the Angelic Laser Rifle: its own, a beam every 0.75 s)
-          : ARMS[w].cool *
-            (angelOf(s, id, w)
-              ? w === "handgun"
-                ? ANGEL.PISTOL.FIRE
-                : ANGEL.FAST
-              : 1))) / // (Angelic: 20% faster; the dual pistols twice as fast, l4ddangel.js; a loot orb's own wait first)
+    ? ((lmOf(s, id, w) || {}).c || ARMS[w].cool) / // (a loot orb's own wait first)
       grCool(s, id) // (Sandbox: a group's Cooldown speed, sbgroups.js)
     : 400;
 /* ---------- the Laser Rifle's heat ----------
@@ -888,12 +872,10 @@ export const l4Cool = (s, id, w) =>
    it holds its heat for one wait between beams, then loses one beam's worth each wait; overheated, it cools from past
    its limit back to nothing in ARMS.laser.over. laserHeat → { h (0 … max + 1), max, over (ms left overheated, 0: not) },
    which every screen reads for the gun's glow, the meter under my duck and the steam */
-const laserMax = (s, id) =>
-  angelOf(s, id, "laser") ? ANGEL.LASER.heat : ARMS.laser.heat;
 export function laserHeat(s, id, now) {
   const m = kitOf(s, id),
     z = m && m.lz,
-    max = laserMax(s, id);
+    max = ARMS.laser.heat;
   if (!z) return { h: 0, max, over: 0 };
   if (z.o > now)
     return {
@@ -916,20 +898,14 @@ function laserNext(s, id, now) {
   };
 }
 export const reloadOf = (s, id, w, c) =>
-  reloadMs(w, c, infAmmo(s)) *
-  Math.pow(0.7, upOf(s, id).rl || 0) *
-  (angelOf(s, id, w)
-    ? w === "handgun"
-      ? ANGEL.PISTOL.RELOAD
-      : ANGEL.RELOAD
-    : 1); // (the double barrel: a second for each shell it loads; Angelic: 20% faster, the dual pistols twice as long)
+  reloadMs(w, c, infAmmo(s)) * Math.pow(0.7, upOf(s, id).rl || 0); // (the double barrel: a second for each shell it loads)
 /* crits and misses (the owner's, Nov 16 21:47Z): a weapon's own crit chance is guns.js critOf (25% divided by its shots
-   a second, the owner's, Nov 21 17:25Z); each Critical Chance upgrade adds 2.5% to every one of them; an Angelic
-   weapon's own chance is doubled (not the upgrades'). A hit misses ("critical failure") 2.5% of the time, a fast
+   a second, the owner's, Nov 21 17:25Z); each Critical Chance upgrade makes every one of them 25% more (the owner's, Nov 28
+   21:20Z: the base 25% a second goes to 31.25%, then 37.5%). A hit misses ("critical failure") 2.5% of the time, a fast
    weapon's 5% (those that fire as long as the button is down, and the burst rifle). The cast iron pan keeps its own:
    half its swings miss, half its hits crit. The thrown grenade and the flamethrower never miss (the owner's, Nov 16
    22:21Z); the grenade launcher's shell can */
-const CRIT_UP = 0.025;
+const CRIT_UP = 0.25;
 const MISS = { SLOW: 0.025, FAST: 0.05 };
 const fastArm = (w) =>
   !!(ARMS[w] && !ARMS[w].slow && (ARMS[w].auto || ARMS[w].burst)); // (the Tommy gun and the UMP-45 fire on and hit as the slow ones: 5% crits, 2.5% misses)
@@ -946,8 +922,7 @@ const headOf = (s, id, w, dr) => {
   const own = critOf(w, dr); // (dr: a drawn arrow's draw, bowdraw.js)
   if (!own || (isSb(s) && !sbRule(s, "crit"))) return 0; // (Sandbox's Rules: crits off)
   if (isSb(s) && sbRule(s, "critp") >= 0) return sbRule(s, "critp") / 100; // (Sandbox's settings file: one crit chance for every weapon that crits, just as set)
-  const holy = w !== "pan" && angelOf(s, id, w) ? angelCrit(w) : 0; // (Angelic: by its fire rate, l4ddangel.js; the pan keeps its own)
-  return own + holy + CRIT_UP * (upOf(s, id).acc || 0);
+  return own * (1 + CRIT_UP * (upOf(s, id).acc || 0));
 };
 function addPts(s, id, n) {
   if (isWild(s, id)) return; // (Justin out there earns nothing: he never has a gun, the owner's, Nov 17 20:02Z)
@@ -1289,13 +1264,8 @@ function maxAmmo(s) {
   for (const id of Object.keys(am)) {
     const m = { ...am[id], am: { ...am[id].am }, g: ARMS.grenade.most };
     for (const w of m.sl || [])
-      if (
-        fullAmmo(w) &&
-        w !== "medkit" &&
-        w !== "bandage" &&
-        !angelOf(s, id, w) // (an Angelic gun never refills, not even here: the owner's, Nov 16 22:21Z)
-      )
-        m.am[w] = fullFor(s, id, w);
+      if (fullAmmo(w) && w !== "medkit" && w !== "bandage")
+        m.am[w] = fullAmmo(w);
     m.rl = 0;
     m.rw = "";
     am[id] = m;
@@ -1326,7 +1296,6 @@ function setUp(s, now) {
   s.hang.l4bag = [...BAGGED];
   s.hang.l4b = {};
   s.hang.l4f = {};
-  s.hang.l4am = null; // (the Angel machine, empty: l4ddangel.js)
   powerSetUp(s); // (the power is cut: the lamps are dark; the fires burn. Its box and its four parts: l4ddpower.js)
   s.hang.l4k = [];
   s.hang.l4cr = null; // (a crate from the last game doesn't land in this one)
@@ -1457,7 +1426,6 @@ rule("l4", {
         delete o[id];
         s.hang[k] = o;
       }
-    angelLeft(s, id);
     const p4 = s.hang.l4p || {},
       now = Date.now();
     for (const [t, p] of Object.entries(p4))
@@ -1629,7 +1597,8 @@ function l4Act(s, a, now) {
   if (a.do === "crate") return crateTake(s, id, a, mx, my, now);
   if (a.do === "power") return powerAct(s, id, now, mx, my, PH, !!a.sw);
   if (a.do === "pump") return powerPump(s, id, now, mx, my, PH);
-  if (a.do === "angel") return angelAct(s, id, a, now, mx, my, PH);
+  if (a.do === "angel")
+    return machineBuy(s, id, String(a.what || ""), mx, my, PH); // (an upgrade from the Angel machine: l4ddangel.js)
   return false;
 }
 /* what a merchant sold, said in the chat by the buyer's tag (the owner's, Nov 19 19:27Z: "what the merchant sells to a
@@ -1642,8 +1611,8 @@ const soldSays = (s, id, text) => {
     text: (s.players[id] || {}).name + " " + text,
   });
 };
-/* the merchant: the one upgrade he offers me this visit (upOffer; the Butler's, SHOP), from beside him while he's
-   selling, while I have the points; gas in the cabin (powerGas); or something from his stock (merchantBuy) */
+/* the merchant: gas in the cabin (powerGas), or something from his stock (merchantBuy). Upgrades are the Angel
+   machine's (buyUp; the owner's, Nov 28 21:12Z: "The merchant no longer sells upgrades") */
 export const merchantKey = (m) => (m ? `${m.v}:${m.id}` : "");
 function buy(s, id, what, mx, my, hand, now, mk) {
   const k = mk
@@ -1659,13 +1628,14 @@ function buy1(s, id, what, mx, my, hand, now) {
     if (ok) soldSays(s, id, "bought 25% of a jerry can from the merchant.");
     return ok;
   }
-  if (!SHOP.some((x) => x.id === what))
-    return merchantBuy(s, id, what, mx, my, hand, now);
+  return merchantBuy(s, id, what, mx, my, hand, now);
+}
+/* an upgrade bought (the Angel machine's: l4ddangel.js machineBuy), while I can have more of it and have the points */
+function buyUp(s, id, what) {
   const it = SHOP.find((x) => x.id === what),
     up = upOf(s, id),
     n = up[what] || 0;
-  if (!it || n >= it.most || !atMerchant(s, mx, my)) return false;
-  if (upOffer(s, id) !== what) return false; // (only the one he offers me)
+  if (!it || n >= it.most) return false;
   const price = priceFor(s, id, what, n);
   if (ptsOf(s, id) < price) return false;
   addPts(s, id, -price);
@@ -1678,14 +1648,7 @@ function buy1(s, id, what, mx, my, hand, now) {
     };
   } // (its half price is spent)
   s.hang.l4u = { ...(s.hang.l4u || {}), [id]: { ...up, [what]: n + 1 } };
-  soldSays(s, id, `bought ${it.name} from the merchant for ${price}.`);
-  /* the same one again while I can have more of it; once it's maxed he has no upgrade for me until his next visit
-     (the owner's, Nov 28) */
-  const mm = merchantOf(s);
-  s.hang.l4m = {
-    ...mm,
-    ups: { ...(mm.ups || {}), [id]: n + 1 < it.most ? what : "" },
-  };
+  soldSays(s, id, `bought ${it.name} from the Angel machine for ${price}.`);
   if (what === "hp") {
     const p4 = s.hang.l4p || {};
     if (p4[id]) s.hang.l4p = { ...p4, [id]: { ...p4[id], hp: p4[id].hp + 1 } };
@@ -1930,10 +1893,8 @@ export function give(s, id, w, hand0) {
     k = slotFor(s, id, w, hand0);
   if (k < 0) return false;
   const old = kit.sl[k],
-    am = { ...kit.am },
-    ang = { ...(kit.ang || {}) };
+    am = { ...kit.am };
   delete am[old];
-  delete ang[old]; // (its Angelic power goes with it: l4ddangel.js)
   const du = { ...(kit.du || {}) };
   delete du[old];
   delete du[w]; // (a melee weapon comes whole)
@@ -1954,7 +1915,6 @@ export function give(s, id, w, hand0) {
       ...kit,
       sl,
       am,
-      ang,
       du,
       lm,
       ...(kit.rw === old ? { rl: 0, rw: "" } : {}),
@@ -1973,9 +1933,8 @@ export function give(s, id, w, hand0) {
    the weapon bags in turns), and a 50% chance of another, each one after it 10% less likely, and 2.5% more likely for
    each player past the first; never ammo, never the grenade. Its price is its color's: plain 300, green 500, blue 750,
    purple 1,500. He has one of each, half the time two, and a quarter of the time three
-   (MERCH.MORE_OF); the last one bought is gone for this visit, for everyone. He offers each duck one of the Butler's upgrades (SHOP), one it can still get (upOffers), and never runs
-   out of them (buy), and
-   in the cabin he always has gas (the pump's 25% for the pump's price, never running out). The Sale halves his prices
+   (MERCH.MORE_OF); the last one bought is gone for this visit, for everyone. No upgrades: those are the Angel
+   machine's (the owner's, Nov 28 21:12Z). In the cabin he always has gas (the pump's 25% for the pump's price, never running out). The Sale halves his prices
    too.
    Walking up to him he greets you; a player who hurts him and doesn't kill him gets one line, and he runs: off the
    balcony in the cabin, over the fence on Downpour. When the next round's zombies come he says a leaving line and runs
@@ -2136,22 +2095,6 @@ export function favStock(s, id) {
   else if (low) stock.push(["bandage", merchantPrice("bandage"), low]);
   return stock;
 }
-/* his upgrades this visit: one for each duck, from the ones it can still get (the owner's, Nov 18 14:20Z); bought, it's
-   there again till it's maxed (buy); { id: upgrade id, or "" (none left) } */
-function upOffers(s) {
-  const ups = {};
-  for (const id of players(s)) if (!isWild(s, id)) ups[id] = upFor(s, id);
-  return ups;
-}
-/* one upgrade duck id can still get, at random ("" none) */
-function upFor(s, id) {
-  const up = upOf(s, id),
-    can = SHOP.filter((it) => (up[it.id] || 0) < it.most);
-  return can.length ? can[rint(0, can.length - 1)].id : "";
-}
-/* the upgrade he offers duck id this visit ("" none) */
-export const upOffer = (s, id, m = merchantOf(s)) =>
-  ((m || {}).ups || {})[id] || "";
 /* the fences round Downpour (its openings', their ends trimmed) */
 const fences = () =>
   OPENINGS.filter((o) => o.kind === "fence").map((o) => o.fence);
@@ -2523,7 +2466,6 @@ function bringMerchant(s, now, k, came) {
     sp: 1,
     k,
     stock: favStock(s, id),
-    ups: upOffers(s),
     say: null,
   };
   return true;
@@ -2898,9 +2840,10 @@ function merchantTick1(s, now) {
         at =
           k &&
           whereIn(sx, BUTLER.y) === whereIn(BUTLER.x, BUTLER.y) &&
-          standable(sx, BUTLER.y, heightAt(sx, BUTLER.y), 0)
+          standable(sx, BUTLER.y, heightAt(sx, BUTLER.y), 0) &&
+          machineClear(sx, BUTLER.y)
             ? sx
-            : BUTLER.x; // (never out of his building)
+            : BUTLER.x; // (never out of his building, never by the Angel machine)
       s.hang.l4m = {
         ...m0,
         st: "here",
@@ -2976,6 +2919,7 @@ function merchantWander(s, m0, now, h) {
       [...OPENINGS, ...doorOf()].some(
         (o) => Math.hypot(o.x - qx, o.y - qy) < W0.clear,
       ) || // (away from the entrance and the windows: the owner's, Nov 28)
+      !machineClear(qx, qy) ||
       !walkable(m0.x, m0.y, qx, qy) ||
       !standable(qx, qy, heightAt(qx, qy), 0) ||
       !walkable(qx, qy, m0.x, m0.y) // (both ways: walkable leaves out its last 30 px, a pew's end there)
@@ -3139,6 +3083,7 @@ const PH = {
   dropSpot: (s) => dropSpot(s),
   kitOf: (s, id) => kitOf(s, id),
   give: (s, id, w, hand) => give(s, id, w, hand),
+  buyUp: (s, id, what) => buyUp(s, id, what),
   full: (w) => fullAmmo(w),
   weapons: WEAPONS,
   /* the world's size now (layout.js changes it for Downpour): read when used, never kept from when this was made, or
@@ -3224,9 +3169,7 @@ export function l4Use(s, a, now) {
     ax: +(dx / W).toFixed(5),
     ay: +(dy / H).toFixed(5),
   });
-  const dual = what === "handgun" && angelOf(s, id, what), // (the Angelic pistols: they take turns, one bullet each press)
-    many = roundsOf(A, c && c[0]); // (the burst rifle: three rounds a press, or the rest of its clip)
-  if (dual) m.alt = (m.alt || 0) ^ 1; // (which pistol fires: the left, then the right …)
+  const many = roundsOf(A, c && c[0]); // (the burst rifle: three rounds a press, or the rest of its clip)
   /* God mode's switches (sbgod.js): items (grenades, medkits, chairs …) and ammo never run out; no reloading keeps the
      magazine full while the spare rounds go down */
   const item = kind === "grenade" || kind === "special",
@@ -3338,7 +3281,6 @@ export function l4Use(s, a, now) {
         out.push(
           shot(k, dx, dy, v, {
             ...roundAt(n, i, now, A.gap || 60),
-            ...(dual ? { al: m.alt } : {}), // (the Angelic pistols: which one fired it, game.js' muzzle flash)
             ...(a.dr != null ? { dr: a.dr } : {}), // (an arrow: its draw)
           }),
         ); // (a burst's rounds leave one after another: each waits until its time, t)
@@ -3367,20 +3309,12 @@ function emptyBreaks(s, id, m, w) {
   }
   s.hang.l4brk = { n: ((s.hang.l4brk || {}).n || 0) + 1, by: id }; // (everyone hears it break: l4ddsfx.js)
 }
-/* the zombies one of duck by's shots from weapon w goes through (0: it stops at the first): the sniper's 3; Angelic,
-   the bow through one zombie and the sniper through two more (l4ddangel.js) */
-export const pierceOf = (s, by, w) =>
-  !angelOf(s, by, w)
-    ? (ARMS[w] && ARMS[w].pierce) || 0
-    : w === "bow"
-      ? ANGEL.BOW
-      : w === "sniper"
-        ? ARMS.sniper.pierce + ANGEL.SNIPER
-        : (ARMS[w] && ARMS[w].pierce) || 0;
+/* the zombies one of duck by's shots from weapon w goes through (0: it stops at the first): the sniper's 3 */
+export const pierceOf = (s, by, w) => (ARMS[w] && ARMS[w].pierce) || 0;
 /* a hit from duck by's weapon w on a zombie anywhere else (Mad God Justin's waves: the owner's, Nov 17 16:23Z, "guns do
    their normal damage from zombies"), as it lands on one here: null when it misses (missOf), else { dmg, crit }. A
    crit (headOf) doubles it, and blows the head off only if it kills (the taker's to say: crit and dead); the
-   grenades' blasts take all its HP; Angelic adds its 1. The Laser Rifle never misses or crits (laser, below) */
+   grenades' blasts take all its HP. The Laser Rifle never misses or crits (laser, below) */
 export const ALL_HP = 999;
 /* Sandbox's loot: its own damage, or a share of its own (sbloot.js) */
 const lootDmg = (s, by, w, dmg0) => {
@@ -3403,8 +3337,7 @@ export function zombieTakes(s, by, w, dr = 0) {
   return {
     dmg: all
       ? ALL_HP
-      : (lootDmg(s, by, w, dmgOf(A) + drawDmg(dr)) +
-          (!beam && angelOf(s, by, w) ? angelDmg(w) : 0)) *
+      : lootDmg(s, by, w, dmgOf(A) + drawDmg(dr)) *
         (crit ? 2 : 1) *
         (A.kind === "melee" ? sizeOf(s, by) : 1), // (a melee's, times its swinger's Size: push.js)
     crit,
@@ -3426,7 +3359,6 @@ function strike(
 ) {
   if (z.st === 3) return false;
   dmg = lootDmg(s, by, w, dmg);
-  if (w && w !== "laser" && angelOf(s, by, w)) dmg += angelDmg(w); // (Angelic: by its fire rate, l4ddangel.js; the Laser Rifle has its own, laser)
   if (w || boom) {
     const ar = armorHit(zArmor(z.l), w, dmg, crit, boom); // (a hit or a blast on a helmet or SWAT gear; burning isn't a hit)
     dmg = ar.dmg;
@@ -3516,13 +3448,12 @@ function missed(s, by, w, z, now) {
   return true;
 }
 /* the Laser Rifle's beam: at once, along the aim to the first wall, through every zombie on its line, 1 to each and
-   never a crit or a miss (Angelic: each has a 1 in 3 chance of taking 2); one it kills is left burnt (the charred look,
+   never a crit or a miss; one it kills is left burnt (the charred look,
    not on fire). Then its heat goes up a beam (laserHeat); a beam with the meter already full overheats it: every
    screen hears the hiss and sees its duck burnt and shaking (the l4hot fx). Every screen draws the red beam (the l4line
    fx, w: "laser"), with where it went through each zombie (hit) for their blood */
 function laser(s, id, m, px, py, dx, dy, hz, now) {
   const A = ARMS.laser,
-    holy = angelOf(s, id, "laser"),
     zs = zombies(s),
     T = now - s.hang.l4.t0,
     hits = [];
@@ -3548,8 +3479,7 @@ function laser(s, id, m, px, py, dx, dy, hz, now) {
         hits.push(z);
   }
   for (const z of hits) {
-    const dmg = holy && Math.random() < ANGEL.LASER.two ? 2 : A.dmg;
-    if (strike(s, z, dmg, false, id, "laser", now)) {
+    if (strike(s, z, A.dmg, false, id, "laser", now)) {
       mark(s, z, "f0");
       die(z, T);
     }
@@ -3673,11 +3603,7 @@ function flame(s, id, m, px, py, dx, dy, hz, now) {
     was = fl[id],
     t0 = was && now - was[1] < FLAME.GAP ? was[0] : now,
     D = FLAME.DUCK,
-    ang = angelOf(s, id, "flamer"), // (Angelic: farther, sooner, and its ground burns longer: l4ddangel.js)
-    far0 =
-      flameReach((now - t0) * (ang ? ANGEL.FLAME_SOON : 1)) *
-      D *
-      (ang ? ANGEL.FLAME_FAR : 1);
+    far0 = flameReach(now - t0) * D;
   let far = 24;
   while (far < far0 && !walled(px + dx * (far + 12), py + dy * (far + 12), hz))
     far += 12; // (a wall cuts the stream short)
@@ -3735,13 +3661,7 @@ function flame(s, id, m, px, py, dx, dy, hz, now) {
     m.gf = now;
     s.hang.l4gf = [
       ...(s.hang.l4gf || []).filter((g) => g[2] > now).slice(1 - FLAME.MOST),
-      [
-        Math.round(gx),
-        Math.round(gy),
-        now + FLAME.GROUND + (ang ? ANGEL.FLAME_GROUND : 0),
-        id,
-        Math.round(gz),
-      ],
+      [Math.round(gx), Math.round(gy), now + FLAME.GROUND, id, Math.round(gz)],
     ];
   }
 }
@@ -4036,13 +3956,13 @@ function wildFire(s, id, by, now) {
   wildDown(s, id, by, now, "flamer", false, ["f0"]);
 }
 /* a melee weapon wears down by the HP it took off (the owner's, Nov 19 22:41Z): at 0 it is gone, its slot empty, for
-   good. Angelic ones never wear; not in Sandbox */
+   good; not in Sandbox */
 function wearDown(s, by, w, dealt) {
   const kit = kitOf(s, by),
     i = kit ? kit.sl.indexOf(w) : -1;
   if (i < 0 || !(dealt > 0) || !ARMS[w] || !ARMS[w].dur) return;
   if (isSb(s) && !(kit.lm && kit.lm[w] && kit.lm[w].b)) return; // (Sandbox: only with its loot's Breaks when empty)
-  if (ARMS[w].kind !== "melee" || angelOf(s, by, w)) return;
+  if (ARMS[w].kind !== "melee") return;
   const left = hundredths(durLeft(kit, w) - dealt),
     du = { ...(kit.du || {}) },
     sl = [...kit.sl];
@@ -4321,7 +4241,7 @@ export function l4Shots(s, now) {
               crit = (sniper && !!sh.crit) || critRoll(s, sh.by, w, sh),
               dmg = sniper
                 ? Math.max(1, dmgOf(A) - (sh.hit || []).length)
-                : dmgOf(A) + drawDmg(sh.dr); // (an Angelic bow's arrow through them: its draw counts, bowdraw.js)
+                : dmgOf(A) + drawDmg(sh.dr); // (a drawn arrow: its draw counts, bowdraw.js)
             if (sniper && crit) sh.crit = 1;
             sh.hit = [...(sh.hit || []), z.i];
             if (strike(s, z, dmg, crit, sh.by, w, now)) die(z, T);
@@ -4335,25 +4255,7 @@ export function l4Shots(s, now) {
       }
       const z = nearby(grid, zs, x, y).find((z) => near(z) && !past(sh, w, z));
       if (z) {
-        if (w === "handgun" && angelOf(s, sh.by, w)) {
-          /* the Angelic pistol: every bullet kills at once, and a crit sets off a grenade's blast there (its shooter
-             isn't hurt by it: no sh.k) */
-          const crit = critRoll(s, sh.by, w),
-            defl = armorHit(zArmor(z.l), w, 0, crit).defl; // (a crit a helmet turned away sets nothing off)
-          if (strike(s, z, z.hp, crit, sh.by, w, now)) die(z, T); // (SWAT gear takes only half of it)
-          if (crit && !defl)
-            boom(
-              s,
-              { by: sh.by, hz: sh.hz },
-              z.x,
-              z.y,
-              zs,
-              T,
-              now,
-              ANGEL.PISTOL.BOOM,
-              zOf(z, "zombie"),
-            ); // (half a grenade's blast, its boom weaker: the owner's, Nov 17 11:07Z; it goes off where that zombie is)
-        } else if (
+        if (
           strike(
             s,
             z,
@@ -4393,7 +4295,6 @@ export function l4Shots(s, now) {
       wallAt: (x, y, z) => walled(x, y, z - 20), // (walled takes a shot's feet, its bullet 20 over them; a grenade is where it is)
       floor: (x, y, z) => blastZ(x, y, z),
       boom: (sh, at) => {
-        const ang = sh.k === "lgren" && angelOf(s, sh.by, "glauncher");
         hitAny =
           boom(
             s,
@@ -4403,11 +4304,10 @@ export function l4Shots(s, now) {
             zs,
             T,
             now,
-            BLAST_HALF * (ang ? ANGEL.GL_RADIUS : 1),
+            BLAST_HALF,
             blastZ(at.x, at.y, at.z),
             at.z,
           ) || hitAny;
-        if (ang) burnAt(s, sh.by, at.x, at.y, now, blastZ(at.x, at.y, at.z)); // (Angelic: a smaller blast, and the ground there on fire)
       },
       bullet,
     },
@@ -4415,32 +4315,7 @@ export function l4Shots(s, now) {
   if (hitAny) store(s, zs, true);
   return true;
 }
-/* the Angelic grenade launcher's fire: a few burning patches round where it went off, as the flamethrower's ground */
-function burnAt(s, by, x, y, now, z0 = 0) {
-  const r = REACH * DUCK * ANGEL.GL_RADIUS, // (its blast's rings: blast.js)
-    out = [];
-  for (let k = 0; k < ANGEL.GL_FIRE; k++) {
-    const a = (k / ANGEL.GL_FIRE) * Math.PI * 2,
-      d = k ? r * 0.6 : 0;
-    const px = x + Math.cos(a) * d,
-      py = y + Math.sin(a) * d * 0.8;
-    if (playable(px, py) && !flood(px, py))
-      out.push([
-        Math.round(px),
-        Math.round(py),
-        now + FLAME.GROUND,
-        by,
-        Math.round(blastZ(px, py, z0)),
-      ]); // (none on the water; each on its own floor: the roof where it went off, or the ground past its ledge)
-  }
-  s.hang.l4gf = [
-    ...(s.hang.l4gf || [])
-      .filter((g) => g[2] > now)
-      .slice(out.length - FLAME.MOST),
-    ...out,
-  ];
-}
-/* a blast (a grenade, the grenade launcher's, the Angelic pistol's crit) at (bx, by), its feet at bz (left out: the floor
+/* a blast (a grenade, the grenade launcher's) at (bx, by), its feet at bz (left out: the floor
    there at its shooter's height, sh.hz; drawn at fz, where it is when it goes off, in the air or on that floor): every zombie in it dies, and the duck that threw it, in it, loses half its HP;
    true when it got any zombie. Who is in it: blast.js, reaching only what the shots' one rule lets it: nothing solid
    between (layout.js slabBetween; the owner's, Nov 17 20:02Z, "IT IS PHYISCALLY RETARDED"), so one on a roof never gets
@@ -4454,7 +4329,7 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
       y: by,
       rx: DUCK,
       ry: DUCK,
-      wide: wide / BLAST_HALF, // (its rings: blast.js; a grenade's is BLAST_HALF, the Angelic ones smaller)
+      wide: wide / BLAST_HALF, // (its rings: blast.js; a grenade's is BLAST_HALF)
       ok: (x, y, z) => !slabBetween(bx, by, z0, x, y, z),
     }),
     mine = sh.k && s.pos[sh.by];
@@ -4915,7 +4790,7 @@ export function l4Loot(s, id, w, inf, mods = null) {
    its full amount for a gun without one), never past its full amount; false when it doesn't carry w */
 export function l4Ammo(s, id, w) {
   const kit = kitOf(s, id),
-    full = ARMS[w] && fullFor(s, id, w);
+    full = ARMS[w] && fullAmmo(w);
   if (!kit || !full || !(kit.sl || []).includes(w)) return false;
   const [m, r] = (kit.am || {})[w] || [0, 0],
     add = ARMS[w].mag || Math.max(1, Math.ceil((full[0] + full[1]) / 4)),

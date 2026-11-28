@@ -65,10 +65,6 @@ import {
   priceFor,
   maxHp,
   SHOP,
-  merchantsOf,
-  nearestMerchant,
-  merchantKey,
-  upOffer,
   isHelper,
   laserHeat,
   wildCrying,
@@ -77,6 +73,8 @@ import {
 } from "./l4ddrules.js";
 import { kindOf } from "./guns.js";
 import { draws } from "./bowdraw.js";
+import { ANGEL } from "./l4ddangel.js";
+import { powerOn } from "./l4ddpower.js";
 import { gunsIn, itemsIn } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
 import { sbOrbFor } from "./sbloot.js";
@@ -842,7 +840,7 @@ function storyBot(s, id, now, wait, late, people, out) {
 const SEE = 460; // world px: how far a computer looks for a zombie to shoot
 const TOO_CLOSE = 95;
 const STEP_MS = 200; // (the TEST room's heartbeat: how far it walks each time)
-const AT = 90; // world px: near enough to the merchant
+const AT = 90; // world px: near enough to the Angel machine
 const readyAt = new Map(); // "computer round" → when it presses End turn (Ready in round 0): a few seconds into the wait
 
 /* the one walk on a walkable map: steps of px toward (tx, ty), as far as far, each one only if ok(nx, ny, z, x, y) lets it
@@ -1038,37 +1036,26 @@ export function l4Bot(s, id, now, out) {
   send(nx, ny, w, ax, ay);
   if (now - (u[w] || 0) >= l4Cool(s, id, w)) out.push(useOf(id, w, ax, ay));
 }
-/* no zombie in sight: walk to the merchant and buy the upgrade he offers; true while it's busy with that */
+/* no zombie in sight: walk to the Angel machine and buy an upgrade, the first it can still get and pay for; true while
+   it's busy with that */
 function shopping(s, id, now, x, y, far, m, send, out) {
   const pts = ptsOf(s, id),
     hand = m.sl[1],
     up = upOf(s, id),
-    wantAt = (mm) =>
-      SHOP.find(
-        (it) =>
-          it.id === upOffer(s, id, mm) &&
-          (up[it.id] || 0) < it.most &&
-          pts >= priceFor(s, id, it.id, up[it.id] || 0),
-      ), // (only the one that merchant offers it this visit)
-    k = nearestMerchant(s, x, y, (mm) => !!wantAt(mm)),
-    to = k >= 0 ? merchantsOf(s)[k] : null; // (several here: the nearest with one it wants and can pay for)
-  if (!to) return false; // (only while a merchant is here and selling)
-  const want = wantAt(to);
-  const act = {
-    t: "hang",
-    k: "l4",
-    do: "buy",
-    what: want.id,
-    mk: merchantKey(to),
-    id,
-  };
-  const d = Math.hypot(to.x - x, to.y - y);
+    want = SHOP.find(
+      (it) =>
+        (up[it.id] || 0) < it.most &&
+        pts >= priceFor(s, id, it.id, up[it.id] || 0),
+    );
+  if (!want || !powerOn(s)) return false; // (it works only with the power on)
+  const [ex, ey] = ANGEL.E,
+    d = Math.hypot(ex - x, ey - y);
   if (d < AT) {
-    send(x, y, hand, to.x - x || 1, to.y - y);
-    out.push(act);
+    send(x, y, hand, ex - x || 1, ey - y);
+    out.push({ t: "hang", k: "l4", do: "angel", what: want.id, id });
     return true;
   }
-  const way = wayTo(x, y, to.x, to.y, now) || [to.x, to.y],
+  const way = wayTo(x, y, ex, ey, now) || [ex, ey],
     [nx, ny] = mapWalk(x, y, way[0], way[1], far);
   send(nx, ny, hand, way[0] - x, way[1] - y);
   return true;

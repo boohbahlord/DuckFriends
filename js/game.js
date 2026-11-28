@@ -256,14 +256,11 @@ import {
   colorsOf,
   momentHTML,
   confettiRain,
-  heldHTML,
   heldPicHTML,
   warmHands,
   heldBoxHTML,
   daggerHTML,
   DUCKLING,
-  dualPistolHTML,
-  DUAL,
 } from "./specials.js";
 
 import { mountHotbar } from "./hotbar.js";
@@ -464,10 +461,7 @@ import { sbWalkOf } from "./sbspawn.js";
 
 import { hpOf, hpBarOf } from "./hpmath.js";
 
-import { angelic, angelGlow } from "./powerart.js";
-
 // (after l4ddart.js: Noah's note on an old import cycle)
-import { angelOf } from "./l4ddangel.js";
 
 import { pwCodes, goreFree, woundLook } from "./wounds.js";
 
@@ -1724,32 +1718,26 @@ function drawDucks(now = clockNow()) {
     handed.add(id);
     let h = heldEls.get(id);
     if (h && !heldOn(h, fxl)) h = null;
-    const holy = isL4dd(s) && angelOf(s, id, w), // (Dead Ducks Arcade's Angelic weapons: l4ddangel.js)
-      lz = w === "laser" && isL4dd(s) ? laserLook(s, id) : null, // (the Laser Rifle: its barrel as hot as it is now, laserfx.js)
+    const lz = w === "laser" && isL4dd(s) ? laserLook(s, id) : null, // (the Laser Rifle: its barrel as hot as it is now, laserfx.js)
       hk =
         w +
         (w === "hammer" && duck && duck.wrench ? "-w" : "") +
-        (holy ? "-a" : "") +
         (lz ? lz.key : ""), // (the hammer, or the wrench in its place)
       ds = size * bigOf(s, id), // (a bigger Justin holds it farther out)
       hs = ds * (w === "hammer" && id === JUSTIN_ID ? 1.35 : 1); // (Justin's hammer is bigger)
     if (!h || h._k !== hk || h._hs !== hs) {
       if (h) h.remove();
-      const dual = holy && w === "handgun", // (the Angelic pistol: two of them)
-        art = lz
-          ? laserArt(lz)
-          : w === "chair" && isL4dd(s)
-            ? GOLD_CHAIR // (Quacky Zombies' chair: golden)
-            : holy
-              ? heldHTML(w, duck) // (Angelic: its glow is drawn into the drawing, angelic())
-              : heldPicHTML(w, duck, hs),
-        pic = dual ? angelic(dualPistolHTML(duck)) : holy ? angelic(art) : art;
+      const pic = lz
+        ? laserArt(lz)
+        : w === "chair" && isL4dd(s)
+          ? GOLD_CHAIR // (Quacky Zombies' chair: golden)
+          : heldPicHTML(w, duck, hs);
       /* every gun as long in the hand as its gunart.js w (--gw, css .held i): one number for each, so no new gun is
          left at a knife's size. The Laser Rifle getting hot: the whole gun glows (laserfx.js laserGlow) */
       const [gc, gs] = lz ? laserGlow(lz) : ["", ""];
       h = el(
         heldBoxHTML(w, duck, hs, {
-          cls: `${holy ? " angelic" : ""}${dual ? " dual" : ""}${gc}`,
+          cls: gc,
           attrs: ` data-pid="${esc(id)}"`,
           style: gs,
           art: pic,
@@ -1765,7 +1753,6 @@ function drawDucks(now = clockNow()) {
         if (e.target === h) h.style.animation = "none";
       });
       heldEls.set(id, h);
-      if (holy) angelGlow(h); // (its glow as thin as every other Angelic weapon's: powerart.js)
     }
     /* a gun being reloaded dips and bobs in its duck's hands (Dead Ducks Arcade: its reload runs in its kit; Justin out
        in Downpour too) */
@@ -1827,21 +1814,6 @@ function drawDucks(now = clockNow()) {
       rot,
     ];
     h._aim = [c.left, c.top, mine ? ang + sa : ang]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim)
-    if (h.classList.contains("dual")) {
-      /* the Angelic pistols: each one's muzzle on the board, for its own laser sight and its own flash (specials.js
-         DUAL; the picture's middle is the drawing's middle) */
-      const k = (ds * DUAL.w) / DUAL.box[0],
-        at = ([px, py]) => {
-          const a = reach + (px - DUAL.box[0] / 2) * k,
-            b = (py - DUAL.box[1] / 2) * k * (left ? -1 : 1);
-          return [
-            hx + Math.cos(rot) * a - Math.sin(rot) * b,
-            hy + Math.sin(rot) * a + Math.cos(rot) * b,
-            rot,
-          ];
-        };
-      h._ends = [at(DUAL.near), at(DUAL.far)];
-    } else h._ends = null;
     if (TIPS[w]) {
       // where its barrel ends on the board, so its lines come out of there and nowhere else (the l4line fx)
       const [tip, box] = TIPS[w],
@@ -1909,14 +1881,7 @@ function drawDucks(now = clockNow()) {
     went.add(sh.by + "/" + sh.t);
     const hd = heldAll.get(sh.by),
       hs = heatShake(s, sh.by, armOfShot(gun), now), // (a hot gun kicks and shakes up to 30% more: heat.js)
-      e =
-        hd &&
-        heldOn(hd, fxl) &&
-        (hd._ends
-          ? hd._ends[
-              sh.al !== undefined ? +sh.al : (hd._alt = (hd._alt || 0) ^ 1)
-            ]
-          : hd._end); // (the Angelic pistols take turns: the rules say which one fired, sh.al)
+      e = hd && heldOn(hd, fxl) && hd._end;
     if (e) fxMuzzle(e[0], e[1], e[2], gun);
     else {
       const a0 = hang
@@ -1938,8 +1903,7 @@ function drawDucks(now = clockNow()) {
       const hd = heldAll.get(id),
         e = hd && heldOn(hd, fxl) && hd._end,
         end = e && laserEnd(id);
-      if (end)
-        for (const m of hd._ends || [e]) lz.push([m[0], m[1], end[0], end[1]]); // (the Angelic pistols: two sights, meeting where it aims, the owner's Nov 17)
+      if (end) lz.push([e[0], e[1], end[0], end[1]]);
     }
   /* the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: on through where it aims
      (my mouse) to the board's edge */
@@ -2319,7 +2283,7 @@ function toBoard(dx, dy) {
 /* the middle of my duck on the screen (where a weapon turns around), and where it aims: at the mouse on a computer,
    else the way it faces */
 /* an explosion shakes my screen too (the owner's, Nov 17 11:07Z: "alongside explosions (small explosions less so)"):
-   a grenade's 0.6 close by, a smaller one (the Angelic pistol's) less, a bigger one more; less the
+   a grenade's 0.6 close by, a smaller one (the grenade launcher's) less, a bigger one more; less the
    farther from my duck, none past about 14 ducks */
 export function boomShake(at, wide) {
   const p = R && me && R.state.pos[R.me];

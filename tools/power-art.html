@@ -53,13 +53,8 @@
     <div class="row" id="parts"></div>
     <h2>The Angel machine</h2>
     <div class="row" id="angel"></div>
-    <h2>The Angelic look: in hand, icons, orbs</h2>
-    <div class="row" id="look"></div>
     <script type="module">
       import { duckSVG } from "../js/duck.js";
-      import { GUNS } from "../js/gunart.js";
-      import { heldHTML, dualPistolHTML } from "../js/specials.js";
-      import { weaponIcon, orbHTML } from "../js/l4ddart.js";
       import { pxSVG } from "../js/pixel.js";
       import { powerBox } from "../js/hangout/art.js";
       import {
@@ -67,8 +62,6 @@
         PART_ICONS,
         jerrySVG,
         angelMachineSVG,
-        angelic,
-        angelOrbHTML,
       } from "../js/powerart.js";
 
       const fig = (inner, cap) =>
@@ -97,32 +90,10 @@
             fig(`<div class="ic">${jerrySVG(p)}</div>`, `jerry can ${p}%`),
           )
           .join("");
-      document.getElementById("angel").innerHTML =
-        fig(both(angelMachineSVG(), 130), "idle") +
-        fig(both(angelMachineSVG({ working: true }), 130), "working");
-      const duckWith = (svg, k) =>
-        `<div style="position:relative;width:${96 + k * 96}px;height:108px">${duckSVG({ color: "#ffd23f" }, { size: 96, shadow: true })}<div style="position:absolute;left:${48 + 96 * 0.42 - (k * 96) / 2}px;top:50px;width:${k * 96}px">${svg.replace("<svg", '<svg style="width:100%;height:auto;display:block;overflow:visible"')}</div></div>`;
-      document.getElementById("look").innerHTML =
-        ["ak", "sniper", "dbarrel"]
-          .map((w) =>
-            fig(duckWith(angelic(GUNS[w].held), GUNS[w].w), "Angelic " + w),
-          )
-          .join("") +
-        fig(duckWith(angelic(heldHTML("axe", {})), 0.86), "Angelic axe") +
-        fig(duckWith(dualPistolHTML({}), 0.5), "dual pistols") +
-        fig(
-          duckWith(angelic(dualPistolHTML({})), 0.5),
-          "Angelic dual pistols",
-        ) +
-        ["ak", "bow", "axe", "glauncher"]
-          .map((w) =>
-            fig(`<div class="ic">${angelic(weaponIcon(w))}</div>`, w + " icon"),
-          )
-          .join("") +
-        fig(
-          `<div style="display:flex;gap:14px">${orbHTML("ak")}${angelOrbHTML("ak")}${angelOrbHTML("axe")}${angelOrbHTML("sniper")}</div>`,
-          "orb, then Angelic orbs",
-        );
+      document.getElementById("angel").innerHTML = fig(
+        both(angelMachineSVG(), 130),
+        "the Angel machine",
+      );
     </script>
   </body>
 </html>

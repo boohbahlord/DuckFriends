@@ -1,5 +1,5 @@
 /* ---------- Quacky Zombies: the Butler's Items tab ----------
-   Every item in this mode, each in its own category (melee, guns, specials, grenades, the drops and his upgrades): a
+   Every item in this mode, each in its own category (melee, guns, specials, grenades, the drops and the Angel machine's upgrades): a
    row with its picture and name, and a tap or a click opens what it does and its numbers (the owner's, Nov 4). The
    numbers come from the rules (l4ddrules.js), so they stay right when the rules change. */
 import {
@@ -72,7 +72,7 @@ const SAY = {
   nuke: "Kills every zombie on the map, and everyone gets the points.",
   speed: "Everyone walks faster for a minute.",
   double: "Double points for 45 seconds.",
-  sale: "Half price at the merchant for 45 seconds (each upgrade once).",
+  sale: "Half price at the Angel machine for 45 seconds (each upgrade once).",
 };
 
 /* a number without its trailing zeros (1.75, 5, 0.4) */

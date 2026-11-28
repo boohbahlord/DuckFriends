@@ -6,10 +6,7 @@
    - PART_ICONS (fuse, lever, tools, gas) and jerrySVG(pct): the parts and the jerry can as 40 × 40 icons, as the drops.
    - angelMachineSVG: the Angel machine on the stage, after the owner's picture, in greys (I wanted it not colored);
      working, its lamps and its hatch glow white-gold.
-   - angelic(svg): any weapon's picture in its Angelic look (a dark crimson edge and glow, a small gold halo, two sparkles);
-     angelOrbHTML(w): the dark crimson orb an Angelic weapon comes out of the machine as.
    Preview: tools/power-art.html */
-import { weaponIcon } from "./l4ddart.js";
 
 const O = "#1c1c28"; // the ducks' ink
 const INK = "#2a2d38"; // the guns' and the drops' outline
@@ -24,9 +21,6 @@ const G0 = "#2f323b",
 const HOLY = "#fff3c4",
   GOLD = "#ffd86a",
   GOLD_D = "#c99a2e";
-/* the glow round an Angelic weapon: dark crimson red (the owner's, Nov 16 21:47Z, instead of the white-gold) */
-const CRIMSON = "#b0102a",
-  CRIMSON_D = "#5e0412";
 let N = 0;
 const uid = () => "pw" + (++N).toString(36);
 const n1 = (v) => Math.round(v * 10) / 10;
@@ -312,66 +306,3 @@ export function angelMachineSVG({ w = 130, h = 150, working = false } = {}) {
       `<linearGradient id="${hatch}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".6" stop-color="${HOLY}"/><stop offset="1" stop-color="${GOLD}"/></linearGradient>`,
   );
 }
-
-/* ---------- the Angelic look ---------- */
-/* a four-pointed sparkle */
-const star = (x, y, r) =>
-  `<path d="M${n1(x)} ${n1(y - r)}Q${n1(x + r * 0.2)} ${n1(y - r * 0.2)} ${n1(x + r)} ${n1(y)}Q${n1(x + r * 0.2)} ${n1(y + r * 0.2)} ${n1(x)} ${n1(y + r)}Q${n1(x - r * 0.2)} ${n1(y + r * 0.2)} ${n1(x - r)} ${n1(y)}Q${n1(x - r * 0.2)} ${n1(y - r * 0.2)} ${n1(x)} ${n1(y - r)}Z" fill="#fff" stroke="${GOLD_D}" stroke-width="${n1(r * 0.16)}"/>`;
-/* any weapon's picture (held or icon) made Angelic: a dark crimson edge round it and a thin crimson glow (much smaller,
-   fewer pixels: the owner, Nov 17; thinner again, 17:41Z; in a hand, the same size for every weapon: angelGlow; css
-   .angelic breathes it softly), a see-through gold halo over its middle and two
-   sparkles. The picture keeps its width and its middle (the room for the halo is added above and
-   below alike), so it sits in the hand and in its slot as before */
-export function angelic(svg) {
-  const m = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/);
-  if (!m) return svg;
-  const [x, y, w, h] = m.slice(1).map(Number),
-    sq = Math.abs(w - h) < 1, // (an icon: a square, its weapon turned 45°)
-    e = sq ? 0 : Math.max(h * 0.4, w * 0.1),
-    id = uid(),
-    u = Math.min(w, h + 2 * e) / 40, // (the halo's and the sparkles' size, against a 40 square)
-    hx = x + w * (sq ? 0.5 : 0.68),
-    hy = sq ? y + h * 0.12 : y - e * 0.45;
-  const defs = `<filter id="${id}" x="-20%" y="-30%" width="140%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="${n1(Math.max(0.4, u * 0.5))}" result="d"/><feFlood flood-color="${CRIMSON_D}"/><feComposite in2="d" operator="in" result="edge"/><feGaussianBlur in="d" stdDeviation="${n1(Math.max(0.4, u * 0.6))}" result="b"/><feFlood flood-color="${CRIMSON}" flood-opacity=".7"/><feComposite in2="b" operator="in" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  const halo =
-    `<g opacity=".55"><ellipse cx="${n1(hx)}" cy="${n1(hy)}" rx="${n1(u * 7)}" ry="${n1(u * 2.4)}" fill="none" stroke="${GOLD_D}" stroke-width="${n1(u * 3)}"/>` +
-    `<ellipse cx="${n1(hx)}" cy="${n1(hy)}" rx="${n1(u * 7)}" ry="${n1(u * 2.4)}" fill="none" stroke="${GOLD}" stroke-width="${n1(u * 1.6)}"/></g>`;
-  const sparks = sq
-    ? star(x + w * 0.82, y + h * 0.2, u * 3.4) +
-      star(x + w * 0.18, y + h * 0.62, u * 2.4)
-    : star(x + w * 0.9, y + h * 0.05, u * 3.4) +
-      star(x + w * 0.12, y + h + e * 0.15, u * 2.6);
-  return svg
-    .replace(m[0], `viewBox="${n1(x)} ${n1(y - e)} ${n1(w)} ${n1(h + 2 * e)}"`)
-    .replace(
-      /^<svg([^>]*)>/,
-      (t, a) =>
-        `<svg${a.includes("class=") ? a.replace(/class="/, 'class="angelic ') : a + ' class="angelic"'}><defs>${defs}</defs>${halo}<g filter="url(#${id})">`,
-    )
-    .replace(/<\/svg>$/, `</g>${sparks}</svg>`);
-}
-/* the crimson edge and glow the same thin size on the screen for every Angelic weapon in a hand (the owner's, Nov 17
-   17:41Z: the LMG's glow was thicker than the AK's; "not too thick, and it should be like that for every angelic
-   weapon"). Each picture has its own size in its own units, so the glow made in those units grew with the drawing;
-   here it's set again in screen px: edge and glow, css px. el: the picture, or what holds it, once it's on the page
-   (one size read when a weapon is taken in hand) */
-export function angelGlow(el, edge = 0.6, glow = 0.9) {
-  const svg = !el
-    ? null
-    : el.matches && el.matches("svg.angelic")
-      ? el
-      : el.querySelector && el.querySelector("svg.angelic");
-  if (!svg) return;
-  const vb = svg.viewBox && svg.viewBox.baseVal,
-    px = svg.clientWidth || svg.getBoundingClientRect().width;
-  if (!vb || !vb.width || !px) return;
-  const k = vb.width / px; // (the picture's units in a css px)
-  for (const m of svg.querySelectorAll("feMorphology"))
-    m.setAttribute("radius", (edge * k).toFixed(2));
-  for (const b of svg.querySelectorAll("feGaussianBlur"))
-    b.setAttribute("stdDeviation", (glow * k).toFixed(2));
-}
-/* the orb an Angelic weapon comes out of the machine as: a dark crimson orb (css .l4orb.k-angel) with its gold halo, the
-   weapon's icon inside in its Angelic look */
-export const angelOrbHTML = (w) =>
-  `<span class="l4orb k-angel"><i>${angelic(weaponIcon(w))}</i></span>`;
