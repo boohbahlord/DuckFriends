@@ -70,7 +70,7 @@ game.js 4475 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 272 the game's own numbers, for
+gamedefaults.js 274 the game's own numbers, for
 gamefx.js 697 the board's specials and the
 gamehand.js 532 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
@@ -88,7 +88,7 @@ gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
 gunart.js 467 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 658 every weapon's numbers: one sheet
+guns.js 660 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 93 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
@@ -111,7 +111,7 @@ l4dd.js 3504 Quacky Zombies on every screen
 l4ddangel.js 147 Dead Ducks Arcade's Angel machine
 l4ddangelui.js 204 Dead Ducks Arcade's Angel machine
 l4ddart.js 608 Quacky Zombies' pictures
-l4ddbar.js 332 Quacky Zombies' weapons bar
+l4ddbar.js 335 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
 l4ddcatalog.js 214 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
@@ -256,7 +256,7 @@ umaps.js 374 Made maps: making them, and
 units.js 12 the game's units, in one
 unlocks.js 379 things you unlock
 upbar.js 69 the green bar on an
-updates.js 3782 Updates
+updates.js 3793 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
 vellum.js 28 The King's Festival
