@@ -129,12 +129,25 @@ SOUNDS = {
         kbps=48,
         credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
     ),
-    # everyone's down (Dead Ducks Arcade's ending, both maps): soundfont.py game_over
+    # everyone's down (Dead Ducks Arcade's ending, both maps): a plain retro game over, four notes falling (I want it
+    # "just retro and simple", Nov 28)
     "l4over": dict(
-        sf="game_over",
-        lp=4000,
+        layers=[("gh:game-over/jingles_NES00.ogg", 0, 1.76, 0, 1)],
+        room=False,
         kbps=48,
-        credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
+        credit=("Kenney, Music Jingles", "https://kenney.nl/assets/music-jingles"),
+    ),
+    # the supply crate's helicopter (l4ddrules.js crateCome; it lands DIRECTOR.CRATE.HEAR, 6 s, in): a real rotor, its
+    # steady middle laid end to end for 7.5 s, coming in over 4.5 s, overhead, then gone over the last 1.7 s
+    "heli": dict(
+        layers=[("gh:helicopter/osfx_24.wav", 0.6, 1.6, i * 1.35, 1) for i in range(6)],
+        pre="afade=t=in:st=0:d=4.5:curve=hsin,afade=t=out:st=5.8:d=1.7:curve=hsin,atrim=0:7.5",
+        room=False,
+        credit=(
+            "Lorenzo Sutton (lorenzosu), helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX",
+            "https://archive.org/details/helicopterRaw_16sec",
+        ),
+        lic="CC BY-SA 3.0",
     ),
     # ---- footsteps: a duck on wood, light and higher; a zombie, slow, heavy and dull ----
     "step": dict(
@@ -1764,7 +1777,7 @@ def main(srcs, kenney, sf2, *only):
             c = d["credit"]
             what = f"{c[0]}{' (' + c[2] + ')' if len(c) > 2 else ''}"
             link = f" — {c[1]}" if c[1] else ""
-            lic = "GeneralUser GS license" if "sf" in d else "CC0 1.0"
+            lic = d.get("lic") or ("GeneralUser GS license" if "sf" in d else "CC0 1.0")
             w.write(f"| {name} | {what}{link} | {lic} |\n")
 
 

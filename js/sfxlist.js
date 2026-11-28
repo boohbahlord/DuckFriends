@@ -7,6 +7,7 @@ export const FILES = {
   voteTick: { n: 1 },
   l4round: { n: 1 },
   l4over: { n: 1 },
+  heli: { n: 1 },
   step: { n: 5 },
   zstep: { n: 3 },
   handgun: { n: 1 },

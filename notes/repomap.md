@@ -231,11 +231,10 @@ seriatrun.js 1671 Seriat: files that do things
 seriattheme.js 63 Seriat's and the command line's
 seriatwin.js 556 Sandbox: the Seriat window
 settings.js 298 Settings
-sfxlist.js 156 the sound files
-sfxmade.js 66 the sounds made in code,
+sfxlist.js 157 the sound files
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
-sound.js 897 the game's sounds: real recordings,
+sound.js 891 the game's sounds: real recordings,
 specials.js 851 Specials
 spectate.js 98 Sandbox: watching the others once
 splash.js 71 the start screen: your duck
