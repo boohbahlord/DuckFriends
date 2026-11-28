@@ -51,8 +51,10 @@ export const FALL = { from: 1.5, mid: 2, hp: 2, up: 2, down: 64 };
 
 /* my duck speeds up and slows down instead of starting and stopping at once (the owner's, Nov 28 03:28Z, "I APPROVE",
    cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7; playerinput.js easeWalk): up, the seconds from standing to full
-   speed (or a turn right round); down, from full speed to standing. Mine, short so it still answers at once */
-export const WALK_EASE = { up: 0.15, down: 0.1 };
+   speed (or a turn right round); down, from full speed to standing. up is 0: a key pressed moves me at once, no
+   speeding up ("There should not be a delay for when you start moving", the owner's, Nov 28 20:56Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtTF3RzjZZkp1RGG3wMgH53z) */
+export const WALK_EASE = { up: 0, down: 0.1 };
 
 /* my aim sways as I move, the flashlight, the laser sight, my gun and my shots together (the owner's, Nov 28 03:28Z,
    cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "swaying gets worse with sprinting"; game.js myAim, Dead Ducks
