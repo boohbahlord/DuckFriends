@@ -70,7 +70,7 @@ game.js 4475 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 269 the game's own numbers, for
+gamedefaults.js 271 the game's own numbers, for
 gamefx.js 703 the board's specials and the
 gamehand.js 536 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
@@ -257,7 +257,7 @@ umaps.js 374 Made maps: making them, and
 units.js 12 the game's units, in one
 unlocks.js 379 things you unlock
 upbar.js 69 the green bar on an
-updates.js 3782 Updates
+updates.js 3793 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
 vellum.js 28 The King's Festival
