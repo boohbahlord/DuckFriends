@@ -112,7 +112,7 @@ import { seenBy, crowdSide } from "./crowd.js";
 import { linesOf } from "./merchantlines.js";
 import { invuln } from "./hangout/death.js";
 import { kitSlots, gunSlotFor, ITEM_SLOTS, SECONDARY } from "./kitslots.js";
-import { drawDmg, drawFast, cookedOut } from "./bowdraw.js";
+import { drawFast, cookedOut } from "./bowdraw.js";
 import {
   hOk,
   hLock,
@@ -3404,7 +3404,7 @@ export function zombieTakes(s, by, w, dr = 0) {
   return {
     dmg: all
       ? ALL_HP
-      : (lootDmg(s, by, w, dmgOf(A) + drawDmg(dr)) +
+      : (lootDmg(s, by, w, dmgOf(A)) +
           (!beam && angelOf(s, by, w) ? angelDmg(w) : 0)) *
         (crit ? 2 : 1) *
         (A.kind === "melee" ? sizeOf(s, by) : 1), // (a melee's, times its swinger's Size: push.js)
@@ -4322,7 +4322,7 @@ export function l4Shots(s, now) {
               crit = (sniper && !!sh.crit) || critRoll(s, sh.by, w, sh),
               dmg = sniper
                 ? Math.max(1, dmgOf(A) - (sh.hit || []).length)
-                : dmgOf(A) + drawDmg(sh.dr); // (an Angelic bow's arrow through them: its draw counts, bowdraw.js)
+                : dmgOf(A); // (an Angelic bow's arrow through them)
             if (sniper && crit) sh.crit = 1;
             sh.hit = [...(sh.hit || []), z.i];
             if (strike(s, z, dmg, crit, sh.by, w, now)) die(z, T);
@@ -4355,15 +4355,7 @@ export function l4Shots(s, now) {
               zOf(z, "zombie"),
             ); // (half a grenade's blast, its boom weaker: the owner's, Nov 17 11:07Z; it goes off where that zombie is)
         } else if (
-          strike(
-            s,
-            z,
-            dmgOf(A) + drawDmg(sh.dr),
-            critRoll(s, sh.by, w, sh),
-            sh.by,
-            w,
-            now,
-          ) // (a drawn arrow: more, bowdraw.js)
+          strike(s, z, dmgOf(A), critRoll(s, sh.by, w, sh), sh.by, w, now) // (a drawn arrow: more, bowdraw.js)
         )
           die(z, T);
         hitAny = true;

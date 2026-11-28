@@ -1,5 +1,6 @@
-/* I want a swinging melee's charge pinned (the owner's, Nov 28 20:30Z and 20:38Z; bowdraw.js charges): the hammer,
-   the fire axe, the short sword, the pan and the wing charge, never the knife or the daggers; each is full after
+/* I want a swinging melee's charge pinned (the owner's, Nov 28 20:30Z, 20:38Z and 23:20Z; bowdraw.js charges): the
+   hammer, the fire axe, the short sword, the pan and the wing charge, and the bow on the same rule (bowdraw.cjs),
+   never the knife, the daggers or a gun; each is full after
    twice its own wait between swings (1,760, 1,760, 334, 1,760 and 1,500 ms) and let go full it is a sure crit, one
    ms short it is not (guns.js critOf, every mode's). In Dead Ducks Arcade on Downpour, through the room (the draw, then
    the use): a full charge hits a zombie for twice a plain swing, one let go early for the same as a plain swing.
@@ -16,7 +17,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       { l4Room } = await import("./tools/check/l4room.js");
     const SW = ["hammer", "axe", "sword", "pan", "wing"],
       out = {
-        not: ["knife", "dagger", "bow", "grenade"].filter(BD.charges),
+        not: ["knife", "dagger", "grenade", "handgun"].filter(BD.charges),
+        bow: [BD.charges("bow"), BD.drawMost("bow")],
         full: SW.map((w) => [w, BD.drawMost(w)]),
         crit: SW.map((w) => [
           critOf(w, BD.drawMost(w)),

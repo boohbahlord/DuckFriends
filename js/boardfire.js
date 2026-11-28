@@ -6,7 +6,6 @@ import { CRIT_DOWN } from "./wounds.js";
 import { ZOMBIE_ROOM } from "./gamedefaults.js";
 
 import { critOf, armOfShot, armDmg } from "./guns.js";
-import { drawDmg } from "./bowdraw.js";
 
 import {
   DAGGER_LIFE,
@@ -985,7 +984,7 @@ function shotHits(s, sh, at, x0, y0, dx, dy, now) {
         hLock(sh, duckH(s, p)); // (the first it passes over sets its height)
         if (sh.fake) continue; // (a shot that harms nobody)
         const crit = critRoll(s, sh.k, sh);
-        if (hitSoaks(s, id, now, sh.k, crit, sh.by, 1, drawDmg(sh.dr)))
+        if (hitSoaks(s, id, now, sh.k, crit, sh.by))
           sh.got = [...(sh.got || []), id];
         else {
           P.dead = true;
@@ -1136,8 +1135,8 @@ export const critRoll = (s, w, sh) =>
   pwOn(s) && Math.random() < critOf(armOfShot(w), sh && sh.dr); // (a drawn arrow: its draw's, bowdraw.js)
 /* a hit of weapon (or shot kind) k on duck id: a crit doubles it (guns.js critOf); it takes exactly that much (raw),
    so a big hit on a Sandbox duck with more HP takes its damage, never all of it */
-export function hitSoaks(s, id, now, k, crit, by, big = 1, more = 0) {
-  const d = dmgOf(s, k) * big + more; // (big: a melee swinger's Size, push.js; more: a drawn arrow's, bowdraw.js)
+export function hitSoaks(s, id, now, k, crit, by, big = 1) {
+  const d = dmgOf(s, k) * big; // (big: a melee swinger's Size, push.js)
   return soaks(s, id, now, crit ? d * 2 : d, by, true);
 }
 /* duck id was hit by weapon w: a wound, or (crit, and it went down) its head blown off, down CRIT_DOWN ms, and a

@@ -26,7 +26,7 @@ import {
 } from "./guns.js";
 import { orbHTML, UP_ICONS } from "./l4ddart.js";
 import { DROP_ICONS } from "./l4dddrops.js";
-import { draws, cooks } from "./bowdraw.js";
+import { charges } from "./bowdraw.js";
 
 /* what each one does, in a line */
 const SAY = {
@@ -37,7 +37,7 @@ const SAY = {
   pan: "Misses half the time, but half its hits are headshots.",
   handgun: "The gun you start with.",
   revolver: "Six big shots, three a second, then a reload.",
-  bow: "Click shoots at once. Hold the right button to draw it: the longer, the harder it hits. 300 arrows.",
+  bow: "Hold the right button to draw it: full, it's a sure crit. 300 arrows.",
   dagger: "Thrown. It falls to the floor after.",
   shotgun:
     "A cone of pellets that doesn't fly far. A tube of 8 shells, loaded one at a time.",
@@ -109,9 +109,11 @@ function stats(w) {
     out.push(["Tank", `${num((1000 / A.cool / A.all) * 100)}% a second`]);
     out.push(["Burns", `1 every ${secs(BURN.EVERY)} for ${secs(BURN.Z)}`]);
   }
-  if (draws(w) && !cooks(w))
-    out.push(["Crit", "Up to 100%, drawn"]); // (bowdraw.js drawCrit)
-  else if (critOf(w)) out.push(["Crit", `${num(critOf(w) * 100, 1)}%`]);
+  if (critOf(w))
+    out.push([
+      "Crit",
+      `${num(critOf(w) * 100, 1)}%${charges(w) ? ", sure when charged full" : ""}`,
+    ]); // (bowdraw.js charges)
   if (missOf(w)) out.push(["Misses", `${num(missOf(w) * 100, 1)}%`]);
   else if (w === "pan") out.push(["Misses", "50% of swings"]);
   if (A.pierce) out.push(["Goes through", `${A.pierce} zombies`]);
