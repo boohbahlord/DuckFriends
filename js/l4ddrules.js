@@ -2276,6 +2276,7 @@ function restCome(s, now) {
   merchantCome(s, now);
   crateCome(s, now);
   bandagesCome(s, now);
+  restHeal(s); // (after the director's picks: they go by the HP the round ended with)
   if (dp() && !isSb(s))
     s.hang.l4 = {
       ...s.hang.l4,
@@ -2319,6 +2320,19 @@ function walkersTick(s, L, zs, now, T, up) {
     ),
     false,
   );
+}
+/* every duck still standing gets DIRECTOR.REST_HP back as a rest starts, never over its most (the owner's, Nov 28
+   21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk); the "+0.5 HP" over it and its green glow are
+   game.js's, as for any HP gained */
+function restHeal(s) {
+  const p4 = { ...(s.hang.l4p || {}) };
+  for (const id of players(s))
+    if (standing(s, id) && !isWild(s, id))
+      p4[id] = {
+        ...p4[id],
+        hp: hpHeal(p4[id].hp, DIRECTOR.REST_HP, maxHp(s, id)),
+      };
+  s.hang.l4p = p4;
 }
 /* bandages (DIRECTOR.BANDAGE): in a rest where some duck is low on health and neither the crate nor a merchant brings
    a bandage, one or two drop by each duck low on health, half the time each (the owner's, Nov 28) */
