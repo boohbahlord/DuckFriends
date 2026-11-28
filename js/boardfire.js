@@ -279,7 +279,7 @@ const REACH = {
 }; // how far (duck lengths), and how wide (the cosine of the half angle): the fire axe swings as far as the hammer, the short sword and the pan not as far out
 /* the melees, swung or stabbed up close (the fire axe, the short sword and the pan: the owner's, Nov 16) */
 export const MELEE = ["knife", "hammer", "axe", "sword", "pan", "wing"];
-function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
+function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
   // (from: where the swing starts; Justin on the boards isn't in s.pos)
   const p0 = from,
     hang = isHang(s),
@@ -323,7 +323,7 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
   }
   if (sp === "knife") hits = hits.sort((a, b) => a.d - b.d).slice(0, 1);
   for (const h of hits) {
-    const crit = critRoll(s, sp);
+    const crit = critRoll(s, sp, { dr }); // (dr: its charge, a full one a sure crit: bowdraw.js)
     if (!hitSoaks(s, h.id, now, sp, crit, by, sizeOf(s, by))) {
       s.players[h.id].dead = true;
       holdDown(s, h.id, now);
@@ -394,9 +394,9 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
    hits once; the hammer everything it touches, each once.
    s.atk = [{ by, sp, ax, ay, t, until, hit: [who it hit] }] */
 const ATK_MS = ARM_SWING;
-export function strike(s, by, sp, aim, now, from = s.pos[by]) {
+export function strike(s, by, sp, aim, now, from = s.pos[by], dr = 0) {
   if (swingMisses(sp)) return []; // (the pan, half its swings: it swings through nothing)
-  const hit = swing(s, by, sp, aim, now, from);
+  const hit = swing(s, by, sp, aim, now, from, [], dr);
   s.atk = swingOn(
     s.atk,
     {
@@ -407,6 +407,7 @@ export function strike(s, by, sp, aim, now, from = s.pos[by]) {
       t: now,
       until: now + ATK_MS[sp],
       hit: [...hit],
+      ...(dr ? { dr } : {}), // (its charge: bowdraw.js)
       ...(from !== s.pos[by]
         ? { at: { x: from.x, y: from.y, z: from.z } }
         : {}), // (Justin's swing: from where he stood)
@@ -435,7 +436,7 @@ export function attacks(s, now) {
       continue;
     } // (the swinger is down, or gone)
     const before = a.hit.length,
-      hit = swing(s, a.by, a.sp, [a.ax, a.ay], now, from, a.hit);
+      hit = swing(s, a.by, a.sp, [a.ax, a.ay], now, from, a.hit, a.dr);
     if (hit.length) {
       a.hit.push(...hit);
       s.fxN = (s.fxN || 0) + 1;

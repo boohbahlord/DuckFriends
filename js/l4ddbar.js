@@ -43,7 +43,7 @@ import { sbNoLight } from "./sandboxrules.js";
 import { mountItemTip } from "./itemtip.js";
 import { gameMsg } from "./gamemsg.js";
 import { noteOf } from "./l4ddcatalog.js";
-import { draws } from "./bowdraw.js";
+import { draws, charges } from "./bowdraw.js";
 
 /* what a slot says under it: the magazine and the rest, or how many are left (tools/check/wear.cjs reads it) */
 export const count = (w, m) => {
@@ -63,10 +63,13 @@ export const count = (w, m) => {
 const heldTag = (w) => armTag(w, weaponName(w));
 /* what switching to it says (a game message, gamemsg.js; the owner's, Nov 28 04:05Z): a weapon its name and caliber,
    an item its name and what it does */
+const CHARGE_SAY =
+  "Hold the right button to charge it: full, it's a sure crit.";
 const switchWords = (w) => {
   const A = ARMS[w];
   if (A && A.kind === "ranged" && draws(w) && noteOf(w))
     return `${heldTag(w)}: ${noteOf(w)}`; // (the bow says how to draw it, the owner's, Nov 28 20:30Z)
+  if (charges(w)) return `${heldTag(w)}: ${CHARGE_SAY}`; // (a swinging melee says how to charge it, as the bow)
   if (!w || (A && (A.kind === "melee" || A.kind === "ranged")))
     return heldTag(w);
   const note = noteOf(w);

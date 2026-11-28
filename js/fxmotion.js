@@ -9,6 +9,7 @@
      shot taken wobbles it fast for a moment.
    Everything here is per duck and costs a few sums a frame. */
 import { MUZZLE, heavyOff } from "./fx.js";
+import { chargeShake } from "./bowdraw.js";
 
 const DEG = Math.PI / 180;
 const S = new Map(); // duck id -> its motion
@@ -210,7 +211,11 @@ export function shakeBoard(board, now) {
 function shakeNow(now) {
   const dt = shook ? Math.min(0.1, (now - shook) / 1000) : 0;
   shook = now;
-  trauma = Math.max(held ? ADREN_TRAUMA : 0, trauma - dt * 2.4);
+  trauma = Math.max(
+    held ? ADREN_TRAUMA : 0,
+    heavyOff() ? 0 : chargeShake(), // (a swing I'm charging: a little, more as it fills, bowdraw.js)
+    trauma - dt * 2.4,
+  );
   let x = 0,
     y = 0;
   if (trauma > 0.005) {

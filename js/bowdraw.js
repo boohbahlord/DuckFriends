@@ -12,19 +12,31 @@
    carries its draw (dr, ms) to whatever it hits. Why its own file: one rule for every mode's bow (the boards, Mad God
    Justin, Sandbox, Hangout and Dead Ducks Arcade), and for my screen's meter. The director plan, Nov 28: a click shoots
    at once, undrawn; the right button (V, a phone's held attack stick) draws it, in half the time (DRAW) */
-import { NADE, DRAW } from "./gamedefaults.js";
+import { NADE, DRAW, CHARGE } from "./gamedefaults.js";
+import { ARM_COOL } from "./armspeed.js";
+import { now as clockNow } from "./clock.js";
 /* does weapon w shoot only when drawn and let go? The bow; and a grenade, cooked while held: the press pulls its pin and
    its fuse runs from then (NADE: the director plan, Nov 28; on the maps, l4ddrules.js l4Use) */
 export const cooks = (w) => w === "grenade";
 export const draws = (w) => w === "bow" || cooks(w);
-/* how long a press of w can count, ms: the bow's full draw, a grenade's fuse */
-export const drawMost = (w) => (cooks(w) ? NADE.FUSE : DRAW.FULL);
+/* the swinging melees, charged the way the bow is drawn (the right button, V, a phone's held attack stick), never the
+   knife's stab or the thrown dagger (the owner's, Nov 28 20:38Z: "any swinging melee, not stabbing melee. For the
+   wing"): full after CHARGE.TIMES its own wait between swings, and let go full, a sure crit (guns.js critOf); let go
+   early, a plain swing */
+const SWINGS = ["hammer", "axe", "sword", "pan", "wing"];
+export const charges = (w) => SWINGS.includes(w);
+export const holds = (w) => draws(w) || charges(w);
+/* how long a press of w can count, ms: the bow's full draw, a grenade's fuse, a swing's full charge */
+export const drawMost = (w) =>
+  cooks(w) ? NADE.FUSE : charges(w) ? CHARGE.TIMES * ARM_COOL[w] : DRAW.FULL;
+/* a swing let go after dr ms of charge: full */
+export const chargedFull = (w, dr) => charges(w) && (dr || 0) >= drawMost(w);
 /* a grenade cooked dr ms, to its fuse's end: it goes off whatever its wait (it can't be put back; a slow Sandbox
    cooldown or the board's long one would lose it) */
 export const cookedOut = (w, dr) => cooks(w) && (dr || 0) >= NADE.FUSE;
 /* the host: duck id starts drawing (action { t: "draw", w }) */
 export function act_draw({ state, s, a, now }) {
-  if (!draws(a.w) || !s.pos || !s.pos[a.id]) return state;
+  if (!holds(a.w) || !s.pos || !s.pos[a.id]) return state;
   s.draw = { ...(s.draw || {}), [a.id]: { t: now, w: a.w } };
   return s;
 }
@@ -82,10 +94,17 @@ export const drawFast = (dr) => 1 + (DRAW.FAST * (dr || 0)) / DRAW.FULL;
 /* my screen's meter (meters.js drawBar): when my draw began (the room's clock; gamehand.js sets it) and how long it can
    count (drawMost), and how far it is at now, 0 … 1 (-1: not drawing) */
 let mine = null,
-  most = DRAW.FULL;
-export const myDraw = (t0, full = DRAW.FULL) => {
+  most = DRAW.FULL,
+  myW = "";
+export const myDraw = (t0, full = DRAW.FULL, w = "") => {
   mine = t0;
   most = full;
+  myW = w;
 };
 export const myDrawShare = (now) =>
   mine == null ? -1 : Math.max(0, Math.min(1, (now - mine) / most));
+/* how much my screen shakes now for a swing I'm charging (fxmotion.js): CHARGE.SHAKE, more as it fills; 0 when not */
+export const chargeShake = () => {
+  const f = charges(myW) ? myDrawShare(clockNow()) : -1;
+  return f < 0 ? 0 : CHARGE.SHAKE[0] + (CHARGE.SHAKE[1] - CHARGE.SHAKE[0]) * f;
+};

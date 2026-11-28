@@ -23,6 +23,11 @@ export const DRAW = {
   CRIT: 0.5,
   FAST: 0.4,
 };
+/* a swinging melee charged (bowdraw.js charges; the owner's, Nov 28 20:30Z and 20:38Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A, cmsg_01LTpp6fzv8sfYUR5KoHADKt4rXxso7rfU7qjfPATiJ4Jo): full after
+   TIMES its own wait between swings, and let go full it's a sure crit; while it charges my screen shakes SHAKE[0], up
+   to SHAKE[1] when full (fxmotion.js trauma) */
+export const CHARGE = { TIMES: 2, SHAKE: [0.04, 0.22] };
 /* grenades on the maps (weaponuse.js nadeFly; the director plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H):
    held, its pin is out and its fuse runs FUSE ms, my meter white, yellow from YELLOW of it, red from RED; let go, it's
    thrown, and it goes off when its fuse ends: in the hand, in the air or on the ground (so it can be cooked). Thrown,

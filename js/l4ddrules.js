@@ -3258,6 +3258,7 @@ export function l4Use(s, a, now) {
         t: now,
         hit: [],
         ...(swingMisses(what) ? { miss: 1 } : {}), // (the pan: it swings through nothing)
+        ...(a.dr ? { dr: a.dr } : {}), // (its charge, a full one a sure crit: bowdraw.js)
       },
       now,
     );
@@ -4091,7 +4092,7 @@ function meleeHits(s, now) {
         ? A.dmg[0] + Math.floor(Math.random() * (A.dmg[1] - A.dmg[0] + 1))
         : A.dmg; // (the fire axe: 1 to 4; times my Size, push.js)
       const hp0 = z.hp,
-        crit = critRoll(s, k.by, k.w),
+        crit = critRoll(s, k.by, k.w, k), // (k.dr: its charge)
         dead = strike(s, z, dmg * sz, crit, k.by, k.w, now);
       wearDown(s, k.by, k.w, hp0 - Math.max(0, z.hp)); // (the HP it took off, not the overkill)
       if (dead) die(z, T);

@@ -305,7 +305,7 @@ import {
   isWild,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
-import { draws, cooks } from "./bowdraw.js";
+import { draws, cooks, charges } from "./bowdraw.js";
 
 import { AUTO, armOfShot } from "./guns.js";
 import { armedView, heatShake } from "./heat.js";
@@ -3513,9 +3513,9 @@ function keydown(e) {
   if (e.code === "KeyV" && !e.repeat && onBoardPhase()) {
     e.preventDefault();
     if (heldNow())
-      drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it)
+      drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it; a swinging melee charges)
     else if (hand.lastKey >= 0 && !isL4dd(R.state)) useKey(hand.lastKey, false);
-    else fire("wing"); // (nothing in hand: my wing, guns.js)
+    else drawHold("wing") || fire("wing"); // (nothing in hand: my wing, guns.js; held, it charges)
     return;
   } // V: the weapon in hand, or else the one I used last, or my wing
   if (e.code === "KeyQ" && isQuack(R.state)) {
@@ -3909,9 +3909,12 @@ function l4Press(e) {
   });
 }
 /* the bow, every mode: the right button held draws it, let go it shoots (the director plan, Nov 28; gamehand.js
-   drawHold); over the board its menu never opens while one is in hand */
-const bowIn = () =>
-  R && draws(heldNow()) && !cooks(heldNow()) ? heldNow() : "";
+   drawHold); a swinging melee (my wing with nothing in hand) charges the same way (bowdraw.js charges); over the board
+   its menu never opens while one is in hand */
+const bowIn = () => {
+  const w = R ? heldNow() || "wing" : "";
+  return (draws(w) && !cooks(w)) || charges(w) ? w : "";
+};
 function drawPress(e) {
   if (e.button !== 2 || e.pointerType !== "mouse" || !onBoardPhase()) return;
   const w = bowIn();

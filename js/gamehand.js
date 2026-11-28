@@ -70,7 +70,7 @@ import { profile } from "./store.js";
 import { sfx, hush, OTHERS } from "./sound.js";
 
 import { now as clockNow } from "./clock.js";
-import { draws, cooks, drawMost, myDraw, myDrawShare } from "./bowdraw.js";
+import { holds, cooks, drawMost, myDraw, myDrawShare } from "./bowdraw.js";
 
 import { isQuack, CLUE_GRACE, tileAt } from "./quackrules.js";
 
@@ -220,9 +220,9 @@ const DRAW_END = [
 ];
 /** @param {string} w @param {boolean | "right"} [mouse] */
 export function drawHold(w, mouse = false) {
-  if (!draws(w) || !R || !onBoardPhase() || drawing) return !!drawing;
+  if (!holds(w) || !R || !onBoardPhase() || drawing) return !!drawing;
   const d = (drawing = { w, tm: 0, btn: mouse === "right" ? 2 : 0 });
-  myDraw(clockNow(), drawMost(w));
+  myDraw(clockNow(), drawMost(w), w);
   R.send({ t: "draw", w });
   if (cooks(w))
     d.tm = setTimeout(() => drawing === d && drawLet(false), drawMost(w)); // (a grenade held to its fuse's end went off in my hand: the host's, l4ddrules.js)
@@ -242,9 +242,10 @@ export function drawLet(shoot = true) {
   drawing = null;
   if (d) clearTimeout(d.tm);
   myDraw(null);
-  if (d && shoot && heldNow() === d.w) fire(d.w);
+  if (d && shoot && (heldNow() || "wing") === d.w) fire(d.w); // (the wing: nothing in hand)
 }
-/* phones: the attack stick pushed (on) or let go: the bow draws and shoots instead of firing again and again */
+/* phones: the attack stick pushed (on) or let go: the bow draws and shoots, a swinging melee charges and swings,
+   instead of firing again and again */
 export const padDraw = (on) =>
   on ? drawHold(padWeapon()) : (drawLet(), false);
 /* the items on my keys still waiting to work again: [ends (room clock), how long it waits, now] for each key, or null */
