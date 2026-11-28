@@ -3,6 +3,7 @@
    own). Why its own file: it is the walk over one kind of ground, as zombiepath.js is the ways over the map, and
    zombies.js had grown past the 1,500 lines a file may have (tools/health/metrics.mjs). Moved as it was, unchanged */
 import * as GS from "./hangout/stationmap.js";
+import { SPECIAL_Z } from "./gamedefaults.js";
 import {
   heightAt,
   deckH,
@@ -29,6 +30,7 @@ export const CL = {
   wide: 10,
   deep: 40,
   along: 4, // (how far along a wall from its way up's foot a zombie still starts up it, straight in front of it: duck lengths, zombies.js)
+  hop: 6, // (onto a car: that many times as fast, a hop, not a climb: the owner's, Nov 28 03:28Z, "zombies can jump easily when appropriate for mounting things like cars if a player gets on top of one")
 };
 /* does a way up deck d still lead to duck q? Its own way (the deck it is on, or the gas station's roof for the canopy),
    or the canopy's ladder. Once q is off the roof (landed, not just jumping) it doesn't, and a zombie keeping to that
@@ -169,14 +171,50 @@ export function jumpOn(z, pls, far, S) {
     : [x, y, x1, y1, h0, C.h, walk];
   return true;
 }
+/* how far along its way a jumping or falling zombie is (0 to 1): where it stands put onto the way, so a screen still
+   gliding it up to where the jump starts (l4dd.js, a heartbeat behind the host) has it at the start, never as far
+   along as it is short of it */
 export const jumpZ = (z) => {
   const [x0, y0, x1, y1, h0, h1] = z.j,
+    dx = x1 - x0,
+    dy = y1 - y0,
     u = Math.min(
       1,
-      Math.hypot(z.x - x0, z.y - y0) / (Math.hypot(x1 - x0, y1 - y0) || 1),
+      Math.max(
+        0,
+        ((z.x - x0) * dx + (z.y - y0) * dy) / (dx * dx + dy * dy || 1),
+      ),
     );
+  if (z.j[8]) return h0 + (h1 - h0) * u + z.j[8] * flight(u); // (the Flyer's leap: zombies.js flyerStep)
+  if (z.j[7]) return h0 + (h1 - h0) * u * u; // (a fall: faster as it goes, dropOff)
   return h0 + (h1 - h0) * u + (z.j[6] ? 0 : JUMP.arc * 4 * u * (1 - u));
 };
+/* the Flyer's height over its leap's line at u (0 to 1 along it), its top 1: it rises the first SPECIAL_Z.flyer.peak of
+   the way, fast and slowing, and comes down the rest, slow and speeding up as a falling body does (the owner's, Nov 28:
+   "their jump and flight accelerate fast while their fall accelerates downward into normal fall speed") */
+const flight = (u) => {
+  const p = SPECIAL_Z.flyer.peak;
+  return u < p ? 1 - (1 - u / p) ** 2 : 1 - ((u - p) / (1 - p)) ** 2;
+};
+/* a zombie stepping off a roof's edge, or into a hole in it, falls to what's under it and is seen falling, never put
+   there at once (the owner's, Nov 28 04:30Z): as a jump (st 8) whose height drops as a falling body's does, from where
+   it is to the ground FALL.out px on along (nx, ny), going on at the speed that takes as long as the fall (z.j[7], px a
+   second). Its height comes from how far along it is, so every screen draws the fall as it glides (jumpZ) */
+export const FALL = {
+  g: 1536, // px/s² (a duck's jump's gravity: world.js, 8 × its height over its time squared)
+  out: 12, // px on from the edge as it falls (a little: where it lands is still clear ground)
+};
+export function dropOff(z, nx, ny, h0, out = FALL.out) {
+  const d = Math.hypot(nx, ny) || 1,
+    x1 = z.x + (nx / d) * out,
+    y1 = z.y + (ny / d) * out,
+    h1 = heightAt(x1, y1),
+    t = Math.sqrt((2 * Math.max(1, h0 - h1)) / FALL.g);
+  z.st = 8;
+  z.n = 0;
+  delete z.k;
+  z.j = [z.x, z.y, x1, y1, h0, h1, 0, out / t];
+}
 /* the floor a duck on the plank is chased on: the canopy's (zombies come up the plank to it from the red car's roof,
    and claw at it on their way: zombies.js) */
 export const chaseDeck = (d) => (d && d.kind === "plank" ? canopyDeck() : d);

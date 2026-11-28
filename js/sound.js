@@ -23,6 +23,7 @@
      loadSounds(group)      "game", "l4dd", "cabin": fetch and decode that group's files ahead of time */
 import { profile, SETTINGS_DEFAULT } from "./store.js";
 import { FILES } from "./sfxlist.js";
+import { MADE } from "./sfxmade.js";
 import { netLevel } from "./settings.js";
 
 /* how loud each sound is, in dB, the owner's to change: 0 plays the file as it is (each file peaks a little under full
@@ -34,6 +35,7 @@ export const VOL = {
   countGo: -15,
   voteTick: -25, // (the votes' seconds: very soft)
   l4round: -14,
+  heli: -12, // (the supply crate's helicopter, made in code: sfxmade.js)
   l4over: -12, // (everyone's down: the game's ending, soft, Nov 19)
   merchantIn: -18, // (the merchant at his spot; merchantOut: running off)
   merchantOut: -20,
@@ -167,12 +169,11 @@ export const VOL = {
   pop: -16,
   boop: -15,
   tileIn: -21, // (stepping onto another tile: faint)
-  // Dead Ducks Arcade: boards, groans, the fireplace's spin, a sale, drops, the flashlight
+  // Dead Ducks Arcade: boards, groans, a sale, drops, the flashlight
   l4crack: -12,
   l4nail: -14,
   l4groan: -20,
   zwindup: -22, // (a zombie's swing winding up: the tell, quiet; l4ddsfx.js)
-  l4slot: -15,
   l4till: -16,
   dropIn: -16,
   dropGot: -12,
@@ -275,7 +276,6 @@ const GROUPS = {
       "l4nail",
       "l4groan",
       "zwindup",
-      "l4slot",
     ],
     ...["l4till", "dropIn", "dropGot", "flashOn", "flashOff"],
     ...["powerUp", "powerDown", "partGot", "partIn", "gasPour"],
@@ -356,6 +356,12 @@ function start() {
     out.gain.value = level();
     out.connect(ceiling(ac, ac.destination));
     for (const n of raw.keys()) decode(n);
+    for (const [n, make] of Object.entries(MADE)) {
+      const x = make(ac.sampleRate),
+        b = ac.createBuffer(1, x.length, ac.sampleRate);
+      b.copyToChannel(x, 0);
+      bufs.set(n, [b]);
+    } // (the sounds made in code, not recorded: made once, here, at the clock's rate, sfxmade.js)
     loadSounds("first");
   }
   if (ac.state === "suspended" && !document.hidden) ac.resume().catch(() => {});
@@ -478,7 +484,7 @@ function drop(v) {
    sound not loaded yet starts loading, and the next one plays) */
 function voice(name, o = {}, loops = false) {
   name = ALIAS[name] || name;
-  if (!FILES[name] || !start() || document.hidden) return null;
+  if ((!FILES[name] && !MADE[name]) || !start() || document.hidden) return null;
   const list = bufs.get(name);
   if (!list) {
     fetchOf(name);
@@ -876,6 +882,11 @@ const SFX = {
     return play("nuke", o);
   },
   boomBig: (o = {}) => play("boom", { ...o, k: (o.k ?? 1) * 1.6 }), // (the same boom, about 4 dB louder)
+  /* a game message (gamemsg.js): a soft, short double ding, the chat's ping higher, twice (the owner's, Nov 28 04:05Z) */
+  gameMsg: () => {
+    play("ping", { k: 0.55, rate: 1.35 });
+    setTimeout(() => play("ping", { k: 0.45, rate: 1.6 }), 120);
+  },
   steam,
   meteor: (fall = 1.4) =>
     setTimeout(() => play("meteor"), Math.max(0, fall - 0.05) * 1000), // (when it lands)

@@ -17,6 +17,7 @@
    Hangout walks around Duck Cabin instead of a board: the world (hangout/world.js) draws it, follows my duck with its
    camera and works out how it stands and falls; this file only hands it the keys, the stick and the taps, and puts its
    one context button where the Vote button goes. */
+import { meterOn } from "./flymeter.js";
 import {
   bbMarks,
   celebrate,
@@ -164,7 +165,7 @@ import { activeRoom } from "./net.js";
 
 import { sprintStep } from "./stamina.js";
 
-import { SPRINT } from "./gamedefaults.js";
+import { SPRINT, SWAY } from "./gamedefaults.js";
 
 import { sprintBlur } from "./sprintblur.js";
 
@@ -215,9 +216,9 @@ import { bbMatch, roundName } from "./bbrules.js";
 
 import { mountWorld } from "./hangout/world.js";
 
-import { W as HW, H as HH } from "./hangout/layout.js";
+import { W as HW, H as HH, floorH } from "./hangout/layout.js";
 
-import { zOf } from "./heights.js";
+import { zOf, fallHurt } from "./heights.js";
 
 import { hangStill } from "./hangout/rules.js";
 
@@ -303,7 +304,7 @@ import {
   isWild,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
-import { draws } from "./bowdraw.js";
+import { draws, cooks } from "./bowdraw.js";
 
 import { AUTO, armOfShot } from "./guns.js";
 import { armedView, heatShake } from "./heat.js";
@@ -386,6 +387,7 @@ import {
 } from "./settings.js";
 
 import { setHideUi, uiHidden } from "./hideui.js";
+import { gameMsg } from "./gamemsg.js";
 
 import { musicBarHTML, mountMusicBar } from "./musicbar.js";
 
@@ -417,7 +419,7 @@ import { mountMap, mapKey } from "./maps.js";
 
 import { mountTouch, stick } from "./touch.js";
 
-import { walkIntent } from "./playerinput.js";
+import { walkIntent, easeWalk } from "./playerinput.js";
 
 import { jumpCfg, jumpZ, landsAt, jumpDodges, jumpSend } from "./jump.js";
 
@@ -577,6 +579,7 @@ export const setCam = (v) => {
 export const setBbZoom = (v) => {
   bbZoom = v;
 };
+let thrown = 0; // how far the last hit threw my duck (world px), till it lands: its fall damage (step)
 export let shovedAt = 0,
   putAt = 0; // the handgun or dagger kept out (Shift and its key), and where the mouse is on the screen
 export let shows = {}; // a handgun just fired, shown turned toward its aim for a moment: by player id
@@ -654,6 +657,15 @@ export let cam = null; // the bracket's camera: the diagram's corner on the boar
 const SPEED = { x: 0.45, y: 1.0, px: 0.5, py: 0.85, sprint: SPRINT.speed }; // (sprint: the whole game's, gamedefaults.js)
 
 /* ---------- drawing the ducks (every frame: jumps and glides) ---------- */
+/* a duck leans toward where it aims, the Enter the Gungeon way (the owner's, Nov 28 06:33Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtMGi9p5QVY9Wc7Lmvt6xZ1h): its body only flips left or right (face: 1 right, -1 left) and
+   leans at most TILT_MOST degrees, a straight-up or straight-down aim leaning it all the way, so it's never turned on
+   its side; its weapon turns in its hand to the exact aim, and its shadow doesn't turn. Degrees, clockwise */
+const TILT_MOST = 15,
+  TILT_ORG = "50% 55%"; // (about its middle)
+const tiltOf = ([dx, dy]) =>
+  Math.round((Math.atan2(dy, Math.abs(dx)) * 180 * TILT_MOST) / Math.PI / 90) ||
+  0; // (from the level, whichever side: a level aim either way doesn't lean it)
 const SQ = {
   l: ["0% 100%", 0.8, 1.12],
   r: ["100% 100%", 0.8, 1.12],
@@ -779,6 +791,44 @@ function readBoxes(now) {
       ]);
     }
   }
+}
+/* a map's grenade's pin pulled (the press, bowdraw.js s.draw; the director plan, Nov 28): on every screen it drops from
+   that duck's hand and fades, as soon as the pin is out, not when it's thrown */
+const PINS = new Set();
+function pinsOut(s, fxl, size, now) {
+  for (const id in s.draw || {}) {
+    const p = s.pos[id],
+      { t: t0, w } = s.draw[id],
+      k = id + "@" + t0;
+    if (
+      !p ||
+      w !== "grenade" ||
+      (id === R.me ? heldNow() : p.w) !== "grenade" ||
+      PINS.has(k) ||
+      now - t0 > 400
+    )
+      continue;
+    PINS.add(k);
+    const a = world.place({ x: p.x, y: p.y }, zOf(p)),
+      f = (id === R.me && me ? me.face : world.face(id)) || 1; // (from the hand, on the side it faces)
+    pinDrop(
+      fxl,
+      (s.players[id] || {}).duck,
+      size,
+      a.left + f * 0.42 * size,
+      a.top - 0.4 * size,
+      f < 0,
+    );
+  }
+  if (PINS.size > 64) PINS.clear();
+}
+/* a grenade's pin at (x, y) on the screen: it drops from the hand and fades */
+function pinDrop(fxl, duck, size, x, y, ccw = false) {
+  const pin = el(
+    `<div class="gpin" style="--s:${size.toFixed(0)}px;transform:translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)"><i class="${ccw ? "ccw" : ""}">${GRENADE_PIN(colorsOf(duck, "grenade"))}</i></div>`,
+  );
+  fxl.append(pin);
+  setTimeout(() => pin.remove(), 1300);
 }
 function drawDucks(now = clockNow()) {
   frameNo++;
@@ -1141,13 +1191,15 @@ function drawDucks(now = clockNow()) {
         ? seatOf(s, id)
           ? -1
           : 1
-        : mine && me
-          ? me.face
-          : (hang && world.face(id)) ||
-            (d._x !== undefined && Math.abs(pos.x - d._x) > 0.0005
-              ? Math.sign(pos.x - d._x)
-              : d._face || 1);
+        : d._aimF || // (a weapon in hand: it faces the side it aims at, below)
+          (mine && me
+            ? me.face
+            : (hang && world.face(id)) ||
+              (d._x !== undefined && Math.abs(pos.x - d._x) > 0.0005
+                ? Math.sign(pos.x - d._x)
+                : d._face || 1));
     d._face = face || 1;
+    d._aimF = 0;
     d._x = pos.x;
     const q = mine ? (now - squash.t < 170 ? squash.q : "") : pos.q || "";
     const fx = turned() ? 1 : d._face,
@@ -1222,10 +1274,15 @@ function drawDucks(now = clockNow()) {
     let pic = d._pic;
     if (!pic || !d._bodyEl.contains(pic))
       pic = d._pic = d._bodyEl.querySelector("svg.duck, img.px"); // (found again only if its body was redrawn elsewhere)
-    if (pic && pic._sq !== squish + org) {
-      pic._sq = squish + org;
-      pic.style.transformOrigin = org;
-      pic.style.transform = squish;
+    /* turned toward where it aims (the weapons below set d._tilt each frame, for the next): about its middle */
+    const tilt = deadPose ? 0 : d._tilt || 0,
+      turn = tilt ? `rotate(${tilt}deg) ${squish}` : squish,
+      tOrg = tilt ? TILT_ORG : org;
+    d._tilt = 0;
+    if (pic && pic._sq !== turn + tOrg) {
+      pic._sq = turn + tOrg;
+      pic.style.transformOrigin = tOrg;
+      pic.style.transform = turn; // (its 0.1 s transition turns it: css .gduck-body svg)
     }
     /* the outlines (outlines.js; every zombie game and Hangout's world), seen through a wall, under a roof and a floor
        away: my own duck a darker blue that only I see, every other player green, Justin yellow (Good Justin God in Mad
@@ -1618,13 +1675,8 @@ function drawDucks(now = clockNow()) {
       b.classList.remove("blk");
       SHOT_EL.set(sh.n, b);
       fxl.append(b);
-      if (sh.k === "grenade" && now - sh.t < 400) {
-        const pin = el(
-          `<div class="gpin" style="--s:${(size * (sh.sc || 1)).toFixed(0)}px;transform:translate(${a.left.toFixed(1)}px, ${top.toFixed(1)}px)"><i class="${vx < 0 ? "ccw" : ""}">${GRENADE_PIN(colorsOf(duck, "grenade"))}</i></div>`,
-        );
-        fxl.append(pin);
-        setTimeout(() => pin.remove(), 1300);
-      } // (its pin stays behind: it drops from the hand and fades)
+      if (sh.k === "grenade" && sh.tb == null && now - sh.t < 400)
+        pinDrop(fxl, duck, size * (sh.sc || 1), a.left, top, vx < 0); // (its pin stays behind: it drops from the hand and fades)
     }
     b.style.transform = `translate(${a.left.toFixed(1)}px, ${top.toFixed(1)}px)`;
     if (sh.blk && b._blk !== sh.blk) {
@@ -1634,6 +1686,7 @@ function drawDucks(now = clockNow()) {
       b.classList.add("blk");
     } // (a bullet stopped on his chair or controller: it blinks a see-through white, the owner's, Nov 17 13:07Z)
   }
+  if (hang) pinsOut(s, fxl, size, now);
   for (const [n, b] of SHOT_EL)
     if (!live.has(n)) {
       SHOT_EL.delete(n);
@@ -1663,6 +1716,10 @@ function drawDucks(now = clockNow()) {
           : dk && dk._face < 0
             ? Math.PI
             : 0;
+    if (dk && dir && Math.hypot(dir[0], dir[1]) > 1) {
+      if (Math.abs(dir[0]) > 1) dk._aimF = Math.sign(dir[0]); // (it faces the side it aims at, as in Enter the Gungeon: the duck loop above, next frame)
+      dk._tilt = tiltOf(dir); // (and leans toward it)
+    }
     handed.add(id);
     let h = heldEls.get(id);
     if (h && !heldOn(h, fxl)) h = null;
@@ -1681,7 +1738,7 @@ function drawDucks(now = clockNow()) {
         art = lz
           ? laserArt(lz)
           : w === "chair" && isL4dd(s)
-            ? GOLD_CHAIR // (Quacky Zombies' chair, the fireplace's 1 in 100: golden)
+            ? GOLD_CHAIR // (Quacky Zombies' chair: golden)
             : holy
               ? heldHTML(w, duck) // (Angelic: its glow is drawn into the drawing, angelic())
               : heldPicHTML(w, duck, hs),
@@ -1701,6 +1758,11 @@ function drawDucks(now = clockNow()) {
       h._hs = hs;
       h._fxl = fxl; // (its board's: where it is drawn, fxl or the ducks' layer, below)
       fxl.append(h);
+      /* it fades in once, as it comes to hand: moved under a roof or out again (below), it would fade in again, a blink
+         every time a sprint takes it past something (the owner's, Nov 28) */
+      h.addEventListener("animationend", (e) => {
+        if (e.target === h) h.style.animation = "none";
+      });
       heldEls.set(id, h);
       if (holy) angelGlow(h); // (its glow as thin as every other Angelic weapon's: powerart.js)
     }
@@ -1750,7 +1812,8 @@ function drawDucks(now = clockNow()) {
       ),
       [kr, kb] = kickOf(id, now, ds, left),
       [jr, jx, jy] = jitter(adren(s, id, now), ds);
-    const rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sw + kr + jr,
+    const sa = mine ? swayNow() : sw, // (mine: my aim's own sway, so the gun points where my shots go: myAim)
+      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr,
       hx = c.left + sx + jx,
       hy = c.top + sy + jy,
       reach = (w === "hammer" ? hs : ds) * out - kb;
@@ -1762,7 +1825,7 @@ function drawDucks(now = clockNow()) {
       hy + Math.sin(rot) * (reach + gl * 0.5),
       rot,
     ];
-    h._aim = [c.left, c.top, ang]; // (where it aims from, and which way: the board's laser sight)
+    h._aim = [c.left, c.top, mine ? ang + sa : ang]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim)
     if (h.classList.contains("dual")) {
       /* the Angelic pistols: each one's muzzle on the board, for its own laser sight and its own flash (specials.js
          DUAL; the picture's middle is the drawing's middle) */
@@ -2299,24 +2362,38 @@ function trackWalk() {
   }
   walkLast = [me.x, me.y];
 }
+/* my aim sways as I move: the flashlight, the laser sight, my gun and my shots together (the owner's, Nov 28 03:28Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "the laser sight and flashlight sway together, with the laser
+   sight changing where bullets first land ... swaying gets worse with sprinting"; gamedefaults.js SWAY), Dead Ducks
+   Arcade's. Radians now, clockwise; it grows and dies away with my walk */
+let aimSway = { a: 0, t: 0 };
+function swayNow() {
+  if (!R || !isL4dd(R.state)) return 0;
+  const t = performance.now(),
+    want = moving ? (sprinting ? SWAY.sprint : SWAY.walk) : 0,
+    k = Math.min(1, (t - (aimSway.t || t)) / 1000 / SWAY.ease);
+  aimSway = { a: aimSway.a + (want - aimSway.a) * k, t };
+  return ((aimSway.a * Math.PI) / 180) * Math.sin((2 * Math.PI * t) / SWAY.ms);
+}
+function swayed([x, y]) {
+  const r = swayNow(),
+    c = Math.cos(r),
+    s = Math.sin(r);
+  return [x * c - y * s, x * s + y * c];
+}
 export function myAim() {
   const face = turned() ? 1 : (me && me.face) || 1;
   if (!geo || !me) return [face, 0];
-  if (keyAim) return toBoard(keyAim[0], keyAim[1]) || [face, 0]; // (the arrow keys moved last)
-  if (phoneAim() && walkScr)
-    return toBoard(walkScr[0], walkScr[1]) || [face, 0]; // (a phone: the way I walk)
+  const at = (a) => (a ? swayed(a) : [face, 0]);
+  if (keyAim) return at(toBoard(keyAim[0], keyAim[1])); // (the arrow keys moved last)
+  if (phoneAim() && walkScr) return at(toBoard(walkScr[0], walkScr[1])); // (a phone: the way I walk)
   if (!mouse) return toBoard(face, 0) || [face, 0];
   const board = origin($(".board", S));
   if (!board) return [face, 0];
   const r = board.getBoundingClientRect(),
     c = bodyAt(R.me, me),
     up = isL4dd(R.state) && world ? world.lift(R.me, me) : 0; // (Quacky Zombies, up in the air (a jump): it aims from where it stands, as its shot flies along the ground from its feet, so it goes where I point; the owner's, Nov 15)
-  return (
-    toBoard(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up) || [
-      face,
-      0,
-    ]
-  );
+  return at(toBoard(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up));
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 export function sendMove(force) {
@@ -2442,10 +2519,11 @@ export function step(dt, now) {
     countJump();
     sendMove(true);
   }
-  const want = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
+  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
+    want = easeWalk(asked, dt), // (it speeds up and slows down: playerinput.js)
     hx = want.x,
     vy = want.y; // on screen: right, down
-  if (hx || vy) target = null;
+  if (asked.x || asked.y) target = null;
   sprinting = want.sprint || !!(target && target.sprint);
   sprinting = sprintStep(
     sprinting && !!(hx || vy || target),
@@ -2631,10 +2709,11 @@ export function step(dt, now) {
 /* Hangout: the keys, the stick or a tap say which way; the world walks my duck (walls, steps, edges, falls) */
 function hangStep(dt, now) {
   if (!world || !geo) return;
-  const want = walkIntent(keys, arrowsAim()); // (the arrows aim: WASD walks)
+  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
+    want = easeWalk(asked, dt); // (it speeds up and slows down: playerinput.js)
   let ax = want.x,
     ay = want.y;
-  if (ax || ay) target = null;
+  if (asked.x || asked.y) target = null;
   sprinting = want.sprint || !!(target && target.sprint);
   if (target) {
     // a click or a tap: there, or held up by something
@@ -2660,10 +2739,16 @@ function hangStep(dt, now) {
   if (isL4dd(R.state)) me.aim = myAim(); // (Quacky Zombies: my flashlight shines where I aim)
   if (ev.whee) sfx.fall(); // off the deck: a slide whistle
   if (ev.thud > 90) sfx.bonk(); // and the landing
-  if (ev.thud >= SB_LAND_MIN)
+  /* a fall's damage counts its drop only; the way across counts only when a hit threw my duck and it had airtime, and
+     then only the hit's own throw, never my steering in the air (the owner's, Nov 28 07:38Z and 07:48Z,
+     cmsg_01LTpp6fzv8sfYUR5KoHADKtLW5YEtHzaRtQz2MurzDnGc, cmsg_01LTpp6fzv8sfYUR5KoHADKt85QTZdsCLKuJ9bJ1LRRDyx) */
+  const side = (ev.thud > 0 && thrown) || 0;
+  if (ev.thud > 0 || (me.vz == null && !me.j)) thrown = 0; // (landed, or never left the ground)
+  if (ev.thud >= SB_LAND_MIN || (ev.thud > 0 && fallHurt(ev.thud, side) > 0))
     R.send({
       t: "land",
       h: Math.round(ev.thud),
+      s: Math.round(side),
       x: +me.x.toFixed(4),
       y: +me.y.toFixed(4),
       z: Math.round(me.z || 0),
@@ -2813,13 +2898,12 @@ function paintNow(force) {
     if (was && was.split("|")[0] === "answer" && s.phase === "discuss")
       scene.cheer(topColors(s)); // the votes are in
     if ((s.phase === "answer" || inWorld(s)) && !touchTold && touchOnly()) {
-      // a touch screen: how to move, once
+      // a touch screen: how to move, once (a game message: gamemsg.js)
       touchTold = true;
-      toast(
+      gameMsg(
         profile.settings.touch === "tap"
           ? "Tap: walk there · Fast swipe: sprint · ⬆ jumps"
           : "Hold and drag: walk · Flick twice: sprint · ⬆ jumps",
-        5000,
       );
     }
     $(".phase", S).textContent =
@@ -2923,6 +3007,11 @@ function paintNow(force) {
     const p = s.pos[R.me];
     if (p.kb && p.kb.t !== shovedAt) {
       shovedAt = p.kb.t;
+      const z = zOf(p);
+      thrown =
+        isHang(s) && floorH(p.x * HW, p.y * HH, z) >= z - 1
+          ? 0 // (it left me standing: a walk off later is my own fall)
+          : p.kb.d || 0; // (how far the hit itself threw me, as the host had it, never my own steering: its fall damage, below)
       me.x = p.x;
       me.y = p.y;
       target = null;
@@ -3250,7 +3339,7 @@ function openPause() {
             resume() {},
             custom: () => openCustomize(),
             settings: () => openSettings(),
-            hideui: () => toast(setHideUi(!uiHidden())), // (hide ui: hideui.js)
+            hideui: () => gameMsg(setHideUi(!uiHidden())), // (hide ui: hideui.js; a game message, gamemsg.js)
             friends: () => openFriends(),
             lobby: () => R.send({ t: "toLobby" }),
             leave: () =>
@@ -3780,30 +3869,55 @@ function autoPress(e) {
     !R ||
     isL4dd(R.state) ||
     e.pointerType !== "mouse" ||
-    !(repeats(hand.held) || draws(hand.held)) ||
+    !(repeats(hand.held) || cooks(hand.held)) ||
     !heldClick(e)
   )
     return;
   autoDid = true;
-  if (drawHold(hand.held, true)) return; // (the bow: drawn while held, gamehand.js)
+  if (drawHold(hand.held, true)) return; // (a grenade: cooked while held, gamehand.js)
   holdTrigger(() => {
-    if (!R || !repeats(hand.held) || !onBoardPhase()) return 0;
+    if (
+      !R ||
+      !repeats(hand.held) ||
+      !onBoardPhase() ||
+      (isL4dd(R.state) && meterOn()) // (a Flyer holds me: one strike a click; only in Quacky Zombies, whose frames clear it)
+    )
+      return 0;
     fire(hand.held);
     return Math.max(60, coolFor(hand.held) / grCool(R.state, R.me)); // (Sandbox: a group's Cooldown speed)
   });
 }
-/* Quacky Zombies: the left button down uses the weapon in hand, again as soon as it can while held (the bow: draws) */
+/* Quacky Zombies: the left button down uses the weapon in hand, again as soon as it can while held (a grenade: cooked
+   while held; the bow: one arrow a click, at once) */
 function l4Press(e) {
   if (!R || !isL4dd(R.state) || e.pointerType !== "mouse" || e.button !== 0)
     return;
-  if (!onBoardPhase() || !aimHere(e) || drawHold(heldNow(), true)) return; // (the bow: drawn while held, gamehand.js)
+  const w = heldNow();
+  if (!onBoardPhase() || !aimHere(e)) return;
+  if (meterOn()) return void (w && fire(w)); // (a Flyer holds me: one strike on its meter a click, flymeter.js)
+  if (cooks(w) && drawHold(w, true)) return; // (gamehand.js)
+  if (draws(w)) return void fire(w);
   holdTrigger(() => {
-    if (!R || !isL4dd(R.state)) return 0;
+    if (!R || !isL4dd(R.state) || meterOn()) return 0; // (a Flyer took hold while I held the button: one strike a click from now)
     const w = heldNow();
     if (w) fire(w);
     return Math.max(60, l4Cool(R.state, R.me, w));
   });
 }
+/* the bow, every mode: the right button held draws it, let go it shoots (the director plan, Nov 28; gamehand.js
+   drawHold); over the board its menu never opens while one is in hand */
+const bowIn = () =>
+  R && draws(heldNow()) && !cooks(heldNow()) ? heldNow() : "";
+function drawPress(e) {
+  if (e.button !== 2 || e.pointerType !== "mouse" || !onBoardPhase()) return;
+  const w = bowIn();
+  if (!w || !aimHere(e)) return;
+  e.preventDefault();
+  drawHold(w, "right");
+}
+const noMenu = (e) => {
+  if (bowIn() && aimHere(e)) e.preventDefault();
+};
 register("game", {
   guard: () => !!activeRoom(),
   /* the browser's Back in Single Player: back to its own lobby, never the online rooms */
@@ -3936,7 +4050,7 @@ register("game", {
     placed = placeKey(R.state);
     idleOff = trackIdle(() => R);
     if (isL4dd(R.state)) {
-      l4Held(heldNow); // (the fireplace asks which ranged weapon is in hand)
+      l4Held(heldNow); // (a buy or a pickup asks which ranged weapon is in hand)
       const l4 = {
           state: () => R.state,
           me: () => R.me,
@@ -4055,6 +4169,8 @@ register("game", {
       addEventListener(t, holdEnd);
     S.addEventListener("pointerdown", l4Press);
     S.addEventListener("pointerdown", autoPress);
+    S.addEventListener("pointerdown", drawPress);
+    S.addEventListener("contextmenu", noMenu);
     S.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".wq-card.mine")) {
         e.preventDefault();

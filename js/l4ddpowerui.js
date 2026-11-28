@@ -6,6 +6,7 @@ import { heightAt, seenFrom, sortY, layoutVariant } from "./hangout/layout.js";
 import { olAdd, olAway, olPic } from "./outlines.js";
 import { svgDataURL } from "./svgurl.js";
 import { play } from "./sound.js";
+import { gameMsg } from "./gamemsg.js";
 import {
   PW,
   pwState,
@@ -16,8 +17,6 @@ import {
   canRow,
   gasFull,
   partName,
-  isPw,
-  pwOf,
   pumpNear,
 } from "./l4ddpower.js";
 import { powerBoxSVG, PART_ICONS, jerrySVG } from "./powerart.js"; // (Noah's drawings)
@@ -68,12 +67,6 @@ export function pwUnmount() {
 }
 const ITEM_ICON = (o) =>
   o.k === "can" ? jerrySVG(canPct(o.r)) : PART_ICONS[o.k] || "";
-/* a part or a jerry can in the fireplace's spin, as an orb */
-export const pwOrbHTML = (w) => {
-  const { k, r } = pwOf(w);
-  return `<span class="l4orb k-part${k === "can" ? " c-orange" : ""}"><i>${k === "can" ? jerrySVG(canPct(r)) : PART_ICONS[k]}</i></span>`; // (a jerry can's orb orange, glowing)
-};
-export { isPw };
 
 /* a new state: what lies about, the pool, the sounds */
 export function pwSee(s, ctx) {
@@ -142,9 +135,11 @@ export function pwSee(s, ctx) {
       if (f.kind === "l4pwgot") {
         const a = ctx.world.at(f.by);
         play("partGot", a ? { x: a.x, y: a.y } : {});
+        if (f.k === "can" && f.by === ctx.me) gameMsg(GAS_TIP);
       } else if (f.kind === "l4pwfill") {
         const a = ctx.world.at(f.by);
         play("gasPour", a ? { x: a.x, y: a.y } : {}); // (a pump filling the row)
+        if (f.by === ctx.me) gameMsg(GAS_TIP);
       } else if (f.kind === "l4pwgas") play("gasPour", { x: PW.X, y: PW.Y });
     }
     fxSeen = s.fxN || 0;
@@ -269,10 +264,19 @@ export function pwLabel(s) {
     const n = roundsLeft(s);
     return `Power on · ${n} ${n === 1 ? "round" : "rounds"} of fuel`;
   }
+  if ((pwState(s) || {}).left > 0) return "Switched off · hold to turn on";
   return layoutVariant() === "l4gs"
     ? "Out of fuel · fill a jerry can"
     : "No power · find a jerry can";
 }
-export function pwTap(ctx) {
-  ctx.send({ t: "hang", k: "l4", do: "power" });
+/* E at the box: a tap pours in a can, held (sw) it switches the power on or off (l4ddpower.js powerAct); a phone's
+   button, a tap only, switches it when there's no can to pour */
+export function pwTap(ctx, sw = powerNext(ctx.state()) === "switch") {
+  ctx.send({ t: "hang", k: "l4", do: "power", sw });
 }
+/* the tip, each time I come up to the box (gamemsg.js) */
+/* gas I picked up or bought says where it goes, in the chat at the bottom left (the owner's, Nov 28 03:28Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "picking up gas says to add it to the generator in the same chat") */
+const GAS_TIP = "Gas! Take it to the generator and tap E to pour it in.";
+export const PW_TIP =
+  "Tap E to pour in a jerry can. Hold E to turn the generator on or off.";

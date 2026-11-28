@@ -674,6 +674,15 @@ GS.roofHolesIn(ALL); // (the map's props wait in ALL till useMode turns to it)
 export const SOLIDS = [];
 const CELL = 200,
   grid = new Map();
+/* Dead Ducks Arcade's supply crate, landed (l4ddrules.js crateSolid): a box b { x0, y0, x1, y1 (world px), z0 (its
+   bottom), top } that stops everything from its bottom up, or null; gives back the one before */
+let crate = null;
+export function setCrateBlock(b) {
+  const was = crate;
+  crate = b && { id: "crate", kind: "crate", roof: 0, fy: FOOT, ...b };
+  makeSolids();
+  return was;
+}
 function makeSolids() {
   SOLIDS.length = 0;
   grid.clear();
@@ -688,11 +697,12 @@ function makeSolids() {
         y1: p.block[3],
         top: p.top,
         roof: p.roof || 0, // (Downpour: under a roof, it stops a duck's feet up to the roof's height, a shot up to its top)
-        zx: !!p.zx, // (zombies climb over it: the fallen tree)
         pass: !!p.pass, // (it stops shots only: walking over it is a floor's, a car's glass, vehicles.js)
         noLand: !!p.noLand, // (its top can't be stood on: a trunk, landOff)
         car: p.car, // (Downpour's car i, or its glass: carClear)
+        fy: p.fy ?? FOOT, // (how near feet get to it north and south: a fence seen face on, right up to its line)
       });
+  if (crate) SOLIDS.push(crate);
   for (const b of SOLIDS)
     for (
       let i = Math.floor((b.x0 - FOOT) / CELL);
@@ -841,12 +851,17 @@ export function useMode(mode) {
   LIGHTS.push(...lightsOf());
 }
 const hits = (b, x, y) =>
-  x > b.x0 - FOOT && x < b.x1 + FOOT && y > b.y0 - FOOT && y < b.y1 + FOOT;
+  x > b.x0 - FOOT && x < b.x1 + FOOT && y > b.y0 - b.fy && y < b.y1 + b.fy;
 /* the solids a duck's feet at (x, y) touch, below height z (all of them without z) */
 export function solidsAt(x, y, z = -Infinity) {
   return (
     grid.get(Math.floor(x / CELL) * 1000 + Math.floor(y / CELL)) || []
-  ).filter((b) => hits(b, x, y) && z < Math.max(b.top, b.roof));
+  ).filter(
+    (b) =>
+      hits(b, x, y) &&
+      z < Math.max(b.top, b.roof) &&
+      !(b.z0 > z + 1 && z > -Infinity), // (something up on a roof: nothing under it)
+  );
 }
 /* where my duck ends a step at (x, y), its feet at z, as the map's 0 … 1: a solid that can't be landed on (a trunk: the
    owner's, Nov 21, "you can't land on a trunk's top, you fall off it the way you came, and only clear it by jumping
@@ -932,10 +947,9 @@ const SOLID_DECKS = GS.DECKS.filter((d) => d.solid);
 export function standable(x, y, z, up = STEP, from = null, zombie = false) {
   if (variant === "l4gs") {
     // (the second map: a duck walks anywhere, past the forest line too (only the trunks stop it, the owner's, Nov 17
-    // 03:34Z), and swims the deep flood (Nov 17 05:46Z), short of the world's edge, which keeps it this side of the
-    // fences; zombies come from past the fences)
+    // 03:34Z), and swims the deep flood (Nov 17 05:46Z), up to the fence round the map, which stops it as a wall does,
+    // right at it, with no invisible wall short of it (the owner's, Nov 28 04:05Z); zombies come from past the fences)
     if (x < 0 || x > W || y < 0 || y > H) return false;
-    if (!zombie && (x < 70 || x > W - 70 || y < 70 || y > H - 70)) return false;
     if (!zombie && z < GS.STATION.wall - 1 && boardAt(x, y)) return false; // (up on a roof, over the boards: no)
     if (
       SOLID_DECKS.some((d) => onDeck(d, x, y) && deckH(d, x, y) > z + up + 1e-6)
@@ -944,16 +958,22 @@ export function standable(x, y, z, up = STEP, from = null, zombie = false) {
   } else if (x < EDGE || x > W - EDGE || y < EDGE || y > H - EDGE) return false;
   if (heightAt(x, y) > z + up + 1e-6) return false; // (a deck never stops a duck: it walks under it, or onto it from one as high)
   return !solidsAt(x, y, z).some(
-    (b) => !(from && hits(b, from[0], from[1])) && !(zombie && b.zx) && !b.pass,
+    (b) => !(from && hits(b, from[0], from[1])) && !b.pass,
   );
 }
-/* the second map's boarded holes: a duck never gets through one (zombies do, once the boards are down: l4ddrules.js) */
+/* the second map's boarded holes: a duck never gets through one while a board is up (zombies do, once the boards are
+   down: l4ddrules.js); once the zombies have torn every board down, it walks through (the director plan, Nov 28).
+   setTornDown(ids): those holes, from the state (l4ddrules.js tornDown, every action) */
 const BOARD_DEEP = T + FOOT;
+let torn = new Set();
+export const setTornDown = (ids) => (torn = ids);
 const boardAt = (x, y) =>
-  GS.BOARDED.some((o) =>
-    o.axis === "x"
-      ? x > o.a - FOOT && x < o.b + FOOT && Math.abs(y - o.at) < BOARD_DEEP
-      : y > o.a - FOOT && y < o.b + FOOT && Math.abs(x - o.at) < BOARD_DEEP,
+  GS.BOARDED.some(
+    (o) =>
+      !torn.has(o.id) &&
+      (o.axis === "x"
+        ? x > o.a - FOOT && x < o.b + FOOT && Math.abs(y - o.at) < BOARD_DEEP
+        : y > o.a - FOOT && y < o.b + FOOT && Math.abs(x - o.at) < BOARD_DEEP),
   );
 /* where a duck's feet are drawn in depth: its foot y; on the stage (or the stairs' upper steps) in front of the whole
    stage (its strips sort by its front edge, at most cy + ry) and among themselves by depth, squeezed into the 40 steps

@@ -5,7 +5,17 @@
    round the side, the jump onto the canopy, its claw, and what Sandbox's board zombies and the computers ask of it.
    Moved here from l4ddrules.js as it was (nothing it does changed); the way to the ducks is zombiepath.js. Next, Mad God
    Justin's waves and Sandbox's board zombies run on it too, each a breed. */
-import { ZOMBIE_SWIPE_SLOWER, ZOMBIE_GRACE } from "./gamedefaults.js";
+import {
+  ZOMBIE_SWIPE_SLOWER,
+  ZOMBIE_GRACE,
+  ARMOR,
+  SPECIAL_Z,
+  DIRECTOR,
+  WEIGHT,
+} from "./gamedefaults.js";
+import { carsSwing } from "./carpush.js";
+import { badShare, doingWell, ducks, badly } from "./director.js";
+import { helmeted } from "./wounds.js";
 /* Dead Ducks Arcade's zombies' swipe in every round: its wind-up (from the tell to the hit) and the ms from one hit to the
    next, rounds 1 to 4's (the owner's, Nov 21 18:24Z: "all of the zombies have the default attack speed as they do in
    rounds 1 through 4"); the 0.2 s slower of Nov 20 is in the second */
@@ -53,6 +63,8 @@ import {
   ZHATS,
   ZOUTFITS,
   Z_JUSTIN,
+  Z_BREED,
+  zombieLook,
   VIEW,
   playable,
   FENCE,
@@ -70,8 +82,8 @@ import {
   dodging,
   JCHASE,
   isWild,
-  merchantOf,
-  merchantHurt,
+  merchantsOf,
+  merchantHurtAt,
   addFx,
   CAKE_R,
   CAKE_BITE,
@@ -79,6 +91,8 @@ import {
   fireTick,
   clawDmg,
   hurtDuck,
+  tugDuck,
+  zombieHit,
   walled,
 } from "./l4ddrules.js";
 import { openNear, flowFrom, heading } from "./zombiepath.js";
@@ -100,6 +114,8 @@ import {
   climbFrom,
   roofStep,
   chaseDeck,
+  dropOff,
+  FALL,
 } from "./zombieroofs.js";
 /* the most zombies a round in all, every player counted (l4ddrules.js zombiesFor; was 400); Sandbox keeps its NPCs alive
    under it too (sbspawn.js) */
@@ -122,7 +138,7 @@ export const room = (ax, ay, bx, by) => {
 };
 /* where zombies can stand inside (the walls, the furniture, the beds stop them; the outside too) */
 export const zOk = (x, y, z, up = STEP) =>
-  playable(x, y) && standable(x, y, z, up, null, true) && !onPlatform(x, y); // (Downpour: zombies wade the deep flood, climb the fallen tree)
+  playable(x, y) && standable(x, y, z, up, null, true) && !onPlatform(x, y); // (Downpour: zombies wade the deep flood; the fallen tree stops them)
 /* what a zombie keeps from one heartbeat to the next besides its spot, hp and state (in s.hidden.l4z, the host's only):
    cm its way up kept to, k the roof it is up, fl its flank and wp its spot round the side, j its jump onto the canopy
    and jp the spot it jumps from (jumpOn);
@@ -130,9 +146,9 @@ export const zOk = (x, y, z, up = STEP) =>
    heartbeat before, so a zombie forgot its way up the moment it chose it (the owner's, Nov 17 19:11Z: "WHY THE FUCK ARE
    ZOMBIES NOT COMMITTING ON WALL CLIMBS EVEN WHEN IM STILL ON THE SAME FUCKING ROOF!!!") */
 const KEEP =
-  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw ws sr sx hu na hd sg tc".split(
+  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw".split(
     " ",
-  ); // (ws: which way it goes round a Sandbox wall, sandboxrules.js sbWallGo; sp, dm: a Sandbox spawn's zombie, its spawn and its damage: sbspawn.js; hd, sg, tc: the way it faces, till when it staggers, how many it touches: steer)
+  ); // (gt, gc, gk: till when the Giant waits to throw a zombie, and to try a car, and the car it knocked: giantStep; tw: a zombie it threw; fy, fc, fh: a Flyer's hold on a duck, till when it waits to leap, and its held duck's last strike at it: flyerStep, l4ddrules.js flyHit; ws: which way it goes round a Sandbox wall, sandboxrules.js sbWallGo; sp, dm: a Sandbox spawn's zombie, its spawn and its damage: sbspawn.js; hd, sg, tc: the way it faces, till when it staggers, how many it touches: steer)
 // (sr, sx, hu, na: its spot round its duck, the one it gave up, since when it is held up, the way up it gave up: crowd.js SUR)
 /* the zombies as objects, from the state's three parts, and back (k in zp: hp · 16 + st, st up to 8, the jump) */
 export function zombies(s) {
@@ -140,6 +156,7 @@ export function zombies(s) {
     zs = s.hang.zs || {},
     zl = s.hang.zl || {},
     mine = (s.hidden && s.hidden.l4z) || {},
+    zj = s.hang.zj || {}, // (a jump or a fall under way: every screen draws it, not only the host's)
     out = [];
   for (let k = 0; k + 3 < zp.length; k += 4) {
     const i = zp[k],
@@ -160,6 +177,7 @@ export function zombies(s) {
       d: h[1],
       l,
       ...(h[2] || {}), // (its way up kept to, its roof, its flank, its jump: KEEP)
+      ...(!(h[2] && h[2].j) && zj[i] ? { j: zj[i] } : null),
     });
   }
   return out;
@@ -168,7 +186,8 @@ export function store(s, zs, keepStatic) {
   const zp = [],
     sw = {},
     mine = {},
-    zl = {};
+    zl = {},
+    zj = {};
   for (const z of zs) {
     zp.push(
       z.i,
@@ -185,11 +204,13 @@ export function store(s, zs, keepStatic) {
     for (const k of KEEP) if (z[k] !== undefined) x[k] = z[k];
     if (Object.keys(x).length) mine[z.i].push(x);
     zl[z.i] = z.l;
+    if ((z.st === 8 || z.st === 9) && z.j) zj[z.i] = z.j; // (9: a Flyer's duck's height, flyerStep)
   }
   const sig = (o) => JSON.stringify(o);
   if (sig(zp) !== sig(s.hang.zp)) s.hang.zp = zp;
   if (sig(sw) !== sig(s.hang.zs)) s.hang.zs = sw;
   if (!keepStatic && sig(zl) !== sig(s.hang.zl)) s.hang.zl = zl;
+  if (sig(zj) !== sig(s.hang.zj || {})) s.hang.zj = zj;
   if (s.hang.zw) {
     // (the wounds go with their zombie)
     const zw = {};
@@ -216,8 +237,9 @@ export function l4SetHp(s, ch) {
   store(s, zs, false);
 }
 export const minus = (a, b) => [a[0] - b[0], a[1] - b[1]];
-/* a new zombie, at one of the openings (the ones nearer the ducks twice as likely) */
-export function newZombie(s, L, T, zs = []) {
+/* a new zombie, at one of the openings (the ones nearer the ducks twice as likely); kind: a special one's breed
+   (SPECIAL_Z: "flyer", "giant"), or "" a plain one */
+export function newZombie(s, L, T, zs = [], kind = "") {
   const nj = L.made >= L.n * (1 - JCHASE.last); // (the round's last tenth: never after Justin)
   syncMap();
   const ids = players(s).filter((id) => standing(s, id)),
@@ -246,10 +268,14 @@ export function newZombie(s, L, T, zs = []) {
     } else from = byFence(o.fence, FENCE.from, rnd(...o.fence.climb)); // (nowhere to land that leads to anyone: anywhere along it)
   }
   const i = L.next++;
-  const [size, build, hat, outfit] = lookOf(),
-    max = Math.max(1, hp0()),
-    jus = Math.random() < Z_JUSTIN ? 1 : 0,
-    v = Math.round(WALK * rnd(...Z_SPEED)), // (its own speed, every round the same: the owner's, Nov 28 01:57Z, "make every zombie as fast as they are already on round 8")
+  const B = SPECIAL_Z[kind],
+    arm = B ? Z_BREED[kind] : armorRoll(s),
+    [size, build, hat, outfit] = B
+      ? [B.size || 0, 0, -1, -1] // (no apparel; its breed's size: the Giant's stand-in, the biggest)
+      : lookOf(arm),
+    max = B ? B.hp : Math.max(1, hp0()),
+    jus = !B && Math.random() < Z_JUSTIN ? 1 : 0,
+    v = Math.round(B && B.speed ? WALK * B.speed : WALK * rnd(...Z_SPEED)), // (its own speed, every round the same: the owner's, Nov 28 01:57Z, "make every zombie as fast as they are already on round 8")
     [sx, sy] = from || o.out;
   return {
     ...otherWay("zombie"), // (a flanker: flank)
@@ -265,14 +291,382 @@ export function newZombie(s, L, T, zs = []) {
     dir: 0,
     l: jus
       ? [max, v, o.id, 0, 0, -1, -1, 1]
-      : [max, v, o.id, size, build, hat, outfit],
+      : [max, v, o.id, size, build, hat, outfit, ...(arm ? [0, arm] : [])],
   };
 }
-/* a new zombie's look, every kind's: [size, build, hat, outfit] (l: its look, after its HP, speed and opening) */
-function lookOf() {
+/* ---------- the special zombies: the Flyer and the Giant (gamedefaults.js SPECIAL_Z) ----------
+   Every heartbeat of a round (L: the round, s.hang.l4's copy; zs: the zombies, the new ones pushed on). L.sz keeps
+   this round's: r its round, m its mark (MARKS), and for each kind s its steps up (back one for each wait), o owed (it
+   waited: it comes at its next moment without a roll), d done this round. The Giant first, so a Flyer waits for it */
+const KINDS = ["giant", "flyer"];
+const badNow = (s) => ducks(s).some(badly); // (the team doing badly: any duck low on health or ammo)
+export function specialTick(s, L, zs, T) {
+  if (KINDS.every((k) => L.r < SPECIAL_Z[k].from)) return; // (before either one's round: nothing, not even a roll)
+  let q = L.sz;
+  if (!q || q.r !== L.r) {
+    q = { r: L.r, m: Math.floor(Math.random() * SPECIAL_Z.MARKS.length) };
+    for (const k of KINDS) {
+      const B = SPECIAL_Z[k],
+        o = (L.sz && L.sz[k]) || { s: L.r - B.from - 1, o: 0 }, // (a game started on a later round: its steps up to there)
+        top = Math.round((B.most - B.chance) / B.step);
+      q[k] = {
+        s: L.r >= B.from ? Math.min(top, o.s + 1) : -1, // (its first round 0 steps)
+        o: o.o,
+        d: 0,
+      };
+    }
+    L.sz = q;
+  }
+  if (KINDS.every((k) => q[k].d || L.r < SPECIAL_Z[k].from)) return; // (both done this round)
+  let plain = 0; // (the plain ones alive: every heartbeat, so counted, no list made)
+  for (const z of zs) if (z.st !== 3 && !(z.l[8] >= Z_BREED.flyer)) plain++;
+  if (T < SPECIAL_Z.AT && L.made - plain < SPECIAL_Z.MARKS[q.m] * L.n) return; // (not its moment yet)
+  const alive = (k) => zs.some((z) => z.st !== 3 && z.l[8] === Z_BREED[k]);
+  q = { ...q };
+  for (const k of KINDS) {
+    const B = SPECIAL_Z[k];
+    if (L.r < B.from || q[k].d) continue;
+    const o = { ...q[k], d: 1 },
+      chance =
+        Math.max(0, B.chance + B.step * o.s) *
+        (doingWell(s) ? SPECIAL_Z.WELL : 1);
+    q[k] = o;
+    if (!o.o && Math.random() >= chance) continue; // (not this round)
+    if (KINDS.some((x) => x !== k && alive(x))) {
+      o.o = 1; // (the other is alive: next round)
+      continue;
+    }
+    if (badNow(s)) {
+      o.o = 1;
+      o.s -= 2; // (the team doing badly: next round, and its chance a step under this round's, so each wait drops one)
+      continue;
+    }
+    o.o = 0;
+    zs.push(newZombie(s, L, T, zs, k));
+  }
+  L.sz = q;
+}
+/* ---------- the Flyer (the owner's, Nov 28; gamedefaults.js SPECIAL_Z.flyer) ----------
+   It walks as any zombie does. Near a duck on its floor that nothing holds, with nothing in the way, it leaps at it
+   (st 8; z.j[8] its height over the line: zombieroofs.js jumpZ), and landing on it, it holds on (st 9; z.fy: [the duck,
+   its next bite, its next tug]): a bite every F.bite ms, a tug a random way every F.pull.ms, a little toward the horde;
+   the duck still walks. Only melee reaches it there: the held duck strikes it on its meter (l4ddrules.js flyHit,
+   flymeter.js), a friend swings at it (meleeHits). It lets go when its duck goes down, or when a friend's crit throws
+   it off; then, or after a leap that missed, it waits F.rest ms (z.fc) */
+const F = SPECIAL_Z.flyer;
+/* the ducks held now, and where the horde is (its middle), for every Flyer this heartbeat */
+function flyers(zs) {
+  const held = new Set(),
+    rest = zs.filter((z) => z.st !== 3 && z.st !== 9),
+    n = rest.length || 1;
+  for (const z of zs) if (z.st === 9 && z.fy) held.add(z.fy[0]);
+  return {
+    held,
+    horde: [
+      rest.reduce((t, z) => t + z.x, 0) / n,
+      rest.reduce((t, z) => t + z.y, 0) / n,
+    ],
+    none: !rest.length,
+  };
+}
+/* the held duck's strike on its Flyer z (the owner's, Nov 28: "the closer the alignment, the more damage", 0 to 3):
+   off, how far its meter's red line was from the white one (a share of the meter; a bot sends none: somewhere in the
+   meter's first half). Its damage, the nearer the more, or -1 within F.meter.gap ms of the last (flymeter.js) */
+export function meterDmg(z, off, now) {
+  if (now - (z.fh || 0) < F.meter.gap) return -1;
+  z.fh = now;
+  const o = off !== null && Number.isFinite(+off) ? +off : Math.random() / 2;
+  return Math.round(F.meter.most * Math.max(0, 1 - Math.abs(o) / F.meter.near));
+}
+export function flyerOff(z, now) {
+  z.st = 2;
+  z.n = 0;
+  z.fc = now + F.rest;
+  delete z.fy;
+  delete z.j;
+}
+/* a Flyer's heartbeat, before the walk every zombie has: true when this did it (it holds on, or leapt) */
+function flyerStep(z, c, fly) {
+  const { now, pls } = c;
+  if (z.st === 9) {
+    const q = z.fy && pls.find((p) => p.id === z.fy[0]);
+    if (!q || c.down(q)) {
+      flyerOff(z, now); // (its duck is down, or gone; Safe Keeping keeps a downed one in pls)
+      return true;
+    }
+    [z.x, z.y] = q.xy;
+    z.j = [Math.round(q.zz), q.id]; // (its duck's height, up a floor or in a jump, and which duck, for every screen: store's zj, zombieZ, l4dd.js's meter)
+    if (now >= z.fy[1]) {
+      z.fy = [z.fy[0], now + F.bite, z.fy[2]];
+      if (c.latch(q, rnd(...F.dmg))) flyerOff(z, now);
+    }
+    if (z.st === 9 && now >= z.fy[2]) {
+      z.fy = [z.fy[0], z.fy[1], now + F.pull.ms];
+      const a = Math.random() * 2 * Math.PI,
+        [hx, hy] = fly.none ? [0, 0] : minus(fly.horde, q.xy), // (no horde: no pull its way)
+        hd = Math.hypot(hx, hy) || 1;
+      c.tug(
+        q,
+        Math.cos(a) + (F.pull.horde * hx) / hd,
+        Math.sin(a) + (F.pull.horde * hy) / hd,
+      );
+    }
+    return true;
+  }
+  if (z.st !== 2 || (z.fc || 0) > now || c.cake) return false; // (the zebra cake draws it too)
+  const h = zOf(z, "zombie");
+  let q = null;
+  for (const p of pls) {
+    const d = room(z.x, z.y, ...p.xy);
+    if (
+      !p.j &&
+      !p.m &&
+      !fly.held.has(p.id) &&
+      !c.down(p) && // (Safe Keeping keeps a downed duck in pls)
+      d > 1 &&
+      d < F.leap &&
+      Math.abs(p.zz - h) < 20 &&
+      walkable(z.x, z.y, ...p.xy) &&
+      (!q || d < room(z.x, z.y, ...q.xy))
+    )
+      q = p;
+  }
+  if (!q) return false;
+  z.st = 8;
+  z.n = 0;
+  z.j = [z.x, z.y, ...q.xy, h, q.zz, 0, F.fly, F.up]; // (at its speed along the line, j[7]; its height, j[8])
+  return true;
+}
+/* a Flyer's leap ends: on a duck there that nothing holds, it holds on (every screen hears it, and that duck's hand goes
+   to its melee weapon: the owner's "melee is automatically switched to"); else it lands and waits */
+function flyerLand(z, c, fly) {
+  const q = c.pls.find(
+    (p) =>
+      !p.j &&
+      !p.m &&
+      !fly.held.has(p.id) &&
+      !c.down(p) &&
+      room(z.x, z.y, ...p.xy) < c.reach &&
+      Math.abs(p.zz - z.j[5]) < 30,
+  );
+  if (!q) {
+    flyerOff(z, c.now);
+    return;
+  }
+  z.j = [Math.round(q.zz), q.id]; // (its duck's height from the start, and which duck: zombieZ, l4dd.js's meter)
+  z.st = 9;
+  z.n = 0;
+  z.fy = [q.id, c.now + F.bite, c.now + F.pull.ms];
+  fly.held.add(q.id);
+  addFx(c.s, {
+    kind: "l4latch",
+    who: [q.id],
+    t: c.now,
+    x: Math.round(z.x),
+    y: Math.round(z.y),
+  });
+}
+/* ---------- the Giant (the owner's 03:28Z; gamedefaults.js SPECIAL_Z.giant) ----------
+   It walks as any zombie does, as fast as a duck, climbing twice as fast and stepping up half an elevation, and nothing in
+   the crowd holds it back (still: they give way). Its swing throws a duck and hits the zombies beside it (giantHit);
+   now and then it throws a zombie beside it at a duck a way off (tossLand), and by a car with a duck past it, it knocks
+   the car at it a quarter of the times (giantCar) */
+const GT = SPECIAL_Z.giant;
+const noGo = (c, p) => !!(p.m || p.j || c.down(p)); // (never the merchant, Justin, or a duck down)
+function giantStep(z, c, zs) {
+  z.up = GT.up; // (how high it steps: stepZombie)
+  giantCar(z, c);
+  if (z.st !== 2 || (z.gt || 0) > c.now || c.cake) return;
+  const h = zOf(z, "zombie");
+  let q = null;
+  for (const p of c.pls) {
+    const d = room(z.x, z.y, ...p.xy);
+    if (
+      !noGo(c, p) &&
+      d > GT.toss.near &&
+      d < GT.toss.far &&
+      Math.abs(p.zz - h) < 20 &&
+      (!q || d < room(z.x, z.y, ...q.xy)) &&
+      walkable(z.x, z.y, ...p.xy)
+    )
+      q = p;
+  }
+  const o =
+    q &&
+    zs.find(
+      (o) =>
+        o !== z &&
+        o.st === 2 &&
+        !o.wk &&
+        !(o.l[8] >= Z_BREED.flyer) &&
+        room(z.x, z.y, o.x, o.y) < GT.toss.by,
+    );
+  if (!o) return;
+  z.gt = c.now + GT.toss.every;
+  z.a = c.T; // (its swing, seen on every screen)
+  z.dir = Math.round(Math.atan2(q.xy[1] - z.y, q.xy[0] - z.x) * 100);
+  o.j = [o.x, o.y, ...q.xy, zOf(o, "zombie"), q.zz, 0, GT.toss.fly, GT.toss.up]; // (the Flyer's flight: zombieroofs.js jumpZ)
+  o.st = 8;
+  o.n = 0;
+  o.tw = 1;
+}
+/* a zombie it threw comes down: on a duck there, it claws it and shoves it on the way it flew */
+function tossLand(z, c) {
+  const [x0, y0, , , , h1] = z.j,
+    q = c.pls.find(
+      (p) =>
+        !noGo(c, p) &&
+        room(z.x, z.y, ...p.xy) < c.reach &&
+        Math.abs(p.zz - h1) < 30,
+    );
+  z.st = 2;
+  z.n = 0;
+  delete z.tw;
+  delete z.j;
+  if (q) c.claw(q, z, [z.x - x0, z.y - y0, GT.toss.knock]);
+}
+/* its swing at duck q: every zombie in front of it in reach takes a claw and a push, and the duck is thrown (a grab and a
+   throw, GT.grab of the swings: farther and higher). True when the duck is down */
+function giantHit(q, z, c, zs) {
+  const ux = q.xy[0] - z.x,
+    uy = q.xy[1] - z.y,
+    h = zOf(z, "zombie");
+  for (const o of zs)
+    if (
+      o !== z &&
+      o.st === 2 &&
+      Math.abs(zOf(o, "zombie") - h) < 50 && // (on its floor only)
+      room(z.x, z.y, o.x, o.y) < c.reach &&
+      (o.x - z.x) * ux + (o.y - z.y) * uy > 0
+    )
+      c.hitZ(o, o.x - z.x, o.y - z.y, GT.zknock);
+  const grab = !q.m && Math.random() < GT.grab;
+  return c.claw(q, z, [
+    ux,
+    uy,
+    grab ? GT.throw : GT.knock,
+    { ms: GT.ms, h: grab ? GT.tlift : GT.lift, l: 0 },
+  ]);
+}
+/* car i's box now, world px (carpush.js: s.hang.cars, its way from where the map put it) */
+function carBox(s, i) {
+  const C = GS.CARS[i],
+    [ox, oy] = (s.hang.cars || {})[i] || [0, 0];
+  return [C.x0 + ox, C.y0 + oy, C.x1 + ox, C.y1 + oy];
+}
+/* the car it knocked slides on (z.gk: [the car, its way, px left, the ducks it hit]), every duck it runs into clawed and
+   thrown; or, beside a car with a duck past it, it tries (GT.car) */
+function giantCar(z, c) {
+  const { s, now, pls } = c,
+    h = zOf(z, "zombie");
+  if (z.gk) {
+    const [i, ux, uy, left, hit] = z.gk,
+      b = carBox(s, i);
+    carsSwing(
+      s,
+      (b[0] + b[2]) / 2,
+      (b[1] + b[3]) / 2,
+      1,
+      { dx: ux, dy: uy, hit: [] },
+      Math.min(left, GT.car.speed * c.dt) * WEIGHT.CAR, // (over its weight: push.js pushOn)
+    );
+    const [x0, y0, x1, y1] = carBox(s, i),
+      moved = Math.hypot(x0 - b[0], y0 - b[1]);
+    for (const q of pls)
+      if (
+        moved >= 1 && // (only a car that moved hits anyone)
+        !noGo(c, q) &&
+        !hit.includes(q.id) &&
+        Math.abs(q.zz - h) < 30 &&
+        q.xy[0] > x0 - 12 &&
+        q.xy[0] < x1 + 12 &&
+        q.xy[1] > y0 - 12 &&
+        q.xy[1] < y1 + 12
+      ) {
+        hit.push(q.id);
+        c.claw(q, z, [ux, uy, GT.car.knock, { ms: GT.ms, h: GT.lift, l: 0 }]);
+      }
+    if (moved < 1 || left - moved < 1) delete z.gk;
+    else z.gk = [i, ux, uy, left - moved, hit];
+    return;
+  }
+  if (z.st !== 2 || (z.gc || 0) > now || !dp()) return; // (Downpour's cars only)
+  for (let i = 0; i < GS.CARS.length; i++) {
+    const [x0, y0, x1, y1] = carBox(s, i),
+      cx = (x0 + x1) / 2,
+      cy = (y0 + y1) / 2,
+      d = Math.hypot(cx - z.x, cy - z.y) || 1,
+      [ux, uy] = [(cx - z.x) / d, (cy - z.y) / d];
+    if (
+      Math.hypot(
+        Math.max(x0 - z.x, 0, z.x - x1),
+        Math.max(y0 - z.y, 0, z.y - y1),
+      ) > GT.car.near
+    )
+      continue;
+    const q = pls.find((p) => {
+      if (noGo(c, p) || Math.abs(p.zz - h) > 30) return false;
+      const vx = p.xy[0] - cx,
+        vy = p.xy[1] - cy,
+        along = vx * ux + vy * uy;
+      return (
+        along > 0 &&
+        along < GT.car.far &&
+        Math.abs(vx * uy - vy * ux) < GT.car.wide
+      );
+    }); // (a duck past the car, on the way from it through the car)
+    if (!q) continue;
+    z.gc = now + GT.car.every;
+    if (Math.random() < GT.car.chance) {
+      const vx = q.xy[0] - cx,
+        vy = q.xy[1] - cy,
+        e = Math.hypot(vx, vy) || 1;
+      z.gk = [i, vx / e, vy / e, GT.car.far, []]; // (at the duck)
+      z.a = c.T;
+      z.dir = Math.round(Math.atan2(uy, ux) * 100);
+    }
+    return;
+  }
+}
+/* what a zombie of look l wears that stops hits: "", "helmet" or "swat" (wounds.js armorHit) */
+export const zArmor = (l) =>
+  l[8] === Z_BREED.swat ? "swat" : helmeted(zombieLook(l)) ? "helmet" : "";
+/* armor (the owner's, Nov 28; gamedefaults.js ARMOR): a new zombie's, Z_BREED's or 0. Each kind ARMOR.SPAWN of them,
+   from round 1, fewer only while ducks do badly: times 1 - 2 x (ducks doing badly / ducks). Half the helmets an army
+   one, half a motorcycle one */
+function armorRoll(s) {
+  const k = Math.max(0, 1 - 2 * badShare(s)),
+    r = Math.random();
+  if (r < ARMOR.SPAWN.swat * k) return Z_BREED.swat;
+  if (r < (ARMOR.SPAWN.swat + ARMOR.SPAWN.helmet) * k)
+    return Math.random() < 0.5 ? Z_BREED.helmet : Z_BREED.moto;
+  return 0;
+}
+/* every helmet but on an armored one: any helmet stops crits, so only armorRoll's wear one (made on first use:
+   l4ddrules.js, which ZHATS is from, may load after this) */
+let HATS;
+const hats = () =>
+  (HATS ||= ZHATS.map((_, i) => i).filter(
+    (i) => !ARMOR.HATS.includes(ZHATS[i]),
+  ));
+/* a new zombie's look, every kind's: [size, build, hat, outfit] (l: its look, after its HP, speed and opening); arm:
+   its armor's (armorRoll) */
+function lookOf(arm = 0) {
   const dress = Math.random() < 0.2 ? Math.random() : -1, // (20% wear something: a hat, an outfit or both)
-    hat = dress >= 0 && dress < 0.6 ? rint(0, ZHATS.length - 1) : -1,
-    outfit = dress >= 0.4 ? rint(0, ZOUTFITS.length - 1) : -1,
+    hat =
+      arm === Z_BREED.helmet || arm === Z_BREED.swat
+        ? ZHATS.indexOf("helmet")
+        : arm
+          ? -1
+          : dress >= 0 && dress < 0.6
+            ? hats()[rint(0, hats().length - 1)]
+            : -1,
+    outfit =
+      arm === Z_BREED.swat
+        ? ZOUTFITS.indexOf("police")
+        : dress >= 0.4
+          ? rint(0, ZOUTFITS.length - 1)
+          : -1,
     odd = Math.random() < 0.25, // (25% are another size or build; every one has the same room on the floor)
     size = odd && Math.random() < 0.5 ? +rnd(-1, 1).toFixed(2) : 0,
     build = odd && !size ? +rnd(-1, 1).toFixed(2) : 0;
@@ -332,7 +726,7 @@ export function l4Spawn(s, x, y, o = {}) {
   return z.i;
 }
 /* a zombie at (wx, wy), in world px, already inside (st 2), its number the round's next (L.next goes on): o.hp, o.speed
-   (a share of a zombie's own), o.v (its speed itself), o.sp and o.dm (l4Spawn) */
+   (a share of a zombie's own), o.v (its speed itself), o.sp and o.dm (l4Spawn), o.wk (a rest's walker: walkerAt) */
 function zombieAt(L, wx, wy, o = {}) {
   syncMap();
   const op = [...OPENINGS].sort(
@@ -341,9 +735,6 @@ function zombieAt(L, wx, wy, o = {}) {
         Math.hypot(b.in[0] - wx, b.in[1] - wy),
     )[0],
     i = L.next || 1,
-    dress = Math.random() < 0.2 ? Math.random() : -1,
-    odd = Math.random() < 0.25,
-    size = odd && Math.random() < 0.5 ? +rnd(-1, 1).toFixed(2) : 0,
     max = Math.max(1, o.hp ? Math.round(o.hp) : hp0()),
     v = o.v || Math.round(zWalk() * (o.speed ?? 1)); // (a Sandbox spawn's Speed 0: it stays put)
   L.next = i + 1;
@@ -359,16 +750,115 @@ function zombieAt(L, wx, wy, o = {}) {
     dir: 0,
     ...(o.sp ? { sp: o.sp } : {}),
     ...(o.dm ? { dm: o.dm } : {}),
-    l: [
-      max,
-      v,
-      op ? op.id : 0,
-      size,
-      odd && !size ? +rnd(-1, 1).toFixed(2) : 0,
-      dress >= 0 && dress < 0.6 ? rint(0, ZHATS.length - 1) : -1,
-      dress >= 0.4 ? rint(0, ZOUTFITS.length - 1) : -1,
-    ],
+    ...(o.wk ? { wk: 1 } : {}),
+    l: [max, v, op ? op.id : 0, ...lookOf()],
   };
+}
+/* ---------- a rest's walkers (the director plan, Nov 28: old Survival's, DIRECTOR.WALKERS) ----------
+   z.wk: 1 wandering, 2 come for duck z.wt (it came close, its flashlight's close middle stayed on it, or it hit it:
+   l4ddrules.js strike); z.wd, z.wn: where it wanders to, and till when; z.lt, z.lw, z.li: since when a flashlight is on it, and
+   how long it takes this time, and whose. A new one turns up on open ground out of every building and out of every duck's sight
+   (ids: the ducks standing), slow; null when none is found */
+export function walkerAt(s, L, ids) {
+  const pts = ids.filter((id) => s.pos[id]).map((id) => toPx(s.pos[id]));
+  for (let t = 0; t < 20; t++) {
+    const x = Math.round(rnd(GS.RIM.x0, GS.RIM.x1)),
+      y = Math.round(rnd(GS.RIM.y0, GS.RIM.y1));
+    if (
+      GS.inOpen(x, y) &&
+      openNear(x, y) >= 0 &&
+      !GS.buildingAt(x, y) &&
+      zOk(x, y, heightAt(x, y)) &&
+      !seenBy(pts, x, y)
+    )
+      return zombieAt(L, x, y, {
+        wk: 1,
+        v: Math.round(WALK * Z_SPEED[0] * DIRECTOR.WALKERS.SLOW),
+      });
+  }
+  return null;
+}
+/* the next round has come: a walker still up is one of its horde, at a zombie's walk */
+export function walkerJoins(z) {
+  for (const k of ["wk", "wt", "wd", "wn", "lt", "lw", "li"]) delete z[k];
+  z.a = -1e6; // (its last swipe was on the rest's clock)
+  if (z.st !== 1) z.n = 0; // (and so was its wind-up by a duck; at the boards n is the side it tears from)
+  z.wu = z.d = 0; // (and the boards' tearing time)
+  z.l = [...z.l];
+  z.l[1] = Math.round(WALK * rnd(...Z_SPEED));
+}
+/* does walker z go on wandering (true), or come for a duck? pls: the ducks (walkAll's), off: the flashlights switched
+   off */
+function walkerWatch(z, pls, now, off) {
+  const K = DIRECTOR.WALKERS;
+  if (z.wk === 2) {
+    const q = pls.find((q) => q.id === z.wt);
+    if (q && room(z.x, z.y, ...q.xy) <= K.LOSE) return false;
+    z.wk = 1;
+    delete z.wt;
+  }
+  let lit = null;
+  for (const q of pls) {
+    if (q.m) continue; // (never the merchant)
+    if (room(z.x, z.y, ...q.xy) < K.NEAR) {
+      [z.wk, z.wt] = [2, q.id];
+      return false;
+    }
+    if ((!lit || q.id === z.li) && litBy(z, q, off)) lit = q; // (the duck already lighting it first)
+  }
+  if (!lit) {
+    for (const k of ["lt", "lw", "li"]) delete z[k];
+    return true;
+  }
+  if (lit.id !== z.li)
+    [z.lt, z.lw, z.li] = [now, Math.round(rnd(...K.SEEN)), lit.id]; // (each duck's light counts on its own)
+  if (now - z.lt < z.lw) return true;
+  [z.wk, z.wt] = [2, lit.id];
+  for (const k of ["lt", "lw", "li"]) delete z[k];
+  return false;
+}
+/* is walker z in the close middle of duck q's flashlight (DIRECTOR.WALKERS.BEAM), with nothing between? */
+function litBy(z, q, off) {
+  const p = q.p,
+    B = DIRECTOR.WALKERS.BEAM;
+  if (!p || off[q.id]) return false;
+  const ax = (+p.ax || 0) * W,
+    ay = (+p.ay || 0) * H,
+    l = Math.hypot(ax, ay),
+    dx = z.x - q.xy[0],
+    dy = z.y - q.xy[1],
+    d = Math.hypot(dx, dy);
+  if (l < 1e-6 || d < 1 || d > B.far) return false;
+  if ((dx * ax + dy * ay) / (d * l) < Math.cos(B.half)) return false;
+  return clearShot(q.xy[0], q.xy[1], z.x, z.y);
+}
+/* a walker wandering, slowly, from one spot near it to the next, never into the church, standing about at each a while */
+function wander(z, far, pls, now) {
+  const K = DIRECTOR.WALKERS;
+  if (!z.wd && now < (z.wn || 0)) return;
+  if (!z.wd || now >= z.wn) {
+    delete z.wd;
+    for (let t = 0; t < 8 && !z.wd; t++) {
+      const a = Math.random() * 2 * Math.PI,
+        r = rnd(120, K.ROAM),
+        x = Math.round(z.x + Math.cos(a) * r),
+        y = Math.round(z.y + Math.sin(a) * r);
+      if (
+        openNear(x, y) >= 0 &&
+        GS.buildingAt(x, y) !== CHURCH &&
+        walkable(z.x, z.y, x, y)
+      )
+        z.wd = [x, y];
+    }
+    z.wn = now + (z.wd ? 12000 : rnd(...K.IDLE));
+    if (!z.wd) return;
+  }
+  if (Math.hypot(z.x - z.wd[0], z.y - z.wd[1]) < 24) {
+    delete z.wd;
+    z.wn = now + rnd(...K.IDLE);
+    return;
+  }
+  stepZombie(z, z.wd, far, pls);
 }
 /* Sandbox: the zombies standing now, each { i, x, y (shares of the map), sp (its spawn) } */
 export const l4Live = (s) =>
@@ -415,19 +905,20 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
   /* the merchant running away: chased as Justin is, until he's over the fence or off the balcony (the owner's, Nov 18
      13:46Z: "zombies might try and chase them like they are a player UNLESS they climb a fence OR jump off the
      balcony, then they give up"); never his body */
-  const mm = merchantOf(s);
-  if (mm && (mm.st === "out" || mm.st === "fight") && !mm.c)
-    pls.push({
-      id: "@m",
-      p: null,
-      xy: [mm.x, mm.y],
-      zz: heightAt(mm.x, mm.y),
-      dk: null,
-      way: null,
-      goal: [mm.x, mm.y],
-      j: true,
-      m: true,
-    });
+  merchantsOf(s).forEach((mm, k) => {
+    if ((mm.st === "out" || mm.st === "fight") && !mm.c)
+      pls.push({
+        id: "@m" + k,
+        p: null,
+        xy: [mm.x, mm.y],
+        zz: heightAt(mm.x, mm.y),
+        dk: null,
+        way: null,
+        goal: [mm.x, mm.y],
+        j: true,
+        m: k + 1, // (which one: merchantHurtAt)
+      });
+  });
   s.hidden = { ...(s.hidden || {}), l4tk: now };
   const field = pls.filter((q) => !q.j),
     dist = flowFrom(
@@ -457,7 +948,11 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
     reach: CLAW,
     way: (x, y, tx, ty) => wayTo(x, y, tx, ty, now),
     bite: (x, y) => addFx(s, { kind: "l4bite", who: [], t: now, x, y }),
-    claw: (target, z) => mapClaw(s, p4, target, z, now),
+    claw: (target, z, fl) => mapClaw(s, p4, target, z, now, fl),
+    hitZ: (o, ux, uy, px) => zombieHit(s, o, clawDmg(), ux, uy, px, now, T), // (the Giant's swing on a zombie)
+    down: (q) => !!(p4[q.id] || {}).dn, // (a duck down, Safe Keeping's too: a Flyer lets go)
+    latch: (q, dmg) => hurtDuck(s, p4, q.id, now, "claw", dmg), // (a Flyer's bite: true once its duck is down)
+    tug: (q, ux, uy) => tugDuck(s, q.id, ux, uy, F.pull.px, now), // (a Flyer's tug: as a shove, l4ddrules.js)
   };
   walkAll(zs, c);
   fireTick(s, zs, now, T, p4);
@@ -466,20 +961,23 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
   s.hidden = { ...s.hidden, l4ze: eating };
 }
 /* a swipe on the map: at the merchant or a duck (p4: the ducks' points this heartbeat). True when the target
-   is down (no more swipes at it this heartbeat) */
-function mapClaw(s, p4, target, z, now) {
-  if (target.m) return merchantHurt(s, null, 1, now, "claw"); // (the merchant: a swipe takes 1, and no line)
-  return (
-    !dodging(s, target.p, now) &&
-    hurtDuck(
-      s,
-      p4,
-      target.id,
-      now,
-      "claw",
-      z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg(), // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
-    )
+   is down (no more swipes at it this heartbeat). fl: [ux, uy (any length), px, more], a duck it hits and leaves up is thrown so
+   (the Giant's: giantHit; tugDuck) */
+function mapClaw(s, p4, target, z, now, fl) {
+  if (target.m) return merchantHurtAt(s, target.m - 1, null, 1, now, "claw"); // (the merchant: a swipe takes 1, and no line)
+  if (dodging(s, target.p, now)) return false;
+  const down = hurtDuck(
+    s,
+    p4,
+    target.id,
+    now,
+    "claw",
+    z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg(), // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
   );
+  const u = fl && Math.hypot(fl[0], fl[1]);
+  if (u && !down)
+    tugDuck(s, target.id, fl[0] / u, fl[1] / u, fl[2], now, fl[3]); // (a way of length 1: boardfire.js shove)
+  return down;
 }
 /* ---------- the walk: every zombie's heartbeat, on whatever ground (the template every walk runs) ----------
    c: what the walk it is part of hands it: s, now, T (the clock its swipes keep), dt, pls (what they go for: ducks, and
@@ -494,9 +992,13 @@ function walkAll(zs, c) {
   const taken = CR.spotsTaken(zs, now),
     G = { ...gr(), walk: walkable },
     eyes = c.eyes || pls.filter((q) => !q.j).map((q) => q.xy),
-    rush = T >= ZOMBIE_GRACE; // (off every duck's screen they come twice as fast, but not in a round's first ZOMBIE_GRACE ms)
+    rush = T >= ZOMBIE_GRACE, // (off every duck's screen they come twice as fast, but not in a round's first ZOMBIE_GRACE ms)
+    fly = c.latch && flyers(zs);
   for (const z of zs) {
-    if (z.st === 3) continue;
+    if (z.st === 3) {
+      if (z.gk && fly) giantCar(z, c); // (a car the Giant knocked slides on after it falls)
+      continue;
+    }
     const o = z.l[2] ? openingById(z.l[2]) : null,
       v =
         z.l[1] *
@@ -504,7 +1006,12 @@ function walkAll(zs, c) {
         wetK(z.x, z.y, zOf(z, "zombie")) * // (water: as slow of its own walk as a duck is of its, layout.js)
         (rush && !seenBy(eyes, z.x, z.y) ? 2 : 1) * // (the owner's, Nov 23 00:32Z: "speed up the zombies by twice the amount of speed when they're not on a player screen")
         (z.sg > now ? STAGGER.k : 1), // (just hit: a short stagger)
-      sp = o && sidesOf(o, z);
+      sp = o && sidesOf(o, z),
+      gt = fly && z.l[8] === Z_BREED.giant, // (the Giant: giantStep, giantHit)
+      cl = gt ? GT.climb : 1, // (how much faster it climbs)
+      claw = gt ? (q) => giantHit(q, z, c, zs) : c.claw;
+    if (fly && z.l[8] === Z_BREED.flyer && flyerStep(z, c, fly)) continue;
+    if (gt) giantStep(z, c, zs);
     if (z.st === 0) {
       // coming: to the spot outside its opening (Downpour: the foot of the fence)
       const [tx, ty] = sp.out;
@@ -519,7 +1026,7 @@ function walkAll(zs, c) {
          drop from the top down the inside (fenceZ) */
       const f = o.fence,
         top = FENCE.out - FENCE.mid,
-        up = acrossFence(f, z.x, z.y) > top + 1,
+        up = !f.open && acrossFence(f, z.x, z.y) > top + 1,
         [tx, ty] = up ? byFence(f, top, f.axis === "y" ? z.y : z.x) : sp.in;
       if (
         walkTo(
@@ -527,8 +1034,10 @@ function walkAll(zs, c) {
           tx,
           ty,
           up
-            ? (FENCE.mid * v * dt) / GS.FENCE_H
-            : ((FENCE.across - FENCE.mid) * dt) / FENCE.FALL,
+            ? (FENCE.mid * v * dt * cl) / GS.FENCE_H
+            : f.open
+              ? v * dt // (the road's ends: no fence, it walks in)
+              : ((FENCE.across - FENCE.mid) * dt) / FENCE.FALL,
         ) &&
         !up
       ) {
@@ -583,7 +1092,7 @@ function walkAll(zs, c) {
     if (z.st === 6) {
       // up a wall onto a roof (its own: z.k), straight in from its edge, slowly (its height: climbZ)
       const e = edgeOf(z.x, z.y, deckOf(z)),
-        far = v * dt * CL.speed;
+        far = v * dt * CL.speed * cl * (deckOf(z)?.kind === "car" ? CL.hop : 1); // (a car: a hop up)
       if (!pls.some((q) => reaches(q, e.d))) {
         /* nobody left up there (off the roof, not just jumping on it): it gives up its climb and climbs back down (the
            owner's, Nov 19 19:27Z: "If a player jumps off a roof, zombies will stop committing to their climb if they
@@ -609,11 +1118,12 @@ function walkAll(zs, c) {
     }
     if (z.st === 8) {
       // jumping from the gas station's roof onto the canopy (or, 1 time in 20, short of it, down to the ground), or walking up the plank
-      const [, , x1, y1, , h1, walk] = z.j,
+      const [, , x1, y1, , h1, walk, fall] = z.j,
         q =
           walk &&
           pls.find(
             (q) =>
+              (!z.wk || q.id === z.wt) && // (a rest's walker claws only the duck it came for)
               room(z.x, z.y, ...q.xy) < c.reach &&
               Math.abs(q.zz - jumpZ(z)) < 50,
           );
@@ -625,7 +1135,11 @@ function walkAll(zs, c) {
         }
         continue;
       } // (a duck on the plank in its way: it stops there and claws at it)
-      if (walkTo(z, x1, y1, walk ? v * dt : JUMP.speed * dt)) {
+      if (walkTo(z, x1, y1, (fall || (walk ? v : JUMP.speed)) * dt)) {
+        if (z.j[8] && fly) {
+          (z.tw ? tossLand : flyerLand)(z, c, fly);
+          continue;
+        } // (the Flyer's leap, or a zombie the Giant threw)
         const fell = h1 < canopyDeck().h - 1;
         z.st = fell ? 2 : 7;
         z.n = 0;
@@ -635,19 +1149,42 @@ function walkAll(zs, c) {
       }
       continue;
     }
+    if (
+      z.wk &&
+      z.st === 2 &&
+      walkerWatch(z, pls, now, (s.hang && s.hang.l4f) || {}) &&
+      !cake
+    ) {
+      wander(z, v * dt, pls, now);
+      continue;
+    } // (a rest's walker: it wanders till a duck makes it come)
     let target = null,
       best = Infinity;
-    /* how far a duck counts as, to this zombie: Justin twice his distance, or out of mind (JCHASE) */
+    /* how far a duck counts as, to this zombie: Justin twice his distance, or out of mind (JCHASE); a walker, only the
+       duck it came for */
     const far = (q) =>
-      !q.j ? 1 : z.nj || (z.jx || 0) > now ? Infinity : JCHASE.far;
+      z.wk
+        ? q.id === z.wt
+          ? 1
+          : Infinity
+        : !q.j
+          ? 1
+          : z.nj || (z.jx || 0) > now
+            ? Infinity
+            : JCHASE.far;
     if (z.st === 7) {
       /* on a roof: straight at the nearest duck up there; a hole underfoot and it falls in; nobody left up there (or
          the cake down), it walks off the nearest edge and drops */
       const e = edgeOf(z.x, z.y, deckOf(z));
       if (!deckAt(z.x, z.y, e.d.h)) {
-        z.st = 2;
-        z.n = 0;
-        delete z.k;
+        const a = (z.dir || 0) / 100;
+        dropOff(
+          z,
+          Math.cos(a),
+          Math.sin(a),
+          deckH(e.d, z.x, z.y),
+          FALL.out / 3,
+        ); // (a hole underfoot: down through it, seen falling)
         continue;
       }
       for (const q of pls)
@@ -662,11 +1199,8 @@ function walkAll(zs, c) {
       if (!target && !cake && jumpOn(z, pls, v * dt, e.d)) continue; // (nobody up here, a duck on the canopy: to the roof's edge facing it, then the jump)
       if (!target || cake) {
         walkTo(z, z.x + e.nx * 200, z.y + e.ny * 200, v * dt);
-        if (edgeOf(z.x, z.y, e.d).o >= CL.out) {
-          delete z.k;
-          z.st = 2;
-          z.n = 0;
-        }
+        if (edgeOf(z.x, z.y, e.d).o >= CL.out)
+          dropOff(z, e.nx, e.ny, deckH(e.d, z.x, z.y)); // (off the edge: it falls, seen falling)
         continue;
       }
       if (best > ROOF_BACK) {
@@ -800,7 +1334,7 @@ function walkAll(zs, c) {
             walkable(z.x, z.y, ...goal)); // (straight at it only with nothing in between: a trunk, a car or a pew in the way and it goes round by the field)
       let aim = close
         ? goal
-        : z.cm || target.j
+        : z.cm || target.j || z.wk
           ? c.way(z.x, z.y, goal[0], goal[1]) // (its own way up's foot, wherever the duck goes meanwhile; Justin: the field is the players')
           : lane(z, heading(dist, z.x, z.y));
       /* the field has no way on when the zombie's cell is already its goal's, or the nearest open one to it (pressed
@@ -827,7 +1361,9 @@ function walkAll(zs, c) {
         const far =
           v *
           dt *
-          Math.max(CROWD_SLOW.least, 1 - CROWD_SLOW.each * (z.tc || 0)); // (slower in a crowd, by how many it touches)
+          (gt
+            ? 1
+            : Math.max(CROWD_SLOW.least, 1 - CROWD_SLOW.each * (z.tc || 0))); // (slower in a crowd, by how many it touches; never the Giant, which shoves them aside)
         stepZombie(z, steer(z, aim, far, dt), far, pls);
       }
     }
@@ -859,7 +1395,7 @@ function walkAll(zs, c) {
         z.dir = Math.round(
           Math.atan2(target.xy[1] - z.y, target.xy[0] - z.x) * 100,
         );
-        if (c.claw(target, z)) pls.splice(pls.indexOf(target), 1);
+        if (claw(target, z)) pls.splice(pls.indexOf(target), 1);
       }
     } else z.n = z.wu = 0; // (out of reach: the swing is lost)
   }
@@ -870,7 +1406,7 @@ function walkAll(zs, c) {
 export function fenceZ(x, y, id) {
   const o = openingById(id),
     f = o && o.fence;
-  if (!f) return 0;
+  if (!f || f.open) return 0;
   const u = (FENCE.out - acrossFence(f, x, y)) / FENCE.across;
   if (u <= 0 || u >= 1) return 0;
   const m = FENCE.mid / FENCE.across;
@@ -919,14 +1455,16 @@ export const duckFloor = (p) => (dp() ? deckAt(...toPx(p), zOf(p)) : null);
    or on the ground */
 const zombieZ = (z) =>
   z.st === 5
-    ? fenceZ(z.x, z.y, z.l[2])
+    ? fenceZ(z.x, z.y, z.l[2]) || gr().h(z.x, z.y) // (off it, or walking in at the road's ends: the ground)
     : z.st === 6
       ? climbZ(z.x, z.y, deckOf(z))
       : z.st === 7 || (z.st === 3 && deckOf(z))
         ? deckH(edgeOf(z.x, z.y, deckOf(z)).d, z.x, z.y)
         : z.st === 8 && z.j
           ? jumpZ(z)
-          : gr().h(z.x, z.y);
+          : z.st === 9
+            ? (z.j ? z.j[0] : gr().h(z.x, z.y)) + F.ride // (a Flyer on a duck: on its back, at its duck's height)
+            : gr().h(z.x, z.y);
 heightWay("zombie", zombieZ); // (every zombie's height is asked through heights.js zOf)
 /* an opening's two spots for zombie z: out (where it waits and tears) and in (where it's through). A fence's at the
    zombie's own place along it; a boarded hole on Downpour from the side it came to it (z.n: 1 outside, -1 inside) */
@@ -1093,7 +1631,7 @@ export function walkable(x0, y0, x1, y1) {
    pump", the owner's, Nov 20 03:58Z) */
 function separate(zs, zf = dp() ? zombieZ : null, k = "zombie") {
   const g = gr(),
-    live = zs.filter((z) => z.st !== 3),
+    live = zs.filter((z) => z.st !== 3 && z.st !== 9), // (a Flyer on a duck rides it: it takes no room)
     touch = apart(live, k, {
       rx: g.rx,
       ry: g.ry,
@@ -1110,7 +1648,10 @@ function separate(zs, zf = dp() ? zombieZ : null, k = "zombie") {
    position anymore to make room, since their movement being zero means zero"), and an immobile one (push.js); the other
    takes all of the push. Speed 0 still takes a hit's knock-back (Nov 21 14:52Z: "zero speed = can't move itself") */
 const still = (z) =>
-  immobile(z) || z.sv === 0 || (!!z.sp && !!z.l && z.l[1] === 0); // (a Sandbox spawn's Speed 0: a map's zombie, zombieAt; a Sandbox walker, brainWalk)
+  immobile(z) ||
+  z.sv === 0 ||
+  (!!z.sp && !!z.l && z.l[1] === 0) ||
+  (!!z.l && z.l[8] === Z_BREED.giant); // (the Giant never gives way: it shoves them aside, the owner's "they push all zombies out of the way") // (a Sandbox spawn's Speed 0: a map's zombie, zombieAt; a Sandbox walker, brainWalk)
 function nudge(z, dx, dy) {
   const x = z.x + dx,
     y = z.y + dy;

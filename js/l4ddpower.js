@@ -15,14 +15,15 @@
    s.hang (online):
      pw  { fit: [the box's parts, all of them], on: 1 while the power is on, left: the rounds it still lasts, this one
            included (between rounds: the next one counted too), gas: the row's gas in quarter cans, cr: the round the
-           last jerry can came in, n: the last floor item's number }
+           last jerry can came in, at: the last round it ran in, n: the last floor item's number }
      pk  [{ n, k ("can"), x, y, z (where it's drawn: on the sink, the counter or the couch), px, py (where a duck takes
            it), r (its gas, in quarter cans) }]: what lies about to be taken
    s.hidden.l4seen { zombie: 1 }: the dead ones already rolled for a jerry can. */
 import { PROPS, layoutVariant } from "./hangout/layout.js";
 import * as GS from "./hangout/stationmap.js";
 /* Downpour (Dead Ducks Arcade's second map, the owner's Nov 16 23:15Z): the generator's power box east of the gas
-   station, running from the start with 8 rounds of gas (Nov 17 05:46Z: dpSetUp); jerry cans turn up at the spots in
+   station, off as the game starts, with no gas, as on every map (the owner's, Nov 28 04:58Z; it ran from the start
+   before, Nov 17 05:46Z); jerry cans turn up at the spots in
    stationmap.js PART_SPOTS; the flashlights stay as they are when the power comes on (23:29Z); and the pumps fill the
    row's jerry cans (Nov 18 12:19Z: "the gas station now fills up an empty jerry can every player shares on the left
    screen ONLY in downpour") */
@@ -51,7 +52,7 @@ export const PW = {
   },
   PUMP: 300, // a quarter can (25%) of gas: at a pump on Downpour, and from Cabin's merchant, the same (was 150, the owner's, Nov 18 12:19Z; Nov 20 18:46Z: "For gas, on number 6, raise it to 300")
   REACH: 130, // world px from there
-  DP_GAS: 8, // Downpour: the rounds of gas the generator holds as the game starts
+  DP_GAS: 8, // Downpour: the rounds of gas that count as full (how often jerry cans turn up: canOdds)
   CAN_ZOMBIE: 0.00375, // jerry cans: from a zombie that dies (half again, the owner's, Nov 23 00:32Z: "Gasoline should be half as likely to drop"; before: the owner's, Nov 18 12:19Z: "Gasoline is still a 1% chance of dropping in zombies"; then 75% of that, Nov 19 19:27Z: "multiplying it by 3/4"; Duck Cabin and Downpour share it),
   CAN_ROUND: 0.00375, // (half, Nov 23) and at a round's start in a part's spot (each 1% only: the owner's, Nov 17 13:43Z; 75% of that now)
   FULL: 4, // quarter cans (rounds) in a full jerry can (the owner's, Nov 18 12:19Z: "4 rounds for a 100% full jerry can, 3 rounds for 75%, and 2 rounds for 50%, and 1 round for 25%")
@@ -66,17 +67,6 @@ const canRounds = () => PW.FULL;
 /* a can's gas in percent: 100, 75, 50, 25, 0 */
 export const canPct = (r) => Math.round((r / PW.FULL) * 100);
 export const partName = (k) => NAMES[k] || k;
-/* the fireplace's weapon string for a part or a jerry can ("pw:fuse", "pw:can:3"): none come from it any more, but a
-   spin already turning keeps working */
-export const isPw = (w) => typeof w === "string" && w.startsWith("pw:");
-export const pwOf = (w) => {
-  const [, k, r] = w.split(":");
-  return { k, r: +r || 0 };
-};
-export const pwName = (w) => {
-  const { k, r } = pwOf(w);
-  return k === "can" ? `${partName(k)} (${canPct(r)}%)` : partName(k);
-};
 
 /* where the parts lie: on the bathroom's sink, the kitchen's first counter, the great room's couch; each with the floor
    in front of it, where a duck takes it */
@@ -124,7 +114,8 @@ export const powerOn = (s) => !!(s && s.hang && s.hang.power);
 export function roundsLeft(s) {
   const pw = pwState(s);
   if (!pw || !pw.on) return 0;
-  return Math.max(0, pw.left - (s.hang.l4 && s.hang.l4.wait ? 1 : 0));
+  const L = s.hang.l4;
+  return Math.max(0, pw.left - (L && L.wait && pw.at === L.r ? 1 : 0)); // (in a rest: the round that ran in it is still owed)
 }
 /* the row of jerry cans at the left of the screen, each its gas in quarter cans, the fullest first: the full ones, then
    the one being filled; an empty one after the full ones while there is room for it (the owner's, Nov 18 12:19Z: "when
@@ -161,33 +152,20 @@ const canOdds = (s, base) => {
 };
 
 /* ---------- the rules' side (l4ddrules.js calls these; h: its helpers) ---------- */
-/* a new game: the box built, the power off and no gas (Downpour: dpSetUp) */
+/* a new game: the box built, the power off and no gas (Downpour's too) */
 export function powerSetUp(s) {
-  if (dpOn()) return dpSetUp(s);
   s.hang.pw = { fit: [...PARTS], on: 0, left: 0, gas: 0, cr: 0, n: 0 };
   s.hang.pk = [];
   s.hang.power = 0;
-}
-/* Downpour: the generator is already running, holding DP_GAS rounds of gas (the round about to start counted too: it
-   goes out as the round after them starts) */
-function dpSetUp(s) {
-  s.hang.pw = {
-    fit: [...PARTS],
-    on: 1,
-    left: PW.DP_GAS + 1,
-    gas: 0,
-    cr: 0,
-    n: 0,
-  };
-  s.hang.pk = [];
-  s.hang.power = 1;
 }
 /* the power on or off, for everyone: the lights, the TV, and every flashlight off (on) or back on (off). I want every
    flashlight to turn back on by itself when the power goes out, on Cabin and on every map where it can (Downpour's
    generator running dry too), even one switched off with 0 (owner, Nov 20 18:46Z) */
 function setPower(s, on, now, h) {
   s.hang.power = on ? 1 : 0;
-  s.hang.pw = { ...s.hang.pw, on: on ? 1 : 0 };
+  const L = s.hang.l4,
+    at = on && L && !L.wait ? { at: L.r } : {}; // (a round it ran in pays for itself, switched off or not)
+  s.hang.pw = { ...s.hang.pw, on: on ? 1 : 0, ...at };
   if (!on) s.hang.l4f = {};
   else if (!dpOn())
     s.hang.l4f = Object.fromEntries(h.players(s).map((id) => [id, 1])); // (Downpour: the power back on leaves them as they are)
@@ -198,11 +176,12 @@ export function powerRound(s, r, now, h) {
   const pw = s.hang.pw,
     L = s.hang.l4;
   if (!pw || !L || r < 1) return;
-  if (pw.on) {
-    const left = pw.left - 1;
+  if (pw.at === r - 1) {
+    const left = Math.max(0, pw.left - 1); // (the round that ended, if it ran in it at all: switched on in a rest, nothing ran)
     s.hang.pw = { ...pw, left };
-    if (left <= 0) setPower(s, false, now, h);
+    if (pw.on && left <= 0) setPower(s, false, now, h);
   }
+  if (s.hang.pw.on) s.hang.pw = { ...s.hang.pw, at: r }; // (this round runs in it)
   if (canCome(s) && Math.random() < canOdds(s, PW.CAN_ROUND)) {
     const busy = (s.hang.pk || []).map((o) => o.at),
       free = spots().filter((k) => !busy.includes(k));
@@ -272,22 +251,24 @@ export function powerTick(s, zs, now, ids, h) {
   }
   if (left !== pk) s.hang.pk = left;
 }
-/* E at the box: the row's fullest can is poured in, and the power comes on (or runs that many rounds longer) */
-export function powerAct(s, id, now, mx, my, h) {
-  const pw = s.hang.pw,
-    L = s.hang.l4;
+/* E at the box. A tap: the row's fullest can is poured in, and the power comes on (or runs that many rounds longer),
+   unless someone switched it off. Held (sw): the switch, on or off, whatever fuel is left (the director plan, Nov 28):
+   off keeps its fuel (pw.sw: switched off by hand), on only with fuel left */
+export function powerAct(s, id, now, mx, my, h, sw = false) {
+  const pw = s.hang.pw;
   if (!pw || Math.hypot(mx - PW.E[0], my - PW.E[1]) > PW.REACH * 1.6)
     return false;
+  if (sw) {
+    if (!pw.on && !(pw.left > 0)) return false; // (nothing to run on)
+    s.hang.pw = { ...pw, sw: pw.on ? 1 : 0 };
+    setPower(s, !pw.on, now, h);
+    return true;
+  }
   const r = canRow(s)[0];
   if (!r) return false;
-  const between = !!(L && L.wait); // (between rounds the next one is counted too)
-  s.hang.pw = {
-    ...pw,
-    gas: pw.gas - r,
-    left: pw.on ? pw.left + r : r + (between ? 1 : 0),
-  };
+  s.hang.pw = { ...pw, gas: pw.gas - r, left: (pw.left || 0) + r }; // (only a round it ran in is paid for: powerRound)
   h.addFx(s, { kind: "l4pwgas", r, by: id, who: [], t: now });
-  if (!pw.on) setPower(s, true, now, h);
+  if (!pw.on && !pw.sw) setPower(s, true, now, h);
   return true;
 }
 /* Downpour: E at a pump puts a quarter can of gas into the row (PW.PUMP points), power or not. Only close by it, on
@@ -333,5 +314,10 @@ export function powerGas(s, id, now, h) {
 }
 /* what E at the box would do now, for its button: "pour" or "" */
 export function powerNext(s) {
-  return pwState(s) && canRow(s)[0] ? "pour" : "";
+  const pw = pwState(s);
+  return pw && canRow(s)[0]
+    ? "pour"
+    : pw && (pw.on || pw.left > 0)
+      ? "switch"
+      : "";
 }

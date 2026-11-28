@@ -10,24 +10,22 @@ import { drawDmg } from "./bowdraw.js";
 import {
   DAGGER_LIFE,
   FASTER,
-  GRENADE_MS,
   boardPhases,
   daggerZ,
-  grenadeZ,
   isHang,
   logLine,
   playing,
 } from "./rules.js";
 
-import { flyShots, swingOn, swinging, swingMisses } from "./weaponuse.js";
 import {
-  KB_FAR,
-  pushOf,
-  pushAlong,
-  pushTaken,
-  sizeOf,
-  weightOf,
-} from "./push.js";
+  flyShots,
+  swingOn,
+  swinging,
+  swingMisses,
+  nadeAt,
+  FLAT,
+} from "./weaponuse.js";
+import { meleePush, blastPush, pushOn, pushAlong, sizeOf } from "./push.js";
 
 import { jumpDodges } from "./jump.js";
 
@@ -60,7 +58,13 @@ import {
 
 import { hangTargets, hangHit } from "./hangout/rules.js";
 
-import { inCabin, standable, W as HW, H as HH } from "./hangout/layout.js";
+import {
+  inCabin,
+  standable,
+  floorH,
+  W as HW,
+  H as HH,
+} from "./hangout/layout.js";
 
 import {
   justinHit,
@@ -213,18 +217,20 @@ function playerKilled(s, by, id, w) {
   s.pkN = (s.pkN || 0) + 1;
   s.pk = [...(s.pk || []).slice(-19), { n: s.pkN, by, id, w }];
 }
-/* a duck knocked flying (the hammer, a grenade): `far` duck lengths along (ux, uy), a direction in duck lengths, as far
-   as it goes before a wall, a tree or the edge (Hangout: only on its side of the cabin's walls), or the board's edge.
-   pos.kb = { t, x, y: where it was } lets every screen draw it; a grenade's adds ms (how long it flies), h (how high)
+/* a duck knocked flying (a melee hit, a grenade): a push of px world px (push.js) along (ux, uy), a direction in duck
+   lengths, over its weight, as far as it goes before a wall, a tree or the edge (Hangout: only on its side of the
+   cabin's walls), or the board's edge.
+   pos.kb = { t, x, y: where it was, d: how far it went (world px) } lets every screen draw it; a grenade's adds ms (how long it flies), h (how high)
    and l: 0 (it falls at once, not when a swing gets there) */
-/* a shove counted in world px (Hangout and the maps' own): far world px whichever way, in shove's duck lengths */
-export function shovePx(s, id, ux, uy, far, now, side) {
+/* a shove counted in world px (the maps' own): px world px whichever way (ux, uy: a way in world px), in shove's duck
+   lengths */
+export function shovePx(s, id, ux, uy, px, now, side, more) {
   const dX = 0.006 * HW,
     dY = 0.012 * HH;
-  shove(s, id, ux, (uy * dX) / dY, far / dX, now, side);
+  shove(s, id, ux, (uy * dX) / dY, (px * DUCK) / dX, now, side, more);
 }
-export function shove(s, id, ux, uy, far0, now, side, more = {}) {
-  const far = pushTaken(far0, weightOf(s, id)), // (the ratio: a bigger duck is moved less far, push.js)
+export function shove(s, id, ux, uy, px, now, side, more = {}) {
+  const far = pushOn(s, "duck", id, px) / DUCK, // (in duck lengths, over its weight: a bigger duck is moved less far, push.js)
     p = s.pos[id],
     hang = isHang(s),
     [rx, ry] = hang ? [0.006, 0.012] : boardDuck(s),
@@ -248,7 +254,13 @@ export function shove(s, id, ux, uy, far0, now, side, more = {}) {
     x: +x.toFixed(4),
     y: +y.toFixed(4),
     j: 0,
-    kb: { t: now, x: p.x, y: p.y, ...more },
+    kb: {
+      t: now,
+      x: p.x,
+      y: p.y,
+      d: Math.round(Math.hypot((x - p.x) * HW, (y - p.y) * HH)), // (how far it threw it, world px: its fall damage, game.js)
+      ...more,
+    },
   };
 }
 /* the knife's stab and the hammer's swing, from duck `by` toward its aim: every duck on the ground in reach plays dead
@@ -316,19 +328,16 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
       playerKilled(s, by, h.id, sp);
     } // (the HP: a hit it can take keeps the duck up, still shoved back by a hammer)
     wounded(s, h.id, sp, now, crit); // (its wounds: wounds.js)
-    if (sp === "hammer" || sp === "axe") {
-      // shoved straight back from the swinger (the fire axe half as far: push.js)
-      const k = h.d > 0.05 ? 1 / h.d : 0;
-      shove(
-        s,
-        h.id,
-        h.d > 0.05 ? h.dx * k : ux,
-        h.d > 0.05 ? h.dy * k : uy,
-        pushOf(s, sp) * sizeOf(s, by), // (the mode's own, and a bigger swinger's harder: push.js)
-        now,
-        side,
-      );
-    }
+    const k = h.d > 0.05 ? 1 / h.d : 0;
+    shove(
+      s,
+      h.id,
+      h.d > 0.05 ? h.dx * k : ux,
+      h.d > 0.05 ? h.dy * k : uy,
+      meleePush(s, by, sp),
+      now,
+      side,
+    ); // (shoved straight back from the swinger, by its weapon and its weight: push.js)
   }
   let stab = false;
   if (
@@ -457,21 +466,24 @@ export function sizeShots(s) {
 }
 /* how high a swing is, in duck widths over the swinger's feet: their hand, as the screens draw it (game.js bodyAt) */
 const handUp = (s, id) => 0.45 * sizeOf(s, id);
-export const shotAt = (sh, t) => ({
+export const shotAt = (sh, t) =>
+  sh.tb != null ? nadeOn(sh, t) : shotOn(sh, t);
+/* a map's grenade: on its leg (weaponuse.js nadeAt), its height in duck sizes */
+const nadeOn = (sh, t) => {
+  const p = nadeAt(sh, sh.t + t);
+  return { x: p.x, y: p.y, z: p.z / DUCK };
+};
+const shotOn = (sh, t) => ({
   x: sh.x0 + (sh.vx * t) / 1000,
   y: sh.y0 + (sh.vy * t) / 1000,
-  z:
-    (sh.k === "dagger"
-      ? daggerZ(t / 1000)
-      : sh.k === "grenade"
-        ? grenadeZ(t / 1000)
-        : 0.41) * (sh.sc || 1), // (a bigger duck's from higher up: its hand, sizeShots)
+  z: (sh.k === "dagger" ? daggerZ(t / 1000) : 0.41) * (sh.sc || 1), // (a bigger duck's from higher up: its hand, sizeShots)
 });
 /* a grenade going off at (x, y): every duck in its rings takes its ring's damage (blast.js) and is thrown away from it,
    three times as far as the hammer throws one, higher the nearer it was (the owner's, Nov 21 17:48Z: "Explosions should
    change the height of a thing it knocks back based on how close they are"); Justin is knocked down, Duck Cabin's Justin and cats are hit. Every screen draws the blast (the boom fx) */
-function blast(s, sh, x, y, now, o = {}) {
+export function blast(s, sh, x, y, now, o = {}) {
   const hang = isHang(s),
+    hz = o.z ?? (sh.hz || 0), // (where it went off: a thrown grenade's own height, else its thrower's)
     w = o.w || "grenade",
     [rx, ry] = hang ? [0.006, 0.012] : boardDuck(s),
     side = sh.hin || 0,
@@ -483,8 +495,7 @@ function blast(s, sh, x, y, now, o = {}) {
     rx,
     ry,
     wide: o.wide,
-    ok: (px, py, pz, inSide) =>
-      !hang || (inSide === side && nearH(pz, sh.hz || 0)),
+    ok: (px, py, pz, inSide) => !hang || (inSide === side && nearH(pz, hz)),
   }); // (Hangout: only on its side of the cabin's walls and at about its height)
   boom(near, [
     [
@@ -512,16 +523,17 @@ function blast(s, sh, x, y, now, o = {}) {
         } // (the normal game's HP: one hit's worth, and it still flies)
         if (killed && pwOn(s)) pwAdd(s, id, DEATH, now, true); // (killed by it: torn apart, headless and burnt)
         const a = n.d > 0.05 ? null : Math.random() * Math.PI * 2,
-          [tx, ty] = n.d > 0.05 ? [n.dx / n.d, n.dy / n.d] : [0, 0];
+          [tx, ty] = n.d > 0.05 ? [n.dx / n.d, n.dy / n.d] : [0, 0],
+          B = blastPush(s, n.o); // (more sideways the farther out, higher the nearer the middle: push.js)
         shove(
           s,
           id,
           a === null ? tx : Math.cos(a),
           a === null ? ty : Math.sin(a),
-          pushOf(s, "grenade"), // (the mode's own: push.js)
+          B.px,
           now,
           side,
-          { ms: 650, h: 0.9 * Math.max(0, 1 - n.d / BLAST_REACH), l: 0 }, // (the lift: higher nearer the middle)
+          { ms: 650, h: B.h, l: 0 },
         );
         hit.push(id);
       },
@@ -576,7 +588,7 @@ function blast(s, sh, x, y, now, o = {}) {
       x: +x.toFixed(4),
       y: +y.toFixed(4),
       hit,
-      ...(hang ? { hz: sh.hz || 0 } : {}),
+      ...(hang ? { hz: Math.round(hz) } : {}),
       ...(o.wide ? { wide: o.wide } : {}),
       rr: BLAST_REACH * (o.wide || 1),
     },
@@ -596,11 +608,13 @@ export function moveShots(s, now) {
     s.shots.filter((sh) => sh.k), // (one fired before aiming: gone)
     now,
     {
-      fuse: GRENADE_MS,
       U: [1, 1],
+      ...FLAT, // (a grenade: the board's edges and the cabin's walls its walls; a board's ground flat)
+      floor: (x, y, z) => (isHang(s) ? floorH(x * HW, y * HH, z) : 0), // (Hangout: the ground it is over, a slope down or a raised floor, or a deck)
+      wallAt: (x, y, z, sh) => FLAT.wallAt(x, y) || walled(sh, { x, y }),
       at: shotAt,
       walled,
-      boom: (sh, at) => on() && blast(s, sh, at.x, at.y, now), // (a grenade hits nothing on its way)
+      boom: (sh, at) => on() && blast(s, sh, at.x, at.y, now, { z: at.z }), // (a grenade hits nothing on its way; it goes off at the height it fell to)
       launched: (sh, age) => {
         // the grenade launcher's: straight, and it goes off on the first duck it gets to, a wall, or at its range
         const at = shotAt(sh, Math.min(age, sh.life)),
@@ -995,9 +1009,9 @@ function shotHits(s, sh, at, x0, y0, dx, dy, now) {
         wounded(s, id, sh.k, now, crit); // (its wounds: wounds.js)
         if (sh.k === "chair") {
           const ul = Math.sqrt(len) || 1;
-          if (od > 0.2)
-            shove(s, id, ox / od, oy / od, KB_FAR, now, sh.hin || 0);
-          else shove(s, id, ux / ul, uy / ul, KB_FAR, now, sh.hin || 0);
+          const px = meleePush(s, null, "chair"); // (a thrown thing's: never the thrower's weight, push.js)
+          if (od > 0.2) shove(s, id, ox / od, oy / od, px, now, sh.hin || 0);
+          else shove(s, id, ux / ul, uy / ul, px, now, sh.hin || 0);
         } // (the Chair special's: shoved back, as the hammer does, away from it)
       }
     }
