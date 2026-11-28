@@ -88,7 +88,7 @@ gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
 gunart.js 467 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 659 every weapon's numbers: one sheet
+guns.js 660 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 93 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way

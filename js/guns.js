@@ -99,6 +99,7 @@ export const loadTo = (w, n, cap) =>
    bow, the grenades, the flamethrower, the laser) has none */
 const PUSH = {
   "9mm": 2.9,
+  ".380 ACP": 1.9, // (a 6 g bullet at about 290 m/s, plus its gas: the Walther PPK's)
   ".45 ACP": 3.9,
   ".357 Magnum": 4.4,
   ".44 Magnum": 7,
