@@ -30,7 +30,7 @@ brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card
 carpush.js 100 a car pushed: Downpour's cars
 chair.js 14 the chair: one thing in
-chat.js 439 text chat
+chat.js 443 text chat
 chatmutes.js 284 The chat's suggestions, mutes and
 cheatflag.js 16 a game with test commands
 cheats.js 78 test commands: round N, give

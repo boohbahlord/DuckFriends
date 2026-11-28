@@ -199,11 +199,15 @@ export function chatWidget() {
     inp.focus();
     refresh(); // always open on the newest message
   };
-  const held = []; // floats that came while the chat was open: [state, me, message, when]
+  const held = []; // floats that came while the chat was open: [message, when]
   const closePanel = () => {
     ui.open = false;
-    for (const [s, me, m, at] of held.splice(0))
-      if (Date.now() - at < HELD_MS) showFloat(s, me, m);
+    const r = room(),
+      wait = held.splice(0);
+    if (r && profile.settings.chatFloat !== false)
+      for (const [m, at] of wait)
+        if (Date.now() - at < HELD_MS && floatable(r.state, r.me, m))
+          showFloat(r.state, r.me, m); // (asked again now: a writer muted meanwhile stays out)
     ui.long.clear();
     panel.hidden = true;
     btn.setAttribute("aria-pressed", "false");
@@ -393,10 +397,10 @@ export function chatWidget() {
       /* while the chat is open they wait, and float when it closes if they're still new (mine, sent from the open chat,
          included) */
       if (ui.open) {
-        for (const m of fl) held.push([s, r.me, m, Date.now()]);
+        for (const m of fl) held.push([m, Date.now()]);
         while (
           held.length &&
-          (held.length > 6 || Date.now() - held[0][3] >= HELD_MS)
+          (held.length > 6 || Date.now() - held[0][1] >= HELD_MS)
         )
           held.shift(); // (only what could still show: the newest six, under 9 s old)
       } else for (const m of fl) showFloat(s, r.me, m);
