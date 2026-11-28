@@ -71,7 +71,7 @@ game.js 4479 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 260 the game's own numbers, for
+gamedefaults.js 278 the game's own numbers, for
 gamefx.js 697 the board's specials and the
 gamehand.js 532 the hand: the number-key specials,
 gamemsg.js 108 lines by the chat button:
@@ -121,8 +121,8 @@ l4ddmap.js 252 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4963 the rules of Quacky Zombies
-l4ddsfx.js 514 Dead Ducks Arcade's sounds
+l4ddrules.js 5000 the rules of Quacky Zombies
+l4ddsfx.js 516 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
 laserart.js 95 the laser gun, drawn
@@ -270,7 +270,7 @@ who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
 zombieroofs.js 332 the zombies' walk over Downpour's
-zombies.js 1835 the zombies: one module for
+zombies.js 1880 the zombies: one module for
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so the

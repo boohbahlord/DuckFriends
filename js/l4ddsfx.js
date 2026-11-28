@@ -12,6 +12,7 @@
    Each fades with its distance from my duck (sound.js), and the voices are capped (here a few footsteps and groans at
    once at most). */
 import { play, loadSounds } from "./sound.js";
+import { BELL } from "./gamedefaults.js";
 import { heightAt, layoutVariant } from "./hangout/layout.js";
 import { OPENINGS, BUTLER, ptsOf } from "./l4ddrules.js";
 import { zombiesOf } from "./zombies.js";
@@ -60,7 +61,6 @@ function allow(k, ms, most, now, who) {
 }
 /* Downpour's church bell (sound.js "churchBell"), rung as each round starts: its four strikes, s after it starts
    (Noah's bell swings on these: bellStrikes()) */
-const BELL = [0.01, 2.12, 4.24, 6.35];
 let bellAt = 0; // performance.now() when the bell last started
 export const bellStrikes = () =>
   bellAt ? BELL.map((t) => bellAt + t * 1000) : null;
@@ -114,6 +114,8 @@ export function l4Hear(s, ctx) {
         rang.add(f.by);
       } else if (f.n > st.fx && f.kind === "l4heli")
         play("heli"); // (the supply crate's helicopter, heard everywhere: the rules' crateCome)
+      else if (f.n > st.fx && f.kind === "l4horde")
+        play("horde"); // (the rest's walkers join the round: the rules' round tick)
       else if (f.n > st.fx && f.kind === "l4thud")
         play("thud", { x: f.x, y: f.y }); // (the supply crate lands: the rules' crateTick)
     st.fx = s.fxN || 0;

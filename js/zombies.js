@@ -12,6 +12,7 @@ import {
   SPECIAL_Z,
   DIRECTOR,
   WEIGHT,
+  SPAWN,
 } from "./gamedefaults.js";
 import { carsSwing } from "./carpush.js";
 import { badShare, doingWell, ducks, badly } from "./director.js";
@@ -146,7 +147,7 @@ export const zOk = (x, y, z, up = STEP) =>
    heartbeat before, so a zombie forgot its way up the moment it chose it (the owner's, Nov 17 19:11Z: "WHY THE FUCK ARE
    ZOMBIES NOT COMMITTING ON WALL CLIMBS EVEN WHEN IM STILL ON THE SAME FUCKING ROOF!!!") */
 const KEEP =
-  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw".split(
+  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw ru".split(
     " ",
   ); // (gt, gc, gk: till when the Giant waits to throw a zombie, and to try a car, and the car it knocked: giantStep; tw: a zombie it threw; fy, fc, fh: a Flyer's hold on a duck, till when it waits to leap, and its held duck's last strike at it: flyerStep, l4ddrules.js flyHit; ws: which way it goes round a Sandbox wall, sandboxrules.js sbWallGo; sp, dm: a Sandbox spawn's zombie, its spawn and its damage: sbspawn.js; hd, sg, tc: the way it faces, till when it staggers, how many it touches: steer)
 // (sr, sx, hu, na: its spot round its duck, the one it gave up, since when it is held up, the way up it gave up: crowd.js SUR)
@@ -238,8 +239,9 @@ export function l4SetHp(s, ch) {
 }
 export const minus = (a, b) => [a[0] - b[0], a[1] - b[1]];
 /* a new zombie, at one of the openings (the ones nearer the ducks twice as likely); kind: a special one's breed
-   (SPECIAL_Z: "flyer", "giant"), or "" a plain one */
-export function newZombie(s, L, T, zs = [], kind = "") {
+   (SPECIAL_Z: "flyer", "giant"), or "" a plain one; at (Downpour): where its horde comes over the fence (fenceSpot's
+   pick: it lands within SPAWN.SPREAD of it along that fence) */
+export function newZombie(s, L, T, zs = [], kind = "", at = null) {
   const nj = L.made >= L.n * (1 - JCHASE.last); // (the round's last tenth: never after Justin)
   syncMap();
   const ids = players(s).filter((id) => standing(s, id)),
@@ -261,10 +263,22 @@ export function newZombie(s, L, T, zs = [], kind = "") {
      one of the nearest to the ducks (so they don't walk round the map for a minute); if all are seen, the furthest */
   let from = o.from;
   if (dp()) {
-    const pick = fenceSpot(pts, side);
+    const pick = at || fenceSpot(pts, side);
     if (pick) {
       o = pick.q;
-      from = pick.at;
+      from = at
+        ? byFence(
+            o.fence,
+            FENCE.from,
+            Math.max(
+              o.fence.climb[0],
+              Math.min(
+                o.fence.climb[1],
+                pick.v + rnd(-SPAWN.SPREAD, SPAWN.SPREAD),
+              ),
+            ),
+          )
+        : pick.at;
     } else from = byFence(o.fence, FENCE.from, rnd(...o.fence.climb)); // (nowhere to land that leads to anyone: anywhere along it)
   }
   const i = L.next++;
@@ -676,7 +690,7 @@ function lookOf(arm = 0) {
    coming over lands somewhere that leads to them: { q (its opening), at (outside, by the fence), land (inside) }, or
    null */
 const seenBy = (pts, x, y) => CR.seenBy(pts, x, y, VIEW);
-function fenceSpot(pts, side) {
+export function fenceSpot(pts, side) {
   const dist = flowFrom(pts.map((q) => openNear(...q))),
     fences = OPENINGS.filter((q) => q.kind === "fence"),
     long = fences.map((q) => q.fence.climb[1] - q.fence.climb[0]),
@@ -700,6 +714,7 @@ function fenceSpot(pts, side) {
     (seenBy(pts, ...at) ? shown : hidden).push({
       q,
       at,
+      v,
       d: far(...at),
       cs: CR.onCrowdSide(side, ...at) ? 1 : 0, // (the crowd's side of the ducks last: crowd.js crowdSide)
       land: [ix, iy],
@@ -778,8 +793,28 @@ export function walkerAt(s, L, ids) {
   }
   return null;
 }
-/* the next round has come: a walker still up is one of its horde, at a zombie's walk */
-export function walkerJoins(z) {
+/* a round's lone zombie anywhere on open ground (dark, under a tree, in the water), out of every duck's sight and
+   SPAWN.FAR from each (pts: the ducks, world px): [x, y], or null when none is found (it comes over a fence then) */
+export function farSpot(pts) {
+  for (let t = 0; t < 30; t++) {
+    const x = Math.round(rnd(GS.RIM.x0, GS.RIM.x1)),
+      y = Math.round(rnd(GS.RIM.y0, GS.RIM.y1));
+    if (
+      GS.inOpen(x, y) &&
+      openNear(x, y) >= 0 &&
+      !GS.buildingAt(x, y) &&
+      zOk(x, y, heightAt(x, y)) &&
+      !seenBy(pts, x, y) &&
+      pts.every(([a, b]) => Math.hypot(x - a, y - b) >= SPAWN.FAR)
+    )
+      return [x, y];
+  }
+  return null;
+}
+/* the next round has come and the bell struck its third time (SPAWN.JOIN): a walker still up is one of its horde. It
+   turns to the ducks and eases up to a zombie's walk over SPAWN.RISE ms from T, the round's time (riseOf) */
+export function walkerJoins(z, T = 0) {
+  z.ru = T;
   for (const k of ["wk", "wt", "wd", "wn", "lt", "lw", "li"]) delete z[k];
   z.a = -1e6; // (its last swipe was on the rest's clock)
   if (z.st !== 1) z.n = 0; // (and so was its wind-up by a duck; at the boards n is the side it tears from)
@@ -787,6 +822,15 @@ export function walkerJoins(z) {
   z.l = [...z.l];
   z.l[1] = Math.round(WALK * rnd(...Z_SPEED));
 }
+/* a walker that joined the round at T0 = z.ru: from its slow walk up to its own over SPAWN.RISE ms */
+const riseOf = (z, T) =>
+  z.ru === undefined
+    ? 1
+    : Math.min(
+        1,
+        DIRECTOR.WALKERS.SLOW +
+          ((1 - DIRECTOR.WALKERS.SLOW) * Math.max(0, T - z.ru)) / SPAWN.RISE,
+      );
 /* does walker z go on wandering (true), or come for a duck? pls: the ducks (walkAll's), off: the flashlights switched
    off */
 function walkerWatch(z, pls, now, off) {
@@ -1005,7 +1049,8 @@ function walkAll(zs, c) {
         walkOf(s) * // (as much faster or slower as the ducks, by the lobby's Walking speed)
         wetK(z.x, z.y, zOf(z, "zombie")) * // (water: as slow of its own walk as a duck is of its, layout.js)
         (rush && !seenBy(eyes, z.x, z.y) ? 2 : 1) * // (the owner's, Nov 23 00:32Z: "speed up the zombies by twice the amount of speed when they're not on a player screen")
-        (z.sg > now ? STAGGER.k : 1), // (just hit: a short stagger)
+        (z.sg > now ? STAGGER.k : 1) * // (just hit: a short stagger)
+        riseOf(z, T), // (a walker just joined: easing up to speed)
       sp = o && sidesOf(o, z),
       gt = fly && z.l[8] === Z_BREED.giant, // (the Giant: giantStep, giantHit)
       cl = gt ? GT.climb : 1, // (how much faster it climbs)
