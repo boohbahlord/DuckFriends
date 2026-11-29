@@ -324,12 +324,12 @@ const M29 = pixelsSVG(
   },
 );
 /* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, redrawn on
-   Joseph's photo at its real size (Nov 29): nothing over the top but the vent rib flat on the barrel, the full
-   underlug, the cylinder with one groove and the wooden grip with its gold medallion */
+   Joseph's photo at its real size (Nov 29): its hammer's spur back over the grip, nothing over the top but the vent rib
+   flat on the barrel, the full underlug, the cylinder with one groove and the wooden grip with its gold medallion */
 const PYTHON = pixelsSVG(
   [
-    "....EWWWWWWWEWEWE",
-    "....SCCCCSSSSSSSS",
+    "....HWWWWWWWEWEWE",
+    "...HSCCCCSSSSSSSS",
     "..ASSkkkkSsssssss",
     ".AwSCCCCS........",
     ".DwyA.F..........",
@@ -345,6 +345,7 @@ const PYTHON = pixelsSVG(
     s: "#959ba7",
     w: "#6e4426",
     y: "#c9a24a",
+    H: "#4c515a", // (the hammer)
     A: "#858990", // (shape ink: the color beside it, darker)
     D: "#4f311b", // (shape ink: the color beside it, darker)
     E: "#abaeb0", // (shape ink: the color beside it, darker)
