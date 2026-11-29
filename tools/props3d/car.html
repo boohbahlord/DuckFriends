@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A turned car, from 3D</title>
+  </head>
+  <body style="margin: 0; background: transparent">
+    <script type="importmap">
+      { "imports": { "three": "/three/three.module.js" } }
+    </script>
+    <script type="module">
+      /* a car built in 3D from the very numbers carSVG draws (stationcars.js, vehicles.js CAR_TOP), turned `a` degrees on
+         the ground (its front from east toward south), and seen by our camera: an orthographic camera 45° down, its picture stretched √2 up and down (box3's
+         view: stationbase.js). Its faces take their colors by which way they face (the top light, the south a little
+         darker, the rest darkest), as carSVG's do. Run by render.cjs. ?a= its turn (degrees), c= its colors (CAR_COLORS), smash= front | side | both (its windows broken in, as carSVG's), s= pixels a
+         plan unit, pass= base (the car) | glass (only what's on its glass, drawn after the ink) */
+      import * as THREE from "three";
+      THREE.ColorManagement.enabled = false;
+      const P = new URLSearchParams(location.search),
+        A = ((+P.get("a") || 0) * Math.PI) / 180,
+        S = +(P.get("s") || 2),
+        SMASH = P.get("smash") || "",
+        GLASS = P.get("pass") === "glass";
+      const [c, cd] = (P.get("c") || "28638f,143b64")
+        .split(",")
+        .map((h) => "#" + h);
+      const w = 420,
+        d = 200,
+        T = {
+          h: 110,
+          side: 16,
+          waist: 54,
+          glass: [80, 345],
+          roof: [130, 285],
+          inset: 14,
+          below: 2,
+        };
+      const y0 = T.side,
+        y1 = d - T.side,
+        zb = 22,
+        zt = T.waist,
+        zr = T.h - T.below,
+        [c0, c1] = T.roof,
+        [g0, g1] = T.glass,
+        inset = T.inset;
+      // plan (x east, y south, z up) → three (x, y up, z south), round the car's middle
+      const V = (x, y, z) => new THREE.Vector3(x - w / 2, z, y - d / 2);
+      const faced = (top, side, south) =>
+        new THREE.ShaderMaterial({
+          uniforms: {
+            top: { value: new THREE.Color(top) },
+            side: { value: new THREE.Color(side) },
+            south: { value: new THREE.Color(south || side) },
+          },
+          vertexShader:
+            "varying vec3 n; varying vec3 o; void main(){ o = normal; n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.0); }",
+          fragmentShader:
+            "uniform vec3 top, side, south; varying vec3 n; varying vec3 o; void main(){ gl_FragColor = vec4(n.y > 0.97 ? top : (abs(o.z) > 0.5 ? south : side), 1.0); }",
+          side: THREE.DoubleSide,
+        });
+      const flat = (col) =>
+        new THREE.MeshBasicMaterial({
+          color: col,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+        });
+      // a solid from a ring of points at the bottom and one at the top (as many), its sides and both caps, each face flat
+      function solid(bot, topR, m) {
+        const g = new THREE.BufferGeometry(),
+          pos = [],
+          n = bot.length;
+        const tri = (a, b, e) =>
+          pos.push(...a.toArray(), ...b.toArray(), ...e.toArray());
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          tri(bot[i], bot[j], topR[j]);
+          tri(bot[i], topR[j], topR[i]);
+        }
+        for (let i = 1; i < n - 1; i++) {
+          tri(topR[0], topR[i], topR[i + 1]);
+          tri(bot[0], bot[i + 1], bot[i]);
+        }
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        const nn = [],
+          ctr = new THREE.Vector3();
+        [...bot, ...topR].forEach((p) => ctr.add(p));
+        ctr.multiplyScalar(1 / (2 * n));
+        for (let i = 0; i < pos.length; i += 9) {
+          const a = new THREE.Vector3(...pos.slice(i, i + 3)),
+            b = new THREE.Vector3(...pos.slice(i + 3, i + 6)),
+            e = new THREE.Vector3(...pos.slice(i + 6, i + 9));
+          const nv = new THREE.Vector3()
+            .subVectors(b, a)
+            .cross(new THREE.Vector3().subVectors(e, a))
+            .normalize();
+          if (
+            nv.dot(
+              a
+                .clone()
+                .add(b)
+                .add(e)
+                .multiplyScalar(1 / 3)
+                .sub(ctr),
+            ) < 0
+          )
+            nv.negate();
+          for (let k = 0; k < 3; k++) nn.push(nv.x, nv.y, nv.z);
+        }
+        g.setAttribute("normal", new THREE.Float32BufferAttribute(nn, 3));
+        return new THREE.Mesh(g, m);
+      }
+      // a flat shape on the car from its corners (plan numbers), in one color
+      function sheet(pts, col) {
+        const g = new THREE.BufferGeometry(),
+          pos = [];
+        for (let i = 1; i < pts.length - 1; i++)
+          for (const p of [pts[0], pts[i], pts[i + 1]])
+            pos.push(...V(...p).toArray());
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        return new THREE.Mesh(g, flat(col));
+      }
+      const car = new THREE.Group(),
+        base = [],
+        glass = [];
+      const add = (m, list = base) => (list.push(m), car.add(m), m);
+      // the body: carSVG's eight-cornered top, from its foot (zb) to its waist (zt)
+      const ring = [
+        [10, y0 + 18],
+        [26, y0],
+        [w - 30, y0],
+        [w - 8, y0 + 20],
+        [w - 8, y1 - 20],
+        [w - 30, y1],
+        [26, y1],
+        [10, y1 - 18],
+      ];
+      add(
+        solid(
+          ring.map(([x, y]) => V(x, y, zb)),
+          ring.map(([x, y]) => V(x, y, zt)),
+          faced(c, cd),
+        ),
+      );
+      // the greenhouse: the glass from the waist up to the roof, the roof in the body's color
+      const gb = [
+          [g0, y0 + 2],
+          [g1, y0 + 2],
+          [g1, y1 - 2],
+          [g0, y1 - 2],
+        ],
+        gt = [
+          [c0, y0 + inset],
+          [c1, y0 + inset],
+          [c1, y1 - inset],
+          [c0, y1 - inset],
+        ];
+      add(
+        solid(
+          gb.map(([x, y]) => V(x, y, zt)),
+          gt.map(([x, y]) => V(x, y, zr)),
+          faced(c, "#1f2757", "#171d3a"),
+        ),
+      );
+      // the wheels: dark, under the body at its four corners
+      for (const x of [w * 0.2, w * 0.79])
+        for (const y of [y0 + 4, y1 - 4]) {
+          const wh = add(
+            new THREE.Mesh(
+              new THREE.CylinderGeometry(24, 24, 26, 20),
+              faced("#111417", "#111417"),
+            ),
+          );
+          wh.rotation.x = Math.PI / 2;
+          wh.position.copy(V(x, y, 24));
+        }
+      /* the lights, carSVG's colors (a headlight #fcf289, a tail light #c7282a), on the body's slanted corners and on
+         round onto its ends, so they show from whichever side the car is turned to: along the corner from the end
+         (part of the way), then along the end from the corner */
+      const lamp = (end, corner, along, col, lo, hi) => {
+        const [ex, ey] = end,
+          [kx, ky] = corner,
+          m = [ex + (kx - ex) * 0.7, ey + (ky - ey) * 0.7],
+          at = [ex + along[0], ey + along[1]],
+          out = 0.6, // (just off the body, so it's drawn over it)
+          o = (p, nx, ny) => [p[0] + nx * out, p[1] + ny * out];
+        const cl = Math.hypot(kx - ex, ky - ey),
+          cn = [(ky - ey) / cl, -(kx - ex) / cl], // (the corner's outward way: the ring goes round clockwise)
+          en = [Math.sign(ex - w / 2), 0];
+        const fix = (n, p) =>
+          (p[0] - w / 2) * n[0] + (p[1] - d / 2) * n[1] < 0
+            ? [-n[0], -n[1]]
+            : n;
+        const N1 = fix(cn, m),
+          N2 = fix(en, end);
+        add(
+          sheet(
+            [
+              [...o(end, ...N1), lo],
+              [...o(m, ...N1), lo],
+              [...o(m, ...N1), hi],
+              [...o(end, ...N1), hi],
+            ],
+            col,
+          ),
+        );
+        add(
+          sheet(
+            [
+              [...o(end, ...N2), lo],
+              [...o(at, ...N2), lo],
+              [...o(at, ...N2), hi],
+              [...o(end, ...N2), hi],
+            ],
+            col,
+          ),
+        );
+      };
+      const HEAD = "#fcf289",
+        TAIL = "#c7282a";
+      lamp([w - 8, y1 - 20], [w - 30, y1], [0, -22], HEAD, zt - 20, zt - 8);
+      lamp([w - 8, y0 + 20], [w - 30, y0], [0, 22], HEAD, zt - 20, zt - 8);
+      lamp([10, y1 - 18], [26, y1], [0, -20], TAIL, zt - 18, zt - 8);
+      lamp([10, y0 + 18], [26, y0], [0, 20], TAIL, zt - 18, zt - 8);
+      /* a window smashed in (carSVG's smashed): a jagged hole into the dark car, cracks running out from it over what's
+         left of the glass, and bits of glass on the body under it. pt(a, k): the point a round the hole, k out (1 its
+         edge) on that window, as plan numbers */
+      let sd = 1234567;
+      const r = () => {
+        sd = (sd * 16807) % 2147483647;
+        return sd / 2147483647;
+      };
+      function smashed(pt, bits) {
+        const hole = [];
+        for (let i = 0; i < 11; i++)
+          hole.push(pt((i / 11) * Math.PI * 2, 0.45 + r() * 0.55));
+        const c3 = pt(0, 0);
+        for (let i = 0; i < 11; i++)
+          add(sheet([c3, hole[i], hole[(i + 1) % 11]], "#05060c"), glass);
+        for (let i = 0; i < 11; i++)
+          add(crack(hole[i], hole[(i + 1) % 11], 1.6, "#9fd8f0"), glass);
+        for (let i = 0; i < 6; i++) {
+          const a = r() * Math.PI * 2;
+          add(crack(pt(a, 1), pt(a, 1.7 + r() * 0.5), 1.4, "#9fd8f0"), glass);
+        }
+        for (const [x, y, z] of bits)
+          add(
+            sheet(
+              [
+                [x, y, z + 0.5],
+                [x + 5, y - 3, z + 0.5],
+                [x + 7, y + 1, z + 0.5],
+              ],
+              "#bfe8f8",
+            ),
+            glass,
+          );
+      }
+      // a thin line between two points on a window, wide as carSVG's strokes, flat on it
+      function crack(p, q, wd, col) {
+        const a = V(...p),
+          b = V(...q),
+          dir = b.clone().sub(a).normalize(),
+          up = new THREE.Vector3(0, 1, 0),
+          side = dir.clone().cross(up);
+        if (side.length() < 0.1) side.set(1, 0, 0);
+        side.normalize().multiplyScalar(wd / 2);
+        const g = new THREE.BufferGeometry(),
+          pts = [
+            a.clone().add(side),
+            b.clone().add(side),
+            b.clone().sub(side),
+            a.clone().sub(side),
+          ];
+        g.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(
+            [0, 1, 2, 0, 2, 3].flatMap((i) => pts[i].toArray()),
+            3,
+          ),
+        );
+        return new THREE.Mesh(g, flat(col));
+      }
+      const mid = (c0 + c1) / 2 + 10,
+        lerp = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t),
+        off = 0.4; // (just off the glass, so it's drawn over it)
+      if (SMASH === "front" || SMASH === "both") {
+        // the windshield: from the waist at g1 up to the roof at c1
+        const at = (s, t) =>
+            lerp(
+              lerp([g1, y0 + 2, zt], [g1, y1 - 2, zt], s),
+              lerp([c1, y0 + inset, zr], [c1, y1 - inset, zr], s),
+              t,
+            ),
+          n = [zr - zt, 0, c1 - g1].map((v, _, a) => v / Math.hypot(...a)); // (its outward way, x and z)
+        smashed(
+          (a, k) => {
+            const p = at(
+              0.5 + Math.sin(a) * 0.22 * k,
+              0.5 - Math.cos(a) * 0.3 * k,
+            );
+            return [p[0] + n[0] * off, p[1], p[2] + n[2] * off];
+          },
+          [
+            [g1 + 14, y0 + 40, zt],
+            [g1 + 26, y0 + 90, zt],
+            [g1 + 18, y1 - 50, zt],
+            [g1 + 40, y1 - 30, zt],
+          ],
+        );
+      }
+      if (SMASH === "side" || SMASH === "both") {
+        // a south window, between the pillar and the windshield
+        const sx = (mid + g1) / 2 - 4,
+          sz = (zr + zt) / 2 - 2,
+          slant = (inset - 2) / (zr - zt); // (the side glass leans in toward the roof)
+        smashed(
+          (a, k) => {
+            const z = sz + Math.sin(a) * 16 * k;
+            return [
+              sx + Math.cos(a) * 34 * k,
+              y1 - 2 - (z - zt) * slant + off,
+              z,
+            ];
+          },
+          [
+            [sx - 20, y1 + 6, 0],
+            [sx + 10, y1 + 10, 0],
+            [sx + 34, y1 + 4, 0],
+          ],
+        );
+      }
+      // its shadow on the ground, as every car's (carSVG's ellipse)
+      {
+        const sh = add(
+          new THREE.Mesh(
+            new THREE.CircleGeometry(1, 48),
+            new THREE.MeshBasicMaterial({
+              color: 0,
+              transparent: true,
+              opacity: 0.35,
+              depthWrite: false,
+            }),
+          ),
+        );
+        sh.rotation.x = -Math.PI / 2;
+        sh.scale.set(w * 0.52, d * 0.45, 1);
+        sh.position.copy(V(w / 2, d / 2, 0.5));
+        sh.renderOrder = -1;
+      }
+      car.rotation.y = -A; // (three's y turns x toward -z, east toward north: so -a, east toward south)
+      const scene = new THREE.Scene();
+      scene.add(car);
+      // its picture's box: our projection of its box's corners (u = x, v = y - z, plan numbers from its middle)
+      const box = new THREE.Box3(),
+        cs = [];
+      car.updateMatrixWorld();
+      for (const m of base) box.expandByObject(m); // (the car's own: every look of it the same box)
+      for (const X of [box.min.x, box.max.x])
+        for (const Y of [box.min.y, box.max.y])
+          for (const Z of [box.min.z, box.max.z]) cs.push([X, Z - Y]);
+      const u0 = Math.floor(Math.min(...cs.map((q) => q[0]))),
+        u1 = Math.ceil(Math.max(...cs.map((q) => q[0]))),
+        v0 = Math.floor(Math.min(...cs.map((q) => q[1]))),
+        v1 = Math.ceil(Math.max(...cs.map((q) => q[1])));
+      const cam = new THREE.OrthographicCamera(
+        u0,
+        u1,
+        -v0 / Math.SQRT2,
+        -v1 / Math.SQRT2,
+        -2000,
+        2000,
+      );
+      cam.position.set(0, 500, 500);
+      cam.lookAt(0, 0, 0);
+      cam.updateMatrixWorld();
+      const R = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: false,
+        preserveDrawingBuffer: true,
+      });
+      R.setSize((u1 - u0) * S, (v1 - v0) * S);
+      R.setClearColor(0, 0);
+      R.outputColorSpace = THREE.LinearSRGBColorSpace; // (colors out as they went in: carSVG's own)
+      document.body.append(R.domElement);
+      // the glass pass: the car only hides what's behind it (its depth, no color), and only what's on the glass shows
+      if (GLASS) for (const m of base) m.material.colorWrite = false;
+      else for (const m of glass) m.visible = false;
+      R.render(scene, cam);
+      window.done = { u0, v0, w: u1 - u0, h: v1 - v0 };
+    </script>
+  </body>
+</html>

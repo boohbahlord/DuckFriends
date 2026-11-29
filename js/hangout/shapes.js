@@ -155,6 +155,7 @@ const GS_DRAW = {
     gsPart(p, () =>
       SK.palletsSVG({ w: p.w, d: p.d, ph: p.h / p.layers, n: p.layers }),
     ),
+  turnedcar: (p) => gsPart(p, p.url, { opt: { img: true, url: true } }), // (a strip of its picture, made from 3D: stationmap.js TURNED)
   plank: (p) => gsPart(p, () => plankArt(p, GS.K)),
   car: (p) => {
     const up = p.hood ? 110 * GS.K : 0,

@@ -69,6 +69,46 @@ export function carDeck(c, east, z, K, hood = false) {
     hood, // (the red car's: zombies jump from its roof onto the pumps' roof)
   };
 }
+/* a car turned a degrees on the ground (its front from east toward south), its middle at (cx, cy), z the ground under
+   it (world px; stationmap.js TURNED): carDeck's top, walked in the car's own frame, on its turned box only (inside).
+   turn: that frame (box: the car's box in it; lu, lv, world: from the map's numbers to the car's and back; co, si:
+   its turn, for a way out of the box), so zombies climb its sides as any car's (zombieroofs.js edgeOf, climbSpot) */
+export function turnedDeck(cx, cy, a, z, K) {
+  const w = 420 * K,
+    d = 200 * K,
+    co = Math.cos((a * Math.PI) / 180),
+    si = Math.sin((a * Math.PI) / 180),
+    flat = carDeck(
+      { x0: -w / 2, y0: -d / 2, x1: w / 2, y1: d / 2 },
+      true,
+      z,
+      K,
+    ),
+    ex = (w * Math.abs(co) + d * Math.abs(si)) / 2,
+    ey = (w * Math.abs(si) + d * Math.abs(co)) / 2,
+    lu = (x, y) => (x - cx) * co + (y - cy) * si, // (the map's numbers to the car's: along it, then across it)
+    lv = (x, y) => (y - cy) * co - (x - cx) * si,
+    turn = {
+      box: [-w / 2, -d / 2, w / 2, d / 2],
+      lu,
+      lv,
+      co,
+      si,
+      world: (u, v) => [cx + u * co - v * si, cy + u * si + v * co],
+    };
+  return {
+    ...flat,
+    x0: cx - ex,
+    y0: cy - ey,
+    x1: cx + ex,
+    y1: cy + ey,
+    key: cy + ey,
+    hAt: (x, y) => flat.hAt(lu(x, y), lv(x, y)),
+    inside: (x, y) => Math.abs(lu(x, y)) < w / 2 && Math.abs(lv(x, y)) < d / 2,
+    roof: null, // (no jump from it onto the canopy: only the red car's, zombieroofs.js leapOf)
+    turn,
+  };
+}
 /* the red jeep's drawing (art.js jeep, shapes.js): its boxes [x0, x1, d0, d1, h0, h1] along x (back to front), back
    (d: north to south) and up (h), drawn s times as big, leaning kx to the right per unit back, its picture's left edge
    `left` from its box. A duck stands on the tops of the soft top (the windshield's frame with it), the hood and the tub
