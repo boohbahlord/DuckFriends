@@ -590,6 +590,11 @@ export const BANDAGE = pixelsSVG(
   },
 );
 
+/* the painkillers and the Molotov: the medkit's and the grenade's drawings until Noah draws them */
+GUNS.painkiller = { held: MEDKIT, icon: MEDKIT, w: 0.5 };
+const MOLOTOV = GRENADE(["#5d8a3a", "#a4a8b4", "#c9a24a"], false);
+GUNS.molotov = { held: MOLOTOV, icon: MOLOTOV, w: 0.3 };
+GUNS.m14 = GUNS.ak; // (the AK-47's drawing until Noah draws the M14)
 GUNS.spas = { held: SHOTGUN, icon: iconOf(SHOTGUN, 0.8, true), w: 0.95 }; // (the pump's drawing until Noah draws the SPAS-12)
 GUNS.bandage = { held: BANDAGE, icon: BANDAGE, w: 0.34 }; // (its own picture in its slot too: the owner's, Nov 29 01:49Z)
 

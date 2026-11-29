@@ -177,7 +177,16 @@ import {
 import { machineBuy, ANGEL } from "./l4ddangel.js";
 
 import { NPC_RUN, NPC_DMG, NPC_TALK } from "./npcshared.js";
-import { ducks, lowHp, badly, needsCrate, pressure } from "./director.js";
+import {
+  ducks,
+  lowHp,
+  badly,
+  needsCrate,
+  pressure,
+  zombiesFor,
+  spikeOk,
+  resting,
+} from "./director.js";
 import { grHp, grCool } from "./sbgroups.js";
 import { setGrid, openNear, flowFrom, heading } from "./zombiepath.js";
 import { CELL, regrid } from "./walkgrid.js";
@@ -288,7 +297,7 @@ export const WALK = 380 * 0.6 * 1.05; // world px a second: ducks at 63% of Duck
 export const Z_SPEED = [0.6, 0.8],
   STAGGER = { ms: 300, k: 0.3 };
 /* the owner's rounds: up to which round, the most on the board at once. The steps come every 4 rounds, not 5 (the
-   owner's, Nov 4: 5, 10, 15 and 25 became 4, 8, 12 and 20). How many come: zombiesFor. Their swipes are rounds 1 to
+   owner's, Nov 4: 5, 10, 15 and 25 became 4, 8, 12 and 20). How many come: director.js zombiesFor. Their swipes are rounds 1 to
    4's in every round (zombies.js SWIPE) */
 const ROUNDS = [
   [4, Infinity],
@@ -298,16 +307,6 @@ const ROUNDS = [
   [Infinity, 50],
 ];
 export const roundOf = (r) => ROUNDS.find((x) => r <= x[0]);
-/* the zombies in round r for each player: 32 in rounds 1 to 8, then 48 from round 9 on, and it stays there; never more
-   than Z_MOST in all (the owner's, Nov 28 04:58Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtStui5wgzS5J5C6XuzDdAeo: "24 first 4 rounds.
-   32 next 4 rounds after that. And it goes up to 48 per round and stays there ... per player ... start with 32 per round
-   for the first 4 rounds") */
-const Z_EACH = [
-  [8, 32],
-  [Infinity, 48],
-]; // (up to which round, the zombies a round for each player)
-const zombiesFor = (r, p) =>
-  Math.min(Z_EACH.find(([last]) => r <= last)[1] * p, Z_MOST);
 /* spawning (the owner's): a zombie a second, 50% more for each player past the first, never more than 5 a second (3
    more for each player past the first), all twice that (Nov 16 21:21Z), and twice that again once a round is 10 s old
    (Nov 16 22:21Z); each second a 25% chance that none comes. A round's first ZOMBIE_GRACE ms, half as many (8 s since
@@ -357,7 +356,7 @@ const START = kitSlots(["knife", "ppk"]); // (the PPK, the weakest pistol, to st
 export const SLOT_ODDS = { special: 0.05, item: 0.2 };
 export const SLOT_BAGS = {
   special: ["flamer", "laser"], // (no chain gun: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
-  item: ["medkit", "zebra", "adrenaline"], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z)
+  item: ["medkit", "painkiller", "zebra", "adrenaline", "molotov"], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z)
 };
 export const WEAPON_BAGS = {
   melee: ["axe", "sword", "hammer"],
@@ -370,7 +369,7 @@ export const WEAPON_BAGS = {
     ...["revolver", "deagle", "m29"],
   ],
   smg: ["tommy", "ump", "smg"],
-  rifle: ["ak", "burst"],
+  rifle: ["ak", "burst", "m14"],
   heavy: ["sniper", "glauncher", "lmg"],
 };
 const BAGS = { odds: SLOT_ODDS, slot: SLOT_BAGS, weapon: WEAPON_BAGS };
@@ -400,6 +399,8 @@ const TINTS = {
   adrenaline: "plain",
   bow: "plain",
   medkit: "green",
+  painkiller: "plain",
+  molotov: "green",
   bandage: "plain",
   axe: "green",
   sword: "green",
@@ -414,6 +415,7 @@ const TINTS = {
   smg: "blue",
   ak: "blue",
   burst: "blue",
+  m14: "blue",
   glauncher: "blue",
   lmg: "blue",
   safekeep: "purple",
@@ -972,9 +974,9 @@ function addPts(s, id, n) {
 /* ---------- a game, a round ---------- */
 const countFor = (s, r) =>
   Math.round(
-    zombiesFor(r, Math.max(1, players(s).length)) *
+    Math.min(zombiesFor(s, r), Z_MOST) *
       (powerOn(s) ? DIRECTOR.WALKERS.LIT_HORDE : 1),
-  ); // (the lights on: a bigger horde, the director plan's)
+  ); // (each duck's by how it's doing, director.js; the lights on: a bigger horde, the director plan's)
 export function newRound(s, r, now, wait) {
   s.hang.l4 = {
     ...s.hang.l4,
@@ -991,6 +993,8 @@ export function newRound(s, r, now, wait) {
     due: [],
     wait: null,
     sv: null,
+    wv: null,
+    sp: 0,
   };
   s.hang.l4lt =
     dp() && Math.random() < BOLT.P
@@ -998,6 +1002,32 @@ export function newRound(s, r, now, wait) {
       : null; // (Downpour: a strike of lightning this round, now and then: boltTick)
   powerRound(s, r, now, PH);
   s.hang.l4.n = countFor(s, r); // (after the power's set for this round: a dry generator's round counts as dark)
+}
+/* a painkiller's HP fading, one HP every ARMS.painkiller.fade ms (p.pk = { n: what's left of what it gave, t: its clock,
+   p: when its clock stopped }): its clock stops in a rest and while down (director.js resting); a hit takes from it
+   first (it's never more than the HP there is); it never takes the last tenth, so it never downs a duck */
+function painFade(s, p, now) {
+  const left = Math.min(p.pk.n, p.hp);
+  if (p.dn || resting(s, now))
+    return p.pk.p && left === p.pk.n
+      ? p
+      : { ...p, pk: { ...p.pk, n: left, p: p.pk.p || now } }; // (stopped once, not every beat)
+  const t = p.pk.p ? p.pk.t + now - p.pk.p : p.pk.t; // (going again: the stop's time left out)
+  const k =
+    Math.floor(
+      Math.min(
+        left,
+        (now - t) / ARMS.painkiller.fade,
+        Math.max(0, p.hp - 0.1),
+      ) * 100,
+    ) / 100;
+  if (k <= 0 && left === p.pk.n && !p.pk.p) return p;
+  const n = hundredths(left - k);
+  return {
+    ...p,
+    hp: hundredths(p.hp - k),
+    pk: n > 0 && p.hp - k > 0.1 ? { n, t: t + k * ARMS.painkiller.fade } : null,
+  };
 }
 /* everyone up again, full: a new game, or a ghost back at the next round (where it stands now, or at a start spot) */
 function bringBack(s, id, now, k, fresh) {
@@ -2242,7 +2272,7 @@ function wayOut(x, y) {
 /* the zombies owed come in, at most room of them (SPAWN, the owner's spawn plan): L.os one a beat (on Downpour half
    anywhere out of sight and far: farSpot, half over the fences: newZombie), L.owe as hordes of L.hz over one stretch
    of fence, the director's pick (fenceSpot: out of sight, away from the crowd). ids: the ducks */
-function comeIn(s, L, zs, T, room, ids) {
+function comeIn(s, L, zs, T, room, ids, cap) {
   const pts = ids.filter((id) => s.pos[id]).map((id) => toPx(s.pos[id]));
   if (L.made >= L.n) return void (L.os = L.owe = 0); // (the round's all come: none owed)
   let one = 1; // (lone ones come one a beat, never a bunch at once)
@@ -2255,17 +2285,39 @@ function comeIn(s, L, zs, T, room, ids) {
     L.os--;
     room--;
   }
-  if (!(L.owe > 0)) return;
+  if (!(L.owe > 0) || waveWait(L, zs, T)) return;
+  const spike = !L.sp && spikeOk(s),
+    over = spike ? DIRECTOR.SPIKE.OVER : 0;
   if (!L.hz) L.hz = Math.round(rnd(...SPAWN.HORDE));
-  const k = Math.min(L.hz, L.n - L.made - (L.os || 0));
-  if (L.owe < k || room < k) return; // (the horde gathers out there till it's whole)
-  const at = fenceSpot(pts, crowdSide(zs, pts));
+  const k = Math.min(Math.round(L.hz * (1 + over)), L.n - L.made - (L.os || 0));
+  if (L.owe < k || room + (over ? Math.ceil(cap * over) : 0) < k) return; // (the horde gathers out there till it's whole)
+  const at = fenceSpot(pts, crowdSide(zs, pts)),
+    i = ((L.wv && L.wv.i) || 0) + 1;
   for (let q = 0; q < k; q++) {
-    zs.push(newZombie(s, L, T, zs, "", at));
+    const z = newZombie(s, L, T, zs, "", at);
+    Object.assign(z, { hw: i }); // (its wave)
+    zs.push(z);
     L.made++;
   }
-  L.owe -= k;
+  L.owe = Math.max(0, L.owe - k);
   L.hz = 0;
+  L.wv = { i, k, at: T };
+  if (spike) L.sp = 1; // (the round's one spike)
+}
+/* hordes come in waves (DIRECTOR.WAVE, Left 4 Dead 2's build, peak and relax): the last one's peak while it's younger
+   than PEAK or more than LEFT of it is up (for HOLD at most), then RELAX of none */
+function waveWait(L, zs, T) {
+  const W = L.wv,
+    D = DIRECTOR.WAVE;
+  if (!W) return false;
+  if (!W.calm) {
+    const up = zs.filter((z) => z.hw === W.i && z.st !== 3).length;
+    if (T - W.at < D.PEAK || (up > W.k * D.LEFT && T - W.at < D.HOLD))
+      return true;
+    L.wv = { ...W, calm: T };
+    return true;
+  }
+  return T - W.calm < D.RELAX;
 }
 /* ---------- what the director sends in a rest (the owner approved the plan, Nov 28) ---------- */
 function restCome(s, now) {
@@ -3315,7 +3367,7 @@ export function l4Use(s, a, now) {
   if (kind === "grenade" ? m.g <= 0 : c && (c[0] <= 0 || m.rw === what))
     return false; // (empty, or reloading)
   if (
-    (what === "medkit" || what === "bandage") &&
+    (what === "medkit" || what === "bandage" || what === "painkiller") &&
     (P4(s, id) || {}).hp >= maxHp(s, id)
   )
     return false; // (nothing to heal)
@@ -3381,7 +3433,10 @@ export function l4Use(s, a, now) {
     m.sl = worn.sl; // (its first hits' wear, and a break: wearDown wrote them into the kit, and m is written over it below. It wasn't kept, so a knife sat at 25%: the owner's, Nov 28 21:10Z)
   } else if (what === "medkit") {
     const p4 = s.hang.l4p || {};
-    s.hang.l4p = { ...p4, [id]: { ...p4[id], hp: maxHp(s, id), at: now } };
+    s.hang.l4p = {
+      ...p4,
+      [id]: { ...p4[id], hp: maxHp(s, id), at: now, pk: null },
+    }; // (real HP, full: nothing left of a painkiller to fade)
     if (!spare) m.am.medkit = [0, 0]; // (used up: it stays in its slot, empty, the owner's, Nov 18 12:19Z)
   } else if (what === "bandage") {
     const p4 = s.hang.l4p || {},
@@ -3396,6 +3451,19 @@ export function l4Use(s, a, now) {
       },
     };
     // (one of its stack used: the use above took it, up to 4 held)
+  } else if (what === "painkiller") {
+    const p4 = s.hang.l4p || {},
+      most = maxHp(s, id),
+      had = p4[id].pk ? p4[id].pk.n : 0;
+    s.hang.l4p = {
+      ...p4,
+      [id]: {
+        ...p4[id],
+        hp: most,
+        at: now,
+        pk: { n: hundredths(had + most - p4[id].hp), t: now },
+      },
+    }; // (full at once; what it gave fades again: painFade)
   } else if (what === "adrenaline")
     s.hang.l4ad = { ...(s.hang.l4ad || {}), [id]: now + A.ms };
   else if (what === "zebra") cakeOut(s, id, p, dx, dy, now);
@@ -3418,8 +3486,8 @@ export function l4Use(s, a, now) {
       hin: inCabin(px, py) ? 1 : 0,
       ...more,
     });
-    if (what === "grenade" || what === "glauncher") {
-      const g = what === "grenade",
+    if (what === "grenade" || what === "glauncher" || what === "molotov") {
+      const g = what !== "glauncher",
         T = g ? NADE.T : (A.far / A.speed) * 1000; // (its range, guns.js far, in that time)
       s.shots = [
         ...(s.shots || []),
@@ -3430,7 +3498,10 @@ export function l4Use(s, a, now) {
             A.far,
             T,
             g ? NADE.PEAK : NADE.LPEAK,
-            now + (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
+            what === "molotov"
+              ? now + T // (it breaks where it lands)
+              : now +
+                  (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
             now,
             [W, H],
           ),
@@ -4451,6 +4522,17 @@ export function l4Shots(s, now) {
       wallAt: (x, y, z) => walled(x, y, z - 20), // (walled takes a shot's feet, its bullet 20 over them; a grenade is where it is)
       floor: (x, y, z) => blastZ(x, y, z),
       boom: (sh, at) => {
+        if (sh.w === "molotov")
+          return void molotov(
+            s,
+            sh,
+            at.x,
+            at.y,
+            blastZ(at.x, at.y, at.z),
+            zs,
+            T,
+            now,
+          );
         hitAny =
           boom(
             s,
@@ -4477,6 +4559,49 @@ export function l4Shots(s, now) {
    between (layout.js slabBetween; the owner's, Nov 17 20:02Z, "IT IS PHYISCALLY RETARDED"), so one on a roof never gets
    anything inside or under it, and one inside never gets anything up on it */
 const blastZ = (x, y, hz) => (dp() ? floorH(x, y, hz) : heightAt(x, y));
+/* a Molotov broken at (x, y), its floor at z: every zombie within ARMS.molotov.wide times a grenade's blast (blast.js
+   reach: nothing solid between) catches fire as in the flamethrower's (catchFire), and the ground there burns as the
+   flamethrower's patches do, lighting what walks in and spreading the same way (flameTick) */
+function molotov(s, sh, x, y, z, zs, T, now) {
+  const wide = ARMS.molotov.wide,
+    near = reach({
+      x,
+      y,
+      rx: DUCK,
+      ry: DUCK,
+      wide,
+      ok: (qx, qy, qz) => !slabBetween(x, y, z, qx, qy, qz),
+    });
+  let any = false;
+  for (const q of zs)
+    if (q.st !== 3 && q.st !== 9 && near(q.x, q.y, zOf(q, "zombie"))) {
+      catchFire(s, q, sh.by, now, T);
+      any = true;
+    }
+  if (any) store(s, zs, true);
+  const r = REACH * wide * DUCK * 0.6,
+    spots = [
+      [0, 0],
+      ...Array.from({ length: 6 }, (_, i) => [
+        r * Math.cos((i * Math.PI) / 3),
+        r * Math.sin((i * Math.PI) / 3),
+      ]),
+    ];
+  s.hang.l4gf = [
+    ...(s.hang.l4gf || [])
+      .filter((g) => g[2] > now)
+      .slice(spots.length - FLAME.MOST),
+    ...spots
+      .filter(([dx, dy]) => !flood(x + dx, y + dy) && near(x + dx, y + dy, z))
+      .map(([dx, dy]) => [
+        Math.round(x + dx),
+        Math.round(y + dy),
+        now + FLAME.GROUND,
+        sh.by,
+        Math.round(z),
+      ]),
+  ];
+}
 function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
   const gore = [],
     z0 = bz ?? blastZ(bx, by, sh.hz || 0),
@@ -4687,6 +4812,7 @@ function l4Tick(s, now) {
       continue;
     } // (Sandbox: no next round to wait for, so a ghost is back up a moment later, at a start spot, with its weapons)
     if (p.gh) continue;
+    if (p.pk) p4[id] = painFade(s, p, now);
     if (isWild(s, id) && p.hp < maxHp(s, id)) {
       const [amt, at] = regenOf(p.at, now, WILD.regen); // (Justin's, in whole HP; a player's never comes back by itself: hpmath.js)
       if (amt) p4[id] = { ...p, hp: hpHeal(p.hp, amt, maxHp(s, id)), at };
@@ -4816,7 +4942,7 @@ function l4Tick(s, now) {
     }
   }
   if (L2.owe > 0 || L2.os > 0)
-    comeIn(s, L2, zs, T, Math.max(0, R[1] - live), ids);
+    comeIn(s, L2, zs, T, Math.max(0, R[1] - live), ids, R[1]);
   if (T >= 0 && !isSb(s)) specialTick(s, L2, zs, T); // (the Flyer and the Giant: zombies.js)
   /* the zombies walk, tear boards down, climb in, swipe: at every duck standing, Justin out there too (the owner's,
      Nov 17 20:02Z: "zombies will attack justin now, because they literally arent"; he only doesn't keep the game going) */

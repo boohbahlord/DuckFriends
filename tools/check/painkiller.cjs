@@ -1,0 +1,201 @@
+/* I want the owner's Nov 29 items checked (cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg; l4ddrules.js l4Use,
+   painFade, molotov; zombies.js mapClaw; director.js): Painkillers fill a duck's HP at once, and what they gave fades
+   one HP every ARMS.painkiller.fade ms, not in a rest; in a rest a zombie's swipe does DIRECTOR.REST_CLAW of its
+   damage; a Molotov breaks where it lands and lights the zombies there and the ground; the director gives a duck
+   DIRECTOR.Z zombies a round times its share (health times the square root of its firepower, kept to DIRECTOR.SHARE),
+   and no spike while a duck is weak. Run: node tools/check/run.mjs painkiller */
+const { fail, noErrors, fakedPage } = require("./lib.cjs");
+(async () => {
+  const { b, p, errs } = await fakedPage();
+  const got = await p.evaluate(async () => {
+    const R = await import("./js/l4ddrules.js"),
+      Z = await import("./js/zombies.js"),
+      D = await import("./js/director.js"),
+      LY = await import("./js/hangout/layout.js"),
+      { DIRECTOR } = await import("./js/gamedefaults.js"),
+      { ARMS } = await import("./js/guns.js"),
+      AM = await import("./js/ammo.js"),
+      { l4Room } = await import("./tools/check/l4room.js");
+    const room = await l4Room(
+        "PK",
+        (r) =>
+          r.state.hang &&
+          r.state.hang.l4 &&
+          r.state.hang.l4.r >= 1 &&
+          window.__now >= r.state.hang.l4.t0,
+      ),
+      me = room.me,
+      s = () => room.state,
+      out = {},
+      keep = new Set(), // (the zombies I put there: every other one that comes is taken off again)
+      tick = (ms) => {
+        for (let t = 0; t < ms; t += 100) {
+          window.__now += 100;
+          room.send({ t: "tick", id: me });
+          const zs = Z.zombiesOf(s());
+          if (zs.some((q) => !keep.has(q.i)))
+            Z.store(
+              s(),
+              zs.filter((q) => keep.has(q.i)),
+              false,
+            );
+        }
+      };
+    const give = (w, n = 1) => {
+      const kit = R.kitOf(s(), me);
+      s().hang.l4a = {
+        ...s().hang.l4a,
+        [me]: {
+          ...kit,
+          sl: [...kit.sl.slice(0, 3), w, ...kit.sl.slice(4)],
+          am: { ...kit.am, [w]: [n, 0] },
+          u: {},
+        },
+      };
+      s().pos[me] = { ...s().pos[me], w };
+    };
+    const hp = () => R.l4Hp(s(), me),
+      most = R.maxHp(s(), me);
+    /* open ground, nothing on it east for a throw */
+    const clear = (x, y) => {
+      for (let d = -200; d <= 500; d += 10)
+        if (LY.floorH(x + d, y, 300) || LY.solidsAt(x + d, y, 0).length)
+          return false;
+      return true;
+    };
+    let ox = 400,
+      oy = 400;
+    while (!clear(ox, oy)) {
+      oy += 40;
+      if (oy > LY.H - 400) [ox, oy] = [ox + 200, 400];
+    }
+    s().pos[me] = { ...s().pos[me], x: ox / LY.W, y: oy / LY.H, z: 0 };
+    Z.store(s(), [], false);
+    s().hang.l4 = { ...s().hang.l4, n: 999, os: 0, owe: 0 }; // (the round goes on)
+    /* Painkillers at a quarter of its HP */
+    s().hang.l4p = {
+      ...s().hang.l4p,
+      [me]: { ...s().hang.l4p[me], hp: most / 4 },
+    };
+    give("painkiller");
+    room.send({ t: "use", what: "painkiller", ax: 1, ay: 0, face: 1 });
+    out.full = [hp(), most];
+    out.spent = (R.kitOf(s(), me).am.painkiller || [0])[0];
+    tick(ARMS.painkiller.fade * 2 + 100);
+    out.faded = most - hp(); // (2 HP)
+    /* in a rest, the fade waits */
+    const t0 = s().hang.l4.t0;
+    s().hang.l4 = { ...s().hang.l4, t0: window.__now + 60000 };
+    const inRest = hp();
+    tick(ARMS.painkiller.fade * 2);
+    out.rested = inRest - hp();
+    /* and between rounds, End turn's wait */
+    s().hang.l4 = { ...s().hang.l4, t0, wait: { r: 99, v: {} } };
+    tick(ARMS.painkiller.fade * 2);
+    out.waited = inRest - hp();
+    s().hang.l4 = { ...s().hang.l4, wait: null };
+    tick(ARMS.painkiller.fade + 100);
+    out.again = inRest - hp(); // (the fade goes on where it stopped)
+    /* in that rest, a swipe does REST_CLAW of its damage */
+    const z = Object.assign(Z.newZombie(s(), s().hang.l4, 0, []), {
+      x: ox + 30,
+      y: oy,
+      st: 2,
+      hp: 3,
+    });
+    keep.add(z.i);
+    const swipe = (rest) => {
+      s().hang.l4 = { ...s().hang.l4, t0: rest ? window.__now + 60000 : t0 };
+      s().hang.l4p = { ...s().hang.l4p, [me]: { hp: most, at: 0 } };
+      Z.store(s(), [{ ...z }], false);
+      for (let k = 0; k < 40 && hp() >= most; k++) tick(100);
+      return most - hp();
+    };
+    out.claw = [swipe(false), swipe(true)];
+    /* a Molotov thrown east, a zombie behind where it lands: it breaks there, and the zombie walks into the fire */
+    s().hang.l4 = { ...s().hang.l4, t0 };
+    s().hang.l4p = { ...s().hang.l4p, [me]: { hp: most, at: 0 } };
+    const far = ARMS.grenade.far;
+    keep.add(77);
+    Z.store(
+      s(),
+      [{ ...z, i: 77, x: ox + far + 120, y: oy, st: 2, hp: 99 }],
+      false,
+    );
+    s().hang.l4gf = [];
+    give("molotov");
+    room.send({ t: "use", what: "molotov", ax: 1, ay: 0, face: 1 });
+    out.flew = (s().shots || []).some((q) => q.w === "molotov");
+    let lit = false,
+      ground = 0;
+    for (let k = 0; k < 30 && !lit; k++) {
+      tick(100);
+      lit = !!((s().hang.l4fire || {}).z || {})[77];
+      ground = (s().hang.l4gf || []).length;
+    }
+    out.lit = lit;
+    out.ground = ground;
+    out.boom = (s().fx || []).some(
+      (f) => f.kind === "boom" && f.t >= window.__now - 3000,
+    ); // (no grenade's blast)
+    /* the director: one duck's share */
+    const st = JSON.parse(JSON.stringify(s())),
+      mine = () => D.ducks(st).find((d) => d.id === me);
+    st.hang.l4p[me] = { hp: R.maxHp(st, me), at: 0 };
+    const kit = R.kitOf(st, me);
+    st.hang.l4a[me] = {
+      ...kit,
+      sl: ["", "ppk", "", ""],
+      am: { ppk: AM.fullAmmo("ppk") },
+    };
+    out.ppk = mine().share;
+    st.hang.l4a[me] = { ...kit, sl: ["", "", "", ""], am: {} };
+    out.none = mine().share;
+    st.hang.l4a[me] = {
+      ...kit,
+      sl: ["", "m14", "ak", ""],
+      am: { m14: AM.fullAmmo("m14"), ak: AM.fullAmmo("ak") },
+    };
+    out.rich = mine().share;
+    st.hang.l4p[me] = { hp: R.maxHp(st, me) * 0.2, at: 0 };
+    out.weak = mine().share;
+    out.z = [D.perDuck(1), D.perDuck(2), D.perDuck(99)];
+    out.spike = D.spikeOk(st);
+    out.D = DIRECTOR;
+    window.__fake = false;
+    return out;
+  });
+  await b.close();
+  noErrors(errs);
+  const bad = (m) => fail("painkiller: " + m + " " + JSON.stringify(got));
+  const D = got.D;
+  if (got.full[0] !== got.full[1] || got.spent !== 0)
+    bad("Painkillers: full HP at once, one used");
+  if (Math.abs(got.faded - 2) > 0.05) bad("it fades one HP a fade");
+  if (got.rested !== 0 || got.waited !== 0 || !(got.again > 0))
+    bad("in a rest, the fade waits, then goes on");
+  if (
+    !(got.claw[0] >= 0.6) ||
+    !(got.claw[1] >= 0.6 * D.REST_CLAW - 0.01) ||
+    !(got.claw[1] <= D.REST_CLAW + 0.01)
+  )
+    bad("in a rest, a swipe does REST_CLAW of its damage");
+  if (!got.flew || !got.lit || !got.ground || got.boom)
+    bad("a Molotov breaks, lights the zombie and the ground, no blast");
+  if (Math.abs(got.ppk - Math.max(D.SHARE[0], 1)) > 0.01)
+    bad("full health and a full PPK: share 1");
+  if (got.none !== D.SHARE[0]) bad("no guns: the floor");
+  if (!(got.rich > got.ppk) || got.rich > D.SHARE[1])
+    bad("more firepower: more share, kept to the top");
+  if (!(got.weak < got.rich)) bad("less health: less share");
+  if (
+    got.z[0] !== D.Z.FIRST ||
+    got.z[1] !== D.Z.FIRST + D.Z.STEP ||
+    got.z[2] !== D.Z.MOST
+  )
+    bad("zombies per duck: FIRST, +STEP a round, up to MOST");
+  if (got.spike) bad("no spike while a duck is weak");
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

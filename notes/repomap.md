@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
-bots.js 1330 computers
+bots.js 1331 computers
 bowdraw.js 102 held to charge: the bow,
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -46,7 +46,7 @@ crowd.js 297 crowds: walkers keep out of
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
-director.js 75 the director: how Dead Ducks
+director.js 117 the director: how Dead Ducks
 dock.js 75 the docks: where Notes and
 duck.js 845 the rubber duck avatar
 duckparts.js 599 the ducks made from pixel
@@ -71,7 +71,7 @@ game.js 4480 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 293 the game's own numbers, for
+gamedefaults.js 308 the game's own numbers, for
 gamefx.js 706 the board's specials and the
 gamehand.js 537 the hand: the number-key specials,
 gamemsg.js 110 lines by the chat button:
@@ -87,9 +87,9 @@ ground.js 55 what a duck walks on,
 gspreview.js 88 Game Settings: the pictures in
 gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
-gunart.js 649 every weapon, drawn: one drawing
+gunart.js 654 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 769 every weapon's numbers: one sheet
+guns.js 827 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
@@ -114,14 +114,14 @@ l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 610 Quacky Zombies' pictures
 l4ddbar.js 323 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
-l4ddcatalog.js 227 Quacky Zombies: the Butler's Items
+l4ddcatalog.js 232 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
 l4ddloot.js 58 Dead Ducks Arcade: what lies
 l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5000 the rules of Quacky Zombies
+l4ddrules.js 5126 the rules of Quacky Zombies
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
@@ -271,7 +271,7 @@ who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
 zombieroofs.js 332 the zombies' walk over Downpour's
-zombies.js 1885 the zombies: one module for
+zombies.js 1886 the zombies: one module for
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so the

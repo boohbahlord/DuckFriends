@@ -15,7 +15,7 @@ import {
   SPAWN,
 } from "./gamedefaults.js";
 import { carsSwing } from "./carpush.js";
-import { badShare, doingWell, ducks, badly } from "./director.js";
+import { badShare, doingWell, ducks, badly, resting } from "./director.js";
 import { helmeted } from "./wounds.js";
 /* Dead Ducks Arcade's zombies' swipe in every round: its wind-up (from the tell to the hit) and the ms from one hit to the
    next, rounds 1 to 4's (the owner's, Nov 21 18:24Z: "all of the zombies have the default attack speed as they do in
@@ -1021,7 +1021,8 @@ function mapClaw(s, p4, target, z, now, fl) {
     target.id,
     now,
     "claw",
-    z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg(), // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
+    (z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg()) * // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
+      (resting(s, now) ? DIRECTOR.REST_CLAW : 1), // (in a rest, a quarter of it: the owner's, Nov 29 02:50Z)
   );
   const u = fl && Math.hypot(fl[0], fl[1]);
   if (u && !down)
