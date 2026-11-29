@@ -579,7 +579,7 @@ let thrown = 0; // how far the last hit threw my duck (world px), till it lands:
 export let shovedAt = 0,
   putAt = 0; // the handgun or dagger kept out (Shift and its key), and where the mouse is on the screen
 export let shows = {}; // a handgun just fired, shown turned toward its aim for a moment: by player id
-export let wingAt = {}; // a duck's wing just swiped (nothing in hand): when, by player id
+export const wingAt = {}; // a duck's wing just swiped (nothing in hand): when, by player id
 let scene = null; // the map: its world fills the page behind the game
 /* the place the screen was made for: Duck Cabin's games or not, and the map in its form */
 const placeKey = (s) =>
@@ -3981,7 +3981,7 @@ register("game", {
     handReset();
     kept.clear();
     shows = {};
-    wingAt = {};
+    for (const k in wingAt) delete wingAt[k];
     setMouse(null);
     removeEventListener("mousemove", aimAt);
     removeEventListener("wheel", onWheel);
