@@ -48,7 +48,7 @@ GUNS = {
         ("wood", [(15, 0.2), (32, 0.2), (32, 1.4), (15, 2.2)]),  # (the forend)
         ("black", R(14.5, -1.2, 25, 0.6)),  # (the receiver)
         ("metal", [(15, 2.0), (18.4, 2.0), (18.4, 2.8), (15, 2.8)]),  # (the trigger guard)
-        ("black", [(20.5, 1.2), (24, 1.2), (24.6, 6.0), (21.2, 6.0)]),  # (the magazine)
+        ("black", [(20.6, 1.0), (23.9, 1.0), (24.3, 5.4), (21.0, 5.4)]),  # (the magazine: 3.3 in front to back, 3.5 in under the stock)
         ("black", R(23, -2.0, 24.4, -1.2)),  # (the rear sight)
         ("wood", R(25, -0.9, 31, 0.2)),  # (the handguard over the barrel)
         ("metal", R(31, 0.3, 36.5, 1.0)),  # (the gas cylinder)
@@ -202,7 +202,9 @@ def make(name):
             m = grid[j][i]
             nb = [grid[j + dj][i + di] for dj, di in N4 if 0 <= j + dj < H and 0 <= i + di < W]
             parts = [q for q in nb if q and q != "hole"]
-            if not m and parts and s == RIFLE:  # (a long gun's edge: the part beside it, darker; a pistol has none, the owner's)
+            vert = [grid[j + dj][i] for dj in (1, -1) if 0 <= j + dj < H and grid[j + dj][i] and grid[j + dj][i] != "hole"]
+            if not m and vert and s == RIFLE:  # (above and below only: its length and its magazine's width stay true)
+                parts = vert  # (a long gun's edge: the part beside it, darker; a pistol has none, the owner's)
                 c = dark(MAT[max(set(parts), key=parts.count)][0])
             elif not m or m == "hole":  # (a hole stays open)
                 row += "."

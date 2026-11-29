@@ -288,26 +288,23 @@ const PPK = pixelsSVG(
 );
 const DEAGLE = pixelsSVG(
   [
-    "..................",
-    "AAWWWWWWWWWWWWWWW.",
-    "..SSSSSSSSSSSSSSS.",
-    "..SSSSSSSSSSSSSSS.",
-    "..GGGAAAA.........",
-    "..GGGBs.A.........",
-    "..GGGBCCC.........",
-    "..GGGB............",
-    "BGGGB.............",
-    "BGGGB.............",
-    "..................",
+    ".WWWWWWWWWWWWWWWWW",
+    ".SSSSSSSSSSSSSSSSS",
+    ".SSSSSSSSSSSSSSSSS",
+    ".GGGGGsssssssssss.",
+    ".GGGGCsC..........",
+    ".GGGGCCC..........",
+    ".GGGG.............",
+    ".GGGG.............",
+    ".GGGG.............",
+    ".GGGG.............",
   ],
   {
-    G: "#2c2f38",
+    G: "#2c2f38", // (its grip: one straight slab, as the real one's)
     S: "#b9bec8",
     W: "#eef1f5",
     s: "#959ba7",
-    A: "#858990", // (shape ink: the color beside it, darker)
-    B: "#202228", // (shape ink: the color beside it, darker)
-    C: "#6b7078", // (shape ink: the color beside it, darker)
+    C: "#6b7078", // (the trigger guard)
   },
 );
 const M29 = pixelsSVG(
