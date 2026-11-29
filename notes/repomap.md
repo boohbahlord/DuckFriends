@@ -108,7 +108,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 57 the walk-around hotbar: which key
-l4dd.js 3556 Quacky Zombies on every screen
+l4dd.js 3555 Quacky Zombies on every screen
 l4ddangel.js 35 Dead Ducks Arcade's Angel machine:
 l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 610 Quacky Zombies' pictures

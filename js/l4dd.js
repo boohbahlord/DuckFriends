@@ -14,7 +14,6 @@ import { holdGame, offView } from "./gameready.js";
 import { clawMark, warmClaw, leanBack, wingPose } from "./claw.js";
 import { JPOOL, poolHTML, warmPool } from "./bloodpool.js";
 import { isInvisible } from "./invisible.js";
-import { invOn } from "./sbgod.js";
 import { sprintLeft, sprintReset } from "./stamina.js";
 import { isSb, sbNoLight, sbHasOl, sbOlColor } from "./sandboxrules.js";
 import { activity } from "./hangout/registry.js";
@@ -1541,7 +1540,7 @@ function paint(now, ctx) {
       holes.push([p.left * q, p.top * q, r, FIRE_LIGHT.k]);
   }
   for (const id in fire.p || {}) {
-    if (id !== ctx.me && invOn(s, id)) continue; // (invisible: no light to anyone else, as its glow)
+    if (id !== ctx.me && isInvisible(s, id, tn)) continue; // (invisible: no light to anyone else, as its glow)
     const a = fire.p[id] > tn && Wd.at(id);
     if (!a || !seenFrom(a.x, a.y, Wd.inside, a.z)) continue;
     const p = Wd.toScreen(a.x, a.y, a.z + 30),
@@ -1573,7 +1572,7 @@ function paint(now, ctx) {
     if (!a || !pos || !seenFrom(a.x, a.y, Wd.inside, a.z)) continue;
     const p4 = P4(s, id);
     if (p4 && p4.gh) continue;
-    if (id !== ctx.me && invOn(s, id)) continue; // (invisible: no glow, no flashlight to anyone else, sbgod.js)
+    if (id !== ctx.me && isInvisible(s, id, tn)) continue; // (invisible: no glow, no flashlight to anyone else; Sandbox switch or aura, invisible.js)
     const c = Wd.toScreen(a.x, a.y, a.z + 26);
     holes.push([c.left * q, c.top * q, GLOW * sc, 0.55]);
     if (id === ctx.me && myFly) flyLight(Wd, c, holes, q, now);
