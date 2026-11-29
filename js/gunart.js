@@ -7,14 +7,23 @@
    melee weapons, the grenade and the pistol, each taking its colors (specials.js colorsOf, heldHTML),
    and the bow, the medkit, the chair and the zebra cake. Preview: tools/l4dd-art.html */
 import { LASER } from "./laserart.js";
-import { INK, M0, M1, M2, POLY, shine, box, part } from "./gunparts.js";
+import {
+  INK,
+  M0,
+  M1,
+  M2,
+  POLY,
+  STEEL,
+  STEEL_D,
+  shine,
+  box,
+  part,
+} from "./gunparts.js";
 import { withLooks } from "./guns.js";
 import { faceTile } from "./faces.js";
 import { GUN_PIXELS } from "./gunpixels.js";
-/* the colors only the drawn ones have: steel and a bright bead (the dark metals are gunparts.js') */
-const STEEL = "#a4a8b4",
-  STEEL_D = "#8d929e",
-  BEAD = "#ffd23f";
+/* the color only the drawn ones have: a bright bead (the metals are gunparts.js') */
+const BEAD = "#ffd23f";
 
 /* the adrenaline shot: a syringe of red adrenaline with a yellow lightning band. The plunger and its thumb pad, the
    finger flange, the clear barrel with its marks, the needle with a drop at its tip */

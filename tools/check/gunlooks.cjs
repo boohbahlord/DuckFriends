@@ -1,65 +1,49 @@
-/* I want the guns that drop from the same loot bag told apart by color (the owner's, Nov 29 07:27Z: "color is the
-   ultimate way to tell better difference for the player"). Each gun's finish is data in tools/gunpixels/frompic.py
-   (FINISH); this fails if two guns of one bag look alike: each pixel's color (CIE Lab) to the other gun's nearest
-   color, averaged both ways, under 9 apart.
+/* I want the guns in realistic colors only (the owner's, Nov 29 08:33Z: "No gun should be blue. No gun should be green.
+   No gun should be desert camo. There's only an appropriate variety of browns to differentiate other brown guns"):
+   1. every gun made from its photo uses only the guns' own grays and browns (gunparts.js GUN_METALS, GUN_WOODS); a
+      gun he approved as it is (the Desert Eagle) keeps its own;
+   2. two wooden guns that drop from the same loot bag have different browns (their most used one).
    Run: node tools/check/run.mjs gunlooks */
 const { fakedPage, fail, noErrors } = require("./lib.cjs");
-const MIN = 9;
+const APPROVED = ["deagle"]; // (tools/gunpixels/frompic.py APPROVED)
 (async () => {
   const { b, p, errs } = await fakedPage();
-  const near = await p.evaluate(async () => {
+  const got = await p.evaluate(async () => {
     const { WEAPON_BAGS } = await import("./js/l4ddrules.js"),
-      { GUN_PIXELS } = await import("./js/gunpixels.js");
-    const lab = (h) => {
-      const [r, g, b] = [1, 3, 5]
-        .map((k) => Number.parseInt(h.slice(k, k + 2), 16) / 255)
-        .map((c) => (c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92));
-      const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116),
-        x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047),
-        y = f(r * 0.2126 + g * 0.7152 + b * 0.0722),
-        z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
-      return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
-    };
-    const look = (w) => {
-      const [rows, pal] = GUN_PIXELS[w],
-        n = {};
+      { GUN_PIXELS } = await import("./js/gunpixels.js"),
+      { GUN_METALS, GUN_WOODS } = await import("./js/gunparts.js");
+    const guns = {};
+    for (const [w, [rows, pal]] of Object.entries(GUN_PIXELS)) {
+      const n = {};
       for (const r of rows)
-        for (const c of r) if (c !== ".") n[c] = (n[c] || 0) + 1;
-      const tot = Object.values(n).reduce((a, k) => a + k, 0);
-      return Object.entries(n).map(([c, k]) => [lab(pal[c]), k / tot]);
-    };
-    const one = (A, B) =>
-      A.reduce(
-        (s, [c, k]) =>
-          s +
-          k *
-            Math.min(
-              ...B.map(([d]) => Math.hypot(...c.map((v, i) => v - d[i]))),
-            ),
-        0,
-      );
-    const out = [];
-    for (const [bag, all] of Object.entries(WEAPON_BAGS)) {
-      const ws = [...new Set(all)].filter((w) => GUN_PIXELS[w]);
-      for (let i = 0; i < ws.length; i++)
-        for (let j = i + 1; j < ws.length; j++) {
-          const A = look(ws[i]),
-            B = look(ws[j]);
-          out.push([bag, ws[i], ws[j], (one(A, B) + one(B, A)) / 2]);
-        }
+        for (const c of r) if (c !== ".") n[pal[c]] = (n[pal[c]] || 0) + 1;
+      const woods = Object.keys(n).filter((c) => GUN_WOODS.includes(c));
+      guns[w] = {
+        off: Object.keys(n).filter(
+          (c) => !GUN_METALS.includes(c) && !GUN_WOODS.includes(c),
+        ),
+        brown: woods.sort((a, c) => n[c] - n[a])[0] || null,
+      };
     }
-    return out;
+    return { guns, bags: WEAPON_BAGS };
   });
   await b.close();
   noErrors(errs);
-  if (!near.length) fail("no bags read");
-  for (const [bag, a, c, d] of near)
-    if (d < MIN)
-      fail(
-        `the ${bag} bag's ${a} and ${c} look alike (${d.toFixed(1)} apart, under ${MIN})`,
-      );
-  const low = near.sort((x, y) => x[3] - y[3])[0];
-  console.log(`gunlooks: closest ${low[1]}/${low[2]} ${low[3].toFixed(1)}`);
+  const { guns, bags } = got;
+  if (!Object.keys(guns).length) fail("no guns read");
+  for (const [w, g] of Object.entries(guns))
+    if (g.off.length && !APPROVED.includes(w))
+      fail(`${w} has colors that aren't the guns': ${g.off.join(" ")}`);
+  for (const [bag, all] of Object.entries(bags)) {
+    const by = {};
+    for (const w of new Set(all)) {
+      const c = guns[w] && guns[w].brown;
+      if (!c || APPROVED.includes(w)) continue;
+      if (by[c])
+        fail(`the ${bag} bag's ${by[c]} and ${w} are the same brown ${c}`);
+      by[c] = w;
+    }
+  }
 })().catch((e) => {
   fail(e);
   process.exit(1);
