@@ -4,7 +4,8 @@
    One line each: [what it is, who made it, its license]. Every sound, one by one: assets/sfx/CREDITS.md */
 export const CREDITS = [
   ["Weapon sprites", "deymoon (deymoon.itch.io), Pixel Gun Pack", ""],
-  ["Weapon sprites", "Jestan (jestan.itch.io), The Ultimate Weapons Pack", ""],
+  ["Weapon sprites", "mikkepixel (itch.io), 30+ Unique Modern Guns", ""],
+  ["Weapon sprites", "rezokfrostd1 (itch.io), Guns and Ammo Classics", ""],
   [
     "Supply helicopter sound",
     "Lorenzo Sutton, helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX",
