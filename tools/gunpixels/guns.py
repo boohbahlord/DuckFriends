@@ -30,10 +30,10 @@ R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 GUNS = {
     # M4 Carbine: 33 in (stock out), 14.5 in barrel, 30-round magazine
     "m4": (RIFLE, [
-        ("poly", [(0, 0.2), (6.5, 0.4), (6.5, 2.6), (0, 3.4)]),  # (the stock)
+        ("poly", [(0, 0.0), (6.5, 0.4), (6.5, 2.4), (0, 4.6)]),  # (the stock, its butt as tall as the real one's)
         ("black", R(5, 0.5, 9.5, 1.5)),  # (its buffer tube)
         ("poly", [(12.4, 2.2), (14.2, 2.2), (13.5, 6.0), (11.6, 5.8)]),  # (the grip)
-        ("poly", [(15.4, 2.2), (18.2, 2.2), (19.4, 8.8), (16.6, 9.2)]),  # (the magazine)
+        ("poly", [(15.4, 2.2), (18.2, 2.2), (19.4, 6.6), (16.6, 7.0)]),  # (the magazine: 30 rounds, its real length below the well)
         ("dark", R(9, 0.6, 18.6, 2.6)),  # (the lower receiver)
         ("dark", R(9, -1.0, 18.6, 0.8)),  # (the upper)
         ("black", R(9, -1.6, 18.6, -1.0)),  # (its flat top rail)
@@ -123,17 +123,18 @@ GUNS = {
         ("ribs", [(13.4, 0.5), (21.6, 0.5), (22.2, 1.8), (21.6, 3.4), (13.4, 3.4), (12.9, 1.8)]),  # (the pump, its grooves)
         ("black", R(30.2, -1.3, 30.9, -0.2)),  # (the front sight)
     ]),
-    # P90: 19.9 in, 8.3 in tall, a bullpup: the see-through magazine along the top, the sight over it, the big thumbhole
-    # behind the grip, the loop for the front hand ahead of it, the muzzle out of the sloped front
+    # P90: 19.9 in, 8.3 in tall (its sight's top to its bottom), a bullpup: the see-through magazine along the top, the
+    # sight over its front half, the big thumbhole behind the grip, the loop for the front hand ahead of it, the muzzle out
+    # of the sloped front
     "p90": (RIFLE, [
-        ("poly", [(0, 0.3), (16.6, 0.3), (17.6, 1.4), (17.4, 2.6), (16.4, 6.6), (15.6, 7.2), (2.4, 7.2), (0.7, 6.5), (0, 5.0)]),  # (the body)
-        ("hole", [(5.0, 3.0), (8.4, 3.0), (8.8, 3.6), (8.4, 5.6), (5.6, 5.6), (5.0, 4.8)]),  # (the thumbhole)
-        ("hole", [(10.8, 3.0), (15.0, 3.0), (14.4, 6.0), (11.0, 6.0)]),  # (the front hand's loop)
-        ("smoke", R(1.0, -1.1, 15.6, 0.3)),  # (the magazine, see-through)
-        ("brass", R(1.8, -0.7, 15.0, -0.3)),  # (its rounds)
-        ("poly", [(8.6, -2.6), (13.6, -2.6), (14.4, -1.1), (8.0, -1.1)]),  # (the sight)
-        ("smoke", R(12.8, -2.2, 13.6, -1.5)),  # (its glass)
-        ("black", R(17.4, 1.3, 19.9, 2.1)),  # (the barrel)
+        ("poly", [(0, -0.8), (19.0, -0.8), (18.6, 2.4), (16.4, 3.8), (15.8, 4.8), (8.0, 4.8), (5.6, 4.1), (0, 4.1)]),  # (the body: its tall butt, its lower middle; its edge row makes up the real 8.3 in)
+        ("hole", [(9.0, 1.4), (10.7, 1.4), (11.1, 1.8), (11.1, 3.1), (10.7, 3.5), (9.0, 3.5), (8.6, 3.0), (8.6, 1.8)]),  # (the thumbhole)
+        ("hole", R(13.5, 2.0, 15.3, 3.4)),  # (the front hand's loop)
+        ("smoke", R(2.0, -0.8, 15.6, 0.0)),  # (the magazine, see-through)
+        ("brass", R(2.6, -0.5, 15.0, -0.2)),  # (its rounds)
+        ("poly", [(12.4, -2.6), (18.9, -2.6), (19.3, -0.8), (11.9, -0.8)]),  # (the sight, over the front as the real one's)
+        ("smoke", R(17.0, -2.2, 17.8, -1.4)),  # (its glass)
+        ("black", R(18.6, 0.8, 19.9, 1.5)),  # (the barrel)
     ]),
     # MP7: 16.7 in (its stock in), 7.1 in barrel, its magazine in the grip, the folding foregrip
     "mp7": (RIFLE, [
@@ -176,6 +177,7 @@ def make(name):
     x0, y0 = min(xs), min(ys)
     W, H = math.ceil((max(xs) - x0) / s) + 2, math.ceil((max(ys) - y0) / s) + 2
     grid = [[None] * W for _ in range(H)]
+    wide = [[False] * W for _ in range(H)]  # (a pixel of a part longer than tall: a barrel, a stock, a receiver)
     N = 6  # (each pixel looked at in N × N spots)
     for mat, q in parts:
         q = [((x - x0) / s + 1, (y - y0) / s + 1) for x, y in q]
@@ -194,6 +196,7 @@ def make(name):
                     ok = cov >= 0.5 or (thin_x and thin_y and cov > 0.2)
                 if ok:
                     grid[j][i] = mat
+                    wide[j][i] = max(qx) - min(qx) >= max(qy) - min(qy)
     rows, letters = [], {}
     N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
     for j in range(H):
@@ -202,8 +205,9 @@ def make(name):
             m = grid[j][i]
             nb = [grid[j + dj][i + di] for dj, di in N4 if 0 <= j + dj < H and 0 <= i + di < W]
             parts = [q for q in nb if q and q != "hole"]
-            vert = [grid[j + dj][i] for dj in (1, -1) if 0 <= j + dj < H and grid[j + dj][i] and grid[j + dj][i] != "hole"]
-            if not m and vert and s == RIFLE:  # (above and below only: its length and its magazine's width stay true)
+            vert = [grid[j + dj][i] for dj in (1, -1) if 0 <= j + dj < H and grid[j + dj][i] not in (None, "hole") and wide[j + dj][i]]
+            # (above and below a long part only: a magazine's or a grip's length and width stay true, the owner's, Nov 29)
+            if not m and vert and s == RIFLE:
                 parts = vert  # (a long gun's edge: the part beside it, darker; a pistol has none, the owner's)
                 c = dark(MAT[max(set(parts), key=parts.count)][0])
             elif not m or m == "hole":  # (a hole stays open)

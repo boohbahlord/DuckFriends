@@ -180,17 +180,18 @@ const pixelsSVG = (rows, pal) =>
 /* the owner's six new pistols (their art approved Nov 28 20:48Z: cmsg_01LTpp6fzv8sfYUR5KoHADKt1TqgDW7Qo3tK3vRgRgY4LJ),
    Noah's pixels as he drew them: one letter a pixel on a duck 32 pixels tall, each gun at its real length on that scale
    (a pixel about 0.6 in), the outline first and the small parts only hinted. Each carries its own 1 px ink (K) */
+/* the Glock 17 at its real size, 7.95 in by 5.47 in (13 by 9 pixels), its shape checked on the CS:GO icon's silhouette */
 const GLOCK = pixelsSVG(
   [
-    ".............",
-    "..BWWWWWWWWW.",
-    "..AkSSSCSSSS.",
-    ".AGGPPPPPPPP.",
-    ".AAGGCkCC....",
-    "..AGgABBC....",
-    ".AgGGA.......",
-    ".AGgGA.......",
-    ".A...........",
+    ".BWWWWWWWWWWW",
+    ".AkSSSSCSSSSS",
+    "..AGPPPPPPPP.",
+    "..AGG.k.C....",
+    ".AGgGBBBC....",
+    ".AgGG........",
+    "AGgG.........",
+    "AgGG.........",
+    "AGGA.........",
   ],
   {
     G: "#363a44",
@@ -206,16 +207,15 @@ const GLOCK = pixelsSVG(
 );
 const BERETTA = pixelsSVG(
   [
-    ".....DEEEEEDDD.",
-    "..WWWFEEEEEEWW.",
-    "..SkSABBBBBBAS.",
-    "..sssssssssssS.",
-    "..GGGsssssssAA.",
-    "..GyGCkA.AAA...",
-    "..GgGC.HAA.....",
-    "..gGGC.........",
-    "CGGgC..........",
-    "C..............",
+    "..WWWWF.....WW.",
+    ".kSkSABBBBBBAS.",
+    ".kssssssssssA..",
+    ".GGGG.k.A......",
+    ".GyGC.AA.......",
+    ".GgGC..........",
+    "CgGGC..........",
+    "CGGg...........",
+    "CGgC...........",
   ],
   {
     B: "#b8bdc6",
@@ -228,10 +228,7 @@ const BERETTA = pixelsSVG(
     y: "#c9a24a",
     A: "#21242b", // (shape ink: the color beside it, darker)
     C: "#1e2027", // (shape ink: the color beside it, darker)
-    D: "#484c58", // (shape ink: the color beside it, darker)
-    E: "#84888f", // (shape ink: the color beside it, darker)
     F: "#2d303a", // (shape ink: the color beside it, darker)
-    H: "#0e1014", // (shape ink: the color beside it, darker)
   },
 );
 const SHIELD = pixelsSVG(
@@ -242,6 +239,7 @@ const SHIELD = pixelsSVG(
     "AGGPPPPPPD.",
     "AAGgCkCCC..",
     ".AGGBBE....",
+    ".AGgG......",
     ".AtttB.....",
     "...........",
   ],
@@ -288,16 +286,16 @@ const PPK = pixelsSVG(
 );
 const DEAGLE = pixelsSVG(
   [
-    ".WWWWWWWWWWWWWWWWW",
-    ".SSSSSSSSSSSSSSSSS",
-    ".SSSSSSSSSSSSSSSSS",
-    ".GGGGGsssssssssss.",
-    ".GGGGCsC..........",
-    ".GGGGCCC..........",
-    ".GGGG.............",
-    ".GGGG.............",
-    ".GGGG.............",
-    ".GGGG.............",
+    "....WWWWWWWWWWWWWW",
+    "..SSSSSSSSSSSSSSSS",
+    "..SSSSSSSSSSSSSSSS",
+    ".GGGGGGssssssssss.",
+    "..GGGGG..C........",
+    "..GGGGGCCC........",
+    "..GGGGG...........",
+    "..GGGGG...........",
+    "..GGGGG...........",
+    "..GGGGG...........",
   ],
   {
     G: "#2c2f38", // (its grip: one straight slab, as the real one's)
@@ -347,8 +345,8 @@ const PYTHON = pixelsSVG(
     "...wSABBBB.......",
     ".DwwSAs.B........",
     ".DwyDFFF.........",
-    "DwwwD............",
-    "DwwwD............",
+    "DwwD.............",
+    "DwwD.............",
     ".................",
   ],
   {
