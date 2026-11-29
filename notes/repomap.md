@@ -19,13 +19,13 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood: the
-boardfire.js 1170 the board's weapons: hits, shots,
+boardfire.js 1175 the board's weapons: hits, shots,
 boardjustin.js 499 Justin on the boards
-boardzombies.js 122 the zombies on a board
+boardzombies.js 131 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
 bots.js 1327 computers
-bowdraw.js 101 held to charge: the bow,
+bowdraw.js 102 held to charge: the bow,
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card

@@ -4077,7 +4077,7 @@ function meleeHits(s, now) {
     for (const j of wilds(s))
       if (
         !k.hit.includes("j" + j) &&
-        wildHurt(s, k.by, bx, by, now, k.w, R, R, null, false, j)
+        wildHurt(s, k.by, bx, by, now, k.w, R, R, null, false, j, k.dr || 0) // (a full charge: a sure crit on him too)
       )
         k.hit.push("j" + j); // (each one out in Downpour, once for each swing)
   }

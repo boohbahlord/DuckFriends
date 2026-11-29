@@ -225,7 +225,7 @@ export function act_move({ state, s, a, now, me }) {
     Math.hypot((+a.x || 0) - was.x, (+a.y || 0) - was.y) > 0.03
   )
     return state; // (Quacky Zombies and Sandbox: the host just put it at a start spot; a move sent before that got there is old, its weapon too)
-  const keep = drawSwitched(s, a.id, a.w) ? s : state; // (another weapon picked: a cooking grenade put away, bowdraw.js, even by a duck that can't move now)
+  const keep = drawSwitched(s, a.id, a.w) ? s : state; // (another weapon picked: its draw ends, bowdraw.js, even by a duck that can't move now)
   if (holdStill(s, a.id, now)) return keep; // Who is the Quack?: the last duck plays dead for a moment
   if (isHang(s) && hangStill(s, a.id, now)) return keep; // Hangout: shot by Justin, it can't move for a while
   if (downStill(s, a.id, now)) return keep; // the boards: knocked down, it can't move for the host's time (1 s unless set)
