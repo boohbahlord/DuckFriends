@@ -210,6 +210,18 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     tick(ARMS.medkit.takes);
     out.moved = [hp(), (R.kitOf(s(), me).am.medkit || [0])[0]];
     s().pos[me] = { ...s().pos[me], x: ox / LY.W };
+    /* on a teammate too: a step of mine puts it away */
+    s().hang.l4p = { ...s().hang.l4p, [mate]: { hp: 1, at: 0 } };
+    give("medkit");
+    room.send({ t: "use", what: "medkit", ax: 1, ay: 0, face: 1, give: 1 });
+    tick(1000);
+    s().pos[me] = { ...s().pos[me], x: (ox + 20) / LY.W };
+    for (let t = 0; t < ARMS.medkit.takes; t += 100) {
+      s().pos[mate] = { ...s().pos[mate], x: (ox + 60) / LY.W, y: oy / LY.H };
+      tick(100);
+    }
+    out.mateMoved = [R.l4Hp(s(), mate), (R.kitOf(s(), me).am.medkit || [0])[0]];
+    s().pos[me] = { ...s().pos[me], x: ox / LY.W };
     /* an adrenaline shot's clock stops in a rest */
     give("adrenaline");
     room.send({ t: "use", what: "adrenaline", ax: 1, ay: 0, face: 1 });
@@ -387,6 +399,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     got.medkit[3] !== 0
   )
     bad("a medkit heals once its time is up, and it's used");
+  if (got.mateMoved[0] !== 1 || got.mateMoved[1] !== 1)
+    bad("a step while my medkit works on a teammate: put away, not used");
   if (got.moved[0] !== 1 || got.moved[1] !== 1)
     bad("a step while the medkit works: put away, not used");
   if (!got.ad[0] || !got.ad[1] || got.ad[2])

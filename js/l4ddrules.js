@@ -3490,11 +3490,11 @@ function useTick(s, now) {
         (!m.mk.sp && !((m.am[w] || [0])[0] > 0)) || // (used up meanwhile: a revive took it)
         !standing(s, id) ||
         !standing(s, m.mk.to) ||
-        (mine
-          ? !!A.still &&
-            Math.hypot((p.x - m.mk.at[0]) * W, (p.y - m.mk.at[1]) * H) > 4
-          : !q ||
-            Math.hypot((p.x - q.x) * W, (p.y - q.y) * H) > L4.REACH * 1.5);
+        (!!A.still &&
+          Math.hypot((p.x - m.mk.at[0]) * W, (p.y - m.mk.at[1]) * H) > 4) || // (a medkit: I stand still, on me or a teammate)
+        (!mine &&
+          (!q ||
+            Math.hypot((p.x - q.x) * W, (p.y - q.y) * H) > L4.REACH * 1.5));
     if (!off && now < m.rl) continue;
     const k = { ...m, rl: 0, rw: "" };
     delete k.mk;
