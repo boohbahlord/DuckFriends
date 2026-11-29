@@ -1,0 +1,183 @@
+# ---------- every gun as pixels made by math from a real side-on photo (the owner's, Nov 29 06:48Z: "the math route for
+# every gun"; his rule since 03:07Z: no pixel placed by eye)
+# A gun: its photo (in the project's refs folder, never in the repo: shape only), the box it sits in, how it's cut out of
+# its background, and its real length. The cut-out is shrunk to the real length at the guns' one scale (a pistol 0.6 in
+# a pixel, a long gun 34.6/32 in, as guns.py). A pixel is the gun's if the gun covers at least THR of it. Its color is
+# the photo's own color there, put on the game's tones: metal by brightness in fixed steps, wood on the gun's own brown
+# (from its photo, so the woods differ), each part's top row is its light.
+# A fix the owner asks for goes in its gun's data (its box, its cut, its threshold), never in the pixels.
+#   python3 -I tools/gunpixels/frompic.py REFS OUT [gun ...]   → OUT/rows.json and pictures (needs numpy, scipy, opencv)
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage as nd
+
+PISTOL, RIFLE = 0.6, 34.6 / 32
+METAL = ["#22252c", "#30343d", "#4a4f5c", "#6c727e", "#a4a8b4"]  # (the guns' metal, dark to light)
+METAL_AT = [45, 75, 115, 165]  # (the photo's brightness where each tone starts)
+THR = 0.35  # (a pixel is the gun's if the gun covers this much of it: low, so thin parts like barrels survive)
+# gun: (photo, its real length in inches, scale, how: {box (fractions), turn (degrees), flip, cut: "bg"|"grab"|"dark", ...})
+GUNS = {
+    "glock": None,  # (no photo yet)
+    "beretta": None,
+    "shield": None,
+    "m29": None,
+    "deagle": ("desert-eagle-sportsmansoutdoorsuperstore-2.jpg", 10.75, PISTOL, {"cut": "bg"}),
+    "revolver": ("colt-python-ammoland.jpg", 9.75, PISTOL, {"cut": "bg"}),
+    "ppk": ("walther-ppk-turbosquid.jpg", 6.1, PISTOL, {"cut": "bg", "t": 4}),
+    "skorpion": ("skorpion-vz61-loadoutroom.jpg", 10.6, PISTOL, {"cut": "bg"}),
+    "p90": ("p90-armsunlimited.jpg", 19.9, RIFLE, {"cut": "bg"}),
+    "mp7": ("mp7-militaryfactory.jpg", 16.7, RIFLE, {"cut": "bg"}),
+    "m4": ("m4-armsunlimited.jpg", 29.75, RIFLE, {"cut": "bg"}),
+    "shotgun": (  # (the game's pump shotgun is the SPAS-12, from its Left 4 Dead 2 picture)
+        "spas-12-l4d2-storage.jpg", 31, RIFLE, {"cut": "grab", "rect": (0.01, 0.2, 0.99, 0.82)}),
+    "fal": ("fn-fal-oldarmsofidaho.jpg", 43, RIFLE, {"cut": "grab", "turn": 8, "rect": (0, 0.18, 0.99, 0.68), "gray": 40}),
+    "m14": ("m14-armyhistory.jpg", 44.3, RIFLE, {"cut": "bg"}),
+    "garand": ("m1-garand-chelmsfordmilitaria.jpg", 43.6, RIFLE, {"cut": "grab", "turn": 2, "rect": (0, 0.45, 1, 0.75)}),
+    "bar": ("bar-m1918-sketchfab.jpg", 47.8, RIFLE, {"cut": "grab", "turn": -4, "rect": (0, 0.27, 0.99, 0.71), "not": [(0.58, 0.62, 1, 0.71)]}),
+    "drifle": ("double-rifle-revivaler.jpg", 44, RIFLE, {"cut": "grab", "turn": -20, "rect": (0.05, 0.33, 0.99, 0.64), "not": [(0.52, 0.46, 1, 0.64), (0.22, 0.56, 0.52, 0.64), (0.4, 0.33, 1, 0.375)]}),
+    "ak": ("ak-47-wallpapersafari.jpg", 34.6, RIFLE, {"cut": "bg"}),
+    "dbarrel": ("double-barrel-invaluable.jpg", 45, RIFLE, {"cut": "grab", "rect": (0.0, 0.0, 1.0, 0.5)}),
+}
+
+
+def photo(refs, name, how):
+    im = Image.open(os.path.join(refs, name)).convert("RGB")
+    im.thumbnail((1200, 1200))
+    if how.get("turn"):
+        im = im.rotate(how["turn"], resample=Image.BICUBIC, expand=True, fillcolor=tuple(np.asarray(im)[0, 0].tolist()))
+    if how.get("flip"):
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    if how.get("box"):
+        W, H = im.size
+        b = how["box"]
+        im = im.crop((int(b[0] * W), int(b[1] * H), int(b[2] * W), int(b[3] * H)))
+    return np.asarray(im).astype(float)
+
+
+def biggest(m):
+    lab, n = nd.label(m)
+    return lab == 1 + int(np.argmax(nd.sum(m, lab, range(1, n + 1)))) if n else m
+
+
+def cut(a, how):
+    if how["cut"] == "dark":  # (a dark gun on a light ground)
+        m = a.mean(2) < how["dark"]
+    elif how["cut"] == "grab":  # (a busy ground: GrabCut inside the gun's box)
+        import cv2
+
+        H, W = a.shape[:2]
+        r = how["rect"]
+        rect = (int(r[0] * W), int(r[1] * H), int((r[2] - r[0]) * W) - 1, int((r[3] - r[1]) * H) - 1)
+        g = np.zeros((H, W), np.uint8)
+        g[rect[1] : rect[1] + rect[3], rect[0] : rect[0] + rect[2]] = cv2.GC_PR_FGD
+        for b in how.get("not", []):  # (boxes that are surely ground: a shadow, a sling)
+            g[int(b[1] * H) : int(b[3] * H), int(b[0] * W) : int(b[2] * W)] = cv2.GC_BGD
+        cv2.setRNGSeed(1)  # (GrabCut starts from random guesses: the same seed gives every run the same cut)
+        cv2.grabCut(cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2BGR), g, rect, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
+        m = (g == 1) | (g == 3)
+    else:  # (a plain ground: the smooth area joined to the border, and smooth patches of its color, are the ground)
+        b = np.asarray(Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)
+        grad = np.max([np.hypot(nd.sobel(b[..., c], 0), nd.sobel(b[..., c], 1)) / 8 for c in range(3)], 0)
+        lab, n = nd.label(grad < how.get("t", 10))
+        edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+        ground = np.isin(lab, edge[edge > 0])
+        gc = np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), 0)
+        far = nd.mean(np.linalg.norm(a - gc, axis=2), lab, np.arange(1, n + 1))
+        size = nd.sum(np.ones_like(lab), lab, np.arange(1, n + 1))
+        ground |= np.isin(lab, np.arange(1, n + 1)[(far < 40) & (size > 30)])
+        m = ~ground
+    if how.get("gray"):  # (an all-metal gun: anything colored, like a leather sling, isn't the gun)
+        sat = a.max(2) - a.min(2)
+        m &= sat < how["gray"]
+    m = biggest(nd.binary_opening(m, iterations=1))
+    ys, xs = np.nonzero(m)
+    return m[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1], a[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+
+
+def hexs(c):
+    return "#%02x%02x%02x" % tuple(int(max(0, min(255, v))) for v in c)
+
+
+def make(refs, key, thr=THR):
+    name, inches, s, how = GUNS[key]
+    m, a = cut(photo(refs, name, how), how)
+    W = round(inches / s)
+    H = max(1, round(m.shape[0] * W / m.shape[1]))
+    # (each pixel: how much of it the gun covers, and the gun's mean color there)
+    big = (W * 8, H * 8)
+    cov = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize(big, Image.BILINEAR).resize((W, H), Image.BOX)) / 255
+    wsum = np.zeros((H, W, 3))
+    for c in range(3):
+        ch = Image.fromarray((a[..., c] * m).astype(np.uint8)).resize(big, Image.BILINEAR).resize((W, H), Image.BOX)
+        wsum[..., c] = np.asarray(ch) / 255 * 255
+    col = wsum / np.maximum(cov[..., None], 1e-3)
+    fill = cov >= thr
+    # (a thin part a little off the pixel grid, like a long barrel, splits into dashes: a pixel the gun touches between
+    # two of its pixels in a row joins them)
+    fill[:, 1:-1] |= (cov[:, 1:-1] > 0.1) & fill[:, :-2] & fill[:, 2:]
+    r, g, b = col[..., 0], col[..., 1], col[..., 2]
+    lum = col.mean(2)
+    wood = fill & (r > b + 18) & (r > g + 8)
+    # (the gun's own brown: its wood's mean color, in a dark, a middle and a light)
+    if wood.any():
+        wc = col[wood].mean(0)
+        WOOD = [hexs(wc * 0.62), hexs(wc * 0.85), hexs(wc * 1.12)]
+        wl = np.percentile(lum[wood], [35, 75])
+    rows = []
+    for j in range(H):
+        row = []
+        for i in range(W):
+            if not fill[j, i]:
+                row.append(None)
+                continue
+            if wood[j, i]:
+                k, t = "wood", int(np.searchsorted(wl, lum[j, i]))
+            else:
+                k, t = "metal", int(np.searchsorted(METAL_AT, lum[j, i]))
+            row.append([k, t])
+        rows.append(row)
+    for j in range(H):  # (each part's top row: its light, the next tone up)
+        for i in range(W):
+            p = rows[j][i]
+            if p and (j == 0 or not rows[j - 1][i] or rows[j - 1][i][0] != p[0]):
+                p[1] += 1
+    out, pal = [], {}
+    for row in rows:
+        line = ""
+        for p in row:
+            if not p:
+                line += "."
+                continue
+            k, t = p
+            c = METAL[min(t, 4)] if k == "metal" else WOOD[min(t, 2)]
+            if c not in pal:
+                pal[c] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"[len(pal)]
+            line += pal[c]
+        out.append(line)
+    while out and set(out[0]) == {"."}:
+        out.pop(0)
+    while out and set(out[-1]) == {"."}:
+        out.pop()
+    return out, {v: k for k, v in pal.items()}, m
+
+
+if __name__ == "__main__":
+    refs, outd = sys.argv[1], sys.argv[2]
+    keys = sys.argv[3:] or [k for k, v in GUNS.items() if v]
+    os.makedirs(outd, exist_ok=True)
+    res = {}
+    for key in keys:
+        for thr in (THR,):
+            rows, pal, m = make(refs, key, thr)
+            res[key] = {"rows": rows, "colors": pal}
+            im = Image.new("RGBA", (len(rows[0]), len(rows)))
+            for j, r in enumerate(rows):
+                for i, ch in enumerate(r):
+                    if ch != ".":
+                        h = pal[ch]
+                        im.putpixel((i, j), (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255))
+            im.save(os.path.join(outd, "%s-%s.png" % (key, thr)))
+        Image.fromarray((m * 255).astype(np.uint8)).save(os.path.join(outd, key + "-mask.png"))
+        print(key, len(rows[0]), "x", len(rows))
+    json.dump(res, open(os.path.join(outd, "rows.json"), "w"), indent=1)
