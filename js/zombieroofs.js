@@ -62,7 +62,11 @@ export function edgeOf(x, y, only = null) {
     if (u - x1 > o) [o, nx, ny] = [u - x1, 1, 0];
     if (y0 - v > o) [o, nx, ny] = [y0 - v, 0, -1];
     if (v - y1 > o) [o, nx, ny] = [v - y1, 0, 1];
-    if (t) [nx, ny] = [nx * t.co - ny * t.si, nx * t.si + ny * t.co];
+    if (t) {
+      const n0 = nx;
+      nx = n0 * t.co - ny * t.si;
+      ny = n0 * t.si + ny * t.co;
+    }
     if (!best || Math.abs(o) < Math.abs(best.o)) best = { d, o, nx, ny };
   }
   return best;

@@ -760,9 +760,11 @@ function planBuild(b) {
         url: `tools/pixel-src/props/${t.look}-${i}.png`,
       });
     }
-    for (let u = -200; u <= 200; u += 40)
-      for (let v = -100; v <= 100; v += 50) {
-        const [x, y] = turnAt(t, u, v),
+    // (12 by 9 blocks: the fewest 40-wide squares on this turn that leave no gap in the car for a shot to pass)
+    for (let i = 0; i <= 11; i++)
+      for (let j = 0; j <= 8; j++) {
+        const u = -200 + (i * 400) / 11,
+          [x, y] = turnAt(t, u, -100 + j * 25),
           top =
             u > T.glass[0] - 210 && u < T.glass[1] - 210
               ? T.h - T.below

@@ -270,7 +270,7 @@ weaponuse.js 199 using a weapon: one module
 who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
-zombieroofs.js 346 the zombies' walk over Downpour's
+zombieroofs.js 350 the zombies' walk over Downpour's
 zombies.js 1880 the zombies: one module for
 
 ## js/hangout/
@@ -329,7 +329,7 @@ stage.js 134 the stage: half an oval
 stationart.js 54 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared pieces
 stationcars.js 523 Downpour's drawings: the cars, the
-stationmap.js 1482 Dead Ducks Arcade's second map:
+stationmap.js 1484 Dead Ducks Arcade's second map:
 stationparts.js 511 Downpour's drawings: the gas station's
 stationroof.js 340 Downpour's drawings: the roofs, their
 stationtrees.js 592 Downpour's drawings: the swamp's trees
