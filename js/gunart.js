@@ -260,14 +260,13 @@ const SHIELD = pixelsSVG(
 );
 const PPK = pixelsSVG(
   [
-    "D.........",
-    "DhWWWWWWWB",
-    "..SkSSSSSB",
-    "..GGsssBB.",
-    "..GgAkE...",
-    "..GGACC...",
-    "..gGGA....",
-    "..........",
+    ".hWWWWWWWB",
+    "DSkSSSSSSB",
+    "GGsssssssB",
+    "GGgGs.k.s.",
+    "GgGGAsss..",
+    "GGgG......",
+    "AGGA......",
   ],
   {
     G: "#3a3436",
@@ -279,9 +278,7 @@ const PPK = pixelsSVG(
     s: "#343e58",
     A: "#2a2527", // (shape ink: the color beside it, darker)
     B: "#353e54", // (shape ink: the color beside it, darker)
-    C: "#181d2a", // (shape ink: the color beside it, darker)
     D: "#424b62", // (shape ink: the color beside it, darker)
-    E: "#252d3f", // (shape ink: the color beside it, darker)
   },
 );
 const DEAGLE = pixelsSVG(
@@ -334,11 +331,10 @@ const M29 = pixelsSVG(
   },
 );
 /* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, the vent rib
-   with its posts, the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
+   (as low as the real one's, checked on a photo), the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
 const PYTHON = pixelsSVG(
   [
     "..E............E.",
-    "..E........E.E.EE",
     "...WWWWWWWWWWWWW.",
     "...SSECCCESSSSSS.",
     "...SSAkkkASSSSSS.",

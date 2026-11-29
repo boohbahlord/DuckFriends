@@ -30,41 +30,41 @@ R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 GUNS = {
     # M4 Carbine: 33 in (stock out), 14.5 in barrel, 30-round magazine
     "m4": (RIFLE, [
-        ("poly", [(0, 0.0), (6.5, 0.4), (6.5, 2.4), (0, 4.6)]),  # (the stock, its butt as tall as the real one's)
-        ("black", R(5, 0.5, 9.5, 1.5)),  # (its buffer tube)
-        ("poly", [(12.4, 2.2), (14.2, 2.2), (13.5, 6.0), (11.6, 5.8)]),  # (the grip)
-        ("poly", [(15.4, 2.2), (18.2, 2.2), (19.4, 6.6), (16.6, 7.0)]),  # (the magazine: 30 rounds, its real length below the well)
-        ("dark", R(9, 0.6, 18.6, 2.6)),  # (the lower receiver)
-        ("dark", R(9, -1.0, 18.6, 0.8)),  # (the upper)
-        ("black", R(9, -1.6, 18.6, -1.0)),  # (its flat top rail)
-        ("poly", R(18.6, -0.9, 25.5, 1.3)),  # (the handguard)
-        ("black", [(25.2, -0.5), (25.8, -2.6), (26.6, -2.6), (27, -0.5)]),  # (the front sight)
-        ("black", R(25.5, -0.3, 31.6, 0.3)),  # (the barrel)
-        ("black", R(31.6, -0.45, 33, 0.45)),  # (the flash hider)
+        ("poly", [(0, 0.0), (5.0, 0.4), (5.0, 2.4), (0, 4.6)]),  # (the stock)
+        ("black", R(4.5, 0.5, 8.4, 1.5)),  # (its buffer tube, the stock out)
+        ("poly", [(8.4, 2.2), (10.2, 2.2), (9.5, 6.0), (7.6, 5.8)]),  # (the grip)
+        ("poly", [(12.4, 2.2), (15.2, 2.2), (16.4, 6.6), (13.6, 7.0)]),  # (the magazine: 30 rounds, its real length below the well)
+        ("dark", R(8.0, 0.6, 15.9, 2.6)),  # (the lower receiver)
+        ("dark", R(8.0, -1.0, 15.9, 0.8)),  # (the upper)
+        ("black", R(8.0, -1.6, 15.9, -1.0)),  # (its flat top rail)
+        ("poly", R(15.9, -0.9, 22.8, 1.3)),  # (the handguard)
+        ("black", [(22.5, -0.5), (23.1, -2.6), (23.9, -2.6), (24.3, -0.5)]),  # (the front sight)
+        ("black", R(22.8, -0.3, 31.4, 0.3)),  # (the barrel)
+        ("black", R(31.4, -0.45, 33, 0.45)),  # (the flash hider)
     ]),
     # M14: 44.3 in, 22 in barrel, 20-round magazine, a wooden stock
     "m14": (RIFLE, [
-        ("wood", [(0, -0.3), (12, 0.4), (15, 0.4), (15, 1.4), (13, 3.6), (11.6, 3.4), (11.2, 2.4), (0, 4.8)]),  # (the butt and the wrist)
-        ("wood", [(15, 0.2), (32, 0.2), (32, 1.4), (15, 2.2)]),  # (the forend)
-        ("black", R(14.5, -1.2, 25, 0.6)),  # (the receiver)
-        ("metal", [(15, 2.0), (18.4, 2.0), (18.4, 2.8), (15, 2.8)]),  # (the trigger guard)
-        ("black", [(20.6, 1.0), (23.9, 1.0), (24.3, 5.4), (21.0, 5.4)]),  # (the magazine: 3.3 in front to back, 3.5 in under the stock)
-        ("black", R(23, -2.0, 24.4, -1.2)),  # (the rear sight)
-        ("wood", R(25, -0.9, 31, 0.2)),  # (the handguard over the barrel)
+        ("wood", [(0, -0.3), (8.5, 0.4), (11.5, 0.4), (11.5, 1.4), (9.5, 3.6), (8.1, 3.4), (7.7, 2.4), (0, 4.8)]),  # (the butt and the wrist)
+        ("wood", [(11.5, 0.2), (32, 0.2), (32, 1.4), (11.5, 2.2)]),  # (the forend)
+        ("black", R(11, -1.2, 20.3, 0.6)),  # (the receiver: its front where the 22 in barrel starts)
+        ("metal", [(11.6, 2.0), (15, 2.0), (15, 2.8), (11.6, 2.8)]),  # (the trigger guard)
+        ("black", [(16.2, 1.0), (19.5, 1.0), (19.9, 5.4), (16.6, 5.4)]),  # (the magazine: 3.3 in front to back, 3.5 in under the stock)
+        ("black", R(18.6, -2.0, 20, -1.2)),  # (the rear sight)
+        ("wood", R(20.3, -0.9, 31, 0.2)),  # (the handguard over the barrel)
         ("metal", R(31, 0.3, 36.5, 1.0)),  # (the gas cylinder)
-        ("black", R(25, -0.3, 41.5, 0.3)),  # (the barrel)
+        ("black", R(20.3, -0.3, 41.5, 0.3)),  # (the barrel)
         ("black", R(41.5, -0.45, 44.3, 0.45)),  # (the flash suppressor)
         ("black", R(43.2, -1.6, 43.8, -0.4)),  # (the front sight)
     ]),
     # M1 Garand: 43.6 in, 24 in barrel, its 8 rounds inside, a wooden stock, the gas cylinder at the muzzle
     "garand": (RIFLE, [
-        ("wood", [(0, -0.3), (12.4, 0.4), (14.2, 0.4), (14.2, 1.4), (12.6, 3.6), (11.2, 3.4), (10.8, 2.4), (0, 4.8)]),  # (the butt and the wrist)
-        ("wood", [(14.2, 0.2), (34, 0.2), (34, 1.3), (22.5, 1.6), (14.2, 2.1)]),  # (the stock under the action, the forend)
-        ("metal", R(14.2, 1.9, 18, 2.7)),  # (the trigger guard)
-        ("black", R(14, -1.1, 22.4, 0.5)),  # (the receiver)
-        ("black", [(19.2, -2.2), (21.2, -2.2), (21.2, -1.1), (19.2, -1.1)]),  # (the rear sight)
-        ("wood", R(22.4, -0.9, 33.6, 0.2)),  # (the handguard over the barrel)
-        ("black", R(22.4, -0.3, 43.6, 0.3)),  # (the barrel)
+        ("wood", [(0, -0.3), (9.4, 0.4), (11.2, 0.4), (11.2, 1.4), (9.6, 3.6), (8.2, 3.4), (7.8, 2.4), (0, 4.8)]),  # (the butt and the wrist)
+        ("wood", [(11.2, 0.2), (34, 0.2), (34, 1.3), (22.5, 1.6), (11.2, 2.1)]),  # (the stock under the action, the forend)
+        ("metal", R(11.2, 1.9, 15, 2.7)),  # (the trigger guard)
+        ("black", R(10.6, -1.1, 19.6, 0.5)),  # (the receiver: its front where the 24 in barrel starts)
+        ("black", [(16.4, -2.2), (18.4, -2.2), (18.4, -1.1), (16.4, -1.1)]),  # (the rear sight)
+        ("wood", R(19.6, -0.9, 33.6, 0.2)),  # (the handguard over the barrel)
+        ("black", R(19.6, -0.3, 43.6, 0.3)),  # (the barrel)
         ("metal", R(38, 0.3, 42.6, 1.2)),  # (the gas cylinder)
         ("black", R(42.8, -1.5, 43.4, -0.3)),  # (the front sight)
     ]),
@@ -107,21 +107,23 @@ GUNS = {
         ("black", R(21, -1.3, 22, -0.9)),  # (the express sight)
         ("brass", R(41.4, -1.2, 42, -0.9)),  # (the bead)
     ]),
-    # SPAS-12, as in Left 4 Dead 2: 31 in with its stock folded over the top (the butt plate down by the barrel, the hook
-# up), 21.5 in barrel, its tube magazine, the perforated heat shield, the long pump
+    # SPAS-12, as in Left 4 Dead 2: 31 in with its stock folded over the top (its arm up from the back of the receiver, its
+    # flat plate with four holes lying over the receiver), 21.5 in barrel, its tube magazine, the long ribbed pump, the
+    # flashlight on the barrel
     "spas": (RIFLE, [
-        ("poly", [(0.6, 1.6), (2.8, 1.6), (2.2, 6.2), (0, 6.0)]),  # (the pistol grip)
-        ("dark", [(0, -1.6), (11.4, -1.6), (12.2, -0.8), (12.2, 1.8), (0, 1.8)]),  # (the receiver)
-        ("metal", R(2.8, 1.8, 5.4, 2.6)),  # (the trigger guard)
-        ("metal", R(0, -2.7, 16.6, -1.6)),  # (the stock folded over the top)
-        ("metal", [(15.6, -2.7), (16.8, -2.7), (16.8, 0.2), (15.6, 0.2)]),  # (its butt plate, folded down by the barrel)
-        ("metal", [(13.8, -4.0), (15.0, -4.0), (16.6, -2.7), (15.4, -2.7)]),  # (its hook, up)
-        ("vent", R(12.2, -1.4, 24, -0.2)),  # (the heat shield over the barrel, its holes)
-        ("black", R(12.2, -0.2, 31, 0.6)),  # (the barrel)
-        ("black", R(12.2, 0.7, 27.6, 1.6)),  # (the magazine tube)
-        ("metal", R(27.6, 0.6, 28.6, 1.7)),  # (its cap)
-        ("ribs", [(13.4, 0.5), (21.6, 0.5), (22.2, 1.8), (21.6, 3.4), (13.4, 3.4), (12.9, 1.8)]),  # (the pump, its grooves)
-        ("black", R(30.2, -1.3, 30.9, -0.2)),  # (the front sight)
+        ("poly", [(1.4, 2.2), (3.6, 2.2), (3.4, 6.3), (0.0, 6.6), (0.2, 4.4)]),  # (the pistol grip)
+        ("dark", [(1.3, -0.7), (11.1, -0.7), (11.1, 2.2), (1.3, 2.2), (0.8, 0.6)]),  # (the receiver)
+        ("metal", R(4.4, 2.2, 6.7, 3.3)),  # (the trigger guard)
+        ("black", [(1.0, -0.2), (7.6, -2.4), (8.2, -1.7), (1.6, 0.5)]),  # (the stock's arm, up from the back)
+        ("black", R(7.7, -2.6, 16.8, -0.8)),  # (its plate, over the receiver)
+        ("hole", R(8.6, -2.1, 9.8, -1.2)),  # (its holes: four on the real one, two at this size)
+        ("hole", R(10.8, -2.1, 12.0, -1.2)),
+        ("vent", R(11.1, -0.8, 24.1, -0.2)),  # (the heat shield's slots over the pump)
+        ("ribs", [(11.1, -0.2), (24.1, -0.2), (24.1, 2.2), (23.0, 3.2), (12.0, 3.2), (11.1, 2.6)]),  # (the pump, its grooves)
+        ("black", R(24.1, -0.1, 31, 0.8)),  # (the barrel)
+        ("black", R(24.1, 1.2, 30.6, 2.1)),  # (the magazine tube)
+        ("dark", R(24.2, -0.7, 27.8, 0.8)),  # (the flashlight)
+        ("black", R(29.1, -0.7, 29.8, -0.1)),  # (the front sight)
     ]),
     # P90: 19.9 in, 8.3 in tall (its sight's top to its bottom), a bullpup: the see-through magazine along the top, the
     # sight over its front half, the big thumbhole behind the grip, the loop for the front hand ahead of it, the muzzle out
@@ -136,27 +138,27 @@ GUNS = {
         ("smoke", R(17.0, -2.2, 17.8, -1.4)),  # (its glass)
         ("black", R(18.6, 0.8, 19.9, 1.5)),  # (the barrel)
     ]),
-    # MP7: 16.7 in (its stock in), 7.1 in barrel, its magazine in the grip, the folding foregrip
+    # MP7: 16.7 in (its stock in), 7.1 in barrel, its 20-round magazine in the grip, the foregrip folded
     "mp7": (RIFLE, [
         ("black", R(0, -1.2, 0.9, 2.0)),  # (the stock's pad)
         ("metal", R(0.9, -0.2, 2.4, 0.4)),  # (its rods, pushed in)
         ("poly", R(2.2, -1.4, 13, 1.3)),  # (the body)
         ("black", R(3, -1.9, 12.4, -1.4)),  # (the rail)
-        ("poly", [(6.4, 1.3), (8.8, 1.3), (8.3, 7.0), (6, 7.0)]),  # (the grip and its magazine)
-        ("black", R(5.9, 6.4, 8.4, 7.2)),  # (the magazine's floor)
-        ("metal", R(8.8, 1.3, 10.6, 2.0)),  # (the trigger guard)
-        ("poly", R(11, 1.3, 12.4, 4.4)),  # (the foregrip, down)
+        ("poly", [(5.0, 1.3), (7.4, 1.3), (7.2, 5.4), (4.8, 5.4)]),  # (the grip, its 20-round magazine inside)
+        ("metal", R(7.4, 1.3, 9.2, 2.0)),  # (the trigger guard)
+        ("poly", R(9.8, 1.3, 12.6, 1.9)),  # (the foregrip, folded up)
         ("black", R(13, -0.2, 16.7, 0.5)),  # (the barrel)
     ]),
     # Skorpion vz. 61: 10.6 in (its wire stock folded over the top), 4.5 in barrel, a curved 20-round magazine
     "skorpion": (PISTOL, [
         ("steel", R(0.4, -1.3, 9.2, -0.85)),  # (the folded stock)
-        ("black", R(0.3, -0.8, 8.4, 0.9)),  # (the receiver)
-        ("wood", [(1.6, 0.9), (3.4, 0.9), (3.0, 4.0), (1.2, 3.9)]),  # (the grip)
-        ("metal", R(3.4, 0.9, 5.0, 1.5)),  # (the trigger guard)
-        ("black", [(5.2, 0.9), (6.7, 0.9), (7.4, 4.4), (5.8, 4.6)]),  # (the magazine, curving forward)
+        ("steel", R(9.0, -1.3, 10.4, 1.8)),  # (its butt loop, hanging at the muzzle)
+        ("hole", R(9.5, -0.7, 9.9, 1.3)),  # (the loop's hole)
+        ("black", R(0.0, -0.8, 8.4, 0.9)),  # (the receiver)
+        ("wood", [(0.0, 0.9), (2.0, 0.9), (1.9, 4.9), (0.0, 4.9)]),  # (the grip, at the very back)
+        ("metal", R(2.0, 0.9, 3.6, 1.5)),  # (the trigger guard)
+        ("black", [(4.6, 0.9), (6.0, 0.9), (6.6, 3.8), (5.1, 4.0)]),  # (the magazine, curving forward)
         ("black", R(8.4, -0.15, 10.6, 0.35)),  # (the barrel)
-        ("black", R(9.9, -0.9, 10.4, -0.15)),  # (the front sight)
     ]),
 }
 
