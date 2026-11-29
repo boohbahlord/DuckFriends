@@ -98,4 +98,7 @@ const { chromium } = require("playwright");
     C.fail("not turned toward the open side in a doorway: " + got.door);
   C.noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  C.fail("tuck check crashed: " + e);
+  process.exit(1);
+});
