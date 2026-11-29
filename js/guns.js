@@ -204,7 +204,6 @@ export const ARMS = {
     swing: ARM_SWING.knife,
     at: 58,
     r: 34,
-    knock: 2, // (how far a hit pushes a body of weight 1, world px, push.js meleePush: a blade almost nothing, a blunt hit hard: the owner's, Nov 28 04:05Z)
   }, // (four a second, as in every mode)
   hammer: {
     kind: "melee",
@@ -214,7 +213,6 @@ export const ARMS = {
     swing: ARM_SWING.hammer,
     at: 66,
     r: 50,
-    knock: 40, // (the most)
   },
   /* the owner's new melees (Nov 16): the fire axe 1 to 4, as wide as the hammer and 25% faster; the short sword 50%
      faster than the knife, not as far out; the cast iron pan as far out as the sword and as slow as the axe, missing
@@ -227,7 +225,6 @@ export const ARMS = {
     swing: ARM_SWING.axe,
     at: 66,
     r: 50,
-    knock: 20, // (half the hammer's 40: the owner's, Nov 23 00:32Z)
   },
   sword: {
     kind: "melee",
@@ -237,7 +234,6 @@ export const ARMS = {
     swing: ARM_SWING.sword,
     at: 54,
     r: 40,
-    knock: 6, // (a blade: a little)
   },
   pan: {
     kind: "melee",
@@ -249,12 +245,11 @@ export const ARMS = {
     swing: ARM_SWING.pan,
     at: 54,
     r: 40,
-    knock: 30, // (blunt: next to the hammer)
   },
   /* a duck's wing, swiped when nothing is in hand, in every mode (the owner's, Nov 28 20:20Z and 20:30Z,
      cmsg_01LTpp6fzv8sfYUR5KoHADKt3s1B5F7vNSJ7kjhid5tLdd, cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A): 0.5 a
      hit, one every 0.75 s, it never breaks, and it reaches as far as a zombie's claw (its bubble, at + r + a zombie's 22,
-     ends there: l4ddrules.js meleeHits; the board's, boardfire.js REACH). It pushes as a swing does, little: push.js */
+     ends there: l4ddrules.js meleeHits; the board's, boardfire.js REACH). It pushes as a swing does (SWUNG below) */
   wing: {
     kind: "melee",
     cool: ARM_COOL.wing,
@@ -262,7 +257,6 @@ export const ARMS = {
     swing: ARM_SWING.wing,
     at: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2,
     r: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2 - 22,
-    knock: 2, // (as the knife: almost nothing; more for a heavier, bigger duck, push.js meleePush)
   },
   handgun: {
     kind: "ranged",
@@ -790,6 +784,31 @@ const DW_GROUPS = {
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
 for (const [g, ws] of Object.entries(DW_GROUPS))
   for (const w of ws) ARMS[w].dw = g;
+/* ---------- a swing's knock-back (the owner's, Nov 29 23:19Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtPGBjLz1TzTsYSRnhJqndXH) ----------
+   The sledgehammer's is the unit (HAMMER_KNOCK: how far its hit pushes a body of weight 1, world px). Every other
+   swing's is the hammer's times three ratios, a few classes each, as a tabletop game's tables:
+   - what it hits with (HIT): a solid shaft all of it (the hammer, the pan), the wing's jointed bones half, a blade's cut
+     a quarter (it goes in more than it pushes), a point's stab almost none (it goes right through);
+   - its heft over the hammer's: its weight class (DEAD_WEIGHT; the wing, a light thing's, though it's the duck's own);
+   - how far out it hits (at, its leverage) over the hammer's.
+   A swing's speed can be one more ratio here one day. push.js meleePush adds its swinger's Size and strength */
+const HAMMER_KNOCK = 40;
+const HIT = { solid: 1, jointed: 0.5, cut: 0.25, pierce: 0.05 };
+const SWUNG = {
+  hammer: "solid",
+  pan: "solid",
+  wing: "jointed",
+  axe: "cut",
+  sword: "cut",
+  knife: "pierce",
+};
+{
+  const heft = (w) => DEAD_WEIGHT[ARMS[w].dw || "light"],
+    H = ARMS.hammer,
+    [hh, ha] = [heft("hammer"), H.at];
+  for (const [w, hit] of Object.entries(SWUNG))
+    ARMS[w].knock = (HAMMER_KNOCK * HIT[hit] * heft(w) * ARMS[w].at) / hh / ha;
+}
 /* ---------- crits (the owner's, Nov 21 17:25Z and 18:05Z) ----------
    "base crit chance is 25% with a fire rate of 1 per second", less for faster ones: 25% divided by the shots (a melee
    weapon's swings) a second, with no top. Only the double barrel counts its reload (critReload: 2 shells, then 2 s,

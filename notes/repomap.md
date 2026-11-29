@@ -91,7 +91,7 @@ gstext.js 200 Game Settings: what a
 gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
-guns.js 1034 every weapon's numbers: one
+guns.js 1053 every weapon's numbers: one
 guntuck.js 130 the gun tuck
 hats.js 1003 hats
 heat.js 102 a gun's heat: the
