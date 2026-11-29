@@ -37,27 +37,36 @@ export function tuckFired(id, now) {
   else G.set(id, { u: 0, n: 0, v: 0, f: now, t: now });
 }
 
-/* does a barrel from (0, 0) at angle a, len px long, touch anything? bodies: [x, y, r, zombie] around the hand;
-   wall(x, y): is a wall at that spot. Gives 0 for nothing, 2 a wall, else the body's side: +1 on the barrel's left
-   (screen), -1 its right; times 3 for a zombie (the owner's: a wall or a zombie raises it; a duck only knocks it) */
-function touch(a, len, bodies, wall) {
+/* does a barrel from (0, 0) at angle a, len px long, touch anything? B: the bodies around the hand, flat, 4 numbers
+   each (x, y, r, 1 for a zombie); wall(x, y): is a wall at that spot. Gives 0 for nothing, 2 a wall, else the body's
+   side: +1 on the barrel's left (screen), -1 its right; times 3 for a zombie. A wall or a zombie raises it (the
+   owner's), so they count before a duck, which only knocks it */
+function touch(a, len, B, wall) {
   const ux = Math.cos(a),
     uy = Math.sin(a);
-  for (const [x, y, r, z] of bodies) {
-    const al = x * ux + y * uy,
+  let duck = 0;
+  for (let i = 0; i + 3 < B.length; i += 4) {
+    const x = B[i],
+      y = B[i + 1],
+      r = B[i + 2],
+      al = x * ux + y * uy,
       side = x * uy - y * ux; // (how far off the barrel's line)
-    if (al > 0 && al < len + r && Math.abs(side) < r)
-      return (side > 0 ? 1 : -1) * (z ? 3 : 1);
+    if (al > 0 && al < len + r && Math.abs(side) < r) {
+      if (B[i + 3]) return side > 0 ? 3 : -3;
+      duck = duck || (side > 0 ? 1 : -1);
+    }
   }
   if (wall)
     for (let k = 1, n = Math.max(2, Math.ceil(len / 6)); k <= n; k++)
       if (wall((ux * len * k) / n, (uy * len * k) / n)) return 2;
-  return 0;
+  return duck;
 }
 
 /* one frame of duck id's gun w: its tuck and how far it's knocked aside. o: { now, ang (its aim on the screen), len (px
-   from the hand to the muzzle), unit (a duck's size, px), left (facing left), held (my trigger down), bodies, wall,
-   swipes: [[x, y, strength]] wing swipes near it this frame }. Gives the angle to add to the drawn gun (rad), and u */
+   from the hand to the muzzle), unit (a duck's size, px), left (facing left), held (my trigger down), bodies (flat, as
+   touch), wall, swipes: the swings near it now, flat, 3 numbers each (x, y, how hard) }. Gives the angle to add to the
+   drawn gun (rad); tuckU(id) how far it's up */
+const NONE = [];
 export function tuckFrame(id, w, o) {
   let g = G.get(id);
   if (!g) G.set(id, (g = { u: 0, n: 0, v: 0, f: -1e9, t: o.now }));
@@ -65,14 +74,14 @@ export function tuckFrame(id, w, o) {
   g.t = o.now;
   if (!tucks(w)) {
     g.u = g.n = g.v = 0;
-    return [0, 0];
+    return 0;
   }
   if (o.held) g.f = o.now;
   const firing = o.now - g.f < TUCK.idle,
     dw = DEAD_WEIGHT[ARMS[w].dw] || 0,
     slow = 1 + TUCK.perDw * dw,
     reach = o.len + TUCK.near * o.unit,
-    down = touch(o.ang + g.n, reach, o.bodies, o.wall); // (the room it would need, down in its aim)
+    down = touch(o.ang + g.n, reach, o.bodies || NONE, o.wall); // (the room it would need, down in its aim)
   /* up: only after a second without firing; down: once there's room (at once), whatever the trigger does */
   const blocked = down === 2 || Math.abs(down) === 3,
     to = blocked ? (firing ? g.u : 1) : 0,
@@ -86,20 +95,22 @@ export function tuckFrame(id, w, o) {
     if (down && down !== 2)
       push += Math.sign(down) * 14; // (its side: away from it)
     else if (down === 2) {
-      const l = touch(o.ang + g.n - 0.3, reach, [], o.wall),
-        r = touch(o.ang + g.n + 0.3, reach, [], o.wall);
+      const l = touch(o.ang + g.n - 0.3, reach, NONE, o.wall),
+        r = touch(o.ang + g.n + 0.3, reach, NONE, o.wall);
       push += l && !r ? 10 : r && !l ? -10 : 0; // (turned toward the side that's open)
     }
-    for (const [x, y, k] of o.swipes || []) {
-      const side = x * Math.sin(o.ang) - y * Math.cos(o.ang);
-      push += (side > 0 ? 1 : -1) * k * 30; // (away from where it came from)
+    const S = o.swipes || NONE;
+    for (let i = 0; i + 2 < S.length; i += 3) {
+      const side = S[i] * Math.sin(o.ang) - S[i + 1] * Math.cos(o.ang);
+      push += (side > 0 ? 1 : -1) * S[i + 2] * 30; // (away from where it came from)
     }
   }
   g.v += (push / slow - TUCK.spring * g.n - TUCK.damp * g.v) * dt;
   g.n = Math.max(-TUCK.most * DEG, Math.min(TUCK.most * DEG, g.n + g.v * dt));
-  const up = (o.left ? 1 : -1) * TUCK.lift * DEG * ease(g.u); // (up over the top, as the hammer: mirrored facing left)
-  return [up + g.n, g.u];
+  return (o.left ? 1 : -1) * TUCK.lift * DEG * ease(g.u) + g.n; // (up over the top, as the hammer: mirrored facing left)
 }
+/* how far duck id's gun is up now: 0 down, 1 all the way */
+export const tuckU = (id) => (G.get(id) || { u: 0 }).u;
 const ease = (u) => u * u * (3 - 2 * u);
 
 /* forget a duck gone from the board */

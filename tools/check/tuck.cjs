@@ -19,9 +19,9 @@ const { chromium } = require("playwright");
     const T = await import("./js/guntuck.js");
     const out = {};
     const run = (id, w, ms, o, from = 0) => {
-      let r = [0, 0];
+      let a = 0;
       for (let t = from; t <= from + ms; t += 16)
-        r = T.tuckFrame(id, w, {
+        a = T.tuckFrame(id, w, {
           now: t,
           ang: 0,
           len: 60,
@@ -29,11 +29,11 @@ const { chromium } = require("playwright");
           left: false,
           bodies: [],
           wall: null,
-          ...(typeof o === "function" ? o(t) : o),
+          ...o,
         });
-      return r;
+      return [a, T.tuckU(id)]; // (its angle, how far up)
     };
-    const wallAt = (x) => () => x > 50; // (a wall 50 px out, the barrel 60 long)
+    const wallAt = (x) => x > 50; // (a wall 50 px out, the barrel 60 long)
     /* 1 */
     T.tuckFired("a", 0);
     out.firing = run("a", "m4", 900, { wall: wallAt })[1];
@@ -48,13 +48,14 @@ const { chromium } = require("playwright");
       run(id, w, 2000, { wall: wallAt }, 0);
       for (let t = 2016; t < 5000; t += 16)
         if (
-          T.tuckFrame(id, w, {
+          (T.tuckFrame(id, w, {
             now: t,
             ang: 0,
             len: 60,
             unit: 50,
             bodies: [],
-          })[1] === 0
+          }),
+          T.tuckU(id) === 0)
         )
           return t - 2016;
       return 1e9;
@@ -62,11 +63,15 @@ const { chromium } = require("playwright");
     out.pistolDown = downIn("p", "glock");
     out.lmgDown = downIn("l", "lmg");
     /* 4: a duck just under the barrel's line (screen y down: on its right) */
-    const duck = { bodies: [[40, 10, 16]], held: true }; // (firing: knocked, not tucked)
+    const duck = { bodies: [40, 10, 16, 0], held: true }; // (firing: knocked, not tucked)
     out.knock = run("k", "m4", 150, duck)[0];
     out.back = run("k", "m4", 1500, {}, 166)[0];
-    out.duckOnly = run("k2", "m4", 2000, { bodies: [[40, 10, 16]] })[1];
-    out.zombie = run("z", "m4", 2000, { bodies: [[40, 10, 16, 1]] })[1];
+    out.duckOnly = run("k2", "m4", 2000, { bodies: [40, 10, 16, 0] })[1];
+    out.zombie = run("z", "m4", 2000, { bodies: [40, 10, 16, 1] })[1];
+    out.duckAndWall = run("dw", "m4", 2000, {
+      bodies: [20, 2, 16, 0],
+      wall: wallAt,
+    })[1]; // (a duck at the barrel never hides the wall behind it)
     /* 5 */
     out.melee = run("m", "knife", 3000, { wall: wallAt })[0];
     out.door = run("d", "m4", 200, {
@@ -93,6 +98,8 @@ const { chromium } = require("playwright");
     C.fail("a duck at the barrel raised it: " + got.duckOnly);
   if (got.zombie !== 1)
     C.fail("a zombie at the barrel didn't raise it: " + got.zombie);
+  if (got.duckAndWall !== 1)
+    C.fail("a duck at the barrel hid the wall: " + got.duckAndWall);
   if (got.melee !== 0) C.fail("a knife tucked: " + got.melee);
   if (!(got.door > 0.02))
     C.fail("not turned toward the open side in a doorway: " + got.door);

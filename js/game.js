@@ -1864,20 +1864,24 @@ function drawDucks(now = clockNow()) {
       hx = c.left + sx + jx,
       hy = c.top + sy + jy,
       reach = (w === "hammer" ? hs : ds) * out - kb,
-      [tk] = tuckFrame(
+      tk = tuckFrame(
         id,
         w,
         tucks(w)
-          ? {
+          ? tuckWorld(
+              s,
+              id,
+              pos,
+              hx,
+              hy,
+              ds,
               now,
-              ang: ang + sa,
-              len: tipReach(w, reach, ds),
-              unit: ds,
+              ang + sa,
+              tipReach(w, reach, ds),
               left,
-              held: mine && !!trigger,
-              ...tuckWorld(s, id, pos, hx, hy, ds, now),
-            }
-          : { now },
+              mine && !!trigger,
+            )
+          : tuckWorld(null, id, pos, hx, hy, ds, now),
       ), // (against a wall, a zombie or a duck: raised, or knocked aside; guntuck.js)
       rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr + tk;
     if (mine) myTuck = tk;
@@ -1885,7 +1889,7 @@ function drawDucks(now = clockNow()) {
     /* where its barrel ends on the board (gunart.js muzzleAt): a shot's flash and smoke come out of there (fx.js), its
        barrel's glow (barrelheat.js), its bullets, the laser sight and the Laser Rifle's beam */
     h._end = muzzleAt(w, hx, hy, rot, reach, ds, left);
-    h._aim = [c.left, c.top, mine ? ang + sa : ang]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim)
+    h._aim = [c.left, c.top, (mine ? ang + sa : ang) + tk]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim; raised or knocked, as the gun: guntuck.js)
     h.classList.toggle(
       "thrown-now",
       (w === "dagger" || w === "grenade") && !!sh && now < sh.until - 500,
@@ -2359,56 +2363,108 @@ export function boomShake(at, wide) {
     near = Math.max(0, Math.min(1, (14 - far) / 10));
   if (near > 0) shake(0.6 * Math.min(1.4, wide) * wide * near);
 }
-/* what a gun in duck id's hand at (hx, hy) on the screen can knock into (guntuck.js), around its hand: the other ducks
-   and the zombies near it as [x, y, r]; the walls (wall(x, y)); the swings just made near it ([x, y, how hard]) */
+/* what a gun in duck id's hand at (hx, hy) on the screen can knock into (guntuck.js tuckFrame's o), around its hand:
+   the other ducks and the zombies near it; the walls; the swings just made near it. Made in the same object and lists
+   every frame (nothing new in the frame loop); s null: only the clock (no gun in hand) */
 let myTuck = 0; // (my gun's tuck and knock now, rad: my shot goes that way, tuckAim)
 let zSeen = { s: null, now: 0, list: [] }; // (the zombies this frame)
-function tuckWorld(s, id, pos, hx, hy, ds, now) {
-  const bodies = [],
-    near = ds * 3,
+const TW = {
+    now: 0,
+    ang: 0,
+    len: 0,
+    unit: 0,
+    left: false,
+    held: false,
+    bodies: [],
+    swipes: [],
+    wall: null,
+  },
+  WALL = {
+    hx: 0,
+    foot: 0,
+    c0x: 0,
+    c0y: 0,
+    wx: 0,
+    wy: 0,
+    z: 0,
+    ax: [0, 0, 0, 0],
+    det: 0,
+  };
+const wallAt = (x, y) => {
+  const W0 = WALL,
+    [xx, xy, yx, yy] = W0.ax,
+    dx = W0.hx + x - W0.c0x,
+    dy = W0.foot + y - W0.c0y;
+  return walled(
+    W0.wx + ((yy * dx - yx * dy) / W0.det) * HW,
+    W0.wy + ((-xy * dx + xx * dy) / W0.det) * HH,
+    W0.z,
+  );
+};
+function tuckWorld(
+  s,
+  id,
+  pos,
+  hx,
+  hy,
+  ds,
+  now,
+  ang = 0,
+  len = 0,
+  left = false,
+  held = false,
+) {
+  const o = TW,
+    B = o.bodies,
+    S = o.swipes;
+  o.now = now;
+  o.ang = ang;
+  o.len = len;
+  o.unit = ds;
+  o.left = left;
+  o.held = held;
+  o.wall = null;
+  B.length = 0;
+  S.length = 0;
+  if (!s) return o;
+  const near = ds * 3,
     r = ds * 0.32;
   for (const q of s.seat) {
     const qp = q === R.me && me ? me : s.pos[q];
     if (q === id || !qp || qp.x < 0) continue;
     const b = bodyAt(q, qp, now);
     if (Math.abs(b.left - hx) < near && Math.abs(b.top - hy) < near)
-      bodies.push([b.left - hx, b.top - hy, r * bigOf(s, q)]);
+      B.push(b.left - hx, b.top - hy, r * bigOf(s, q), 0);
   }
-  let wall = null;
   if (geo.hang && world && isHang(s)) {
-    const [xx, xy, yx, yy] = axes(),
-      det = xx * yy - yx * xy,
-      wx = pos.x * HW,
-      wy = pos.y * HH,
-      z = zOf(pos),
-      foot = hy + ds * 0.45; // (the barrel over the ground: its spot is at the duck's feet's height)
+    const W0 = WALL,
+      ax = axes();
+    W0.ax = ax;
+    W0.det = ax[0] * ax[3] - ax[2] * ax[1];
+    W0.wx = pos.x * HW;
+    W0.wy = pos.y * HH;
+    W0.z = zOf(pos);
+    W0.hx = hx;
+    W0.foot = hy + ds * 0.45; // (the barrel over the ground: its spot is at the duck's feet's height)
     if (zSeen.s !== s || zSeen.now !== now)
       zSeen = { s, now, list: s.hang.zp ? zombies(s) : [] }; // (made once a frame, for every duck's gun)
     for (const zb of zSeen.list)
-      if (Math.abs(zb.x - wx) < 160 && Math.abs(zb.y - wy) < 160) {
+      if (Math.abs(zb.x - W0.wx) < 160 && Math.abs(zb.y - W0.wy) < 160) {
         const a = world.place({ x: zb.x / HW, y: zb.y / HH }, 0);
-        bodies.push([a.left - hx, a.top - ds * 0.45 - hy, r, 1]);
+        B.push(a.left - hx, a.top - ds * 0.45 - hy, r, 1);
       }
     const c0 = world.place({ x: pos.x, y: pos.y }, 0); // (its feet on flat ground, as axes())
-    if (det)
-      wall = (x, y) => {
-        const dx = hx + x - c0.left,
-          dy = foot + y - c0.top;
-        return walled(
-          wx + ((yy * dx - yx * dy) / det) * HW,
-          wy + ((-xy * dx + xx * dy) / det) * HH,
-          z,
-        );
-      };
+    W0.c0x = c0.left;
+    W0.c0y = c0.top;
+    if (W0.det) o.wall = wallAt;
   }
-  const swipes = [];
   for (const k of (geo.hang ? s.hang && s.hang.l4k : s.atk) || [])
     if (k.by !== id && now - k.t < 150 && s.pos[k.by]) {
       const b = bodyAt(k.by, s.pos[k.by], now);
       if (Math.hypot(b.left - hx, b.top - hy) < ds * 1.5)
-        swipes.push([b.left - hx, b.top - hy, 1]);
+        S.push(b.left - hx, b.top - hy, 1);
     }
-  return { bodies, wall, swipes };
+  return o;
 }
 /* my aim [ax, ay] on the board, turned the way my gun is turned now (raised, or knocked aside): a shot goes where the
    gun points (the owner's, Nov 29 19:14Z: it can fire while it's up) */
