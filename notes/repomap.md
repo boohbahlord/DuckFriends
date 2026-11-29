@@ -67,7 +67,7 @@ front.js 150 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4535 the game screen
+game.js 4539 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -89,7 +89,7 @@ gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
 gunart.js 408 every weapon, drawn: one
 gunparts.js 15 the pieces every weapon's
-gunpixels.js 585 every gun with a
+gunpixels.js 587 every gun with a
 guns.js 1046 every weapon's numbers: one
 hats.js 1003 hats
 heat.js 96 a gun's heat: the

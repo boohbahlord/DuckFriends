@@ -56,7 +56,7 @@ THR = 0.35  # (a pixel is the gun's if the gun covers this much of it: low, so t
 GUNS = {
     "glock": ("glock-17-theairguncentre.jpg", 7.95, PISTOL, {"cut": "bg"}),
     "beretta": ("beretta-92-academy.jpg", 8.5, PISTOL, {"cut": "bg"}),
-    "shield": ("mp-shield-sportsmansoutdoorsuperstore.jpg", 6.1, PISTOL, {"cut": "bg"}),
+    "shield": ("mp-shield-sportsmansoutdoorsuperstore.jpg", 6.1, PISTOL, {"cut": "bg", "flip": True}),  # (its photo faces left)
     "m29": ("sw-model-29-midwayusa.jpg", 11.875, PISTOL, {"cut": "bg"}),
     "handgun": None,  # (the M1911 is drawn in its duck's own colors, gunart.js PISTOL: its photo, m1911-collectorsfirearms.jpg, waits on the owner)
     "sniper": ("barrett-m82-side.jpg", 57, RIFLE, {"cut": "grab", "rect": (0.04, 0.34, 0.94, 0.69), "not": [(0.43, 0.655, 0.62, 0.72), (0.62, 0.515, 0.94, 0.69), (0.67, 0.34, 0.94, 0.452), (0.445, 0.34, 0.67, 0.445)]}),
@@ -73,7 +73,7 @@ GUNS = {
     "skorpion": ("skorpion-vz61-loadoutroom.jpg", 10.6, PISTOL, {"cut": "bg"}),
     "p90": ("p90-armsunlimited.jpg", 19.9, RIFLE, {"cut": "bg"}),
     "mp7": ("mp7-militaryfactory.jpg", 16.3, RIFLE, {"cut": "bg"}),
-    "m4": ("m4-side.jpg", 32, RIFLE, {"cut": "bg", "box": (0.014, 0.075, 0.986, 0.925)}),  # (a Colt LE6920, stock in)
+    "m4": ("m4-mag-side.jpg", 32, RIFLE, {"cut": "grab", "rect": (0.015, 0.06, 0.988, 0.965), "not": [(0.53, 0.45, 0.988, 0.965), (0.17, 0.5, 0.265, 0.965), (0.015, 0.06, 0.29, 0.22), (0.52, 0.06, 0.7, 0.18), (0.77, 0.06, 0.988, 0.26)]}),  # (a Colt LE6920, stock in, its 30-round magazine in)
     "shotgun": ("remington-870-stocked-side.jpg", 48.5, RIFLE, {"cut": "bg", "box": (0.014, 0.208, 0.986, 0.791)}),  # (the pump: a Remington 870 Wingmaster)
     "spas": (  # (from its Left 4 Dead 2 picture, the owner's, Nov 29 06:37Z)
         "spas-12-l4d2-storage.jpg", 31, RIFLE, {"cut": "grab", "rect": (0.01, 0.2, 0.99, 0.82)}),

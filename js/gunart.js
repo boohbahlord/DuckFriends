@@ -393,8 +393,8 @@ export const gwOf = (w) => (GUNS[w] ? GUNS[w].w : HELD_GW[w] || 0.34);
    of its far end), and so on the screen: held at (x, y), turned rot, its middle reach out, by a duck ds big, flipped
    when it aims left (left: game.js .held's scaleY). Its shots' flash, smoke, glow and bullets come out of there (game.js _end) */
 const HELD_TIP = { handgun: [34 / 40, 8 / 24, 24 / 40] };
-export const tipOf = (w) =>
-  (GUNS[w] && GUNS[w].tip) || HELD_TIP[w] || [1, 0.5, 0];
+const NO_TIP = [1, 0.5, 0]; // (made once: muzzleAt runs every frame)
+export const tipOf = (w) => (GUNS[w] && GUNS[w].tip) || HELD_TIP[w] || NO_TIP;
 export const muzzleAt = (w, x, y, rot, reach, ds, left) => {
   const gl = ds * gwOf(w),
     [tx, ty, hw] = tipOf(w),

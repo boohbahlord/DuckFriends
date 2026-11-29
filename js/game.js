@@ -2093,11 +2093,15 @@ function drawDucks(now = clockNow()) {
     o.classList.toggle("see-through", hit);
   }
 }
-/* where a shot set off from on the screen: its shooter's hand */
+/* where a shot set off from on the screen: its shooter's hand (one array, reused: it runs every frame for every
+   bullet; read it at once) */
+const SHOT_FROM = [0, 0];
 const shotFrom = (sh, hang, size) => {
   const at = shotAt(sh, 0),
     a = hang ? world.place(at, sh.hz) : place({ x: at.x, y: at.y }, 0, 1, true);
-  return [a.left, a.top - at.z * size];
+  SHOT_FROM[0] = a.left;
+  SHOT_FROM[1] = a.top - at.z * size;
+  return SHOT_FROM;
 };
 /* the swung melees: [how long their swing takes against the hammer's, how far out they're held]: the fire axe 25%
    faster than the hammer, the short sword 50% faster than the knife, the pan as slow as the axe; the sword and the pan

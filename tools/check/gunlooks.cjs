@@ -12,7 +12,7 @@ const MIN = 9;
       { GUN_PIXELS } = await import("./js/gunpixels.js");
     const lab = (h) => {
       const [r, g, b] = [1, 3, 5]
-        .map((k) => parseInt(h.slice(k, k + 2), 16) / 255)
+        .map((k) => Number.parseInt(h.slice(k, k + 2), 16) / 255)
         .map((c) => (c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92));
       const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116),
         x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047),
