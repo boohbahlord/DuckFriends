@@ -2431,7 +2431,7 @@ function tuckWorld(
     r = ds * 0.32;
   for (const q of s.seat) {
     const qp = q === R.me && me ? me : s.pos[q];
-    if (q === id || !qp || qp.x < 0) continue;
+    if (q === id || !qp || qp.x < 0 || isInvisible(s, q, now)) continue; // (an invisible duck never gives itself away)
     const b = bodyAt(q, qp, now);
     if (Math.abs(b.left - hx) < near && Math.abs(b.top - hy) < near)
       B.push(b.left - hx, b.top - hy, r * bigOf(s, q), 0);

@@ -74,7 +74,7 @@ gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
 gamedefaults.js 314 the game's own numbers,
 gamefx.js 716 the board's specials and
-gamehand.js 553 the hand: the number-key
+gamehand.js 554 the hand: the number-key
 gamemsg.js 110 lines by the chat
 gameplace.js 480 where things are put
 gameready.js 47 
