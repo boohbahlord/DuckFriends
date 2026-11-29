@@ -22,9 +22,10 @@
      setListener(fn)        fn() → where my duck is ({ x, y }), for the distance; null for none
      loadSounds(group)      "game", "l4dd", "cabin": fetch and decode that group's files ahead of time */
 import { profile, SETTINGS_DEFAULT } from "./store.js";
-import { FILES } from "./sfxlist.js";
-import { MADE } from "./sfxmade.js";
+import { FILES as SFX_FILES } from "./sfxlist.js";
+import { VOICES as SAYS } from "./voicelist.js";
 import { netLevel } from "./settings.js";
+import { withLooks } from "./guns.js";
 
 /* how loud each sound is, in dB, the owner's to change: 0 plays the file as it is (each file peaks a little under full
    scale). Tiers: the menus' sounds faint, footsteps quiet (a duck's very quiet, a zombie's far quieter), the weapons
@@ -35,8 +36,10 @@ export const VOL = {
   countGo: -15,
   voteTick: -25, // (the votes' seconds: very soft)
   l4round: -14,
-  heli: -12, // (the supply crate's helicopter, made in code: sfxmade.js)
-  l4over: -12, // (everyone's down: the game's ending, soft, Nov 19)
+  voice: -13, // (the NPCs' voices, every one: voices.js; under the guns)
+  revive: -18, // (a duck back up: l4ddsfx.js, Nov 28)
+  heli: -17, // (the supply crate's helicopter, a real rotor recording, Nov 28)
+  l4over: -19, // (everyone's down: the game's ending, a plain retro game over, soft, Nov 28)
   merchantIn: -18, // (the merchant at his spot; merchantOut: running off)
   merchantOut: -20,
   // moving
@@ -136,7 +139,7 @@ export const VOL = {
   // explosions: one boom for every explosive (SFX.boomBig for a wider one); the meteor and the nuke
   // are their own, longer and the loudest of all ("more catastrophic", the owner, Nov 16)
   boom: -10,
-  boomSmall: -13, // (the Angelic pistol's blast: the boom made a little weaker, the owner, Nov 17)
+  boomSmall: -13, // (a smaller blast, the grenade launcher's: the boom made a little weaker, the owner, Nov 17)
   meteor: -6,
   nuke: -5,
   nukeRing: -22, // (the ears ringing, under the nuke's roar)
@@ -174,6 +177,7 @@ export const VOL = {
   l4nail: -14,
   l4groan: -20,
   zwindup: -22, // (a zombie's swing winding up: the tell, quiet; l4ddsfx.js)
+  horde: -16, // (the horde coming: a crowd of groans swelling up, heard everywhere, Nov 28)
   l4till: -16,
   dropIn: -16,
   dropGot: -12,
@@ -198,14 +202,12 @@ export const VOL = {
   hiss: -14,
   static: -32, // (the TV with no channel, on a loop: a quiet, even hiss)
   hum: -24, // (the power box's transformer, on a loop)
-  // the power coming on and going out (Duck Cabin's box and Dead Ducks Arcade's), its parts, the Angel machine
+  // the power coming on and going out (Duck Cabin's box and Dead Ducks Arcade's), its parts
   powerUp: -4, // (louder: the owner, Nov 17 18:05Z)
   powerDown: -6,
   partGot: -14,
   partIn: -12,
   gasPour: -14,
-  angelWork: -13,
-  angelOrb: -11,
   quack: -10, // (real ducks: the Sound special, a duel)
 };
 /* names some callers use for a sound that is another's (Justin's gunshot is the handgun's) */
@@ -244,7 +246,17 @@ const WORLD = [
   ...["stepGrass", "stepHard", "stepMetal", "stepWater", "swim", "thud"],
   ...["wind", "fire"],
 ];
+/* every file: the sounds (sfxlist.js), and the NPCs' voices, "v/<voice>-<n>" (voicelist.js: assets/voices/) */
+const VOICED = Object.entries(SAYS).flatMap(([v, ls]) =>
+  ls.map((_, n) => `v/${v}-${n}`),
+);
+const FILES = {
+  ...SFX_FILES,
+  ...Object.fromEntries(VOICED.map((n) => [n, { n: 1 }])),
+};
 const GROUPS = {
+  justin: VOICED.filter((n) => n.startsWith("v/justin-")), // (his voice: voices.js)
+  merchants: VOICED.filter((n) => !n.startsWith("v/justin-")),
   first: [
     ...["countTick", "countGo", "voteTick", "step", "hop", ...UI],
     ...["done", "bell", "ping", "pop", "boop"],
@@ -260,13 +272,15 @@ const GROUPS = {
     ...["axe", "sword", "pan", "axeHit", "swordHit", "panHit", "break"],
     ...["sbPlace", "sbCut", "sbOrb", "cheatOn", "cheatOff", "seRun", "seStop"],
     ...["boom", "boomSmall", "meteor", "tileIn", "quack"],
-    ...["laser", "laserHiss", "laserSteam", "gore", "miss"],
+    ...["laser", "laserHiss", "laserSteam", "gore", "miss", "swipe"], // (swipe: the zombies' and cats' claws, and the wing)
     ...Object.keys(VOL).filter((n) => /^(reload|hit|land)[A-Z]/.test(n)),
   ],
   l4dd: [
     ...[
       "l4round",
       "l4over",
+      "heli",
+      "revive",
       "merchantIn",
       "merchantOut",
       "zstep",
@@ -276,16 +290,16 @@ const GROUPS = {
       "l4nail",
       "l4groan",
       "zwindup",
+      "horde",
     ],
     ...["l4till", "dropIn", "dropGot", "flashOn", "flashOff"],
     ...["powerUp", "powerDown", "partGot", "partIn", "gasPour"],
-    ...["angelWork", "angelOrb"],
     ...["climb", "rain", "churchBell", "cleared", ...WORLD],
   ],
   cabin: [
     ...WORLD,
     ...["lampOn", "lampOff", "lever", "fireOut", "candleOut", "relight"],
-    ...["tvClick", "card", "chips", "bite", "gulp", "whoosh", "swipe"],
+    ...["tvClick", "card", "chips", "bite", "gulp", "whoosh"],
     ...["meow", "purr", "hiss", "static", "hum", "powerUp", "powerDown"],
   ],
 };
@@ -356,12 +370,6 @@ function start() {
     out.gain.value = level();
     out.connect(ceiling(ac, ac.destination));
     for (const n of raw.keys()) decode(n);
-    for (const [n, make] of Object.entries(MADE)) {
-      const x = make(ac.sampleRate),
-        b = ac.createBuffer(1, x.length, ac.sampleRate);
-      b.copyToChannel(x, 0);
-      bufs.set(n, [b]);
-    } // (the sounds made in code, not recorded: made once, here, at the clock's rate, sfxmade.js)
     loadSounds("first");
   }
   if (ac.state === "suspended" && !document.hidden) ac.resume().catch(() => {});
@@ -386,7 +394,9 @@ document.addEventListener("settings", () => {
 
 /* a sound's files: fetched once (any time), decoded once (when the clock is there) */
 const url = (name, i, n) =>
-  `assets/sfx/${name}${n > 1 ? "-" + (i + 1) : ""}.mp3?v=${VERSION}`;
+  name.startsWith("v/")
+    ? `assets/voices/${name.slice(2)}.mp3?v=${VERSION}`
+    : `assets/sfx/${name}${n > 1 ? "-" + (i + 1) : ""}.mp3?v=${VERSION}`;
 function fetchOf(name) {
   const f = FILES[name];
   if (!f || raw.has(name)) return;
@@ -484,7 +494,7 @@ function drop(v) {
    sound not loaded yet starts loading, and the next one plays) */
 function voice(name, o = {}, loops = false) {
   name = ALIAS[name] || name;
-  if ((!FILES[name] && !MADE[name]) || !start() || document.hidden) return null;
+  if (!FILES[name] || !start() || document.hidden) return null;
   const list = bufs.get(name);
   if (!list) {
     fetchOf(name);
@@ -497,7 +507,7 @@ function voice(name, o = {}, loops = false) {
       (o.k ?? 1) *
       far *
       (side && side.lp ? 0.8 : 1) *
-      10 ** ((VOL[name] || 0) / 20),
+      10 ** ((VOL[name] ?? (name.startsWith("v/") ? VOL.voice : 0)) / 20),
     low = lite();
   if (!list.length || k < 0.002 || !level()) return null;
   if (low && far < LITE.far) return null;
@@ -711,7 +721,7 @@ function steam(id, heat, o = {}) {
 /* the weapons in hand, with a magazine: each its own reload, its file as long as the reload in the game (s: tools/sfx/
    build.py makes them so). Told how long this one takes (a Faster reload, or heard late), it plays faster or slower to
    end with it, within reason */
-const RELOAD_S = {
+const RELOAD_S = withLooks({
   handgun: 1.2,
   revolver: 1.7,
   smg: 1.4,
@@ -722,16 +732,16 @@ const RELOAD_S = {
   burst: 2,
   dbarrel: 2, // (a second a shell: one shell plays it faster)
   flamer: 4,
-};
+});
 function reload(w, o = {}) {
   if (!RELOAD[w]) return null;
   const rate =
     o.secs > 0 && RELOAD_S[w]
-      ? Math.min(1.8, Math.max(0.85, RELOAD_S[w] / o.secs)) // (an Angelic gun's is 20% faster, with Faster reload more)
+      ? Math.min(1.8, Math.max(0.85, RELOAD_S[w] / o.secs)) // (with Faster reload, faster)
       : 0;
   return play(RELOAD[w], { ...o, ...(rate ? { rate } : {}) });
 }
-const RELOAD = {
+const RELOAD = withLooks({
   handgun: "reloadHandgun",
   revolver: "reloadRevolver",
   smg: "reloadSmg",
@@ -745,7 +755,7 @@ const RELOAD = {
   burst: "reloadBurst",
   dbarrel: "reloadDbarrel",
   flamer: "reloadFlamer",
-};
+});
 
 /* a round in flesh, by what fx.js's blood says went in (BLEED_OF: small, big, heavy, shot, blade, blunt, arrow, claw) */
 const FLESH = {
@@ -766,7 +776,7 @@ function flesh(kind, w) {
   play(OWN_HIT[w] || FLESH[kind] || "hitSmall");
 }
 /* a round that missed, by its kind (game.js' shots: a round's own kind, a pellet, an arrow, a dagger) */
-const LAND = {
+const LAND = withLooks({
   pellet: "landShot",
   arrow: "landArrow",
   dagger: "landDagger",
@@ -775,7 +785,7 @@ const LAND = {
   burst: "landBig",
   slug: "landHeavy",
   revolver: "landBig",
-};
+});
 const NO_LAND = ["grenade", "lgren", "controller", "chair", "laser"]; // (they land with their own sounds, or none)
 const land = (k) =>
   NO_LAND.includes(k) || play(LAND[k] || "landSmall", { k: 0.55 }); // (quieter than a hit: the owner, Nov 17 12:28Z)

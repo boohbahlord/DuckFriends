@@ -12,17 +12,15 @@ export const SPRINT = {
   refill: 1.5, // the bar fills this many times as slowly as it drains (2.5 s of sprint: 3.75 s to fill)
 };
 
-/* the bow drawn (bowdraw.js): full in FULL ms, +PER_STEP damage each whole STEP ms drawn, crit odds CRIT a second
-   (sure at full), the arrow up to FAST faster at full. The owner's, Nov 21 (2.5 s, +0.2 each tenth of a second, so +1
-   each half second, 25% a second); the director plan, Nov 28: the right button draws it in half that time, its damage
-   building the same way (+0.2 each twentieth, so +1 each quarter second, +5 at full; 50% a second) */
-export const DRAW = {
-  FULL: 1250,
-  STEP: 50,
-  PER_STEP: 0.2,
-  CRIT: 0.5,
-  FAST: 0.4,
-};
+/* the bow drawn (bowdraw.js): its arrow flies up to FAST faster at full (the owner's, Nov 21 18:16Z). How long a full
+   draw takes and what it does are the swings' charge rule, CHARGE (the owner's, Nov 28 23:20Z) */
+export const DRAW = { FAST: 0.4 };
+/* a swinging melee or the bow charged (bowdraw.js charges; the owner's, Nov 28 20:30Z, 20:38Z and 23:20Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A, cmsg_01LTpp6fzv8sfYUR5KoHADKt4rXxso7rfU7qjfPATiJ4Jo,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtSf2wmhvsJ7tcG1W25ZRkic): full after
+   TIMES its own wait between swings, and let go full it's a sure crit; while it charges my screen shakes SHAKE[0], up
+   to SHAKE[1] when full (fxmotion.js trauma) */
+export const CHARGE = { TIMES: 2, SHAKE: [0.04, 0.22] };
 /* grenades on the maps (weaponuse.js nadeFly; the director plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H):
    held, its pin is out and its fuse runs FUSE ms, my meter white, yellow from YELLOW of it, red from RED; let go, it's
    thrown, and it goes off when its fuse ends: in the hand, in the air or on the ground (so it can be cooked). Thrown,
@@ -48,11 +46,6 @@ export const NADE = {
    None under `from`; hp at `mid`, then times `up` for each elevation more, with no cap; under `mid` it drops off fast,
    `down` times less for each elevation less (0.25 HP at 1.5) */
 export const FALL = { from: 1.5, mid: 2, hp: 2, up: 2, down: 64 };
-
-/* my duck speeds up and slows down instead of starting and stopping at once (the owner's, Nov 28 03:28Z, "I APPROVE",
-   cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7; playerinput.js easeWalk): up, the seconds from standing to full
-   speed (or a turn right round); down, from full speed to standing. Mine, short so it still answers at once */
-export const WALK_EASE = { up: 0.15, down: 0.1 };
 
 /* my aim sways as I move, the flashlight, the laser sight, my gun and my shots together (the owner's, Nov 28 03:28Z,
    cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "swaying gets worse with sprinting"; game.js myAim, Dead Ducks
@@ -89,12 +82,34 @@ export const KNOCK = { melee: 5.76, blast: 307, lift: 0.9 };
    11:07Z: 30% slower); deeper, swum, SWIM (the Hangout pool too) */
 export const WET = { WADE: 0.7, SWIM: 0.55, FREE: 5, DEEP: 16 };
 
+/* a zombie's room on the floor, as the ducks' (world.js crowd): an ellipse RX across and RY deep; every zombie the
+   same, whatever its size. Its claw reaches CLAW of that, a little past touching (l4ddrules.js; a duck's wing reaches
+   as far, guns.js ARMS.wing) */
+export const ZOMBIE_ROOM = { RX: 56, RY: 25.6, CLAW: 1.35 };
 /* zombies (Nov 20 21:17Z: "zombies should have a slightly slower attack speed by, let's say, 0.2 seconds") */
 export const ZOMBIE_SWIPE_SLOWER = 200; // ms added to the wait between one swipe and the next, every zombie
 /* a round's first ms on the zombie maps: half as many zombies come, and none comes twice as fast off the ducks' screens
    (the owner's, Nov 23 00:32Z: "slow down the spawn rate to about half as much for about a 6 to 10 second grace period
    ... Let's just say 8 seconds") */
 export const ZOMBIE_GRACE = 8000;
+/* where a round's zombies come from on Downpour (the owner's spawn plan, Nov 28 19:48Z and 19:58Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtFaeiHCvGRBkEdmHrZ3mNwk, cmsg_01LTpp6fzv8sfYUR5KoHADKt2z23KnMDb2RjMgFJSfiZww; Adam's numbers, told to
+   the owner 21:3xZ): for the first OPEN ms only a few, one at a time; then most come as hordes of HORDE over one stretch of
+   the fences, its side the director's (zombies.js fenceSpot: out of sight, away from the crowd), and SOLO of them one at a
+   time, half over the fences anywhere and half anywhere on open ground out of every duck's sight and FAR world px from
+   each (about a screen and a half). The rest's walkers join the round at the bell's third strike (BELL, seconds after
+   it starts: l4ddsfx.js rings it), with the horde sound, turning to the ducks and easing up to their speed over RISE ms */
+export const BELL = [0.01, 2.12, 4.24, 6.35];
+export const SPAWN = {
+  OPEN: 15000,
+  FEW: 0.12, // (the opening's share of the round's pace: one now and then)
+  HORDE: [6, 10],
+  SOLO: 1 / 3,
+  FAR: 1900,
+  JOIN: BELL[2] * 1000,
+  RISE: 2000,
+  SPREAD: 90, // (world px along its fence either way of a horde's spot)
+};
 
 /* the handgun, one gun everywhere (Nov 20 21:38Z: "one gun named M1911"; 7 rounds, Nov 21 18:16Z): the specials' pistol
    and the zombie modes' handgun both read this */
@@ -129,6 +144,10 @@ export const BELOW = { PER: 0.2, WATER: 20 }; // (WATER: each level of water ove
 /* the director (director.js; the owner approved the plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H):
    a duck is low on ammo under AMMO_LOW of its guns' rounds and low on health under HP_LOW of its most HP; the team does
    well over WELL.hp average health and WELL.ammo average ammo */
+/* how far (world px) a merchant keeps from where E works the Angel machine: twice how near E works at either, so no
+   spot is near both and E at a merchant never reaches the machine (the owner's, Nov 28 21:10Z:
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk) */
+export const MACHINE_CLEAR = 260;
 export const DIRECTOR = {
   AMMO_LOW: 0.3,
   HP_LOW: 0.4,
@@ -136,7 +155,16 @@ export const DIRECTOR = {
   /* the supply crate (l4ddrules.js crateCome): heard HEAR ms before it lands by the flare; SOLO things for one duck,
      else 1 or 2 for each duck, one ONE of the time; a box HALF world px each way from its middle and TALL high, opened
      from up to REACH from its middle */
-  CRATE: { HEAR: 6000, SOLO: 2, ONE: 0.6, HALF: 22, TALL: 34, REACH: 90 },
+  CRATE: {
+    HEAR: 6000 /* (the helicopter is loudest here: tools/sfx/build.py heli) */,
+    SOLO: 2,
+    ONE: 0.6,
+    HALF: 22,
+    TALL: 34,
+    REACH: 90,
+  },
+  /* the HP every standing duck gets back as a rest starts (l4ddrules.js restHeal; the owner's, Nov 28 21:10Z) */
+  REST_HP: 0.5,
   /* bandages (l4ddrules.js bandagesCome): 1 bandage ONE of the time, else 2, BY world px each side of the duck */
   BANDAGE: { ONE: 0.5, BY: 70 },
   /* walkers in a rest (l4ddrules.js walkersTick, zombies.js walkerAt; old Survival's): one turns up every EVERY ms, up to
@@ -169,7 +197,7 @@ export const DIRECTOR = {
    badly: times 1 - 2 x (ducks doing badly / ducks), director.js */
 export const ARMOR = {
   HATS: ["helmet", "fire"],
-  FACES: ["moto", "scifi"],
+  FACES: ["moto", "scifi", "swat"],
   SWAT: 0.5,
   BOOM: 0.5,
   PIERCE: [".50 BMG", ".50 AE", "hammer", "axe"],

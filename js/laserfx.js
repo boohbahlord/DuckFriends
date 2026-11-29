@@ -96,7 +96,7 @@ export function laserFrame(s, held, fxl, size, heard) {
 }
 
 /* the Laser Rifle's heat, under my duck (the owner's, Nov 17): a thin row of blocks, one for each beam before its limit
-   (5, the Angelic one's 6), lit one by one from red toward orange as it heats; overheated, the lit ones flash white,
+   (5), lit one by one from red toward orange as it heats; overheated, the lit ones flash white,
    the meter shakes and steams more (css/app.css .l4-heat). Shown while the Laser Rifle is in hand and warm, in Dead
    Ducks Arcade (l4dd.js) and Mad God Justin (game.js) */
 const HEAT_RED = [200, 34, 42],

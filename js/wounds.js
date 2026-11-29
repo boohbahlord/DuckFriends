@@ -1,5 +1,5 @@
 import { ARMOR } from "./gamedefaults.js";
-import { ARMS } from "./guns.js";
+import { ARMS, withLooks } from "./guns.js";
 /* ---------- the wounds a hit leaves (Quacky Zombies' zombies, and every other mode's ducks: the owner's, Nov 4) ----------
    A wound is a code of 2 characters, its kind and its spot (hitsOf, below, draws them): b a small bullet hole, B a
    big one, s pellets, c a bleeding cut, r a bruise, a a stuck arrow, k a chunk torn out, p the beak shot off, x the head
@@ -63,7 +63,7 @@ const WOUND = {
     ],
   },
 };
-const WOUND_OF = {
+const WOUND_OF = withLooks({
   handgun: "small",
   smg: "small",
   tommy: "small",
@@ -89,7 +89,7 @@ const WOUND_OF = {
   claw: "claw",
   laser: "laser",
   fall: "blunt", // (a fall: bruises, actplay.js act_land)
-};
+});
 /* what can be knocked off: every hat and face item but hair, horns, what floats or grows on the head, a full helmet or
    head cover, and paint (the owner's "only appropriate ones, so not a full helmet like a motorcycle helmet or face
    paint") */

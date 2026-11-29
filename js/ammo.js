@@ -36,7 +36,7 @@ export const refill = (c, to, inf) => {
   return [c[0] + k, inf ? c[1] : c[1] - k];
 };
 /* how long a reload of gun w from pair c takes: the double barrel a second for each shell it loads, the rest their
-   own (Dead Ducks Arcade's upgrades and Angelic weapons change it there: l4ddrules.js reloadOf) */
+   own (Dead Ducks Arcade's upgrades change it there: l4ddrules.js reloadOf) */
 export const reloadMs = (w, c, inf) =>
   ARMS[w].shell
     ? ARMS[w].shell *

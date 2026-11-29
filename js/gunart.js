@@ -7,6 +7,7 @@
    and the bow, the medkit, the chair and the zebra cake. Preview: tools/l4dd-art.html */
 import { LASER } from "./laserart.js";
 import { INK, M0, M1, M2, POLY, shine, box, part } from "./gunparts.js";
+import { withLooks } from "./guns.js";
 /* the colors only the guns have: two woods and their grain, olive, steel and brass (the dark metals are gunparts.js') */
 const WOOD = "#8a4b2a",
   AKWOOD = "#b0602a",
@@ -78,15 +79,6 @@ ${box(49, 9.8, 20, 2.4, 0.9, M2, 1)}${part("M68.4 9.2H72.6L72 13.2H68.4Z", M1, 1
 ${part("M56.6 9.8V5H58.4L59.4 9.8Z", M1, 0.95)}${box(49.6, 7.2, 7.6, 2, 0.8, M2, 0.9)}
 ${box(38, 9.6, 12.4, 5, 1.8, AKWOOD, 1.1)}<path d="M40 12.4H48.4" stroke="${GRAIN}" stroke-width=".7" opacity=".6"/>${box(38.4, 6.8, 11.6, 2.8, 1.2, "#9a5224", 1)}
 ${box(17.6, 8.2, 21, 6, 1.2, M1, 1.15)}${shine("M19.4 9.5H36.4", 0.26)}<path d="M21 11.8H30" stroke="${INK}" stroke-width=".9" opacity=".45"/>${box(34.6, 10.4, 3.4, 1.8, 0.6, M2, 0.8)}${part("M36.4 8.2V6.6H38.4V8.2", M1, 0.8)}</svg>`;
-
-/* the revolver: silver, with a curved wooden grip. The frame, the hammer cocked back at its top, the fluted cylinder,
-   the long barrel with the ejector rod under it and the front sight */
-const REVOLVER = `<svg viewBox="0 0 44 24">${part("M7.2 9.6H14.8L13.6 19Q13.2 21.6 10.6 21.6H7.4Q4.4 21.6 4.9 18.8L6.1 12.4Q6.4 10.6 7.2 9.6Z", WOOD, 1.15)}<circle cx="9.8" cy="15.4" r="1.4" fill="#c9a24a" stroke="${INK}" stroke-width=".7"/><path d="M7.6 11.6L6.8 17.4" stroke="#fff" stroke-width=".7" opacity=".25"/>
-${part("M11.4 5.8L7.4 1.9Q5.9 1 5.4 2.4Q5.5 3.4 6.8 4.4L8.6 6.8Z", "#6b7280", 1)}
-<path d="M14.4 12.4Q14 16.4 17 16.4Q19.8 16.4 19.4 12.4" fill="none" stroke="${INK}" stroke-width="1.1"/><path d="M16.4 12.2L17.2 14.8" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>
-${box(24.4, 8.6, 13.2, 2.2, 0.8, STEEL_D, 1)}${box(24.4, 5, 17.4, 3.6, 1, STEEL, 1.1)}${shine("M26 6H40", 0.5, 0.7)}${part("M39.4 5.2L40.6 3.2H41.6V5.2", "#6b7280", 0.8)}
-${part("M8.8 5.4H24.8V9.4L21.4 12.6H10.2Q8.8 12.6 8.8 11.2Z", STEEL, 1.15)}${shine("M10.4 6.6H15", 0.45, 0.7)}
-${box(15.4, 4, 9.4, 8.6, 2.4, STEEL_D, 1.1)}<path d="M17.2 6.2H23M17.2 8.3H23M17.2 10.4H23" stroke="${INK}" stroke-width=".7" opacity=".5"/>${shine("M17.4 5.2H22.8", 0.5, 0.6)}</svg>`;
 
 /* the grenade launcher: olive, with a revolving drum of six grenades. A skeleton stock, the grip, the drum between
    its two plates, the fat barrel with a rail on top, the foregrip under it, and a grenade's green tip in the muzzle */
@@ -173,6 +165,199 @@ export const iconOf = (svg, k = 1, gun = false) => {
     .replace(/<\/svg>$/, "</g></svg>");
 };
 
+/* a drawing made as pixels (the owner's, Nov 19 23:41Z: all art pixels first): its rows, one letter a pixel and its color
+   in pal ('.' none); each run of one color is one rect */
+const pixelsSVG = (rows, pal) =>
+  `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows
+    .flatMap((r, y) =>
+      [...r.matchAll(/([^.])\1*/g)].map(
+        (m) =>
+          `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${pal[m[1]]}"/>`,
+      ),
+    )
+    .join("")}</svg>`;
+
+/* the owner's six new pistols (their art approved Nov 28 20:48Z: cmsg_01LTpp6fzv8sfYUR5KoHADKt1TqgDW7Qo3tK3vRgRgY4LJ),
+   Noah's pixels as he drew them: one letter a pixel on a duck 32 pixels tall, each gun at its real length on that scale
+   (a pixel about 0.6 in), the outline first and the small parts only hinted. Each carries its own 1 px ink (K) */
+const PK = "#16181f";
+const GLOCK = pixelsSVG(
+  [
+    "...KKKKKKKKKK",
+    "..KWWWWWWWWWK",
+    "..KkSSSKSSSSK",
+    ".KGGPPPPPPPPK",
+    ".KKGGKkKKKKK.",
+    "..KGgKKKK....",
+    ".KgGGK.......",
+    ".KGgGK.......",
+    ".KKKK........",
+  ],
+  {
+    G: "#363a44",
+    K: PK,
+    P: "#30343d",
+    S: "#535968",
+    W: "#7c8292",
+    g: "#4a4f5c",
+    k: "#2a2d36",
+  },
+);
+const BERETTA = pixelsSVG(
+  [
+    "..KKKKKKKKKKKK.",
+    ".KWWWKKKKKKKWWK",
+    ".KSkSKBBBBBBKSK",
+    ".KsssssssssssSK",
+    ".KGGGsssssssKK.",
+    ".KGyGKkK.KKK...",
+    ".KGgGK.KKK.....",
+    ".KgGGK.........",
+    "KGGgK..........",
+    "KKKK...........",
+  ],
+  {
+    B: "#b8bdc6",
+    G: "#2a2d36",
+    K: PK,
+    S: "#3e4350",
+    W: "#646a7a",
+    g: "#3c404c",
+    k: "#14161c",
+    s: "#2e323c",
+    y: "#c9a24a",
+  },
+);
+const SHIELD = pixelsSVG(
+  [
+    "..KKKKKKKK.",
+    ".KWWWWWWWWK",
+    ".KkkSSKSSSK",
+    "KGGPPPPPPK.",
+    "KKGgKkKKK..",
+    ".KGGKKK....",
+    ".KtttK.....",
+    "..KKK......",
+  ],
+  {
+    G: "#363a44",
+    K: PK,
+    P: "#30343d",
+    S: "#a9aeb8",
+    W: "#eef1f5",
+    g: "#4a4f5c",
+    k: "#6c727e",
+    t: "#5d636f",
+  },
+);
+const PPK = pixelsSVG(
+  [
+    "KKKKKKKKK.",
+    "KhWWWWWWWK",
+    ".KSkSSSSSK",
+    ".KGGsssKK.",
+    ".KGgKkK...",
+    ".KGGKKK...",
+    ".KgGGK....",
+    "..KKK.....",
+  ],
+  {
+    G: "#3a3436",
+    K: PK,
+    S: "#4a5674",
+    W: "#9aa8c4",
+    g: "#56494c",
+    h: "#5c6888",
+    k: "#22283a",
+    s: "#343e58",
+  },
+);
+const DEAGLE = pixelsSVG(
+  [
+    "..KKKKKKKKKKKKKKKK",
+    "KKWWWWWWWWWWWWWWWK",
+    ".KSSSSSSSSSSSSSSSK",
+    ".KSSSSSSSSSSSSSSSK",
+    ".KGGGKKKKKKKKKKKKK",
+    ".KGGGKs.K.........",
+    ".KGGGKKKK.........",
+    ".KGGGK............",
+    "KGGGK.............",
+    "KGGGK.............",
+    ".KKK..............",
+  ],
+  { G: "#2c2f38", K: PK, S: "#b9bec8", W: "#eef1f5", s: "#959ba7" },
+);
+const M29 = pixelsSVG(
+  [
+    "..K................K.",
+    "..KKKKKKKKKKKKKKKKKKK",
+    "..KWWWWWWWWWWWWWWWWWK",
+    "..KBBKCCCKBBBBBBBBBBK",
+    "..KBBKkkkKBBBBBKKKKKK",
+    "..KwBKKKKKKKKKKK.....",
+    ".KwwBKs.K............",
+    ".KwwKKKK.............",
+    "KwwwK................",
+    "KwwwK................",
+    ".KKK.................",
+  ],
+  {
+    B: "#3a4866",
+    C: "#56688c",
+    K: PK,
+    W: "#7f93b8",
+    k: "#1c2333",
+    s: "#56688c",
+    w: "#6e4426",
+  },
+);
+/* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, the vent rib
+   with its posts, the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
+const PYTHON = pixelsSVG(
+  [
+    "..K............K.",
+    "..KKKKKKKK.K.K.KK",
+    "..KWWWWWWWWWWWWWK",
+    "..KSSKCCCKSSSSSSK",
+    "..KSSKkkkKSSSSSSK",
+    "..KwSKKKKKKKKKKKK",
+    ".KwwSKs.K........",
+    ".KwyKKKK.........",
+    "KwwwK............",
+    "KwwwK............",
+    ".KKK.............",
+  ],
+  {
+    C: "#d4d8de",
+    K: PK,
+    S: "#b9bec8",
+    W: "#eef1f5",
+    k: "#6a707d",
+    s: "#959ba7",
+    w: "#6e4426",
+    y: "#c9a24a",
+  },
+);
+/* a pistol's slot picture: its pixels at the one size for all of them, unturned, in the middle of a square as wide as the
+   longest (the Model 29), on whole pixels */
+const PISTOL_SLOT = 21;
+const slotPic = (svg) => {
+  const [, w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/),
+    x = Math.floor((PISTOL_SLOT - w) / 2),
+    y = Math.floor((PISTOL_SLOT - h) / 2);
+  return svg.replace(
+    /viewBox="[^"]+"/,
+    `viewBox="${-x} ${-y} ${PISTOL_SLOT} ${PISTOL_SLOT}"`,
+  );
+};
+
+/* a pixel gun in the hand and in its slot: as long in the hand as its pixels on a duck of 32 (Noah's) */
+const pixelGun = (svg) => ({
+  held: svg,
+  icon: slotPic(svg),
+  w: +svg.match(/viewBox="0 0 (\d+)/)[1] / 32,
+});
 /* every new gun: its picture in the hand, its icon, and how wide it is in the hand (duck sizes) */
 export const GUNS = {
   sniper: { held: SNIPER, icon: iconOf(SNIPER, 0.8, true), w: 1.25 },
@@ -180,7 +365,13 @@ export const GUNS = {
   tommy: { held: TOMMY, icon: iconOf(TOMMY, 0.8, true), w: 0.92 }, // (almost the AK-47's size: the owner's, Nov 18 10:38Z)
   ump: { held: UMP, icon: iconOf(UMP, 0.78, true), w: 0.78 }, // (a little shorter than the Tommy gun, as the real ones are)
   ak: { held: AK, icon: iconOf(AK, 0.8, true), w: 1 },
-  revolver: { held: REVOLVER, icon: iconOf(REVOLVER, 0.72, true), w: 0.44 },
+  glock: pixelGun(GLOCK),
+  beretta: pixelGun(BERETTA),
+  shield: pixelGun(SHIELD),
+  ppk: pixelGun(PPK),
+  deagle: pixelGun(DEAGLE),
+  m29: pixelGun(M29),
+  revolver: pixelGun(PYTHON),
   glauncher: { held: LAUNCHER, icon: iconOf(LAUNCHER, 0.8, true), w: 0.9 },
   lmg: { held: LMG, icon: iconOf(LMG, 0.8, true), w: 1.2 },
   dbarrel: { held: DBARREL, icon: iconOf(DBARREL, 0.8, true), w: 1.15 },
@@ -200,7 +391,7 @@ export const GUNS = {
    SMG's, a small pointed one, not tiny (owner 2026-11-04 03:16Z), and cheap since many fly at once (no glow); the AK-47's, a pointed copper
    one; the revolver's, a big round-nosed slug; the LMG's, a tracer with a red streak. Each: its picture and how wide
    it shows (px) */
-export const ROUNDS_ART = {
+export const ROUNDS_ART = withLooks({
   sniper: {
     w: 56,
     svg: `<svg viewBox="0 0 48 10"><path d="M2 5h30" stroke="#ffd84a" stroke-width="2" opacity=".6"/><path d="M27 2.6h12.6q6 .2 8.2 2.4q-2.2 2.2-8.2 2.4H27Z" fill="#c9a24a" stroke="#5a4310" stroke-width="1"/><path d="M33 2.8v4.4" stroke="#5a4310" stroke-width=".7" opacity=".6"/></svg>`,
@@ -237,7 +428,7 @@ export const ROUNDS_ART = {
     w: 32,
     svg: `<svg viewBox="0 0 30 10"><path d="M1 5h19" stroke="#ff6a3d" stroke-width="2.4" opacity=".75"/><path d="M16 2.7h6.6q5 .4 6.6 2.3q-1.6 1.9-6.6 2.3H16Z" fill="#c98a3a" stroke="#5a3510" stroke-width="1"/><path d="M25.4 3.3q2.6.6 3.6 1.7q-1 1.1-3.6 1.7Z" fill="#ff5a1a"/></svg>`,
   },
-};
+});
 /* a shot drawn as a thin yellow line out to what it hit, flashing in and out (Sandbox's NPCs' guns: sbnpcart.js npcShot) */
 export const TRACE = {
   color: "#ffe066",
@@ -357,18 +548,6 @@ export const MEDKIT = `<svg viewBox="0 0 48 40" aria-hidden="true">
 <rect x="9" y="10.6" width="4" height="3" rx="1" fill="#9aa1b0" stroke="${INK_DARK}" stroke-width=".9"/><rect x="35" y="10.6" width="4" height="3" rx="1" fill="#9aa1b0" stroke="${INK_DARK}" stroke-width=".9"/>
 <path d="M20.4 15H27.6V20.4H33V27.6H27.6V33H20.4V27.6H15V20.4H20.4Z" fill="#e63946" stroke="${INK_DARK}" stroke-width="1.4" stroke-linejoin="round"/>
 <path d="M7 13.6Q7 12 9 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M21.6 16.4V20" stroke="#fff" stroke-width="1" opacity=".5" stroke-linecap="round"/></svg>`;
-
-/* a drawing made as pixels (the owner's, Nov 19 23:41Z: all art pixels first): its rows, one letter a pixel and its color
-   in pal ('.' none); each run of one color is one rect */
-const pixelsSVG = (rows, pal) =>
-  `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rows
-    .flatMap((r, y) =>
-      [...r.matchAll(/([^.])\1*/g)].map(
-        (m) =>
-          `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${pal[m[1]]}"/>`,
-      ),
-    )
-    .join("")}</svg>`;
 
 /* the bandage: a pale roll lying on its side, the end toward us showing its spiral, a red band round its middle with a
    white cross, its loose end over the top (the owner's reference, Nov 28 05:21Z, made our own) */

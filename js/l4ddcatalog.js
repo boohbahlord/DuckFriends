@@ -1,5 +1,5 @@
 /* ---------- Quacky Zombies: the Butler's Items tab ----------
-   Every item in this mode, each in its own category (melee, guns, specials, grenades, the drops and his upgrades): a
+   Every item in this mode, each in its own category (melee, guns, specials, grenades, the drops and the Angel machine's upgrades): a
    row with its picture and name, and a tap or a click opens what it does and its numbers (the owner's, Nov 4). The
    numbers come from the rules (l4ddrules.js), so they stay right when the rules change. */
 import {
@@ -26,7 +26,7 @@ import {
 } from "./guns.js";
 import { orbHTML, UP_ICONS } from "./l4ddart.js";
 import { DROP_ICONS } from "./l4dddrops.js";
-import { draws, cooks } from "./bowdraw.js";
+import { charges } from "./bowdraw.js";
 
 /* what each one does, in a line */
 const SAY = {
@@ -36,8 +36,14 @@ const SAY = {
   sword: "Short, quick swings, faster than the knife.",
   pan: "Misses half the time, but half its hits are headshots.",
   handgun: "The gun you start with.",
-  revolver: "Five big shots, three a second, then a reload.",
-  bow: "Click shoots at once. Hold the right button to draw it: the longer, the harder it hits. 300 arrows.",
+  revolver: "Six big shots, fast, then a reload.",
+  glock: "The fastest pistol, with a big magazine.",
+  beretta: "Quick, with a big magazine.",
+  shield: "A small, slower 9mm.",
+  ppk: "Small and light, with weaker .380 rounds.",
+  deagle: "Huge .50 rounds, slow to fire.",
+  m29: "Six big .44 shots, then a reload.",
+  bow: "Hold the right button to draw it: full, it's a sure crit. 300 arrows.",
   dagger: "Thrown. It falls to the floor after.",
   shotgun:
     "A cone of pellets that doesn't fly far. A tube of 8 shells, loaded one at a time.",
@@ -72,7 +78,7 @@ const SAY = {
   nuke: "Kills every zombie on the map, and everyone gets the points.",
   speed: "Everyone walks faster for a minute.",
   double: "Double points for 45 seconds.",
-  sale: "Half price at the merchant for 45 seconds (each upgrade once).",
+  sale: "Half price at the Angel machine for 45 seconds (each upgrade once).",
 };
 
 /* a number without its trailing zeros (1.75, 5, 0.4) */
@@ -109,9 +115,11 @@ function stats(w) {
     out.push(["Tank", `${num((1000 / A.cool / A.all) * 100)}% a second`]);
     out.push(["Burns", `1 every ${secs(BURN.EVERY)} for ${secs(BURN.Z)}`]);
   }
-  if (draws(w) && !cooks(w))
-    out.push(["Crit", "Up to 100%, drawn"]); // (bowdraw.js drawCrit)
-  else if (critOf(w)) out.push(["Crit", `${num(critOf(w) * 100, 1)}%`]);
+  if (critOf(w))
+    out.push([
+      "Crit",
+      `${num(critOf(w) * 100, 1)}%${charges(w) ? ", sure when charged full" : ""}`,
+    ]); // (bowdraw.js charges)
   if (missOf(w)) out.push(["Misses", `${num(missOf(w) * 100, 1)}%`]);
   else if (w === "pan") out.push(["Misses", "50% of swings"]);
   if (A.pierce) out.push(["Goes through", `${A.pierce} zombies`]);

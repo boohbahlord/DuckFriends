@@ -3,7 +3,9 @@
 All of them are real recordings, free to use in a game: CC0 1.0 (public domain) unless said otherwise.
 Each was cut, darkened and made smaller by `tools/sfx/build.py` (the recordings themselves aren't in
 the repo). The lobby countdown and the new round are played on the GeneralUser GS SoundFont's recorded
-instruments (its license: LICENSES.md).
+instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are spoken by eSpeak NG
+(https://github.com/espeak-ng/espeak-ng, GPL-3.0: only the sound it made is here, none of its code), made by
+`tools/voices/build.py`.
 
 | Sound | From | License |
 |---|---|---|
@@ -11,7 +13,9 @@ instruments (its license: LICENSES.md).
 | countGo | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | voteTick | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | l4round | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
-| l4over | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
+| l4over | Kenney, Music Jingles — https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| revive | Kenney, Music Jingles — https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| heli | Lorenzo Sutton (lorenzosu), helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX — https://archive.org/details/helicopterRaw_16sec | CC BY-SA 3.0 |
 | step | Kenney, Impact Sounds (footstep_wood) — https://kenney.nl/assets/impact-sounds | CC0 1.0 |
 | zstep | Kenney, Impact Sounds (footstep_carpet) — https://kenney.nl/assets/impact-sounds | CC0 1.0 |
 | handgun | Still North Media, The Free Firearm Sound Library (Walther PPQ 9mm) — https://opengameart.org/content/the-free-firearm-sound-library | CC0 1.0 |
@@ -81,6 +85,7 @@ instruments (its license: LICENSES.md).
 | l4crack | rubberduck, 100 CC0 metal and wood SFX and 75 CC0 breaking / falling / hit SFX; Independent.nu, 35 wooden cracks, hits, destructions — https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 |
 | l4nail | bart, 68 Workshop Sounds (wood hammering); Kenney, Impact Sounds (impactPlank_medium) — https://opengameart.org/content/68-workshop-sounds | CC0 1.0 |
 | l4groan | artisticdude, Zombies Sound Pack — https://opengameart.org/content/zombies-sound-pack | CC0 1.0 |
+| horde | artisticdude, Zombies Sound Pack; ArcadeParty, Zombie/Skeleton/Monster Voice Effects — https://opengameart.org/content/zombies-sound-pack | CC0 1.0 |
 | zwindup | The owner's pick B2 (made for the game); ArcadeParty, Zombie, Skeleton, Monster Voice Effects — https://opengameart.org/content/zombie-skeleton-monster-voice-effects | CC0 1.0 |
 | merchantIn | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | merchantOut | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |

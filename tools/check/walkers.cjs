@@ -1,6 +1,6 @@
 /* I want a rest's walkers checked (the director plan, Nov 28; l4ddrules.js walkersTick, zombies.js walkerAt): in the
    rest after a round, walkers turn up out of every duck's sight and out of every building, never more than the most,
-   and wander outside the church; one my duck walks up to comes for it; the next round they join its horde. With the
+   and wander outside the church; one my duck walks up to comes for it; the next round they join its horde at the bell's third strike (SPAWN.JOIN). With the
    lights on, the next horde is a tenth bigger.
    Run: node tools/check/run.mjs walkers */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
@@ -11,7 +11,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       R = await import("./js/l4ddrules.js"),
       GS = await import("./js/hangout/stationmap.js"),
       LY = await import("./js/hangout/layout.js"),
-      { DIRECTOR } = await import("./js/gamedefaults.js"),
+      { DIRECTOR, SPAWN } = await import("./js/gamedefaults.js"),
       { l4Room } = await import("./tools/check/l4room.js");
     const tick = (room, ms, each) => {
       for (let t = 0; t < ms; t += 200) {
@@ -90,6 +90,12 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       .filter((z) => z.wk && z.st !== 3)
       .map((z) => z.i);
     vote(room);
+    for (
+      let k = 0;
+      k < 200 && window.__now - room.state.hang.l4.t0 < SPAWN.JOIN;
+      k++
+    )
+      tick(room, 200); // (they join at the bell's third strike, after the round's countdown)
     out.left = Z.zombies(room.state).filter((z) => z.wk).length;
     const ids = new Set(Z.zombies(room.state).map((z) => z.i));
     out.joined = up.every((i) => ids.has(i)); // (the same ones, now of the horde)

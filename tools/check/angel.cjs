@@ -1,85 +1,125 @@
-/* I want Angelic weapons' rules checked (K11, js/l4ddangel.js; the owner's, Nov 21 18:07Z: "angelic weapons only add
-   0.5 damage per weapon now. Yeah, and they don't increase ammo ... It only increases damage in proportion to its fire
-   rate per second"; 18:16Z: "we can do the roll for how much more guns perform from the angelic machine in both damage
-   and crit chance"; the numbers: damage + 2.5 over its shots a second, crit + 12.5% over its shots a second):
-   1. each weapon's damage and crit added, by its shots a second (the pistol's 5: +0.5 damage, +2.5% crit);
-   2. no weapon holds more ammo, the dual pistols the same in one magazine twice as big;
-   3. a hit with an Angelic AK-47 takes exactly that much more, and crits where the plain one doesn't.
+/* I want the Angel machine checked as the upgrade shop (the owner's, Nov 28 21:12Z:
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtC2ZxgkgNJzMewpxsJU3R7k): in Dead Ducks Arcade on Downpour, by the machine with the power
+   on, E buys each upgrade (l4ddrules.js SHOP) at its price up to its most; away from it, or with the power off,
+   nothing; a merchant sells no upgrade; no merchant spot is within MACHINE_CLEAR of where E works it; and Critical
+   Chance makes every crit chance 25% more a buy (21:20Z).
    Run: node tools/check/run.mjs angel */
-const { chromium } = require("playwright");
-const { url, fail, noErrors } = require("./lib.cjs");
+const { fakedPage, fail, noErrors } = require("./lib.cjs");
 (async () => {
-  const b = await chromium.launch(),
-    p = await b.newPage({ viewport: { width: 1366, height: 768 } }),
-    errs = [];
-  p.on("pageerror", (e) => errs.push(String(e.stack || e).slice(0, 400)));
-  await p.goto(url);
-  await p.waitForTimeout(2000);
+  const { b, p, errs } = await fakedPage();
   const got = await p.evaluate(async () => {
-    const A = await import("./js/l4ddangel.js"),
-      G = await import("./js/guns.js"),
-      L = await import("./js/l4ddrules.js"),
-      AM = await import("./js/ammo.js"),
-      out = { adds: {}, ammo: [] };
-    for (const w of ["handgun", "sniper", "lmg", "dbarrel", "bow", "knife"])
-      out.adds[w] = [A.angelDmg(w), +(A.angelCrit(w) * 100).toFixed(3)];
-    for (const w of Object.keys(G.ARMS)) {
-      const f = AM.fullAmmo(w),
-        a = A.angelAmmo(f, w);
-      if (!f) continue;
-      const same = f[0] + f[1] === a[0] + a[1];
-      if (!same || (w === "handgun" ? a[0] !== f[0] * 2 : a[0] !== f[0]))
-        out.ammo.push([w, f, a]);
-    }
-    /* one hit, with every roll set: the miss roll, the crit roll, then the damage's */
-    const kit = (ang) => ({
-      options: { mode: "l4dd" },
-      players: { a: { name: "A" } },
-      pos: {},
-      hang: { l4a: { a: { sl: ["knife", "ak"], ang: ang ? { ak: 1 } : {} } } },
+    const net = await import("./js/net.js"),
+      R = await import("./js/l4ddrules.js"),
+      A = await import("./js/l4ddangel.js"),
+      G = await import("./js/gamedefaults.js"),
+      Lay = await import("./js/hangout/layout.js");
+    Lay.useMode("l4dd", "downpour");
+    window.__fake = true;
+    window.__now = 1.8e12;
+    const room = net.createLocalRoom({ name: "P", test: true, computers: 0 });
+    room.send({
+      t: "options",
+      options: {
+        modePick: "host",
+        mapPick: "host",
+        mode: "l4dd",
+        map: "downpour",
+        botWait: 1,
+        wildJustin: 0,
+      },
     });
-    const hit = (ang, crit) => {
-      const rolls = [0.99, crit, 0.5, 0.5, 0.5, 0.5],
-        was = Math.random;
-      let i = 0;
-      Math.random = () => rolls[Math.min(i++, rolls.length - 1)];
-      try {
-        return L.zombieTakes(kit(ang), "a", "ak");
-      } finally {
-        Math.random = was;
+    room.send({ t: "start" });
+    for (let k = 0; k < 600; k++) {
+      const L = room.state.hang && room.state.hang.l4;
+      if (L && room.state.hang.zp) break;
+      window.__now += 100;
+      room.send({ t: "tick", id: room.me });
+    }
+    const s = () => room.state,
+      me = room.me,
+      at = (x, y) =>
+        (s().pos[me] = { ...s().pos[me], x: x / Lay.W, y: y / Lay.H, j: 0 }),
+      send = (a) => {
+        const was = JSON.stringify([R.upOf(s(), me), R.ptsOf(s(), me)]);
+        room.send({ t: "hang", k: "l4", id: me, ...a });
+        return JSON.stringify([R.upOf(s(), me), R.ptsOf(s(), me)]) !== was;
+      },
+      buy = (what) => send({ do: "angel", what }),
+      pts = () => R.ptsOf(s(), me),
+      up = () => ({ ...R.upOf(s(), me) }),
+      out = { buys: [], spots: [] };
+    s().hang.l4pt = { ...(s().hang.l4pt || {}), [me]: 100000 };
+    const [ex, ey] = A.ANGEL.E;
+    /* the power off: nothing */
+    s().hang.power = 0;
+    at(ex, ey);
+    out.offBuy = buy("hp");
+    s().hang.power = 1;
+    /* far from it: nothing */
+    at(ex + 600, ey);
+    out.farBuy = buy("hp");
+    at(ex, ey);
+    /* a crit roll a little over the AK-47's own chance: no crit with no Critical Chance bought */
+    const GN = await import("./js/guns.js"),
+      roll = GN.critOf("ak") * 1.4,
+      hit = () => {
+        const rolls = [0.99, roll, 0.5, 0.5],
+          was = Math.random;
+        let i = 0;
+        Math.random = () => rolls[Math.min(i++, rolls.length - 1)];
+        try {
+          return R.zombieTakes(s(), me, "ak").crit;
+        } finally {
+          Math.random = was;
+        }
+      };
+    out.critBefore = hit();
+    const hp = () => s().hang.l4p[me].hp;
+    s().hang.l4p = { ...s().hang.l4p, [me]: { ...s().hang.l4p[me], hp: 1 } }; // (hurt: the new HP still comes)
+    out.hpGain = [];
+    for (const it of R.SHOP)
+      for (let n = 0; n <= it.most; n++) {
+        const p0 = pts(),
+          h0 = hp(),
+          ok = buy(it.id);
+        if (it.id === "hp" && ok) out.hpGain.push(hp() - h0);
+        out.buys.push([
+          it.id,
+          n,
+          ok,
+          p0 - pts(),
+          R.priceOf(it.id, Math.min(n, it.most - 1)),
+          up()[it.id] || 0,
+        ]);
       }
-    };
-    const between = G.critOf("ak") + A.angelCrit("ak") / 2;
-    out.hit = {
-      plain: hit(false, 0.99),
-      holy: hit(true, 0.99),
-      plainCrit: hit(false, between).crit,
-      holyCrit: hit(true, between).crit,
-      add: A.angelDmg("ak"),
-    };
+    out.critAfter = hit(); // (two bought: 50% more, so it crits)
+    /* a merchant: E at him buys no upgrade */
+    s().hang.l4pt = { ...(s().hang.l4pt || {}), [me]: 100000 };
+    out.merchantBuy = send({ do: "buy", what: "hp" });
+    /* the merchant's spot clear of the machine, and one he can stand on */
+    R.syncMap();
+    const B = R.BUTLER;
+    out.spot = Math.hypot(B.x - ex, B.y - ey);
+    out.stand = Lay.standable(B.x, B.y, Lay.heightAt(B.x, B.y), 0);
+    out.clear = G.MACHINE_CLEAR;
     return out;
   });
-  const want = {
-    handgun: [0.5, 2.5],
-    sniper: [1.88, 9.375],
-    lmg: [0.25, 1.25],
-  };
-  for (const [w, v] of Object.entries(want))
-    if (JSON.stringify(got.adds[w]) !== JSON.stringify(v))
-      fail(w + "'s Angelic damage and crit: " + JSON.stringify(got.adds[w]));
-  if (!(got.adds.dbarrel[0] > got.adds.sniper[0]) || !(got.adds.knife[0] > 0))
-    fail(
-      "the double barrel (by its reload) or a melee weapon: " +
-        JSON.stringify(got.adds),
-    );
-  if (got.ammo.length) fail("Angelic ammo: " + JSON.stringify(got.ammo));
-  const h = got.hit;
-  if (
-    Math.round((h.holy.dmg - h.plain.dmg) * 100) !== Math.round(h.add * 100) ||
-    h.plainCrit ||
-    !h.holyCrit
-  )
-    fail("an Angelic AK-47's hit: " + JSON.stringify(h));
   await b.close();
   noErrors(errs);
+  const bad = (m) => fail("angel: " + m + " " + JSON.stringify(got));
+  if (got.offBuy) bad("with the power off it sells nothing");
+  if (got.farBuy) bad("away from it it sells nothing");
+  for (const [id, n, ok, paid, price, have] of got.buys) {
+    const most = { acc: 2, hp: 5, rl: 1, qr: 1 }[id];
+    if (n < most && (!ok || paid !== price || have !== n + 1))
+      bad(`${id}: buy ${n + 1} at ${price}`);
+    if (n >= most && (ok || paid !== 0)) bad(`${id}: none past ${most}`);
+  }
+  if (got.hpGain.length !== 5 || got.hpGain.some((g) => g !== 1))
+    bad("each Increase HP bought fills its new HP");
+  if (got.merchantBuy) bad("a merchant sells no upgrade");
+  if (got.critBefore || !got.critAfter)
+    bad("Critical Chance: 25% more crit chance a buy");
+  if (!(got.spot >= got.clear))
+    bad("the merchant's spot is clear of the machine");
 })();

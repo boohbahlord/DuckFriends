@@ -7,13 +7,13 @@
    health. Numbers: gamedefaults.js */
 import { DIRECTOR } from "./gamedefaults.js";
 import { kindOf } from "./guns.js";
+import { fullAmmo } from "./ammo.js";
 import {
   players,
   isWild,
   kitOf,
   l4Hp,
   maxHp,
-  fullFor,
   ptsOf,
   stockPrice,
   MERCH,
@@ -26,7 +26,7 @@ function duckState(s, id) {
   if (hp < 0 || !kit) return null;
   const guns = (kit.sl || []).filter((w) => kindOf(w) === "ranged"),
     share = (w) => {
-      const f = fullFor(s, id, w),
+      const f = fullAmmo(w),
         [m, r] = (kit.am || {})[w] || [0, 0];
       return f ? Math.min(1, (m + r) / (f[0] + f[1] || 1)) : 1;
     };

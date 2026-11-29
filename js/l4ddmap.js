@@ -1,5 +1,6 @@
 /* ---------- Quacky Zombies' minimap ----------
-   Bottom left, in Quacky Zombies only: the whole map (the cabin's floor, its walls, the deck and its stairs) as plain
+   Top left (the owner's, Nov 28 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk: so the text chat keeps
+   the bottom left), under what's there (the map's name, Exit, the starting round), in the zombie modes only: the whole map (the cabin's floor, its walls, the deck and its stairs) as plain
    shapes, no furniture; every duck's head where it stands (mine ringed in white); a red dot for every zombie some
    duck's camera sees right now. Small and see-through, and not on phones (the owner's, Nov 16). A dot fades in as its zombie comes into any camera and fades out quickly once none sees
    it. I want it dead simple and cheap: the map is drawn once, and the canvas only 12 times a second. */
@@ -36,8 +37,7 @@ let cv = null,
   bg = null, // the map, drawn once at this size
   size = "",
   drawnAt = 0,
-  board = null,
-  bar = null;
+  board = null;
 const dots = new Map(), // zombie number -> its dot: [x, y, alpha, seen]
   faces = new Map(); // duck id -> [last x, which way it faces]
 
@@ -53,7 +53,7 @@ export function mapMount(b) {
   faces.clear();
   addEventListener("resize", place);
   place();
-  setTimeout(place, 600); // (the bottom bar may still be settling)
+  setTimeout(place, 600); // (the top's buttons may still be settling)
 }
 export function mapUnmount() {
   removeEventListener("resize", place);
@@ -62,13 +62,20 @@ export function mapUnmount() {
   dots.clear();
   faces.clear();
 }
-/* just over the bottom bar (Notes, the keys), whatever its height on this screen; only when the screen changes */
+/* just under the top left's words and buttons, however many show (the starting round's only before round 1); when the
+   screen changes, and every second (mapDraw) */
+const OVER = ".gbar-l, .cabin-end, .l4-sr";
+let placedAt = 0;
 function place() {
   if (!cv || !board) return;
-  bar = document.querySelector(".bbar");
-  const br = board.getBoundingClientRect(),
-    top = bar && bar.offsetParent ? bar.getBoundingClientRect().top : br.bottom;
-  cv.style.bottom = Math.max(8, Math.round(br.bottom - top + 8)) + "px";
+  const br = board.getBoundingClientRect();
+  let low = br.top;
+  for (const e of document.querySelectorAll(OVER)) {
+    const r = e.getBoundingClientRect();
+    if (r.width && r.left < br.left + 300) low = Math.max(low, r.bottom);
+  }
+  const top = Math.round(low - br.top + 8) + "px";
+  if (cv.style.top !== top) cv.style.top = top;
 }
 
 /* the map's own px for a world spot */
@@ -137,6 +144,10 @@ export function mapDraw(now, ctx, s, zs, alive) {
     return;
   }
   if (cv.hidden) cv.hidden = false;
+  if (now - placedAt > 1000) {
+    placedAt = now;
+    place();
+  }
   bounds();
   const w = (Wd.vw < 900 ? 120 : 150) * (dpOn() ? 0.8 : 1), // (smaller: the owner's, Nov 16; was 196. Downpour's is tall)
     h = Math.round((w * (Y1 - Y0)) / (X1 - X0)),

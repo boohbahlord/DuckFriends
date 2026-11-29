@@ -13,7 +13,8 @@ import {
 } from "/js/duck.js";
 import { STYLES } from "/js/styles.js";
 import { HATS } from "/js/hats.js";
-import { FACES } from "/js/faces.js";
+import { FACES as PLAYER_FACES, ZFACES } from "/js/faces.js";
+const FACES = [...PLAYER_FACES, ...ZFACES]; // (the zombies' own too)
 import { OUTFITS } from "/js/outfits.js";
 import { EYES } from "/js/eyes.js";
 import { BEAKS } from "/js/beaks.js";
@@ -161,6 +162,7 @@ const OWN = {
     "edge",
     "shade",
     "wingBare",
+    "wingPose",
     "spots",
     "slBack",
     "slUnder",
@@ -168,6 +170,7 @@ const OWN = {
   ];
 const chunkOf = (layer, look, o) => {
   if (o.gone && o.gone.head) return "x";
+  if (layer === "wingPose" && look.outfit) return "o-" + look.outfit.id; // (a lifted sleeve)
   if (look.style === "jack" || look.style === "datboi")
     return "s-" + look.style; // (all of him)
   if (look.metal === "rainbow" && BODY.includes(layer)) return "rb"; // (the rainbow skin's)
@@ -193,10 +196,20 @@ function parts(L4) {
       skin: o.skin,
       gone: o.gone,
     };
-    for (const layer of LAYERS) {
+    for (const [layer, wing] of LAYERS.flatMap((l) =>
+      l === "wingPose"
+        ? [
+            [l, "up"],
+            [l, "swipe"],
+          ]
+        : [[l, null]],
+    )) {
+      if (wing) opt.wing = wing;
+      else delete opt.wing;
       const svg = duckSVG(B, { layer, ...opt });
       if (!svg) continue;
       const key = partKey(layer, duckSVG(C, { layer, ...opt }));
+      // (a lifted wing: each pose its own part, duck.js POSES)
       if (seen.has(key)) continue;
       const whites = [];
       for (const p of paths) {

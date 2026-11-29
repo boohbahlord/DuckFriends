@@ -8,21 +8,14 @@
    my duck's green bar. */
 import { el, kept } from "./ui.js";
 import { ICONS, weaponIcon } from "./l4ddart.js";
-import { angelic } from "./powerart.js";
-import { angelOf } from "./l4ddangel.js";
 /* my duck's look (its pistol's colors) */
 const duckOf = (s, me) => (s.players[me] || {}).duck;
-/* an Angelic weapon's icon: Noah's look on a drawing; an emoji (the pistol's) gets the same glow and halo from css */
-const holy = (icon) => {
-  const a = angelic(icon);
-  return a !== icon ? a : `<span class="l4-holy">${icon}</span>`;
-};
 import {
   slotsOf,
   kitOf,
   weaponName,
   reloadOf,
-  downArmed,
+  downArm,
   tintOf,
   slotFor,
   durLeft,
@@ -37,25 +30,23 @@ import {
   isItemPick,
   kitKeys,
 } from "./kitslots.js";
-import { ARMS, heldTag as armTag } from "./guns.js";
+import { ARMS, kindOf, heldTag as armTag } from "./guns.js";
 import { now as clockNow } from "./clock.js";
 import { sbNoLight } from "./sandboxrules.js";
 import { mountItemTip } from "./itemtip.js";
 import { gameMsg } from "./gamemsg.js";
 import { noteOf } from "./l4ddcatalog.js";
+import { charges } from "./bowdraw.js";
 
-/* what a slot says under it: the magazine and the rest, or how many are left */
-const count = (w, m) => {
+/* what a slot says under it: the magazine and the rest, or how many are left (tools/check/wear.cjs reads it) */
+export const count = (w, m) => {
   if (!m) return "";
-  if (w === "dg") return `${m.rw === "dg" ? "…" : m.dg} | ∞`; // (the down pistol: its bullets never run out)
   if (w === "grenade") return String(m.g);
   const c = (m.am || {})[w];
   if (w === "flamer" && c)
     return Math.ceil((c[0] / ARMS.flamer.all) * 100) + "%"; // (its tank left)
   if (ARMS[w] && ARMS[w].kind === "melee" && ARMS[w].dur)
-    return m.ang && m.ang[w]
-      ? "∞"
-      : Math.ceil((durLeft(m, w) / ARMS[w].dur) * 100) + "%"; // (a melee weapon's bar, in percent: it breaks at 0; Angelic: never)
+    return Math.ceil((durLeft(m, w) / ARMS[w].dur) * 100) + "%"; // (a melee weapon's bar, in percent: it breaks at 0)
   if (!c || ARMS[w].all <= 1) return "";
   return ARMS[w].mag ? `${m.rw === w ? "…" : c[0]} | ${c[1]}` : String(c[0]);
 };
@@ -63,8 +54,12 @@ const count = (w, m) => {
 const heldTag = (w) => armTag(w, weaponName(w));
 /* what switching to it says (a game message, gamemsg.js; the owner's, Nov 28 04:05Z): a weapon its name and caliber,
    an item its name and what it does */
+const CHARGE_SAY =
+  "Hold the right button to charge it: full, it's a sure crit.";
 const switchWords = (w) => {
   const A = ARMS[w];
+  if (charges(w))
+    return `${heldTag(w)}: ${A && A.kind === "ranged" && noteOf(w) ? noteOf(w) : CHARGE_SAY}`; // (the bow says how to draw it, the owner's, Nov 28 20:30Z; a swinging melee how to charge it)
   if (!w || (A && (A.kind === "melee" || A.kind === "ranged")))
     return heldTag(w);
   const note = noteOf(w);
@@ -116,12 +111,12 @@ export function mountL4Bar(S, api) {
       held = api.held(),
       off = !!(s.hang.l4f || {})[me],
       dark = sbNoLight(s, me), // (Sandbox: no flashlight till one is taken from loot)
-      down = downArmed(s, me),
+      down = downArm(s, me), // (down: what it uses, l4ddrules.js)
       [to, toW] = toSlot(s, me, api),
       next = JSON.stringify([m, held, off, out, down, dark, to, toW]);
     if (next === sig) return;
     sig = next;
-    const t = heldTag(down ? "handgun" : held);
+    const t = heldTag(down || held);
     if (shown !== null && t && t !== shown && !down) gameMsg(switchWords(held)); // (a switch: its words; not the first, nor going down or getting up)
     shown = down ? null : t;
     /* each icon made once and kept (ui.js kept), put in its slot's <i>: the row is made again at every shot (its
@@ -133,8 +128,7 @@ export function mountL4Bar(S, api) {
           k = kept(h);
         e.replaceWith(row.contains(k) ? el(h) : k); // (the same icon twice in the row: the second a copy)
       });
-    /* one slot: [key, the weapon (or "" when empty), its kind, what a press does]; down, only the down pistol (the
-       owner's, Nov 17 11:07Z). The grenades come after the last slot, the flashlight is key 0 (kitslots.js) */
+    /* one slot: [key, the weapon (or "" when empty), its kind, what a press does]; down, only what it uses (downArm). The grenades come after the last slot, the flashlight is key 0 (kitslots.js) */
     const one = (w, i) => [
         String(pickOfSlot(i) + 1),
         w,
@@ -153,23 +147,21 @@ export function mountL4Bar(S, api) {
         icon =
           w === "fl"
             ? ICONS.flashlight(!off)
-            : w && angelOf(s, me, w)
-              ? holy(weaponIcon(w, duckOf(s, me))) // (Angelic: l4ddangel.js)
-              : w
-                ? weaponIcon(w, duckOf(s, me))
-                : "";
-      const tint = w && w !== "fl" ? tintOf(w, angelOf(s, me, w)) : ""; // (its own color: l4ddrules.js tintOf)
+            : w
+              ? weaponIcon(w, duckOf(s, me))
+              : "";
+      const tint = w && w !== "fl" ? tintOf(w) : ""; // (its own color: l4ddrules.js tintOf)
       const into = does === String(to); // (what I'm about to take goes here)
       ics.push(icon);
       return `<button type="button" class="l4s k-${kind}${tint ? " " + tint : ""}${w && w === held ? " sel" : ""}${empty ? " empty" : ""}${into ? " l4s-to" : ""}" data-l4w="${does}"${w && w !== "fl" ? ` data-item="${w}"` : ""} aria-label="${name}${n ? ", " + n : ""}"${out || (!w && does !== "fl") ? " disabled" : ""}>${w ? reloadMeter(s, me, w, m) : ""}${into ? toGlow(toW) : ""}<i></i><kbd>${key}</kbd>${n ? `<small>${n}</small>` : ""}</button>`;
     };
     /* (my HP isn't here any more: it's the red meter under the hotbar, hpmeter.js; owner 2026-11-04 03:16Z) */
-    const ics = down ? [weaponIcon("handgun", duckOf(s, me))] : [],
-      n = down && count("dg", m),
+    const ics = down ? [weaponIcon(down, duckOf(s, me))] : [],
+      n = down && count(down, m),
       html = down
         ? [
-            `<button type="button" class="l4s k-ranged c-plain sel l4s-down" aria-label="Pistol, ${n}" disabled>${reloadMeter(s, me, "dg", m)}<i></i><kbd>R</kbd><small>${n}</small></button>`,
-          ] // (R reloads it; it fires as the pistol always does)
+            `<button type="button" class="l4s k-${kindOf(down)} ${tintOf(down) || "c-plain"} sel l4s-down" aria-label="${weaponName(down)}${n ? ", " + n : ""}" disabled>${reloadMeter(s, me, down, m)}<i></i><kbd>${kindOf(down) === "ranged" ? "R" : ""}</kbd>${n ? `<small>${n}</small>` : ""}</button>`,
+          ] // (a gun: R reloads it)
         : slots.map(slot),
       /* what a slot shows, its icon with it; a reload by when it ends, not by how far it's gone (its meter runs in css) */
       key = (j) => html[j].replace(/--rd:-\d+ms/, `rl${m && m.rl}`) + ics[j],
@@ -233,7 +225,7 @@ export function l4Slider(api) {
   const keys = () => {
     const k = kit();
     if (!k) return [];
-    if (downArmed(k.s, k.me)) return ["handgun"]; // (down: only the down pistol)
+    if (downArm(k.s, k.me)) return [downArm(k.s, k.me)]; // (down: only what it uses)
     return kitKeys(k.sl);
   };
   const kindAt = (i) =>
@@ -246,17 +238,17 @@ export function l4Slider(api) {
   const look = (id) => {
     const k = id && kit();
     if (!k) return null;
-    if (downArmed(k.s, k.me))
-      return id === "handgun"
+    if (downArm(k.s, k.me))
+      return id === downArm(k.s, k.me)
         ? {
             id,
-            name: weaponName("handgun"),
+            name: weaponName(id),
             icon: weaponIcon(id, duckOf(k.s, k.me)),
             off: false,
             keep: false,
-            cls: "k-ranged c-plain",
+            cls: `k-${kindOf(id)} ${tintOf(id) || "c-plain"}`,
           }
-        : null; // (down: the down pistol, never Angelic; a plain slot, as the pistol's always is)
+        : null; // (down: only what it uses)
     const i =
       id === "grenade"
         ? GRENADE
@@ -270,12 +262,10 @@ export function l4Slider(api) {
       icon:
         id === "fl"
           ? ICONS.flashlight(!lightOff(k))
-          : angelOf(k.s, k.me, id)
-            ? holy(weaponIcon(id, duckOf(k.s, k.me)))
-            : weaponIcon(id, duckOf(k.s, k.me)),
+          : weaponIcon(id, duckOf(k.s, k.me)),
       off: out(k.s, k.me) || (i !== LIGHT && spent(id, k.m)),
       keep: isItem(i) || i === LIGHT,
-      cls: `k-${kindAt(i)}${id === "fl" ? "" : " " + tintOf(id, angelOf(k.s, k.me, id))}${i === toSlot(k.s, k.me, api)[0] ? " l4s-to" : ""}`.trim(), // (its own color; the ring where what I'm about to take goes)
+      cls: `k-${kindAt(i)}${id === "fl" ? "" : " " + tintOf(id)}${i === toSlot(k.s, k.me, api)[0] ? " l4s-to" : ""}`.trim(), // (its own color; the ring where what I'm about to take goes)
     };
   };
   return {
@@ -300,7 +290,7 @@ export function l4Slider(api) {
     },
     select(i) {
       const k = kit();
-      if (k && downArmed(k.s, k.me)) return; // (down: nothing else to pick)
+      if (k && downArm(k.s, k.me)) return; // (down: nothing else to pick)
       if (staysPick(i) || api.slot() !== i) api.pick(i); // (the one in the middle is the one picked, grenades too)
     },
     current: () => api.held() || null,
@@ -308,7 +298,7 @@ export function l4Slider(api) {
     cool: () => [],
     dots(id) {
       const k = id && kit(),
-        w = k && downArmed(k.s, k.me) ? "dg" : id, // (down: the down pistol's bullets)
+        w = id,
         n = k ? count(w === "fl" ? "" : w, k.m) : "";
       const [to, toW] = k ? toSlot(k.s, k.me, api) : [-1, ""];
       return (

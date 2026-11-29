@@ -16,7 +16,9 @@ const put = (box, nodes) => {
     return;
   box.replaceChildren(...nodes);
 };
-export function mountDocks(S, hints = "") {
+/* notes: false leaves Notes out (Dead Ducks Arcade: the owner's, Nov 28 21:10Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk) */
+export function mountDocks(S, hints = "", { notes: withNotes = true } = {}) {
   const notes = notesWidget(),
     chat = chatWidget();
   let right = []; // what else sits in the bottom bar's right corner (the Specials button on phones, the specials' keys on a computer)
@@ -29,13 +31,13 @@ export function mountDocks(S, hints = "") {
   const place = () => {
     const side = "left"; // the chat is always on the left (the owner's, Nov 20 21:38Z)
     put($(".bbar-l", S), [
-      notes.btn,
+      ...(withNotes ? [notes.btn] : []),
       ...(side === "right" || side === "hidden" ? [] : [chat.btn]),
       ...(hintEl ? [hintEl] : []),
     ]);
     put($(".bbar-r", S), [...(side === "right" ? [chat.btn] : []), ...right]);
     put($(".dock-l", S), [
-      notes.panel,
+      ...(withNotes ? [notes.panel] : []),
       ...(side === "left" || side === "hidden" ? [chat.panel] : []),
     ]);
     put($(".dock-r", S), side === "right" ? [chat.panel] : []);
