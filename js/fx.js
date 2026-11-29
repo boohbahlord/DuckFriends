@@ -859,6 +859,29 @@ export function fxSmolder(x, y, h, n = 4) {
   }
 }
 
+/* a smoke grenade's cloud at (x, y) on the screen, r px across each way: n slow grey puffs a frame somewhere in it. It's
+   play, not a look (where the zombies can't see), so it shows with the heavy effects off too; Low: half */
+export function fxCloud(x, y, r, n = 2) {
+  const u = unit;
+  for (let k = 0; k < n; k++) {
+    if (low && Math.random() < 0.5) continue;
+    const a = Math.random() * 2 * Math.PI,
+      d = Math.sqrt(Math.random()) * r;
+    add(
+      SMOKE,
+      x + Math.cos(a) * d,
+      y + Math.sin(a) * d * 0.5,
+      rnd(0, 0.3) * u,
+      rnd(-0.05, 0.05) * u,
+      rnd(-0.03, 0.03) * u,
+      u * rnd(0.05, 0.15),
+      rnd(1400, 2200),
+      k % 2 ? 6 : 7,
+      4,
+    );
+  }
+}
+
 /* sparks thrown up at (x, y) on the screen, h px over the floor, falling back; now and then a puff of light smoke (the
    bell, l4ddbell.js; a smoldering thing, gamefx.js) */
 let sparkAt = 0;

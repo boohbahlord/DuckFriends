@@ -1018,6 +1018,7 @@ export function l4Bot(s, id, now, out) {
     out.push(useOf(id, sp, ax, ay));
     return;
   }
+  if (m.rw === "medkit" && m.rl > now) return void send(x, y, "medkit", ax, ay); // (a medkit at work: it stands still till it's done, l4ddrules.js medkitTick)
   const loaded = gunsIn(sl).filter(loadedIn(s, id, now, m)),
     hp = ((h.l4p || {})[id] || {}).hp,
     w =
@@ -1030,7 +1031,7 @@ export function l4Bot(s, id, now, out) {
             : (bd < 220 && loaded.find(pellets)) || loaded[0];
   /* too close: back away while it shoots */
   let [nx, ny] = [x, y];
-  if (bd < TOO_CLOSE && kindOf(w) !== "melee")
+  if (bd < TOO_CLOSE && kindOf(w) !== "melee" && w !== "medkit")
     [nx, ny] = mapWalk(x, y, x - ax, y - ay, far);
   send(nx, ny, w, ax, ay);
   if (now - (u[w] || 0) >= l4Cool(s, id, w)) out.push(useOf(id, w, ax, ay));
@@ -1081,6 +1082,12 @@ const GUN_RANK = [
   "ak",
   "burst",
   "m14",
+  "fal",
+  "garand",
+  "bar",
+  "drifle",
+  "p90",
+  "mp7",
   "laser",
   "tommy",
   "ump",

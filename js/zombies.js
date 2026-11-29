@@ -916,7 +916,14 @@ export const l4Live = (s) =>
         .filter((z) => z.st !== 3)
         .map((z) => ({ i: z.i, x: z.x / W, y: z.y / H, sp: z.sp }))
     : [];
+/* a smoke grenade's clouds (s.hang.l4sm: [[x, y, until, r]], world px; the owner's, Nov 29 03:07Z): a zombie in one
+   swipes at nobody, and no zombie, specials too, sees or finds a duck in one (moveZombies leaves it out of pls) */
+export const inSmoke = (s, x, y, now) =>
+  ((s.hang && s.hang.l4sm) || []).some(
+    (c) => c[2] > now && Math.hypot(x - c[0], y - c[1]) <= c[3],
+  );
 export function moveZombies(s, zs, now, T, up, seers = up) {
+  up = up.filter((id) => !s.pos[id] || !inSmoke(s, ...toPx(s.pos[id]), now));
   const tk = (s.hidden && s.hidden.l4tk) || now - 200,
     dt = Math.min(0.35, Math.max(0.05, (now - tk) / 1000)),
     brd = { ...(s.hang.brd || {}) },
@@ -997,7 +1004,8 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
     reach: CLAW,
     way: (x, y, tx, ty) => wayTo(x, y, tx, ty, now),
     bite: (x, y) => addFx(s, { kind: "l4bite", who: [], t: now, x, y }),
-    claw: (target, z, fl) => mapClaw(s, p4, target, z, now, fl),
+    claw: (target, z, fl) =>
+      !inSmoke(s, z.x, z.y, now) && mapClaw(s, p4, target, z, now, fl),
     hitZ: (o, ux, uy, px) => zombieHit(s, o, clawDmg(), ux, uy, px, now, T), // (the Giant's swing on a zombie)
     down: (q) => !!(p4[q.id] || {}).dn, // (a duck down, Safe Keeping's too: a Flyer lets go)
     latch: (q, dmg) => hurtDuck(s, p4, q.id, now, "claw", dmg), // (a Flyer's bite: true once its duck is down)
