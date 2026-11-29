@@ -205,9 +205,10 @@ export function fire(id, rel = false, give = false) {
   }
   const [ax, ay] = myAim(),
     to =
-      ARMS[id] && (ARMS[id].kind === "grenade" || ARMS[id].breaks)
+      ARMS[id] &&
+      (ARMS[id].kind === "grenade" || ARMS[id].breaks || id === "glauncher")
         ? myThrow()
-        : null; // (a throw: where my mouse is)
+        : null; // (a throw, or the grenade launcher's round: where my mouse is)
   R.send({
     t: "use",
     what: id,

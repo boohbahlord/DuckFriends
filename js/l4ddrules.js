@@ -3647,16 +3647,16 @@ export function l4Use(s, a, now) {
     });
     if (what === "grenade" || what === "glauncher" || A.breaks) {
       const g = what !== "glauncher",
-        T = g ? NADE.T : (A.far / A.speed) * 1000, // (its range, guns.js far, in that time)
         to =
-          g &&
           Array.isArray(a.to) &&
           a.to.length === 2 &&
           a.to.every(Number.isFinite)
             ? [a.to[0] * W, a.to[1] * H]
             : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
-        far = to ? Math.hypot(...to) : A.far,
-        [tx, ty] = to && far > 1 ? [to[0] / far, to[1] / far] : [dx, dy];
+        d = to ? Math.hypot(...to) : A.far,
+        far = g ? d : Math.min(A.far, d), // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
+        T = g ? NADE.T : (far / A.speed) * 1000, // (its range, guns.js far, at its speed)
+        [tx, ty] = to && d > 1 ? [to[0] / d, to[1] / d] : [dx, dy];
       s.shots = [
         ...(s.shots || []),
         shot(shotKind(what), 0, 0, 0, {
@@ -3666,8 +3666,8 @@ export function l4Use(s, a, now) {
             far,
             T,
             g ? NADE.PEAK : NADE.LPEAK,
-            A.breaks
-              ? now + T // (it breaks where it lands)
+            A.breaks || (!g && to)
+              ? now + T // (it breaks where it lands; a launched round aimed at the mouse bursts there)
               : now +
                   (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
             now,

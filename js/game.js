@@ -2411,9 +2411,9 @@ export function myAim() {
     up = isL4dd(R.state) && world ? world.lift(R.me, me) : 0; // (Quacky Zombies, up in the air (a jump): it aims from where it stands, as its shot flies along the ground from its feet, so it goes where I point; the owner's, Nov 15)
   return at(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up);
 }
-/* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade): the mouse's spot on the ground, in shares
-   of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only on where your mouse is placed"); null without a
-   mouse aim (a phone, the arrow keys: their throw goes its full way) */
+/* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade, the grenade launcher's round, Nov 29
+   20:06Z): the mouse's spot on the ground, in shares of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only
+   on where your mouse is placed"); null without a mouse aim (a phone, the arrow keys: their throw goes its full way) */
 export function myThrow() {
   if (!geo || !me || !mouse || keyAim || phoneAim() || !world) return null;
   if (!isL4dd(R.state)) return null;
