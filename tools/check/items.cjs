@@ -346,6 +346,13 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     out.spike = D.spikeOk(st);
     out.D = DIRECTOR;
     window.__fake = false;
+    /* a grenade's own blast takes the painkillers' HP first, like a hit */
+    const self = R.hpTo({ hp: 3, pk: { n: 2, t: 0 } }, 2);
+    out.self = [
+      self.hp,
+      self.pk && self.pk.n,
+      R.hpTo({ hp: 3, pk: { n: 1, t: 0 } }, 1).pk,
+    ];
     return out;
   });
   await b.close();
@@ -410,6 +417,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   )
     bad("zombies per duck: FIRST, +STEP a round, up to MOST");
   if (got.spike) bad("no spike while a duck is weak");
+  if (got.self[0] !== 2 || got.self[1] !== 1 || got.self[2] !== null)
+    bad("a loss of HP takes the painkillers' HP first");
   const [tg, g1, gt1, g2, gt2, most] = got.throws;
   if (
     tg.filter(Boolean).length !== most ||

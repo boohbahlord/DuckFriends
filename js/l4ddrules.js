@@ -4174,6 +4174,12 @@ export const tugDuck = (s, id, ux, uy, px, now, more) =>
   shovePx(s, id, ux, uy, px, now, inCabin(...toPx(s.pos[id])) ? 1 : 0, more);
 /* a zombie's claw: 0.6 to 1, in tenths */
 export const clawDmg = () => 0.6 + Math.floor(Math.random() * 5) / 10;
+/* a duck down to hp HP: the loss takes the painkillers' HP first, as in L4D2 (every hit and a grenade's own blast) */
+export function hpTo(p, hp) {
+  if (!p.pk) return { ...p, hp };
+  const n = hundredths(p.pk.n - Math.min(p.pk.n, p.hp - hp));
+  return { ...p, hp, pk: n > 0 ? { ...p.pk, n } : null };
+}
 /* a duck takes 1 (a claw, fire); true when that put it down. A claw leaves a wound on it now and then, as hits do in
    every other mode, and it goes away by itself 6 to 12 seconds after the duck is up (wounds.js) */
 export function hurtDuck(s, p4, id, now, w = "", dmg = 1) {
@@ -4183,13 +4189,7 @@ export function hurtDuck(s, p4, id, now, w = "", dmg = 1) {
   const hp = safe ? p.hp : hpHurt(p.hp, dmg); // (dmg: 1, or a Sandbox spawn's damage box; in hundredths, and up while above 0: hpmath.js)
   if (w && !safe) pwHit(s, id, w, now, hp <= 0);
   if (hp > 0) {
-    const pk = p.pk && hundredths(p.pk.n - Math.min(p.pk.n, p.hp - hp)); // (a hit takes the painkillers' HP first, as in L4D2)
-    p4[id] = {
-      ...p,
-      hp,
-      at: now,
-      ...(p.pk ? { pk: pk > 0 ? { ...p.pk, n: pk } : null } : {}),
-    };
+    p4[id] = { ...hpTo(p, hp), at: now };
     return false;
   }
   if (isWild(s, id)) {
@@ -4868,8 +4868,7 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
         (s.hang.l4p = {
           ...s.hang.l4p,
           [sh.by]: {
-            ...q,
-            hp: hundredths(q.hp - Math.floor(q.hp / 2)),
+            ...hpTo(q, hundredths(q.hp - Math.floor(q.hp / 2))),
             at: now,
           },
         }),
