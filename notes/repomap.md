@@ -64,7 +64,7 @@ flowfield.js 173 the zombies' flow field,
 flymeter.js 63 the Flyer's meter under
 format.js 15 numbers as the settings
 friends.js 236 friends
-front.js 150 the front page
+front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
@@ -158,6 +158,7 @@ npcview.js 216 an NPC on a
 nwk.js 543 Nous Within Kenoma: the
 offline.js 45 Single Player's files on
 online.js 976 online rooms
+othermenu.js 36 Other
 outfits.js 1009 outfits
 outlines.js 414 the outlines
 perf.js 91 the frame-rate readout
@@ -260,7 +261,7 @@ umaps.js 374 Made maps: making them,
 units.js 12 the game's units, in
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on
-updates.js 3811 Updates
+updates.js 3829 Updates
 vdd.js 191 Valentine's Duck Date: what
 vddrules.js 513 the rules of Valentine's
 vellum.js 28 The King's Festival
@@ -273,7 +274,7 @@ weaponuse.js 199 using a weapon: one
 who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
-zombieroofs.js 332 the zombies' walk over
+zombieroofs.js 350 the zombies' walk over
 zombies.js 1894 the zombies: one module
 
 ## js/hangout/
@@ -299,7 +300,7 @@ dpflood.js 89 Downpour's flood over its
 dpground.js 324 Downpour's ground
 falls.js 118 falling a long way
 fireflies.js 174 fireflies
-flicker.js 93 now and then a
+flicker.js 84 now and then a
 ghosts.js 111 Duck Cabin's ghosts
 justin.js 939 Justin: a yellow duck
 lamp.js 71 the lamps: the example
@@ -315,30 +316,30 @@ poker.js 1172 poker at the blackjack
 pool.js 9 down the hill: the
 power.js 501 the power box, the
 pxw-cabin.js 433 made by tools/pixel-world.cjs:
-pxw-downpour.js 333 made by tools/pixel-world.cjs:
+pxw-downpour.js 350 made by tools/pixel-world.cjs:
 pxworld.js 85 Duck Cabin's and Downpour's
 registry.js 106 Hangout's two registries: what
 rubberducks.js 183 the little rubber ducks
 rules.js 88 Hangout's rules: s.hang and
 seats.js 440 the couches, the campfire's
 shadowduck.js 254 the shadow duck
-shapes.js 940 Duck Cabin's props, drawn:
+shapes.js 951 Duck Cabin's props, drawn:
 shapesbase.js 54 Duck Cabin's props, drawn:
 shapesground.js 423 Duck Cabin's props, drawn:
 shapeswalls.js 317 Duck Cabin's props, drawn:
 soccer.js 508 soccer: one ball on
 sounds.js 17 Duck Cabin's sounds
 stage.js 134 the stage: half an
-stationart.js 52 Downpour's things: the drawings
+stationart.js 54 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared
 stationcars.js 523 Downpour's drawings: the cars,
-stationmap.js 1336 Dead Ducks Arcade's second
-stationparts.js 452 Downpour's drawings: the gas
+stationmap.js 1509 Dead Ducks Arcade's second
+stationparts.js 511 Downpour's drawings: the gas
 stationroof.js 340 Downpour's drawings: the roofs,
 stationtrees.js 592 Downpour's drawings: the swamp's
 trampoline.js 142 the trampoline
 tv.js 117 the TV: seven channels,
-vehicles.js 116 what a duck stands
+vehicles.js 157 what a duck stands
 water.js 442 the pool: ducks in
 world.js 1777 Hangout on the screen:
 
