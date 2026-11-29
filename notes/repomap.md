@@ -42,7 +42,7 @@ color.js 165 choosing a color
 corners.js 94 full screen
 court.js 230 Lawyering: what the screen shows
 courtrules.js 17 the courtroom's seats: Lawyering and
-credits.js 25 the credits
+credits.js 27 the credits
 crowd.js 297 crowds: walkers keep out of
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
@@ -156,7 +156,7 @@ npcview.js 216 an NPC on a world
 nwk.js 543 Nous Within Kenoma: the map
 offline.js 45 Single Player's files on the
 online.js 976 online rooms
-othermenu.js 31 Other
+othermenu.js 36 Other
 outfits.js 1009 outfits
 outlines.js 414 the outlines
 perf.js 91 the frame-rate readout

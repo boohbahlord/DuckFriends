@@ -1,7 +1,9 @@
 /* ---------- the credits (the Other button's Credits, othermenu.js; the owner's, Nov 29 10:00Z,
-   cmsg_01LTpp6fzv8sfYUR5KoHADKtLNtPDdtgpFESnWmCjjqU1R) ----------
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtLNtPDdtgpFESnWmCjjqU1R; we credit the first gun pack too, to be nice:
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtEUBJiAYGpuWuJ4znws6wk5) ----------
    One line each: [what it is, who made it, its license]. Every sound, one by one: assets/sfx/CREDITS.md */
 export const CREDITS = [
+  ["Weapon sprites", "deymoon (deymoon.itch.io), Pixel Gun Pack", ""],
   ["Weapon sprites", "Jestan (jestan.itch.io), The Ultimate Weapons Pack", ""],
   [
     "Supply helicopter sound",
