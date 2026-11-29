@@ -25,12 +25,14 @@ const LOOKS = [
   ["car30smashed", 30, "565d77,353636", "both"],
 ];
 
+/* the page and the one three.js file it loads, nothing else */
+const FILES = {
+  "/car.html": path.join(HERE, "car.html"),
+  "/three/three.module.js": path.join(THREE, "three.module.js"),
+};
 const srv = http.createServer((req, res) => {
-  const u = decodeURIComponent(new URL(req.url, "http://x").pathname),
-    f = u.startsWith("/three/")
-      ? path.join(THREE, u.slice(7))
-      : path.join(HERE, u);
-  if (!fs.existsSync(f)) return res.writeHead(404).end();
+  const f = FILES[new URL(req.url, "http://x").pathname];
+  if (!f) return res.writeHead(404).end();
   res.writeHead(200, {
     "content-type": f.endsWith(".html") ? "text/html" : "text/javascript",
   });
@@ -52,12 +54,10 @@ srv.listen(0, "127.0.0.1", async () => {
       );
       await p.waitForFunction(() => window.done, null, { timeout: 30000 });
       box = await p.evaluate(() => window.done);
-      await p
-        .locator("canvas")
-        .screenshot({
-          path: path.join(tmp, pass + ".png"),
-          omitBackground: true,
-        });
+      await p.locator("canvas").screenshot({
+        path: path.join(tmp, pass + ".png"),
+        omitBackground: true,
+      });
       await p.close();
     }
     for (const f of fs.readdirSync(OUT))

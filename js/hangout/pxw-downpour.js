@@ -6,7 +6,7 @@ export const GROUND = {
   w: 2304,
   h: 2816,
 };
-export const ATLAS = "assets/px/world/downpour-props-b4799ccd.webp";
+export const ATLAS = "assets/px/world/downpour-props-0af90df2.webp";
 export const INDEX = {
   "1ej1aazrm@66x66": { "": [887, 2873, 66, 66] },
   "njlwc7rm@447x66": { "": [954, 2873, 447, 66] },
@@ -166,7 +166,7 @@ export const INDEX = {
   "dqa4b5o7@27x36": { "": [1252, 3090, 27, 36] },
   "2n7cyko7@27x36": { "": [1280, 3090, 27, 36] },
   "vpfvkzo7@27x36": { "": [1308, 3090, 27, 36] },
-  "t1j2s44yb@42x26": { "": [1336, 3090, 42, 26] },
+  "ybsgyi4yb@42x26": { "": [1336, 3090, 42, 26] },
   "1qpyae7es@42x26": { "": [1379, 3090, 42, 26] },
   "11vwc8h67l@42x26": { "": [1422, 3090, 42, 26] },
   "j75lel13g@150x38": { "": [658, 3090, 150, 38] },

@@ -439,12 +439,12 @@ const turnAt = (t, u, v) => {
    behind one south of it, as a car's whole picture is by its south side */
 function turnSouth(t, x0, x1) {
   let y = -Infinity;
-  for (let k = -1; k <= 1; k += 1 / 42)
+  for (let n = -42; n <= 42; n++)
     for (const [u, v] of [
-      [210 * k, -100],
-      [210 * k, 100],
-      [-210, 100 * k],
-      [210, 100 * k],
+      [5 * n, -100],
+      [5 * n, 100],
+      [-210, (100 * n) / 42],
+      [210, (100 * n) / 42],
     ]) {
       const p = turnAt(t, u, v);
       if (p[0] >= x0 && p[0] <= x1) y = Math.max(y, p[1]);
@@ -745,7 +745,7 @@ function planBuild(b) {
     solid: true,
   });
   /* the turned cars: their pictures in strips, each in front of a duck or behind it by how far south the car reaches
-     across it (turnSouth); under them blocks that stop a shot up to the car's top there, the sides zombies climb
+     across it (turnSouth); under them blocks (out to its corners) that stop a shot up to the car's top there, the sides zombies climb
      (zombieroofs.js wallUnder: climb). Their tops are floors (vehicles.js turnedDeck) */
   for (const t of TURNED) {
     const z = groundAt(t.x, t.y),
@@ -760,14 +760,14 @@ function planBuild(b) {
         url: `tools/pixel-src/props/${t.look}-${i}.png`,
       });
     }
-    for (let u = -175; u <= 175; u += 50)
-      for (let v = -75; v <= 75; v += 50) {
+    for (let u = -200; u <= 200; u += 40)
+      for (let v = -100; v <= 100; v += 50) {
         const [x, y] = turnAt(t, u, v),
           top =
             u > T.glass[0] - 210 && u < T.glass[1] - 210
               ? T.h - T.below
               : T.waist;
-        put("turnedblock", x - 25, y - 25, 50, 50, T.h, {
+        put("turnedblock", x - 20, y - 20, 40, 40, T.h, {
           z,
           solid: true,
           pass: true,

@@ -49,15 +49,20 @@ export function edgeOf(x, y, only = null) {
   let best = null;
   for (const d of only ? [only] : GS.DECKS) {
     const t = d.turn, // (a turned car: its own box, in its own frame, vehicles.js turnedDeck)
-      [u, v] = t ? t.local(x, y) : [x, y],
-      [x0, y0, x1, y1] = t ? t.box : [d.x0, d.y0, d.x1, d.y1];
+      u = t ? t.lu(x, y) : x,
+      v = t ? t.lv(x, y) : y,
+      b = t ? t.box : null,
+      x0 = b ? b[0] : d.x0,
+      y0 = b ? b[1] : d.y0,
+      x1 = b ? b[2] : d.x1,
+      y1 = b ? b[3] : d.y1;
     let o = x0 - u,
       nx = -1,
       ny = 0;
     if (u - x1 > o) [o, nx, ny] = [u - x1, 1, 0];
     if (y0 - v > o) [o, nx, ny] = [y0 - v, 0, -1];
     if (v - y1 > o) [o, nx, ny] = [v - y1, 0, 1];
-    if (t) [nx, ny] = t.out(nx, ny);
+    if (t) [nx, ny] = [nx * t.co - ny * t.si, nx * t.si + ny * t.co];
     if (!best || Math.abs(o) < Math.abs(best.o)) best = { d, o, nx, ny };
   }
   return best;

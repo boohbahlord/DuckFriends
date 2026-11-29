@@ -270,7 +270,7 @@ weaponuse.js 199 using a weapon: one module
 who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
-zombieroofs.js 341 the zombies' walk over Downpour's
+zombieroofs.js 346 the zombies' walk over Downpour's
 zombies.js 1880 the zombies: one module for
 
 ## js/hangout/
@@ -335,7 +335,7 @@ stationroof.js 340 Downpour's drawings: the roofs, their
 stationtrees.js 592 Downpour's drawings: the swamp's trees
 trampoline.js 142 the trampoline
 tv.js 117 the TV: seven channels, the
-vehicles.js 160 what a duck stands on
+vehicles.js 157 what a duck stands on
 water.js 442 the pool: ducks in the
 world.js 1777 Hangout on the screen: the
 
