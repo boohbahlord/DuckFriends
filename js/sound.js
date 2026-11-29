@@ -22,8 +22,8 @@
      setListener(fn)        fn() → where my duck is ({ x, y }), for the distance; null for none
      loadSounds(group)      "game", "l4dd", "cabin": fetch and decode that group's files ahead of time */
 import { profile, SETTINGS_DEFAULT } from "./store.js";
-import { FILES } from "./sfxlist.js";
-import { MADE } from "./sfxmade.js";
+import { FILES as SFX_FILES } from "./sfxlist.js";
+import { VOICES as SAYS } from "./voicelist.js";
 import { netLevel } from "./settings.js";
 import { withLooks } from "./guns.js";
 
@@ -36,8 +36,10 @@ export const VOL = {
   countGo: -15,
   voteTick: -25, // (the votes' seconds: very soft)
   l4round: -14,
-  heli: -12, // (the supply crate's helicopter, made in code: sfxmade.js)
-  l4over: -12, // (everyone's down: the game's ending, soft, Nov 19)
+  voice: -13, // (the NPCs' voices, every one: voices.js; under the guns)
+  revive: -18, // (a duck back up: l4ddsfx.js, Nov 28)
+  heli: -17, // (the supply crate's helicopter, a real rotor recording, Nov 28)
+  l4over: -19, // (everyone's down: the game's ending, a plain retro game over, soft, Nov 28)
   merchantIn: -18, // (the merchant at his spot; merchantOut: running off)
   merchantOut: -20,
   // moving
@@ -175,6 +177,7 @@ export const VOL = {
   l4nail: -14,
   l4groan: -20,
   zwindup: -22, // (a zombie's swing winding up: the tell, quiet; l4ddsfx.js)
+  horde: -16, // (the horde coming: a crowd of groans swelling up, heard everywhere, Nov 28)
   l4till: -16,
   dropIn: -16,
   dropGot: -12,
@@ -243,7 +246,17 @@ const WORLD = [
   ...["stepGrass", "stepHard", "stepMetal", "stepWater", "swim", "thud"],
   ...["wind", "fire"],
 ];
+/* every file: the sounds (sfxlist.js), and the NPCs' voices, "v/<voice>-<n>" (voicelist.js: assets/voices/) */
+const VOICED = Object.entries(SAYS).flatMap(([v, ls]) =>
+  ls.map((_, n) => `v/${v}-${n}`),
+);
+const FILES = {
+  ...SFX_FILES,
+  ...Object.fromEntries(VOICED.map((n) => [n, { n: 1 }])),
+};
 const GROUPS = {
+  justin: VOICED.filter((n) => n.startsWith("v/justin-")), // (his voice: voices.js)
+  merchants: VOICED.filter((n) => !n.startsWith("v/justin-")),
   first: [
     ...["countTick", "countGo", "voteTick", "step", "hop", ...UI],
     ...["done", "bell", "ping", "pop", "boop"],
@@ -266,6 +279,8 @@ const GROUPS = {
     ...[
       "l4round",
       "l4over",
+      "heli",
+      "revive",
       "merchantIn",
       "merchantOut",
       "zstep",
@@ -275,6 +290,7 @@ const GROUPS = {
       "l4nail",
       "l4groan",
       "zwindup",
+      "horde",
     ],
     ...["l4till", "dropIn", "dropGot", "flashOn", "flashOff"],
     ...["powerUp", "powerDown", "partGot", "partIn", "gasPour"],
@@ -354,12 +370,6 @@ function start() {
     out.gain.value = level();
     out.connect(ceiling(ac, ac.destination));
     for (const n of raw.keys()) decode(n);
-    for (const [n, make] of Object.entries(MADE)) {
-      const x = make(ac.sampleRate),
-        b = ac.createBuffer(1, x.length, ac.sampleRate);
-      b.copyToChannel(x, 0);
-      bufs.set(n, [b]);
-    } // (the sounds made in code, not recorded: made once, here, at the clock's rate, sfxmade.js)
     loadSounds("first");
   }
   if (ac.state === "suspended" && !document.hidden) ac.resume().catch(() => {});
@@ -384,7 +394,9 @@ document.addEventListener("settings", () => {
 
 /* a sound's files: fetched once (any time), decoded once (when the clock is there) */
 const url = (name, i, n) =>
-  `assets/sfx/${name}${n > 1 ? "-" + (i + 1) : ""}.mp3?v=${VERSION}`;
+  name.startsWith("v/")
+    ? `assets/voices/${name.slice(2)}.mp3?v=${VERSION}`
+    : `assets/sfx/${name}${n > 1 ? "-" + (i + 1) : ""}.mp3?v=${VERSION}`;
 function fetchOf(name) {
   const f = FILES[name];
   if (!f || raw.has(name)) return;
@@ -482,7 +494,7 @@ function drop(v) {
    sound not loaded yet starts loading, and the next one plays) */
 function voice(name, o = {}, loops = false) {
   name = ALIAS[name] || name;
-  if ((!FILES[name] && !MADE[name]) || !start() || document.hidden) return null;
+  if (!FILES[name] || !start() || document.hidden) return null;
   const list = bufs.get(name);
   if (!list) {
     fetchOf(name);
@@ -495,7 +507,7 @@ function voice(name, o = {}, loops = false) {
       (o.k ?? 1) *
       far *
       (side && side.lp ? 0.8 : 1) *
-      10 ** ((VOL[name] || 0) / 20),
+      10 ** ((VOL[name] ?? (name.startsWith("v/") ? VOL.voice : 0)) / 20),
     low = lite();
   if (!list.length || k < 0.002 || !level()) return null;
   if (low && far < LITE.far) return null;

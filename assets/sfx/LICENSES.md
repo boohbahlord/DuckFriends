@@ -2,7 +2,9 @@
 
 Every recording in this folder is CC0 1.0 (public domain: https://creativecommons.org/publicdomain/zero/1.0/), except
 the lobby countdown (countTick, countGo) and the new round (l4round), which are played on the GeneralUser GS SoundFont
-by S. Christian Collins. Its license, word for word:
+by S. Christian Collins, and the supply crate's helicopter (heli), Lorenzo Sutton's helicopterRaw_16sec as edited by
+Wuzzy for OpenTTD's OpenSFX, which is CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/: credit them, and
+share heli.mp3 changed or not under the same license). GeneralUser GS's license, word for word:
 
 ```
 *** GeneralUser GS v2.0.3 ***

@@ -9,6 +9,7 @@
    speed (Speed: 10% faster) and has 7 seconds of sprint (a thin blue bar under my name). The rules are the host's
    (l4ddrules.js); the weapons bar is l4ddbar.js. */
 import { flyMeter } from "./flymeter.js";
+import { speak } from "./voices.js";
 import { holdGame, offView } from "./gameready.js";
 import { clawMark, warmClaw, leanBack, wingPose } from "./claw.js";
 import { JPOOL, poolHTML, warmPool } from "./bloodpool.js";
@@ -2051,6 +2052,7 @@ function drawMerchant(ctx, t, m) {
   if (say && say.n !== butler.sayN) {
     butler.sayN = say.n;
     butler.say.textContent = say.text;
+    if (now - say.t < 2000 && !dead) speak(m.id, say.text, { x: m.x, y: m.y }); // (his babble: voices.js)
   }
   const on = !!say && !dead && now < say.t + MERCH.SAY;
   if (butler.el.classList.contains("saying") !== on)
