@@ -6,7 +6,7 @@
    the ducks doing badly; pressure (specials, more walkers) reads the team, and never presses while any duck is low on
    health. Numbers: gamedefaults.js */
 import { DIRECTOR } from "./gamedefaults.js";
-import { kindOf } from "./guns.js";
+import { kindOf, dpsOf, ARMS } from "./guns.js";
 import { fullAmmo } from "./ammo.js";
 import {
   players,
@@ -19,7 +19,20 @@ import {
   MERCH,
 } from "./l4ddrules.js";
 
-/* duck id: { id, hp, ammo (0 to 1), rich (it can afford a refill) }, or null when it has no HP to read */
+/* what a duck's unused medkits and bandages would bring its HP to, never over its most (Safe Keeping left out) */
+function healed(kit, hp, most) {
+  const left = (w) =>
+    (((kit.am || {})[w] || [0])[0] || 0) * +kit.sl.includes(w);
+  if (left("medkit")) return most;
+  const B = ARMS.bandage;
+  for (let n = left("bandage"); n > 0 && hp < most; n--)
+    hp = Math.min(most, hp + Math.max(B.least, (most - hp) * B.heal));
+  return hp;
+}
+/* duck id: { id, hp, ammo (0 to 1), rich (it can afford a refill), share (the round's zombies for it: countFor) }, or
+   null when it has no HP to read. Its share (the owner approved, Nov 29 02:50Z): its health (with its unused medkits and
+   bandages) times the square root of its firepower (every gun it has, each one's damage a second over the PPK's times
+   the share of its ammo left; melee never counts), kept to DIRECTOR.SHARE */
 function duckState(s, id) {
   const hp = l4Hp(s, id),
     kit = kitOf(s, id);
@@ -30,7 +43,11 @@ function duckState(s, id) {
         [m, r] = (kit.am || {})[w] || [0, 0];
       return f ? Math.min(1, (m + r) / (f[0] + f[1] || 1)) : 1;
     };
+  const most = maxHp(s, id) || 1,
+    fire = guns.reduce((t, w) => t + (dpsOf(w) / PPK_DPS) * share(w), 0),
+    S = (healed(kit, Math.max(0, hp), most) / most) * Math.sqrt(fire);
   return {
+    share: Math.min(DIRECTOR.SHARE[1], Math.max(DIRECTOR.SHARE[0], S)),
     id,
     hp: Math.max(0, hp) / (maxHp(s, id) || 1),
     ammo: guns.length
@@ -40,6 +57,23 @@ function duckState(s, id) {
       ptsOf(s, id) >= stockPrice(s, Math.min(MERCH.BOW, MERCH.PRICES.plain)),
   };
 }
+const PPK_DPS = dpsOf("ppk");
+/* the zombies in round r (DIRECTOR.Z): each duck's, times its share; with no duck to read, one duck's */
+export const perDuck = (r) =>
+  Math.min(DIRECTOR.Z.MOST, DIRECTOR.Z.FIRST + DIRECTOR.Z.STEP * (r - 1));
+export function zombiesFor(s, r) {
+  const ds = ducks(s);
+  return ds.length
+    ? ds.reduce((t, d) => t + Math.round(perDuck(r) * d.share), 0)
+    : perDuck(r);
+}
+/* a spike may come (DIRECTOR.SPIKE): every duck's share over S and none low on health */
+export const spikeOk = (s) => {
+  const ds = ducks(s);
+  return (
+    !!ds.length && ds.every((d) => d.share > DIRECTOR.SPIKE.S && !lowHp(d))
+  );
+};
 /* every player's duck (not the wild Justin's) */
 export const ducks = (s) =>
   players(s)

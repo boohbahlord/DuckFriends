@@ -313,6 +313,21 @@ export const ARMS = {
     life: 420,
   },
   medkit: { kind: "special", cool: ITEM_COOL, all: 1 },
+  /* painkillers (the owner's, Nov 29 02:50Z: "the painkiller is 100% health filled, and it slowly fades away ... a
+     certain amount of time per health"): full HP at once, what it gave fading again one HP every `fade` ms, the clock
+     stopped in a rest (l4ddrules.js painFade) */
+  painkiller: { kind: "special", cool: ITEM_COOL, all: 1, fade: 15000 },
+  /* the Molotov (the owner's, Nov 29 02:50Z): thrown as a grenade is, it breaks where it lands and sets fire to the
+     zombies in an area `wide` times a grenade's, as the flamethrower does (l4ddrules.js molotov); flies as a grenade
+     until it has its own drawing (k) */
+  molotov: {
+    kind: "special",
+    cool: ITEM_COOL,
+    all: 1,
+    far: 300, // (thrown as far as a grenade)
+    wide: 1.2,
+    k: "grenade",
+  },
   bandage: {
     kind: "special",
     cool: ITEM_COOL,
@@ -397,6 +412,18 @@ export const ARMS = {
     all: AMMO_TO.rifle, // (the rifles' total: 180 and 5 more magazines, the owner's, Nov 16)
     reload: 1900,
     k: "ak",
+  },
+  /* the M14 (the owner's, Nov 29 02:50Z: "a semi-auto rifle with a strong caliber. So it has slower fire rate, but more
+     damage"): 7.62x51mm (.308), a 20-round magazine */
+  m14: {
+    kind: "ranged",
+    cool: 300,
+    cal: "7.62x51mm",
+    barrel: "long",
+    speed: 1300,
+    mag: 20,
+    all: matched(20, AMMO_TO.rifle),
+    reload: 2200,
   },
   revolver: {
     kind: "ranged",
@@ -546,6 +573,9 @@ const LOOKS = {
   ppk: "handgun",
   deagle: "revolver",
   m29: "revolver",
+  m14: "ak", // (the M14 sounds and flashes as the AK-47 until it has its own)
+  painkiller: "medkit",
+  molotov: "grenade",
   spas: "shotgun", // (the SPAS-12 sounds and bleeds as the pump until it has its own; no pump between its shots)
 };
 export const modelOf = (w) => LOOKS[w] || w;
@@ -568,7 +598,7 @@ export const DEAD_WEIGHT = {
 const DW_GROUPS = {
   light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
   medium: ["smg", "tommy", "ump", "axe"],
-  rifle: ["ak", "burst", "shotgun", "spas", "dbarrel", "glauncher"],
+  rifle: ["ak", "burst", "m14", "shotgun", "spas", "dbarrel", "glauncher"],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
 for (const [g, ws] of Object.entries(DW_GROUPS))
@@ -591,6 +621,22 @@ const perSecond = (A) =>
   A.critReload
     ? (A.mag * 1000) / (A.mag * A.cool + A.mag * A.shell)
     : ((A.burst || 1) * 1000) / A.cool;
+/* a gun's damage a second, on average: a hit's damage (its range's middle, the .50 BMG's rolls by their weights) times
+   its pellets and its hits a second (the director: director.js firepower); 0 for anything not a gun */
+const midOf = ([lo, hi]) => (lo + hi) / 2;
+const avgDmg = (A) =>
+  A.rolls
+    ? A.rolls.reduce((t, [k, r]) => t + k * midOf(r), 0) /
+      A.rolls.reduce((t, [k]) => t + k, 0)
+    : Array.isArray(A.dmg)
+      ? midOf(A.dmg)
+      : +A.dmg || 1;
+export const dpsOf = (w) => {
+  const A = ARMS[w];
+  return A && A.kind === "ranged" && A.cool
+    ? avgDmg(A) * (A.pellets || 1) * perSecond(A)
+    : 0;
+};
 export const critOf = (w, dr = 0) => {
   if (chargedFull(w, dr)) return 1; // (a bow drawn or a swing charged full: a sure crit, bowdraw.js)
   const A = ARMS[w];
@@ -626,6 +672,8 @@ export const GUN_NAMES = {
   shotgun: "Pump action shotgun", // (the owner's, Nov 21 17:25Z)
   spas: "SPAS-12",
   medkit: "Medkit",
+  painkiller: "Painkillers",
+  molotov: "Molotov",
   bandage: "Bandage",
   safekeep: "Safe Keeping",
   grenade: "Grenade",
@@ -634,6 +682,7 @@ export const GUN_NAMES = {
   tommy: "Tommy gun",
   ump: "UMP-45",
   ak: "AK-47",
+  m14: "M14",
   revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
   glock: "Glock 17",
   beretta: "Beretta 92",
@@ -671,13 +720,22 @@ export const WEAPONS = [
   "ump",
   "ak",
   "burst",
+  "m14",
   "sniper",
   "glauncher",
   "lmg",
   "flamer",
   "laser",
 ];
-const ITEMS = ["medkit", "bandage", "zebra", "adrenaline", "safekeep"]; // (no chair in Dead Ducks Arcade: the owner's, Nov 28 04:05Z; no Jetpack any more: the owner's, Nov 18 12:19Z, "long jump is removed from zombies bag and slots", "normal jaime is removed from all zombie modes", "remove jet pack from the whole game")
+const ITEMS = [
+  "medkit",
+  "painkiller",
+  "bandage",
+  "zebra",
+  "adrenaline",
+  "molotov",
+  "safekeep",
+]; // (no chair in Dead Ducks Arcade: the owner's, Nov 28 04:05Z; no Jetpack any more: the owner's, Nov 18 12:19Z, "long jump is removed from zombies bag and slots", "normal jaime is removed from all zombie modes", "remove jet pack from the whole game")
 export const POOL = [...WEAPONS, ...ITEMS];
 /* the guns that fire while the button is down, in every mode: ARMS' auto (the Laser Rifle only as a Mad God Justin
    pickup) */

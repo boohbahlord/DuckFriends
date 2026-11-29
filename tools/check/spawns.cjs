@@ -14,6 +14,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
         const L = r.state.hang && r.state.hang.l4;
         return L && !L.wait && window.__now >= L.t0;
       });
+    room.state.hang.l4.n = 60; // (a later round's count: round 1's 12 a duck mostly come one at a time in the opening, the director's)
     const seen = new Set(Z.zombiesOf(room.state).map((z) => z.i)),
       beats = [];
     for (let k = 0; k < 400; k++) {

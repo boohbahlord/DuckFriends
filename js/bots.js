@@ -1080,6 +1080,7 @@ const GUN_RANK = [
   "dbarrel",
   "ak",
   "burst",
+  "m14",
   "laser",
   "tommy",
   "ump",

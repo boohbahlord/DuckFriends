@@ -55,6 +55,7 @@ const SAY = {
   tommy: "Hold to fire. A 50-round drum.",
   ump: "Hold to fire. 2 damage a bullet, 7 a second.",
   ak: "Hold to fire. Harder hits.",
+  m14: "Semi-auto. Slower than the AK-47, its .308 rounds hit harder.",
   lmg: "Hold to fire. A huge magazine.",
   dbarrel:
     "Two slugs. Each goes through zombie after zombie: 6 damage to the first, then 1 or 1.5 less to each one after.",
@@ -68,13 +69,17 @@ const SAY = {
   medkit:
     "Puts your HP back to full. Held while you revive someone, it gets them up at once.",
   bandage: "Gives back half the HP you've lost, at least 1. You can hold four.",
+  painkiller:
+    "Full HP at once, but what it gave fades again: 1 HP every 15 seconds of a round.",
+  molotov:
+    "Thrown. It breaks where it lands and sets every zombie near it on fire, and the ground burns a while.",
   safekeep:
     "A halo, used once. When you go down it gets you up: E while down, or by itself when nobody else is standing, and 6 seconds nothing hurts you after. If you die instead, you come back with your upgrades.",
   zebra:
     "Thrown. Every zombie goes for it and bites it until it's gone. Justin's favorite.",
   adrenaline: "You walk at the game's usual speed for 20 seconds.",
   grenade:
-    "Hold to pull the pin, let go to throw: it goes off 5 seconds after the pin. Kills every zombie in its blast.",
+    "Hold to pull the pin, let go to throw: it goes off 3.5 seconds after the pin. Kills every zombie in its blast.",
   kill: "Every hit kills, for 45 seconds.",
   ammo: "Fills everyone's ammo and grenades (not the medkit).",
   nuke: "Kills every zombie on the map, and everyone gets the points.",

@@ -1021,7 +1021,8 @@ function mapClaw(s, p4, target, z, now, fl) {
     target.id,
     now,
     "claw",
-    z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg(), // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
+    (z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg()) * // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
+      (now < ((s.hang.l4 && s.hang.l4.t0) || 0) ? DIRECTOR.REST_CLAW : 1), // (in a rest, a quarter of it: the owner's, Nov 29 02:50Z)
   );
   const u = fl && Math.hypot(fl[0], fl[1]);
   if (u && !down)
