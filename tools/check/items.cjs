@@ -283,6 +283,39 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     });
     const sh = (s().shots || []).slice(-1)[0];
     out.thrown = sh ? (sh.vx * LY.W * (sh.end - sh.tb)) / 1000 : null;
+    /* the grenade launcher's round too (the owner's, Nov 29 20:06Z): to the mouse 300 px out, bursting there; never past
+       its range (ARMS.glauncher.far) */
+    const lk = R.kitOf(s(), me),
+      lob = (x, share = x / LY.W) => {
+        s().hang.l4a = {
+          ...s().hang.l4a,
+          [me]: {
+            ...lk,
+            sl: [lk.sl[0], "glauncher", ...lk.sl.slice(2)],
+            am: { ...lk.am, glauncher: [1, 6] },
+            u: {},
+          },
+        };
+        s().pos[me] = { ...s().pos[me], w: "glauncher" };
+        s().shots = [];
+        room.send({
+          t: "use",
+          what: "glauncher",
+          ax: 1,
+          ay: 0,
+          face: 1,
+          to: [share, 0],
+        });
+        const r = (s().shots || []).slice(-1)[0];
+        return r ? [(r.vx * LY.W * (r.end - r.tb)) / 1000, r.vy] : null;
+      };
+    out.lobbed = [
+      lob(300),
+      lob(5000),
+      ARMS.glauncher.far,
+      lob(0),
+      lob(0, 1e308),
+    ];
     /* the pump loads shell by shell (the owner's, Nov 29 03:24Z): one more each wait, on till full; a shot stops it */
     const pk = R.kitOf(s(), me);
     s().hang.l4a = {
@@ -444,6 +477,23 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   )
     bad("throwables: up to most of one kind, another kind takes their place");
   if (!(Math.abs(got.thrown - 120) < 1)) bad("a throw lands at the mouse");
+  const [l1, l2, lfar, l0, lhuge] = got.lobbed || [];
+  if (
+    !l1 ||
+    !l2 ||
+    !l0 ||
+    !Number.isFinite(l0[0]) || // (the mouse on my feet: its full way, never NaN)
+    !lhuge ||
+    !Number.isFinite(lhuge[0]) || // (a spot no mouse can give, 1e308 shares: its full way too)
+    Math.abs(l1[0] - 300) > 1 ||
+    Math.abs(l2[0] - lfar) > 1 ||
+    l1[1] ||
+    l2[1]
+  )
+    bad(
+      "the grenade launcher's round to the mouse: " +
+        JSON.stringify(got.lobbed),
+    );
   if (got.shell[0] !== 3 || got.shell[1] !== 4 || got.shell[2] !== "")
     bad("shell by shell: +1 a wait, a shot stops it");
   const [solo, two, up, up2, earnedN] = got.pts;

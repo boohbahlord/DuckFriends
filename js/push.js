@@ -8,7 +8,7 @@
 import { modeOf } from "./modes.js";
 import { baseMode } from "./sandboxrules.js";
 import { scaleOf } from "./duck.js";
-import { WEIGHT, KNOCK } from "./gamedefaults.js";
+import { WEIGHT, KNOCK, ADRENALINE_STRENGTH } from "./gamedefaults.js";
 import { ARMS, DEAD_WEIGHT } from "./guns.js";
 import { overlapH } from "./heights.js";
 import { DUCK } from "./hangout/layoutbase.js";
@@ -51,13 +51,23 @@ export const walkOf = (s, id) =>
 /* the one push (the owner's, Nov 28 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H: "one physics rule
    for everything, by weight and stats"): a hit gives a push in world px, how far it moves a body of weight 1, and every
    body goes that over its weight (pushOn). A melee hit's: its weapon's knock (guns.js ARMS: a blunt hit hard, a knife
-   almost nothing) times the swinger's weight, its Size (none: a thrown thing's, never the thrower's: 16:53Z). A blast's,
+   almost nothing) times the swinger's weight, its Size, and its strength (strengthOf: adrenaline) (none: a thrown
+   thing's, never the thrower's: 16:53Z). A blast's,
    o of its reach out (0 its middle, 1 its edge): sideways more the farther out (half as far at its middle as at its
    edge), and up higher the nearer the middle (h, duck sizes). A mode scales them (modes.js push; gamedefaults.js KNOCK otherwise). No bullet pushes (Nov 21
    17:48Z) */
 const knockK = (s) => ({ ...KNOCK, ...modeOf(baseMode(s.options)).push });
-export const meleePush = (s, by, w) =>
-  ((ARMS[w] || ARMS.knife).knock || 0) * sizeOf(s, by) * knockK(s).melee;
+/* duck id's strength now: 1, or 1 + ADRENALINE_STRENGTH while its adrenaline shot lasts (Dead Ducks Arcade's s.hang.l4ad:
+   id: when it wears off). Never its weight: what pushes it, its walk and its falls go by weightOf as ever */
+export const strengthOf = (s, id, now) =>
+  now != null && s && s.hang && ((s.hang.l4ad && s.hang.l4ad[id]) || 0) > now
+    ? 1 + ADRENALINE_STRENGTH
+    : 1;
+export const meleePush = (s, by, w, now) =>
+  ((ARMS[w] || ARMS.knife).knock || 0) *
+  sizeOf(s, by) *
+  strengthOf(s, by, now) *
+  knockK(s).melee;
 export const blastPush = (s, o) => ({
   px: (knockK(s).blast * (1 + o)) / 2,
   h: KNOCK.lift * (1 - o),

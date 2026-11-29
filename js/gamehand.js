@@ -207,9 +207,10 @@ export function fire(id, rel = false, give = false) {
   }
   const [ax, ay] = tucks(id) ? tuckAim(...myAim()) : myAim(), // (my gun raised or knocked aside: the shot goes where it points, guntuck.js; anything else, where I aim)
     to =
-      ARMS[id] && (ARMS[id].kind === "grenade" || ARMS[id].breaks)
+      ARMS[id] &&
+      (ARMS[id].kind === "grenade" || ARMS[id].breaks || id === "glauncher")
         ? myThrow()
-        : null; // (a throw: where my mouse is)
+        : null; // (a throw, or the grenade launcher's round: where my mouse is)
   R.send({
     t: "use",
     what: id,

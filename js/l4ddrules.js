@@ -3647,16 +3647,17 @@ export function l4Use(s, a, now) {
     });
     if (what === "grenade" || what === "glauncher" || A.breaks) {
       const g = what !== "glauncher",
-        T = g ? NADE.T : (A.far / A.speed) * 1000, // (its range, guns.js far, in that time)
         to =
-          g &&
           Array.isArray(a.to) &&
           a.to.length === 2 &&
-          a.to.every(Number.isFinite)
+          a.to.every((v) => Number.isFinite(v) && Math.abs(v) < 4) // (shares of the map from my feet: never past a few maps, so it stays a real spot)
             ? [a.to[0] * W, a.to[1] * H]
             : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
-        far = to ? Math.hypot(...to) : A.far,
-        [tx, ty] = to && far > 1 ? [to[0] / far, to[1] / far] : [dx, dy];
+        d = to ? Math.hypot(...to) : A.far,
+        aimed = !!to && d > 1, // (the mouse on my own feet: no spot to aim at, the launcher fires its full way)
+        far = g ? d : aimed ? Math.min(A.far, d) : A.far, // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
+        T = g ? NADE.T : (far / A.speed) * 1000, // (its range, guns.js far, at its speed)
+        [tx, ty] = aimed ? [to[0] / d, to[1] / d] : [dx, dy];
       s.shots = [
         ...(s.shots || []),
         shot(shotKind(what), 0, 0, 0, {
@@ -3666,8 +3667,8 @@ export function l4Use(s, a, now) {
             far,
             T,
             g ? NADE.PEAK : NADE.LPEAK,
-            A.breaks
-              ? now + T // (it breaks where it lands)
+            A.breaks || (!g && aimed)
+              ? now + T // (it breaks where it lands; a launched round aimed at the mouse bursts there)
               : now +
                   (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
             now,
@@ -4404,7 +4405,7 @@ function meleeHits(s, now) {
       [px, py] = toPx(p),
       bx = px + k.dx * A.at * sz,
       by = py + k.dy * A.at * sz;
-    const push = meleePush(s, k.by, k.w); // (its push: its weapon's and my weight, push.js)
+    const push = meleePush(s, k.by, k.w, now); // (its push: its weapon's, my weight and my strength, push.js)
     for (const z of zs) {
       if (k.hit.includes(z.i)) continue;
       const held = z.st === 9; // (a Flyer on a duck: at any height, as a friend's swing reaches that duck; the held duck strikes it on its meter, flyHit)
