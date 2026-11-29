@@ -2519,9 +2519,7 @@ function peek(tag, s, me) {
     track = el.querySelector(".sp-track");
   track.replaceChildren(
     ...list.map(([x, cls]) =>
-      kept(
-        `<span class="sp-slot ${cls}"><i>${weaponIcon(x, (s.players[me] || {}).duck)}</i></span>`,
-      ),
+      kept(`<span class="sp-slot ${cls}"><i>${weaponIcon(x)}</i></span>`),
     ),
   ); // (each slot made once and kept: ui.js kept)
   const lay = (at) =>

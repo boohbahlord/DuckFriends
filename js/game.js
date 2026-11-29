@@ -1684,7 +1684,7 @@ function drawDucks(now = clockNow()) {
                   ] // (Quacky Zombies' new guns: each its own bullet)
                 : [
                     `bullet${sh.k === "pellet" ? " pellet" : ""}`,
-                    BULLET(colorsOf(duck, "handgun")[2]),
+                    BULLET(),
                     ang,
                   ];
       b = shotPool(cls, inner);

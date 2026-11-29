@@ -534,7 +534,7 @@ export function openCustomize(page = lastPage, opts = {}) {
             if (id === "handgun")
               els.push(
                 el(
-                  `<div class="spe spe-shot" style="left:${(x + w.width * 0.62).toFixed(0)}px;top:${(y - w.width * 0.48).toFixed(0)}px;--dx:${Math.round(duckBox.getBoundingClientRect().right - b.left - x + 40)}px">${BULLET(colorsOf(duckNow(), "handgun")[2])}</div>`,
+                  `<div class="spe spe-shot" style="left:${(x + w.width * 0.62).toFixed(0)}px;top:${(y - w.width * 0.48).toFixed(0)}px;--dx:${Math.round(duckBox.getBoundingClientRect().right - b.left - x + 40)}px">${BULLET()}</div>`,
                 ),
               );
             /* the dagger: thrown from the beak, it spins up and over and falls away */

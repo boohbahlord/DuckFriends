@@ -352,9 +352,7 @@ export const WRENCH = ([a, b, c]) => {
   <path d="M43.6 13.6H52.8Q54.4 13.6 54.4 15.2V17.6H43.6Z" fill="${b}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="M44 13.6l.8 -1.2l.8 1.2l.8 -1.2l.8 1.2l.8 -1.2l.8 1.2l.8 -1.2l.8 1.2" fill="none" stroke="${INK}" stroke-width=".7"/>
   <path d="M40.6 4.6Q41.6 3 43.4 3H49.6" stroke="#fff" stroke-width=".8" opacity=".5" fill="none"/>${rust(51.4, 4.4, 2)}${rust(39.8, 9.4, 1.6)}${rust(37.4, 17.6, 1.8)}${rust(50.6, 16.4, 1.4)}</svg>`;
 };
-export const PISTOL = ([a, b]) =>
-  `<svg viewBox="0 0 40 24"><path d="M17 11l-2 10H8l2-10Z" fill="${b}" stroke="#0e0e14" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 5h30v6H4Z" fill="${a}" stroke="#0e0e14" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 11l4 4" stroke="#0e0e14" stroke-width="1.4"/></svg>`;
-/* the handgun's bullet, in the shooter's Accent color */
+/* the handgun's bullet */
 export const BULLET = (c = "#c9a24a") =>
   `<svg viewBox="0 0 24 10"><path d="M2 5h14" stroke="#ffd84a" stroke-width="2" opacity=".6"/><path d="M14 2h5a3 3 0 0 1 0 6h-5Z" fill="${c}" stroke="#5a4310" stroke-width="1"/></svg>`;
 
@@ -503,12 +501,11 @@ const HELD_GW = {
   zebra: 0.5,
 };
 export const gwOf = (w) => (GUNS[w] ? GUNS[w].w : HELD_GW[w] || 0.34);
-/* where a weapon's barrel ends in its picture (GUNS' tip; the M1911's in its drawing, PISTOL; any other at the middle
+/* where a weapon's barrel ends in its picture (GUNS' tip; any other at the middle
    of its far end), and so on the screen: held at (x, y), turned rot, its middle reach out, by a duck ds big, flipped
    when it aims left (left: game.js .held's scaleY). Its shots' flash, smoke, glow and bullets come out of there (game.js _end) */
-const HELD_TIP = { handgun: [34 / 40, 8 / 24, 24 / 40] };
 const NO_TIP = [1, 0.5, 0]; // (made once: muzzleAt runs every frame)
-export const tipOf = (w) => (GUNS[w] && GUNS[w].tip) || HELD_TIP[w] || NO_TIP;
+export const tipOf = (w) => (GUNS[w] && GUNS[w].tip) || NO_TIP;
 export const muzzleAt = (w, x, y, rot, reach, ds, left) => {
   const gl = ds * gwOf(w),
     [tx, ty, hw] = tipOf(w),
