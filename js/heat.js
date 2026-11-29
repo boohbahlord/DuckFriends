@@ -26,6 +26,7 @@
    the shot fired at ms. Why its own file: one rule for every mode's guns (the boards, Mad God Justin, Sandbox and Dead
    Ducks Arcade) and for what my screen shows of it */
 import { ARMS, recoilOf } from "./guns.js";
+import { strengthOf } from "./push.js";
 import { crossLevel } from "./pixel.js";
 
 const DEG = Math.PI / 180;
@@ -55,7 +56,9 @@ const spreadOf = (s, id, w, now) =>
     1,
     heatOf(s, id, w, now) +
       (s && s.pos && s.pos[id] && s.pos[id].sp ? HEAT.RUN : 0),
-  );
+  ) * steady(s, id, now);
+/* better recoil control on adrenaline (gamedefaults.js ADRENALINE_STRENGTH): its spread, kick and shake 25% less */
+const steady = (s, id, now) => 2 - strengthOf(s, id, now);
 /* duck id fires weapon w at now, n rounds (a burst's: all of them unless told): its aim [x, y] (in u: a board's units
    of one duck each way, as the board isn't square) turned by a roll within its cone at the heat it found, and its heat
    up by n over its fire rate. Weapons with no cone come back as they were, with no roll */
@@ -81,9 +84,11 @@ export function spreadAim(
     [c, si] = [Math.cos(a), Math.sin(a)];
   return [(x * c - y * si) * u[0], (x * si + y * c) * u[1]];
 }
-/* how much more a shot of weapon w by duck id kicks and shakes, now: 1 … 1 + HEAT.SHAKE */
+/* how much more a shot of weapon w by duck id kicks and shakes, now: 1 … 1 + HEAT.SHAKE (less on adrenaline: steady) */
 export const heatShake = (s, id, w, now) =>
-  coneOf(w) && w !== "bow" ? 1 + HEAT.SHAKE * heatOf(s, id, w, now) : 1;
+  coneOf(w) && w !== "bow"
+    ? (1 + HEAT.SHAKE * heatOf(s, id, w, now)) * steady(s, id, now)
+    : 1;
 /* every frame (game.js): a weapon in my hand makes the mouse a crosshair over the board (owner Nov 16, css/app.css
    html.armed), its ticks as far out as my heat with it. arms: game.js' [id, weapon, pos, duck, mine] */
 export function armedView(arms, s, now) {

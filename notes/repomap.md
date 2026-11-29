@@ -68,13 +68,13 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4539 the game screen
+game.js 4686 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
-gamedefaults.js 314 the game's own numbers,
+gamedefaults.js 319 the game's own numbers,
 gamefx.js 716 the board's specials and
-gamehand.js 552 the hand: the number-key
+gamehand.js 555 the hand: the number-key
 gamemsg.js 110 lines by the chat
 gameplace.js 480 where things are put
 gameready.js 47 
@@ -88,12 +88,13 @@ ground.js 55 what a duck walks
 gspreview.js 88 Game Settings: the pictures
 gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
-gunart.js 519 every weapon, drawn: one
+gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
-guns.js 1030 every weapon's numbers: one
+guns.js 1034 every weapon's numbers: one
+guntuck.js 124 the gun tuck
 hats.js 1003 hats
-heat.js 96 a gun's heat: the
+heat.js 101 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -123,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power
 l4ddpowerui.js 282 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5321 the rules of Quacky
+l4ddrules.js 5322 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -170,7 +171,7 @@ playerinput.js 26 what I ask my
 players.js 342 the player menu and
 pointer.js 54 a computer or a
 powerart.js 308 Dead Ducks Arcade: the
-push.js 87 push and knock-back: one
+push.js 97 push and knock-back: one
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made
 pxcard.js 259 the player cards' pattern
@@ -261,7 +262,7 @@ umaps.js 374 Made maps: making them,
 units.js 12 the game's units, in
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on
-updates.js 3829 Updates
+updates.js 3841 Updates
 vdd.js 191 Valentine's Duck Date: what
 vddrules.js 513 the rules of Valentine's
 vellum.js 28 The King's Festival

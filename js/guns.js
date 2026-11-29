@@ -770,7 +770,8 @@ export const withLooks = (T) => {
 /* dead weight (the owner's, Nov 21 16:53Z: "We can give guns different weight stats ... dead weight ... when it adds to
    your weight, it does not add to your knockback"): each weapon's group (ARMS dw) and what it weighs, in duck weights
    (the groups: 18:59Z, /mnt/project-files/adam/calibers.md). push.js weightOf adds it to its carrier's; recoilOf reads
-   it too */
+   it too. The newer guns go by their real weight against the ones already in a group (the owner's, Nov 29 20:04Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt1ijvJ2fSriuUcay7Ho1QVC); the Tommy gun, heavier than the M14, is a rifle's */
 export const DEAD_WEIGHT = {
   light: 0.02,
   medium: 0.05,
@@ -780,8 +781,11 @@ export const DEAD_WEIGHT = {
 };
 const DW_GROUPS = {
   light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
-  medium: ["smg", "tommy", "ump", "axe"],
-  rifle: ["ak", "burst", "m14", "shotgun", "spas", "dbarrel", "glauncher"],
+  medium: ["smg", "tommy", "ump", "axe", "p90", "mp7"],
+  rifle: [
+    ...["ak", "burst", "m14", "shotgun", "spas", "dbarrel", "glauncher"],
+    ...["m4", "garand", "fal", "saiga", "drifle", "laser"],
+  ],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
 for (const [g, ws] of Object.entries(DW_GROUPS))

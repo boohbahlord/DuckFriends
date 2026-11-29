@@ -506,10 +506,13 @@ export const gwOf = (w) => (GUNS[w] ? GUNS[w].w : HELD_GW[w] || 0.34);
    when it aims left (left: game.js .held's scaleY). Its shots' flash, smoke, glow and bullets come out of there (game.js _end) */
 const NO_TIP = [1, 0.5, 0]; // (made once: muzzleAt runs every frame)
 const tipOf = (w) => (GUNS[w] && GUNS[w].tip) || NO_TIP;
+/* how far out its muzzle is, along its barrel (the gun tuck's reach too: guntuck.js) */
+export const tipReach = (w, reach, ds) =>
+  reach + ds * gwOf(w) * (tipOf(w)[0] - 0.5);
 export const muzzleAt = (w, x, y, rot, reach, ds, left) => {
   const gl = ds * gwOf(w),
-    [tx, ty, hw] = tipOf(w),
-    along = reach + gl * (tx - 0.5),
+    [, ty, hw] = tipOf(w),
+    along = tipReach(w, reach, ds),
     down = gl * hw * (ty - 0.5) * (left ? -1 : 1);
   return [
     x + Math.cos(rot) * along - Math.sin(rot) * down,
