@@ -2460,7 +2460,12 @@ function tuckWorld(
     if (W0.det) o.wall = wallAt;
   }
   for (const k of (geo.hang ? s.hang && s.hang.l4k : s.atk) || [])
-    if (k.by !== id && now - k.t < 150 && s.pos[k.by]) {
+    if (
+      k.by !== id &&
+      now - k.t < 150 &&
+      s.pos[k.by] &&
+      !isInvisible(s, k.by, now) // (nor does its swing)
+    ) {
       const b = bodyAt(k.by, s.pos[k.by], now);
       if (Math.hypot(b.left - hx, b.top - hy) < ds * 1.5)
         S.push(b.left - hx, b.top - hy, 1);
