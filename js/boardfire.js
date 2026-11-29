@@ -335,7 +335,7 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
       h.id,
       h.d > 0.05 ? h.dx * k : ux,
       h.d > 0.05 ? h.dy * k : uy,
-      meleePush(s, by, sp),
+      meleePush(s, by, sp, now),
       now,
       side,
     ); // (shoved straight back from the swinger, by its weapon and its weight: push.js)

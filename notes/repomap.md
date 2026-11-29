@@ -72,7 +72,7 @@ game.js 4539 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
-gamedefaults.js 314 the game's own numbers,
+gamedefaults.js 319 the game's own numbers,
 gamefx.js 716 the board's specials and
 gamehand.js 552 the hand: the number-key
 gamemsg.js 110 lines by the chat
@@ -93,7 +93,7 @@ gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
 guns.js 1030 every weapon's numbers: one
 hats.js 1003 hats
-heat.js 96 a gun's heat: the
+heat.js 101 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -170,7 +170,7 @@ playerinput.js 26 what I ask my
 players.js 342 the player menu and
 pointer.js 54 a computer or a
 powerart.js 308 Dead Ducks Arcade: the
-push.js 87 push and knock-back: one
+push.js 97 push and knock-back: one
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made
 pxcard.js 259 the player cards' pattern

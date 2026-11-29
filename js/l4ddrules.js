@@ -4404,7 +4404,7 @@ function meleeHits(s, now) {
       [px, py] = toPx(p),
       bx = px + k.dx * A.at * sz,
       by = py + k.dy * A.at * sz;
-    const push = meleePush(s, k.by, k.w); // (its push: its weapon's and my weight, push.js)
+    const push = meleePush(s, k.by, k.w, now); // (its push: its weapon's, my weight and my strength, push.js)
     for (const z of zs) {
       if (k.hit.includes(z.i)) continue;
       const held = z.st === 9; // (a Flyer on a duck: at any height, as a friend's swing reaches that duck; the held duck strikes it on its meter, flyHit)
