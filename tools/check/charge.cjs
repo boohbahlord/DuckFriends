@@ -111,4 +111,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       bad(w + ": a full charge hits twice as hard");
     if (early !== plain) bad(w + ": let go early, a plain swing");
   }
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

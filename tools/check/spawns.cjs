@@ -66,4 +66,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("a horde bigger than SPAWN.HORDE");
   if (!got.beats.some((x) => x.n < got.least && x.far))
     bad("no lone one turned up far from every duck");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

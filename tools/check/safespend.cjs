@@ -85,4 +85,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.up.sl[5] !== "medkit") bad("a used-up medkit left its slot");
   if (!got.died.gh) return bad("my duck never bled out");
   if (!gone(got.died)) bad("used to keep my stuff, it stayed in the hotbar");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

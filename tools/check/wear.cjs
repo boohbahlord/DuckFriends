@@ -76,4 +76,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.hits.some((h) => h.has && h.bar === h.bar0))
     bad("the bar changes with every hit");
   console.log("wear: " + got.hits.map((h) => h.bar).join(" "));
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

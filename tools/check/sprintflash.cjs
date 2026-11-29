@@ -29,4 +29,7 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
   if (got.before !== 0 || got.after !== 1 || got.held !== 1)
     bad("one flash each tired try");
   if (got.still !== 2) bad("a try standing still flashes");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
