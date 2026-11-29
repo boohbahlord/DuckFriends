@@ -781,10 +781,10 @@ export const DEAD_WEIGHT = {
 };
 const DW_GROUPS = {
   light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
-  medium: ["smg", "ump", "axe", "p90", "mp7"],
+  medium: ["smg", "tommy", "ump", "axe", "p90", "mp7"],
   rifle: [
     ...["ak", "burst", "m14", "shotgun", "spas", "dbarrel", "glauncher"],
-    ...["tommy", "m4", "garand", "fal", "saiga", "drifle", "laser"],
+    ...["m4", "garand", "fal", "saiga", "drifle", "laser"],
   ],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
