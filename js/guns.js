@@ -267,7 +267,7 @@ export const ARMS = {
   shield: pistol(210, "9mm", "short", 7, ARM_RELOAD),
   ppk: pistol(190, ".380 ACP", "short", 7, ARM_RELOAD),
   deagle: pistol(400, ".50 AE", "medium", 7, 1400, 1150),
-  m29: pistol(450, ".44 Magnum", "medium", 6, 1700, 1150),
+  m29: pistol(380, ".44 Magnum", "medium", 6, 1700, 1150),
   bow: {
     kind: "ranged",
     cool: ARM_COOL.bow,
@@ -378,7 +378,7 @@ export const ARMS = {
   },
   revolver: {
     kind: "ranged",
-    cool: 333, // (3 a second: the owner's, Nov 18 16:43Z)
+    cool: 280, // (faster than it was, 333: the owner's, Nov 29 00:03Z, "i dont think it is realistic or fun how slow the revolver is")
     cal: ".357 Magnum",
     barrel: "short",
     speed: 1150,

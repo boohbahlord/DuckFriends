@@ -10,7 +10,7 @@ const WANT = {
   shield: [210, "9mm", "short", 7, 280, 1200, "plain", "S&W Shield"],
   ppk: [190, ".380 ACP", "short", 7, 280, 1200, "plain", "Walther PPK"],
   deagle: [400, ".50 AE", "medium", 7, 280, 1400, "purple", "Desert Eagle"],
-  m29: [450, ".44 Magnum", "medium", 6, 276, 1700, "purple", "S&W Model 29"],
+  m29: [380, ".44 Magnum", "medium", 6, 276, 1700, "purple", "S&W Model 29"],
 };
 (async () => {
   const { b, p, errs } = await fakedPage();
