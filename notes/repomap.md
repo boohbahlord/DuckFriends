@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
-bots.js 1327 computers
+bots.js 1330 computers
 bowdraw.js 102 held to charge: the bow,
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -87,9 +87,9 @@ ground.js 55 what a duck walks on,
 gspreview.js 88 Game Settings: the pictures in
 gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
-gunart.js 648 every weapon, drawn: one drawing
+gunart.js 649 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 751 every weapon's numbers: one sheet
+guns.js 769 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
@@ -108,21 +108,21 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 57 the walk-around hotbar: which key
-l4dd.js 3555 Quacky Zombies on every screen
+l4dd.js 3559 Quacky Zombies on every screen
 l4ddangel.js 35 Dead Ducks Arcade's Angel machine:
 l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 610 Quacky Zombies' pictures
 l4ddbar.js 323 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
-l4ddcatalog.js 222 Quacky Zombies: the Butler's Items
+l4ddcatalog.js 227 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
 l4ddloot.js 58 Dead Ducks Arcade: what lies
 l4ddmap.js 263 Quacky Zombies' minimap
-l4ddpower.js 323 Dead Ducks Arcade's power box
+l4ddpower.js 325 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4874 the rules of Quacky Zombies
-l4ddsfx.js 531 Dead Ducks Arcade's sounds
+l4ddrules.js 5000 the rules of Quacky Zombies
+l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
 laserart.js 95 the laser gun, drawn
@@ -139,7 +139,7 @@ looksrules.js 60 the duck-look settings' rules
 main.js 163 the start: settings on the
 maps.js 1119 maps: the world behind the
 merchantlines.js 91 what the merchants say
-merchants.js 375 the merchants
+merchants.js 471 the merchants
 meters.js 143 the thin bars under my
 modes.js 368 the game modes
 music.js 587 the music: our own songs,
@@ -150,7 +150,7 @@ net.js 127 the room connection
 notes.js 101 Notes : question ideas, written
 npcrules.js 81 what every NPC's brain shares
 npcs.js 49 the characters you can mute:
-npcshared.js 32 what every NPC shares, whatever
+npcshared.js 35 what every NPC shares, whatever
 npcview.js 216 an NPC on a world
 nwk.js 543 Nous Within Kenoma: the map
 offline.js 45 Single Player's files on the
@@ -329,7 +329,7 @@ stage.js 134 the stage: half an oval
 stationart.js 52 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared pieces
 stationcars.js 523 Downpour's drawings: the cars, the
-stationmap.js 1327 Dead Ducks Arcade's second map:
+stationmap.js 1336 Dead Ducks Arcade's second map:
 stationparts.js 452 Downpour's drawings: the gas station's
 stationroof.js 340 Downpour's drawings: the roofs, their
 stationtrees.js 592 Downpour's drawings: the swamp's trees

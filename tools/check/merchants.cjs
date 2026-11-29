@@ -4,7 +4,11 @@
    3. several can come at once (MERCH.CHAIN, every roll held low: all of them), each a different one;
    4. he comes in by the chapel's entrance, never a window; shot at, he runs with that duck as his foe;
    5. a zombie's hit takes half of itself and never his last HP: only players kill him (the owner's, Nov 29 02:13Z);
-   6. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them.
+   6. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them;
+   7. his slots (the owner's, Nov 29 02:32Z; every roll held low): two weapons, a common, bandages, grenades, Safe
+      Keeping, one of each for one player and one more for each other;
+   8. his criminals (every roll held low: 1, and 1 more for each other player), each with its own name; a zombie
+      kills one and it's gone, no body; a player kills one and the merchant turns on him and runs.
    Run: node tools/check/run.mjs merchants */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -33,14 +37,47 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       return x > D.a && x < D.b; // (through the entrance)
     });
     out.again = h.pw[m.id];
-    const ids = R.merchantsOf(s).map((x) => x.id);
+    const ids = R.merchantsOf(s)
+      .filter((x) => !x.g)
+      .map((x) => x.id);
     out.many = ids.length;
     out.apart = new Set(ids).size === ids.length;
+    const bagged = [
+      ...Object.values(R.WEAPON_BAGS).flat(),
+      ...R.SLOT_BAGS.special,
+    ];
+    const nPl = (await import("./js/director.js")).ducks(s).length;
+    out.slots = m.stock.map(([w, , k]) => [w, k]);
+    out.slotsOk =
+      m.stock
+        .slice(0, 2)
+        .every(([w, , k]) => bagged.includes(w) && k === nPl) &&
+      ["bandage", "grenade", "safekeep"].every((w) =>
+        m.stock.some(([x]) => x === w),
+      ) &&
+      m.stock.length >= 5 &&
+      m.stock.length <= 6;
     out.same = JSON.stringify(m.stock) === JSON.stringify(h.fav[m.id]);
     m.stock = [];
     const back = R.favStock(s, m.id);
     out.back = JSON.stringify(back) === JSON.stringify(h.fav[m.id]);
     const me = room.me;
+    {
+      const all = R.merchantsOf(s),
+        gs = all.filter((o) => o.g === m.v);
+      out.guards = gs.length === nPl && gs.every((o) => o.st === "in");
+      const nms = gs.map((o) => o.nm);
+      out.names = nms.every(Boolean) && new Set(nms).size === nms.length;
+      R.merchantHurtAt(s, all.indexOf(gs[0]), null, 99, (now += 100));
+      R.merchantTick(s, (now += 100));
+      out.zkill =
+        !R.merchantsOf(s).some((o) => o.v === gs[0].v) &&
+        !(s.hang.l4mc || []).length;
+      const g2 = R.merchantsOf(s).find((o) => o.g === m.v);
+      R.merchantHurtAt(s, R.merchantsOf(s).indexOf(g2), me, 99, (now += 100));
+      R.merchantTick(s, (now += 100));
+      out.mad = R.merchantOf(s).foe === me && R.merchantOf(s).st === "out";
+    }
     s.hang.l4p = {
       ...s.hang.l4p,
       [me]: { ...s.hang.l4p[me], hp: R.maxHp(s, me) * 0.2 },
@@ -75,6 +112,12 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.band < got.nd || got.band > 2 * got.nd)
     bad("1 or 2 bandages for each duck while one is low");
   if (got.purse !== 1000) bad("killed, a purse of 1,000 points");
+  if (!got.guards || !got.names)
+    bad("his criminals, 1 and 1 more for each other player, each named");
+  if (!got.zkill) bad("a zombie kills a criminal: gone, no body");
+  if (!got.mad) bad("a player kills a criminal: the merchant turns on him");
+  if (!got.slotsOk)
+    bad("two weapons, a common, bandages, grenades and Safe Keeping");
   if (got.zhalf !== 0.5 || !got.zlive)
     bad("a zombie's hit on him is half, and never his last HP");
 })();

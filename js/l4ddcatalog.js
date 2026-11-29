@@ -12,6 +12,7 @@ import {
   priceOf,
   WEAPON_BAGS,
   merchantPrice,
+  MERCH,
   missOf,
 } from "./l4ddrules.js";
 import {
@@ -133,12 +134,15 @@ function stats(w) {
     if (A.ms) out.push(["Lasts", secs(A.ms)]);
     if (A.dmg) out.push(["Damage", A.dmg]);
   }
-  /* a merchant: the bow always, anything in the bags maybe (the owner's, Nov 18 13:46Z) */
-  if (w === "bow") out.push(["Every merchant sells it", merchantPrice(w)]);
+  /* a merchant: bandages always, anything in his bags maybe */
+  if (w === "bandage") out.push(["Every merchant sells it", merchantPrice(w)]);
   else if (
-    [...Object.values(SLOT_BAGS), ...Object.values(WEAPON_BAGS)].some((b) =>
-      b.includes(w),
-    )
+    [
+      ...Object.values(SLOT_BAGS),
+      ...Object.values(WEAPON_BAGS),
+      MERCH.COMMON,
+      ["safekeep"],
+    ].some((b) => b.includes(w))
   )
     out.push(["A merchant may sell it", merchantPrice(w)]);
   return out;

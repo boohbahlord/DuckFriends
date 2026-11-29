@@ -44,7 +44,12 @@ import { sway, stutterOf, lightNow, beamStutter } from "./hangout/flicker.js";
 import { play, setListener } from "./hangout/sounds.js";
 import { svgDataURL } from "./svgurl.js";
 import { justinSVG } from "./hangout/npcart.js";
-import { merchantById, merchantSVG, merchantLook } from "./merchants.js";
+import {
+  merchantById,
+  merchantWho,
+  merchantSVG,
+  merchantLook,
+} from "./merchants.js";
 import { FLAME, TELEPORT } from "./fxart.js";
 import { rainbowHTML } from "./art.js";
 import { low } from "./gfx.js";
@@ -214,7 +219,7 @@ const P4 = (s, id) => ((s && s.hang && s.hang.l4p) || {})[id] || null;
 const merchantNow = (s, at = null) => {
   const k = at ? nearestMerchant(s, at[0], at[1]) : 0,
     m = merchantsOf(s)[Math.max(0, k)] || null;
-  return m ? { ...m, who: merchantById(m.id) } : null;
+  return m ? { ...m, who: merchantWho(m) } : null;
 };
 /* where my duck is (world px), or null */
 const meAt = (ctx) => {
@@ -1928,8 +1933,7 @@ function drawMerchants(ctx, t) {
         }),
       ); // (made once a visit, then kept: nothing new each frame)
     ({ butler, mSig, mAt, mSeen, mPoolAt } = o);
-    if (o.src !== mm)
-      [o.src, o.view] = [mm, { ...mm, who: merchantById(mm.id) }]; // (remade only when he changes)
+    if (o.src !== mm) [o.src, o.view] = [mm, { ...mm, who: merchantWho(mm) }]; // (remade only when he changes)
     drawMerchant(ctx, t, o.view);
     o.butler = butler;
     o.mSig = mSig;

@@ -109,7 +109,12 @@ import {
 import * as GS from "./hangout/stationmap.js";
 import { daggerZ, inWorld, FASTER, shareOf, say, shovePx } from "./rules.js";
 import { JUSTIN, ETHAN, jerseyOf } from "./hangout/npcart.js";
-import { MERCHANTS, merchantById, merchantLook } from "./merchants.js";
+import {
+  MERCHANTS,
+  CRIM_NAMES,
+  merchantById,
+  merchantLook,
+} from "./merchants.js";
 import { seenBy, crowdSide } from "./crowd.js";
 import { linesOf } from "./merchantlines.js";
 import { invuln } from "./hangout/death.js";
@@ -352,7 +357,7 @@ const START = kitSlots(["knife", "ppk"]); // (the PPK, the weakest pistol, to st
 export const SLOT_ODDS = { special: 0.05, item: 0.2 };
 export const SLOT_BAGS = {
   special: ["flamer", "laser"], // (no chain gun: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
-  item: ["medkit", "bandage", "zebra", "adrenaline", "safekeep"], // (the bandage: the merchant's, 300 points, the owner's, Nov 28 03:28Z)
+  item: ["medkit", "zebra", "adrenaline"], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z)
 };
 export const WEAPON_BAGS = {
   melee: ["axe", "sword", "hammer"],
@@ -1713,19 +1718,13 @@ function shuffled(xs) {
   }
   return a;
 }
-/* one roll from a merchant's bags (merchantStock): the specials and the items by SLOT_ODDS, else the weapon bags; has(w): skipped, kept in place. [what it gave (or null), the bags after] */
+/* one weapon slot's roll from a merchant's bags (merchantStock): the weapon bags in turns, the next one that still has
+   something for this duck (one it has all of is skipped and keeps its turn); has(w): skipped, kept in place. [what it
+   gave (or null), the bags after] */
 function bagRoll(bags0, has) {
   const bags = { ...bags0, b: { ...(bags0.b || {}) } },
-    { odds, slot, weapon } = BAGS;
-  for (const k of ["special", "item"]) {
-    if (Math.random() >= odds[k]) continue;
-    const [w, rest] = fromBag(bags[k], slot[k], has);
-    bags[k] = rest;
-    if (w) return [w, bags]; // (the duck has all of that bag: on to the next)
-  }
-  /* the weapon bags, in turns: the next one that still has something for this duck (one it has all of is skipped and
-     keeps its turn) */
-  const names = Object.keys(weapon),
+    weapon = BAGS.weapon,
+    names = Object.keys(weapon),
     can = (n) => weapon[n].some((w) => !has(w));
   const [n, turns] = fromBag(bags.w, names, (x) => !can(x));
   bags.w = turns;
@@ -1963,12 +1962,9 @@ export function give(s, id, w, hand0) {
    every round AND one merchant is always there on round zero"), with "The Merchant has Arrived" where a drop's name
    shows. In the cabin he comes up the balcony's stairs, breaking their boards if they're up, and walks to the Butler's
    spot; on Downpour he climbs over the fence nearest the chapel and walks to the Priest's. Any merchant on either map.
-   What he sells (MERCH): the bow always, for 250 ("priest or butler ALWAYS sells bow now, and for 250 points"); then one
-   thing for sure from his own bags (bagRoll: the specials 5%, the items 20%, else
-   the weapon bags in turns), and a 50% chance of another, each one after it 10% less likely, and 2.5% more likely for
-   each player past the first; never ammo, never the grenade. Its price is its color's: plain 300, green 500, blue 750,
-   purple 1,500. He has one of each, half the time two, and a quarter of the time three
-   (MERCH.MORE_OF); the last one bought is gone for this visit, for everyone. No upgrades: those are the Angel
+   What he sells (MERCH, merchantStock): a slot each for two weapons, a common, bandages, now and then an item or
+   grenades, and rarely Safe Keeping; never ammo. Its price is its color's: plain 300, green 500, blue 750, purple
+   1,500, the bow 250; the last one bought is gone for this visit, for everyone. No upgrades: those are the Angel
    machine's (the owner's, Nov 28 21:12Z). In the cabin he always has gas (the pump's 25% for the pump's price, never running out). The Sale halves his prices
    too.
    Walking up to him he greets you; a player who hurts him and doesn't kill him gets one line, and he runs: off the
@@ -1994,9 +1990,21 @@ export const MERCH = {
   COME: 0.5, // (each rest's chance, round zero's too: the owner's, Nov 18 15:35Z "they come in at the rest phase, and it's a 50% chance that they do. It's not guaranteed")
   BOW: 250,
   PRICES: TIER_PRICES,
-  MORE: 0.5, // (the second thing's chance …
-  LESS: 0.1, // … each one after it less likely by this …
-  EACH: 0.025, // … and more likely by this for each player past the first)
+  /* his slots (merchantStock, the owner's, Nov 29 02:32Z): WEAPONS weapon slots; the common slot's own bag; Safe
+     Keeping's chance, one player and more ("3% chance when it's only single player", "2% chance when there's more than
+     one player", 02:00Z) */
+  WEAPONS: 2,
+  COMMON: [
+    "knife",
+    "dagger",
+    "pan",
+    "bow",
+    "ppk",
+    "shield",
+    "bandage",
+    "adrenaline",
+  ],
+  SAFE: [0.03, 0.02],
   MORE_OF: 0.5, // (each thing he has: the chance he has a second, then again a third: the owner's, Nov 19 22:25Z, "there's a 50% chance they sell one more ... and there's another 50% chance that's rolled again to see if they sell 3", for "any item that's sold, whether it be gun or otherwise")
   /* the director (director.js; the owner's, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtCoUNw94KGwZjNsEiuJRsw8): a rest's chance
      while some duck is doing badly; who comes is a weighted pick, the one who just came at AGAIN, each one's weight
@@ -2040,6 +2048,12 @@ export const MERCH = {
      behavior's "avoid": Reynolds) */
   ZHIT: 0.5,
   DODGE: 220,
+  /* his criminals (the owner's, Nov 29 02:32Z): GUARDS of them with each merchant, and one more for each player past the
+     first; they walk his way a step behind him (GAP ms) and stand BY world px off his spot, fight as he does, and die
+     to zombies too */
+  GUARDS: [1, 2],
+  GAP: 600,
+  BY: 80,
 };
 export const merchantOf = (s) => (s && s.hang && s.hang.l4m) || null;
 /* is he standing at his spot, selling? */
@@ -2076,7 +2090,7 @@ function merchantSetUp(s) {
 /* a line of one kind ("greet", "hurt", "leave"), from his bag of them */
 function merchantSays(s, kind, now) {
   const m = merchantOf(s);
-  if (!m) return;
+  if (!m || m.g) return; // (his criminals say nothing)
   const h = mh(s),
     lines = { ...(h.lines || {}) },
     all = linesOf(m.id, kind),
@@ -2091,35 +2105,38 @@ function merchantSays(s, kind, now) {
 /* how many of a thing he has: 1, a 50% chance of 2, and of those half have 3 (MERCH.MORE_OF) */
 const howMany = () =>
   Math.random() < MERCH.MORE_OF ? (Math.random() < MERCH.MORE_OF ? 3 : 2) : 1;
-/* his stock for a visit: the bow, one sure thing, then the chances of more (each different); [weapon, price, how many] */
+/* his stock for a visit, a slot each (the owner's, Nov 29 02:32Z and 02:44Z): two weapons (one roll for the specials
+   first, SLOT_ODDS.special: on a hit it's the first weapon; then bagRoll), one common from its own bag, bandages (a
+   common that's a bandage adds to them), the item as before (grenades MERCH.NADE of the time, else one from the item bag
+   SLOT_ODDS.item of the time, howMany of it), and Safe Keeping only when it rolls (MERCH.SAFE). The weapons, the common
+   and the bandages: 1 each, and 1 more for each player past the first. [weapon, price, how many] */
 function merchantStock(s) {
-  const stock = [["bow", MERCH.BOW]],
+  const n =
+      1 + Math.max(0, players(s).filter((id) => !isWild(s, id)).length - 1),
+    stock = [],
     has = (w) => stock.some(([x]) => x === w),
-    extra = Math.max(0, players(s).filter((id) => !isWild(s, id)).length - 1);
+    add = (w, k, p = merchantPrice(w)) => w && stock.push([w, p, k]);
   let bags = mh(s).bags || { b: {} },
     w;
-  const nade = () =>
-    !has("grenade") && Math.random() < MERCH.NADE
-      ? !!stock.push(["grenade", MERCH.NADE_EACH])
-      : false; // (grenades in place of the item)
-  if (!nade()) {
+  if (Math.random() < SLOT_ODDS.special)
+    [w, bags.special] = fromBag(bags.special, SLOT_BAGS.special, has);
+  add(w, n);
+  while (stock.length < MERCH.WEAPONS) {
     [w, bags] = bagRoll(bags, has);
-    if (w) stock.push([w, merchantPrice(w)]);
+    if (!add(w, n)) break;
   }
-  for (let k = 0; ; k++) {
-    const p = MERCH.MORE - MERCH.LESS * k + MERCH.EACH * extra;
-    if (p <= 0 || Math.random() >= p) break;
-    if (nade()) continue;
-    [w, bags] = bagRoll(bags, has);
-    if (!w) break;
-    stock.push([w, merchantPrice(w)]);
+  [w, bags.c] = fromBag(bags.c, MERCH.COMMON, has);
+  if (w !== "bandage") add(w, n);
+  add("bandage", w === "bandage" ? 2 * n : n);
+  if (Math.random() < MERCH.NADE)
+    add("grenade", ARMS.grenade.most, MERCH.NADE_EACH); // (enough for a full belt, one a buy)
+  else if (Math.random() < SLOT_ODDS.item) {
+    [w, bags.i] = fromBag(bags.i, SLOT_BAGS.item, has);
+    add(w, howMany());
   }
+  if (Math.random() < MERCH.SAFE[n > 1 ? 1 : 0]) add("safekeep", 1);
   setMh(s, { bags });
-  return stock.map(([w, p]) => [
-    w,
-    p,
-    w === "grenade" ? ARMS.grenade.most : howMany(),
-  ]); // (grenades: enough for a full belt, one a buy)
+  return stock;
 }
 /* merchant id's stock this visit: his own favorite stock, rolled on his first visit this game and the same, full
    again, each time he comes back; on top of it, while a duck is low on health (the director), 1 or 2 bandages for
@@ -2462,6 +2479,7 @@ function merchantCome(s, now) {
     }
     n++;
   }
+  guardsCome(s);
   addFx(s, {
     kind: "l4drop",
     k: n > 1 ? "merchants" : "merchant",
@@ -2526,6 +2544,50 @@ function bringMerchant(s, now, k, came) {
     say: null,
   };
   return true;
+}
+/* each merchant that just set off brings his criminals (MERCH.GUARDS): each one another here (s.hang.l4mx) with g his
+   merchant's visit and nm his name, a step behind him on his way in, to a spot beside his */
+function guardsCome(s) {
+  const ms = merchantsOf(s),
+    hx = [...((s.hidden && s.hidden.l4mhx) || [])],
+    xs = [...(s.hang.l4mx || [])],
+    extra = Math.max(0, players(s).filter((id) => !isWild(s, id)).length - 1);
+  let names = [];
+  ms.forEach((m, k) => {
+    const h = k ? hx[k - 1] || {} : mh(s),
+      n = rint(...MERCH.GUARDS) + extra;
+    for (let j = 1; j <= n; j++) {
+      if (!names.length) names = [...CRIM_NAMES];
+      const nm = names.splice(rint(0, names.length - 1), 1)[0],
+        hp = hp0(),
+        side = (j % 2 ? 1 : -1) * Math.ceil(j / 2) * MERCH.BY,
+        route = (h.route || []).map((l, i, all) =>
+          i === all.length - 1
+            ? { ...l, to: [l.to[0] + side, l.to[1] + MERCH.BY / 2] }
+            : l,
+        );
+      xs.push({
+        v: `${m.v}g${j}`,
+        g: m.v,
+        id: "crim",
+        nm,
+        roll: rint(0, 999),
+        st: "in",
+        x: m.x,
+        y: m.y,
+        f: 1,
+        hp,
+        max: hp,
+        w: "",
+        sp: 1,
+        stock: [],
+        say: null,
+      });
+      hx.push({ route, p: 0, t: (h.t || 0) + j * MERCH.GAP, tk: h.tk });
+    }
+  });
+  s.hang.l4mx = xs;
+  s.hidden = { ...s.hidden, l4mhx: hx };
 }
 /* ---------- several merchants at once ----------
    s.hang.l4m is the first one here and s.hang.l4mx the others (online); s.hidden.l4mhx holds each other one's own part
@@ -2619,7 +2681,7 @@ export function merchantGo(s, now) {
 }
 function merchantGo1(s, now) {
   const m = merchantOf(s);
-  if (!m || !["in", "here", "fight"].includes(m.st)) return;
+  if (!m || !["in", "here", "by", "fight"].includes(m.st)) return;
   merchantSays(s, "leave", now);
   merchantRun(s, now);
 }
@@ -2635,10 +2697,16 @@ export const merchantHurtAt = (s, k, ...a) =>
 export function merchantHurt(s, by, n, now, w = "", how = "") {
   const m = merchantOf(s);
   if (!m || m.st === "dead" || m.st === "jump") return false;
-  const hp = by
-      ? Math.max(0, m.hp - n)
-      : Math.max(Math.min(1, m.hp), m.hp - n * MERCH.ZHIT), // (a zombie's: never his last HP, MERCH.ZHIT)
+  const hp =
+      by || m.g
+        ? Math.max(0, m.hp - n)
+        : Math.max(Math.min(1, m.hp), m.hp - n * MERCH.ZHIT), // (a zombie's: never his last HP, MERCH.ZHIT; his criminals', all of it)
     had = m.w || "";
+  if (by && s.players[by]) setMh(s, { mad: { g: m.g || m.v, by } }); // (a player hurt one of them: they all turn on him, merchantTick)
+  if (!hp && m.g) {
+    s.hang.l4m = { ...m, st: "dead", hp: 0, stock: [], say: null };
+    return true; // (a criminal: no body, nothing dropped, and it costs nothing: the owner's, Nov 29 02:32Z)
+  }
   /* his wounds, a duck's (wounds.js codes, drawn as a player's: the owner's, Nov 18 15:35Z "any merchant that gets damage
      gets gore effects ... all the gore effects that everyone else gets"): a crit that kills him blows his head off
      ("there's a chance you might get a crit on them, so their head explodes just like a zombie will"), a blast tears
@@ -2742,12 +2810,12 @@ function merchantFire(s, m0, now) {
       m0.foe && s.pos[m0.foe] && standing(s, m0.foe)
         ? toPx(s.pos[m0.foe])
         : null,
-    zs = fp || !mInside(m0.x, m0.y) ? [] : zombies(s),
+    zs = fp || !(m0.g || mInside(m0.x, m0.y)) ? [] : zombies(s), // (his criminals: anywhere, guarding him)
     z = zs
       .filter((q) => {
         const w =
           q.st !== 3 &&
-          mInside(q.x, q.y) &&
+          (m0.g || mInside(q.x, q.y)) &&
           mWeapon(m0, q.x, q.y, zOf(q, "zombie"));
         return w && (q.st !== 9 || w === "knife"); // (a Flyer on a duck: only melee reaches it, so his knife and never his handgun)
       })
@@ -2857,8 +2925,21 @@ function merchantShot1(s, by, x, y, now, w, rx, ry, from, dr) {
   return true;
 }
 /* every heartbeat: he walks his way (in, or out), breaks the boards in it, and greets the ducks that walk up to him */
-function merchantTick(s, now) {
+export function merchantTick(s, now) {
   eachMerchant(s, () => merchantTick1(s, now));
+  /* a player hurt a merchant or one of his criminals (merchantHurt's mad): the merchant and every criminal of his turn
+     on that player, the way one he hurt does (running, firing back as they go). They never hurt each other: each fires
+     only at his foe or a zombie (merchantFire) */
+  const mad = mh(s).mad;
+  if (mad) {
+    setMh(s, { mad: null });
+    eachMerchant(s, () => {
+      const o = merchantOf(s);
+      if (!o || o.st === "dead" || (o.v !== mad.g && o.g !== mad.g)) return;
+      s.hang.l4m = { ...o, foe: mad.by };
+      if (o.st !== "out" && o.st !== "fight") merchantRun(s, now);
+    });
+  }
   tidyMerchants(s);
 }
 function merchantTick1(s, now) {
@@ -2866,6 +2947,10 @@ function merchantTick1(s, now) {
   if (!m0 || m0.st === "dead") return;
   const h = mh(s);
   if (m0.st === "in" && now < (h.t || 0)) return setMh(s, { tk: now }); // (one after the first: a little behind)
+  if (m0.st === "by") {
+    setMh(s, { tk: now });
+    return void merchantFire(s, m0, now); // (a criminal by his merchant: at a zombie near)
+  }
   if (m0.st === "here") {
     const near = {};
     let greet = false;
@@ -2892,8 +2977,9 @@ function merchantTick1(s, now) {
   setMh(s, { tk: now });
   if (m0.st === "fight") return merchantFight(s, m0, now, dt);
   if (!leg || now - (h.t || now) > MERCH.LATE) {
-    /* his way done (or taking too long): at his spot, or gone */
-    if (m0.st === "in") {
+    /* his way done (or taking too long): at his spot, or gone; a criminal, where he got to */
+    if (m0.st === "in" && m0.g) s.hang.l4m = { ...m0, st: "by" };
+    else if (m0.st === "in") {
       const k = m0.k || 0,
         sx = BUTLER.x + Math.ceil(k / 2) * (k % 2 ? 1 : -1) * MERCH.BESIDE, // (one after the first: beside him, a side each in turn)
         at =
@@ -2940,6 +3026,7 @@ function merchantTick1(s, now) {
   }
   if (done && leg.brk) breakBoards(s, leg.brk, now);
   const dx = m.x - m0.x;
+  if (m0.g && m0.st === "in") merchantFire(s, m0, now); // (his criminals guard him on the way in too)
   if (m0.st === "out") {
     merchantFire(s, m0, now); // (running, he fires back at once, or at a zombie in his building)
     if (

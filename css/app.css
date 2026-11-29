@@ -15716,6 +15716,15 @@ body:has(> .win-back) .screen > .l4-srb,
   width: 2.2rem;
   height: 2.2rem;
 }
+/* on a computer his window is wider and shows what he sells in 2 columns, scrolling down as a page; a phone keeps one
+   (the owner's, Nov 29 02:44Z) */
+html.keyboard .hang-book.l4-shop {
+  width: min(46rem, 70%);
+}
+html.keyboard .l4-shop-list ul.l4-shop-guns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
 .l4-up {
   display: grid;
   grid-template-columns: 2.2rem 1fr auto 4.2rem;
