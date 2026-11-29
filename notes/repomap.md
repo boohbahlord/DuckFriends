@@ -289,7 +289,7 @@ bricks.js 482 loose bricks, drawn as pixels
 cabinend.js 135 End Cabin / Exit Cabin
 cats.js 662 Duck Cabin's cats: Annabelle, Bubbles,
 chalk.js 627 the chalk floor: draw on
-characters.js 594 Duck Cabin's characters on the
+characters.js 600 Duck Cabin's characters on the
 death.js 99 how long a knocked-down duck
 doors.js 32 the doors: they swing open
 dpflood.js 89 Downpour's flood over its bed

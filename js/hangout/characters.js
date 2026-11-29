@@ -487,8 +487,14 @@ activity({
             setTimeout(() => pl.stop(), 3200);
           } else if (t.startsWith("Hss")) play("hiss", { x: o.x, y: o.y });
           else if (MEOWS.test(t)) play("meow", { x: o.x, y: o.y });
-          else speak(id, t, { x: o.x, y: o.y }); // (Justin's voice: voices.js)
         }
+        if (
+          now - r.say.t < 1500 &&
+          inCabin(o.x, o.y) === ctx.world.inside &&
+          !npcMuted(s, id, "bubble") &&
+          !npcMuted(s, id, "text")
+        )
+          speak(id, r.say.text, { x: o.x, y: o.y }); // (Justin's voice, his first line too, not one said before I came: voices.js)
       }
       o.el.classList.toggle(
         "saying",
