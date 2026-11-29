@@ -182,15 +182,15 @@ const pixelsSVG = (rows, pal) =>
    (a pixel about 0.6 in), the outline first and the small parts only hinted. Each carries its own 1 px ink (K) */
 const GLOCK = pixelsSVG(
   [
-    "...AAAAAAAAAB",
-    "..AWWWWWWWWWA",
-    "..CkSSSBSSSSB",
-    ".DGGPPPPPPPPE",
-    ".DDGGCkCEEEE.",
-    "..DGgFCEE....",
-    ".FgGGD.......",
-    ".DGgGD.......",
-    ".DDFD........",
+    ".............",
+    "...WWWWWWWWW.",
+    "...kSSSASSSS.",
+    "..GGPPPPPPPP.",
+    "..BGGCkCD....",
+    "...GgE.......",
+    "..gGG........",
+    "..GgG........",
+    ".............",
   ],
   {
     G: "#363a44",
@@ -199,26 +199,25 @@ const GLOCK = pixelsSVG(
     W: "#7c8292",
     g: "#4a4f5c",
     k: "#2a2d36",
-    A: "#595e69", // (its edge: the color beside it, darker)
-    B: "#3c404b", // (its edge: the color beside it, darker)
+    A: "#3c404b", // (its edge: the color beside it, darker)
+    B: "#272a31", // (its edge: the color beside it, darker)
     C: "#1e2027", // (its edge: the color beside it, darker)
-    D: "#272a31", // (its edge: the color beside it, darker)
-    E: "#23252c", // (its edge: the color beside it, darker)
-    F: "#353942", // (its edge: the color beside it, darker)
+    D: "#23252c", // (its edge: the color beside it, darker)
+    E: "#353942", // (its edge: the color beside it, darker)
   },
 );
 const BERETTA = pixelsSVG(
   [
-    "..AAAACCCCCCAA.",
-    ".AWWWACCCCCAWWA",
-    ".DSkSEBBBBBBESD",
-    ".EsssssssssssSD",
-    ".FGGGsssssssED.",
-    ".FGyGHkH.EEE...",
-    ".FGgGF.EEE.....",
-    ".FgGGF.........",
-    "FGGgF..........",
-    "FFFI...........",
+    "...............",
+    "..WWWACCCCCAWW.",
+    "..SkSDBBBBBBDS.",
+    "..sssssssssssS.",
+    "..GGGsssssss...",
+    "..GyGEk........",
+    "..GgG..........",
+    "..gGG..........",
+    ".GGg...........",
+    "...............",
   ],
   {
     B: "#b8bdc6",
@@ -231,23 +230,20 @@ const BERETTA = pixelsSVG(
     y: "#c9a24a",
     A: "#484c58", // (its edge: the color beside it, darker)
     C: "#84888f", // (its edge: the color beside it, darker)
-    D: "#2d303a", // (its edge: the color beside it, darker)
-    E: "#21242b", // (its edge: the color beside it, darker)
-    F: "#1e2027", // (its edge: the color beside it, darker)
-    H: "#0e1014", // (its edge: the color beside it, darker)
-    I: "#2b2e37", // (its edge: the color beside it, darker)
+    D: "#21242b", // (its edge: the color beside it, darker)
+    E: "#0e1014", // (its edge: the color beside it, darker)
   },
 );
 const SHIELD = pixelsSVG(
   [
-    "..AAAAAAAA.",
-    ".AWWWWWWWWA",
-    ".BkkSSCSSSC",
-    "BGGPPPPPPD.",
-    "BBGgDkDDD..",
-    ".BGGBED....",
-    ".FtttF.....",
-    "..FFF......",
+    "...........",
+    "..WWWWWWWW.",
+    "..kkSSASSS.",
+    ".GGPPPPPP..",
+    ".BGgCkC....",
+    "..GGBD.....",
+    "..ttt......",
+    "...........",
   ],
   {
     G: "#363a44",
@@ -257,24 +253,22 @@ const SHIELD = pixelsSVG(
     g: "#4a4f5c",
     k: "#6c727e",
     t: "#5d636f",
-    A: "#abaeb0", // (its edge: the color beside it, darker)
+    A: "#7a7d84", // (its edge: the color beside it, darker)
     B: "#272a31", // (its edge: the color beside it, darker)
-    C: "#7a7d84", // (its edge: the color beside it, darker)
-    D: "#23252c", // (its edge: the color beside it, darker)
-    E: "#4e525b", // (its edge: the color beside it, darker)
-    F: "#434750", // (its edge: the color beside it, darker)
+    C: "#23252c", // (its edge: the color beside it, darker)
+    D: "#4e525b", // (its edge: the color beside it, darker)
   },
 );
 const PPK = pixelsSVG(
   [
-    "ABCCCCCCC.",
-    "BhWWWWWWWC",
-    ".ASkSSSSSA",
-    ".DGGsssEA.",
-    ".DGgFkF...",
-    ".DGGDFE...",
-    ".HgGGD....",
-    "..HDD.....",
+    "..........",
+    ".hWWWWWWW.",
+    "..SkSSSSS.",
+    "..GGsss...",
+    "..GgAk....",
+    "..GGBA....",
+    "..gGG.....",
+    "..........",
   ],
   {
     G: "#3a3436",
@@ -284,53 +278,47 @@ const PPK = pixelsSVG(
     h: "#5c6888",
     k: "#22283a",
     s: "#343e58",
-    A: "#353e54", // (its edge: the color beside it, darker)
-    B: "#424b62", // (its edge: the color beside it, darker)
-    C: "#6f798d", // (its edge: the color beside it, darker)
-    D: "#2a2527", // (its edge: the color beside it, darker)
-    E: "#252d3f", // (its edge: the color beside it, darker)
-    F: "#181d2a", // (its edge: the color beside it, darker)
-    H: "#3e3537", // (its edge: the color beside it, darker)
+    A: "#181d2a", // (its edge: the color beside it, darker)
+    B: "#2a2527", // (its edge: the color beside it, darker)
   },
 );
 const DEAGLE = pixelsSVG(
   [
-    "..AAAAAAAAAAAAAAAB",
-    "BAWWWWWWWWWWWWWWWA",
-    ".BSSSSSSSSSSSSSSSB",
-    ".BSSSSSSSSSSSSSSSB",
-    ".CGGGCDBBBBBBBBBBB",
-    ".CGGGCs.B.........",
-    ".CGGGCDDD.........",
-    ".CGGGC............",
-    "CGGGC.............",
-    "CGGGC.............",
-    ".CCC..............",
+    "..................",
+    "..WWWWWWWWWWWWWWW.",
+    "..SSSSSSSSSSSSSSS.",
+    "..SSSSSSSSSSSSSSS.",
+    "..GGGAB.C.........",
+    "..GGGAs...........",
+    "..GGGA............",
+    "..GGG.............",
+    ".GGG..............",
+    ".GGG..............",
+    "..................",
   ],
   {
     G: "#2c2f38",
     S: "#b9bec8",
     W: "#eef1f5",
     s: "#959ba7",
-    A: "#abaeb0", // (its edge: the color beside it, darker)
-    B: "#858990", // (its edge: the color beside it, darker)
-    C: "#202228", // (its edge: the color beside it, darker)
-    D: "#6b7078", // (its edge: the color beside it, darker)
+    A: "#202228", // (its edge: the color beside it, darker)
+    B: "#6b7078", // (its edge: the color beside it, darker)
+    C: "#858990", // (its edge: the color beside it, darker)
   },
 );
 const M29 = pixelsSVG(
   [
-    "..A................A.",
-    "..DAAAAAAAAAAAAAAAAAD",
-    "..AWWWWWWWWWWWWWWWWWA",
-    "..DBBDCCCDBBBBBBBBBBD",
-    "..DBBEkkkEBBBBBDDDDDD",
-    "..FwBDEEEDDDDDDD.....",
-    ".FwwBDs.E............",
-    ".FwwFFGG.............",
-    "FwwwF................",
-    "FwwwF................",
-    ".FFF.................",
+    ".....................",
+    "...................A.",
+    "...WWWWWWWWWWWWWWWWW.",
+    "...BBDCCCDBBBBBBBBBB.",
+    "...BBEkkkEBBBBBD.....",
+    "...wBDE.E............",
+    "..wwBDs..............",
+    "..wwF................",
+    ".www.................",
+    ".www.................",
+    ".....................",
   ],
   {
     B: "#3a4866",
@@ -343,24 +331,23 @@ const M29 = pixelsSVG(
     D: "#2a3449", // (its edge: the color beside it, darker)
     E: "#141925", // (its edge: the color beside it, darker)
     F: "#4f311b", // (its edge: the color beside it, darker)
-    G: "#3e4b65", // (its edge: the color beside it, darker)
   },
 );
 /* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, the vent rib
    with its posts, the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
 const PYTHON = pixelsSVG(
   [
-    "..A............A.",
-    "..BAAAAAAA.A.A.AB",
-    "..AWWWWWWWWWWWWWA",
-    "..BSSBCCCBSSSSSSB",
-    "..BSSDkkkDSSSSSSB",
-    "..EwSBDDDBBBBBBBB",
-    ".EwwSFs.D........",
-    ".EwyGEFF.........",
-    "EwwwE............",
-    "EwwwE............",
-    ".EEE.............",
+    ".................",
+    ".................",
+    "...WWWWWWWWWWWWW.",
+    "...SSACCCASSSSSS.",
+    "...SSBkkkBSSSSSS.",
+    "...wSAB.B........",
+    "..wwSDs..........",
+    "..wyE............",
+    ".www.............",
+    ".www.............",
+    ".................",
   ],
   {
     C: "#d4d8de",
@@ -370,12 +357,10 @@ const PYTHON = pixelsSVG(
     s: "#959ba7",
     w: "#6e4426",
     y: "#c9a24a",
-    A: "#abaeb0", // (its edge: the color beside it, darker)
-    B: "#858990", // (its edge: the color beside it, darker)
-    D: "#4c515a", // (its edge: the color beside it, darker)
-    E: "#4f311b", // (its edge: the color beside it, darker)
-    F: "#6b7078", // (its edge: the color beside it, darker)
-    G: "#917535", // (its edge: the color beside it, darker)
+    A: "#858990", // (its edge: the color beside it, darker)
+    B: "#4c515a", // (its edge: the color beside it, darker)
+    D: "#6b7078", // (its edge: the color beside it, darker)
+    E: "#917535", // (its edge: the color beside it, darker)
   },
 );
 /* a pistol's slot picture: its pixels at the one size for all of them, unturned, in the middle of a square as wide as the
@@ -593,24 +578,24 @@ export const MEDKIT = `<svg viewBox="0 0 48 40" aria-hidden="true">
 export const BANDAGE = pixelsSVG(
   [
     "........................",
-    "...........AAAAAA.......",
-    "...BBBCCCCAppppppACCC...",
-    "..BEEEwwwwwppppppwwwwC..",
-    ".BEFFFEewwwppppppwwwwC..",
-    ".BEFFFFeeeerrrrrrwwwwwC.",
-    ".BFFssFEbbbrrrrrrbbbbbD.",
-    "BEFsFsFEbbbrrxxrrbbbbbD.",
-    "BEFsFFFEbbbrrxxrrbbbbbD.",
-    "BEFFCFsFbbbrxxxxrbbbbbD.",
-    "BEFFCFsFbbbrxxxxrbbbbbD.",
-    "BEFsFFFEsssrrxxrrsssssG.",
-    "BEFsFsFEsssrrxxrrsssssG.",
-    ".BFFssFEsssrrrrrrsssssG.",
-    ".BEFFFFssssRRRRRRsssssG.",
-    ".BEFFFEddddRRRRRRddddH..",
-    "..BEEEdddddRRRRRRddddH..",
-    "...BBBHHHHIRRRRRRIHHH...",
-    "...........IIIIII.......",
+    "........................",
+    "...........pppppp.......",
+    "...EEEwwwwwppppppwwww...",
+    "..EFFFEewwwppppppwwww...",
+    "..EFFFFeeeerrrrrrwwwww..",
+    "..FFssFEbbbrrrrrrbbbbb..",
+    ".EFsFsFEbbbrrxxrrbbbbb..",
+    ".EFsFFFEbbbrrxxrrbbbbb..",
+    ".EFFAFsFbbbrxxxxrbbbbb..",
+    ".EFFAFsFbbbrxxxxrbbbbb..",
+    ".EFsFFFEsssrrxxrrsssss..",
+    ".EFsFsFEsssrrxxrrsssss..",
+    "..FFssFEsssrrrrrrsssss..",
+    "..EFFFFssssRRRRRRsssss..",
+    "..EFFFEddddRRRRRRdddd...",
+    "...EEEdddddRRRRRRdddd...",
+    "...........RRRRRR.......",
+    "........................",
     "........................",
   ],
   {
@@ -625,13 +610,7 @@ export const BANDAGE = pixelsSVG(
     r: "#d8352a",
     R: "#9c2118",
     x: "#ffffff",
-    A: "#ac4c3f", // (its edge: the color beside it, darker)
-    B: "#8aa3aa", // (its edge: the color beside it, darker)
-    C: "#b0b5b6", // (its edge: the color beside it, darker)
-    D: "#98abb0", // (its edge: the color beside it, darker)
-    G: "#7296a1", // (its edge: the color beside it, darker)
-    H: "#4c7886", // (its edge: the color beside it, darker)
-    I: "#701811", // (its edge: the color beside it, darker)
+    A: "#b0b5b6", // (its edge: the color beside it, darker)
   },
 );
 

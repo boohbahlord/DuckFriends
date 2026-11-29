@@ -45,7 +45,7 @@
          of the game's pixels) and 17 long */
       const TUBE = { r: 7.5, len: 17 },
         ZE = 9, // (half the space between the tubes)
-        X0 = EYE.x + 2; // (the tubes' back, before the eye)
+        X0 = EYE.x - 6; // (the tubes' back, over the eye: the duck looks through them)
       const add = (geo, mat, x, y, z = 0, rz = 0) => {
         const m = new THREE.Mesh(geo, mat);
         m.rotation.z = rz;
@@ -53,12 +53,11 @@
         scene.add(m);
         return m;
       };
-      /* the binocular, turned a little toward us (YAW) as the duck's face is, so both its lenses show: its two tubes, the
-         objectives' wider rings, the lenses glowing green, the housing joining them over the top and its knob */
-      const YAW = 0.5,
-        bino = new THREE.Group();
+      /* the binocular, pointing where the duck looks and seen straight from its side as the duck is (the owner's, Nov 29
+         03:50Z: only its side shows): its two tubes (the far one behind the near), the objectives' wider rings, each
+         ring's front a game pixel (3.75) of green, the lens's glow round it, the housing joining them over the top */
+      const bino = new THREE.Group();
       bino.position.copy(V(X0, EYE.y, 0));
-      bino.rotation.y = -YAW;
       scene.add(bino);
       const put = (geo, mat, x, y, z = 0, rz = 0) => {
         const m = new THREE.Mesh(geo, mat);
@@ -69,7 +68,7 @@
       for (const z of [ZE, -ZE]) {
         put(new THREE.CylinderGeometry(TUBE.r * 0.9, TUBE.r * 0.9, TUBE.len, 24), BODY, TUBE.len / 2, 0, z, -Math.PI / 2);
         put(new THREE.CylinderGeometry(TUBE.r * 1.1, TUBE.r * 1.1, 5, 24), BODY, TUBE.len - 2.5, 0, z, -Math.PI / 2);
-        put(new THREE.CylinderGeometry(TUBE.r * 0.8, TUBE.r * 0.8, 1, 24), LENS, TUBE.len + 0.3, 0, z, -Math.PI / 2);
+        put(new THREE.CylinderGeometry(TUBE.r * 1.1, TUBE.r * 1.1, 3.75, 24), LENS, TUBE.len + 1.9, 0, z, -Math.PI / 2);
       }
       put(new THREE.BoxGeometry(9, 5, 2 * ZE), BODY, 6, -TUBE.r + 1);
       put(new THREE.BoxGeometry(4, 3, 5), BODY, 7, -TUBE.r - 2.5);
