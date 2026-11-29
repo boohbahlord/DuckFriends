@@ -350,7 +350,9 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
   ) {
     // (the Justin option: he can be hit back)
     const n = justinAt(s.justin, now),
-      got = near(n.x, n.y, 0, 0) ? justinHit(s, by, now, logLine, sp) : 0;
+      got = near(n.x, n.y, 0, 0)
+        ? justinHit(s, by, now, logLine, sp, { dr })
+        : 0; // (a full charge: a sure crit on him too)
     if (got === 2) justinKilled(s, by, sp);
     stab = got > 0;
   }
@@ -367,6 +369,9 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
       sp,
       now,
       by,
+      null,
+      null,
+      dr, // (a full charge: a sure crit on them too)
     )
   )
     stab = true; // (Sandbox's board zombies in reach too)
