@@ -59,6 +59,7 @@ export function carDeck(c, east, z, K, hood = false) {
     holes: [],
     bldg: 0,
     solid: true,
+    hop: true, // (a zombie hops up onto it: zombies.js)
     roof: {
       x0: c.x0 + (east ? T.roof[0] : w - T.roof[1]) * K,
       x1: c.x0 + (east ? T.roof[1] : w - T.roof[0]) * K,

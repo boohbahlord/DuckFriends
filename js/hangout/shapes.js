@@ -106,6 +106,8 @@ const PLAN = new Set([
     "half",
     "z",
     "sunk",
+    "slope",
+    "ph",
   ]),
   PLAN_AT = new Set(["x0", "y0", "x1", "y1"]);
 const atK =
@@ -124,6 +126,8 @@ const atK =
 const SK = Object.fromEntries(
   [
     "pumpSVG",
+    "dumpsterSVG",
+    "palletsSVG",
     "carSVG",
     "generatorSVG",
     "fenceSVG",
@@ -145,6 +149,12 @@ const SK = Object.fromEntries(
 );
 const GS_DRAW = {
   pump: (p) => gsPart(p, () => SK.pumpSVG({ w: p.w, d: p.d, h: p.h })),
+  dumpster: (p) =>
+    gsPart(p, () => SK.dumpsterSVG({ w: p.w, d: p.d, h: p.h, slope: p.slope })),
+  pallets: (p) =>
+    gsPart(p, () =>
+      SK.palletsSVG({ w: p.w, d: p.d, ph: p.h / p.layers, n: p.layers }),
+    ),
   plank: (p) => gsPart(p, () => plankArt(p, GS.K)),
   car: (p) => {
     const up = p.hood ? 110 * GS.K : 0,
