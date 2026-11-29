@@ -87,16 +87,16 @@ ground.js 55 what a duck walks
 gspreview.js 88 Game Settings: the pictures
 gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
-gunart.js 522 every weapon, drawn: one
+gunart.js 519 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
-gunpixels.js 545 the guns a free
+gunpixels.js 566 the guns a free
 guns.js 1030 every weapon's numbers: one
 hats.js 1003 hats
 heat.js 96 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
-hotbar.js 515 the specials on the
+hotbar.js 505 the specials on the
 hotpick.js 282 What goes in my
 hpmath.js 63 HP in hundredths
 hpmeter.js 322 HP meters and the
@@ -109,11 +109,11 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3559 Quacky Zombies on every
+l4dd.js 3557 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
-l4ddart.js 610 Quacky Zombies' pictures
-l4ddbar.js 324 Quacky Zombies' weapons bar
+l4ddart.js 609 Quacky Zombies' pictures
+l4ddbar.js 314 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell
 l4ddcatalog.js 249 Quacky Zombies: the Butler's
 l4dddrops.js 63 Quacky Zombies' drops, drawn
@@ -238,7 +238,7 @@ sfxlist.js 157 the sound files
 shared.js 497 Sandbox Phase 7: Shared,
 slices.js 31 long work cut into
 sound.js 908 the game's sounds: real
-specials.js 848 Specials
+specials.js 837 Specials
 spectate.js 98 Sandbox: watching the others
 splash.js 71 the start screen: your
 sprintblur.js 54 the sprint's blurred border
