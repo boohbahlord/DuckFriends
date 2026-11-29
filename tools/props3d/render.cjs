@@ -4,7 +4,7 @@
    printed: stationmap.js TURNED keeps it. tools/pixel-world.cjs then makes them into the game's pixels.
      npm i --prefix /tmp/three three@0.160.0
      THREE=/tmp/three/node_modules/three node tools/props3d/render.cjs
-   Needs Playwright's Chromium (its software WebGL) and Python's Pillow and numpy */
+   Needs Playwright's Chromium (its software WebGL) and Python (at /usr/bin/python3) with Pillow and numpy */
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -66,7 +66,7 @@ const ORIGIN = "https://props3d.invalid"; // (never fetched: every request is an
     }
     for (const f of fs.readdirSync(OUT))
       if (f.startsWith(name + "-")) fs.unlinkSync(path.join(OUT, f));
-    const n = execFileSync("python3", [
+    const n = execFileSync("/usr/bin/python3", [
       path.join(HERE, "ink.py"),
       path.join(tmp, "base.png"),
       path.join(tmp, "glass.png"),
@@ -80,4 +80,7 @@ const ORIGIN = "https://props3d.invalid"; // (never fetched: every request is an
   }
   await b.close();
   fs.rmSync(tmp, { recursive: true, force: true });
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
