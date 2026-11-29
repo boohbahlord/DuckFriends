@@ -48,12 +48,25 @@ export const ladderFoot = () => [
 export function edgeOf(x, y, only = null) {
   let best = null;
   for (const d of only ? [only] : GS.DECKS) {
-    let o = d.x0 - x,
+    const t = d.turn, // (a turned car: its own box, in its own frame, vehicles.js turnedDeck)
+      u = t ? t.lu(x, y) : x,
+      v = t ? t.lv(x, y) : y,
+      b = t ? t.box : null,
+      x0 = b ? b[0] : d.x0,
+      y0 = b ? b[1] : d.y0,
+      x1 = b ? b[2] : d.x1,
+      y1 = b ? b[3] : d.y1;
+    let o = x0 - u,
       nx = -1,
       ny = 0;
-    if (x - d.x1 > o) [o, nx, ny] = [x - d.x1, 1, 0];
-    if (d.y0 - y > o) [o, nx, ny] = [d.y0 - y, 0, -1];
-    if (y - d.y1 > o) [o, nx, ny] = [y - d.y1, 0, 1];
+    if (u - x1 > o) [o, nx, ny] = [u - x1, 1, 0];
+    if (y0 - v > o) [o, nx, ny] = [y0 - v, 0, -1];
+    if (v - y1 > o) [o, nx, ny] = [v - y1, 0, 1];
+    if (t) {
+      const n0 = nx;
+      nx = n0 * t.co - ny * t.si;
+      ny = n0 * t.si + ny * t.co;
+    }
     if (!best || Math.abs(o) < Math.abs(best.o)) best = { d, o, nx, ny };
   }
   return best;
@@ -239,11 +252,13 @@ export function climbSpot(dk, [x, y]) {
   }
   if (!footOf.has(dk)) {
     const spots = [],
-      o = CL.out;
-    for (let a = dk.x0; a <= dk.x1; a += CL.step)
-      spots.push([a, dk.y0 - o], [a, dk.y1 + o]);
-    for (let b = dk.y0; b <= dk.y1; b += CL.step)
-      spots.push([dk.x0 - o, b], [dk.x1 + o, b]);
+      o = CL.out,
+      [x0, y0, x1, y1] = dk.turn ? dk.turn.box : [dk.x0, dk.y0, dk.x1, dk.y1],
+      at = dk.turn ? dk.turn.world : (a, b) => [a, b]; // (a turned car's round its own box: vehicles.js turnedDeck)
+    for (let a = x0; a <= x1; a += CL.step)
+      spots.push(at(a, y0 - o), at(a, y1 + o));
+    for (let b = y0; b <= y1; b += CL.step)
+      spots.push(at(x0 - o, b), at(x1 + o, b));
     footOf.set(
       dk,
       spots.filter(
@@ -281,8 +296,10 @@ export function climbSpot(dk, [x, y]) {
 function wallUnder(dk, x, y) {
   const e = edgeOf(x, y, dk),
     walls = PROPS.filter(
-      (p) => (p.kind === "wall" || p.kind === "car") && p.z + p.h >= dk.h - 1,
-    ), // (a car's side is its own wall: its top, vehicles.js carDeck)
+      (p) =>
+        (p.kind === "wall" || p.kind === "car" || p.climb) &&
+        p.z + p.h >= dk.h - 1,
+    ), // (a car's side is its own wall: its top, vehicles.js carDeck; so is a prop's made of boxes: climb, stationmap.js)
     drawn = (px, py) =>
       walls.some(
         (p) => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.d,
@@ -312,7 +329,8 @@ export function climbFrom(z, dk, gx, gy) {
   if (dk.kind === "canopy")
     return [gx, Math.min(Math.max(z.y, GS.PUMP_LADDER.y0), GS.PUMP_LADDER.y1)];
   const e = edgeOf(gx, gy, dk),
-    at = e.nx ? [gx, z.y] : [z.x, gy];
+    along = (z.x - gx) * -e.ny + (z.y - gy) * e.nx, // (along the wall, the way it runs: a turned car's too)
+    at = [gx - e.ny * along, gy + e.nx * along];
   return zOk(at[0], at[1], heightAt(at[0], at[1])) &&
     wallUnder(dk, at[0], at[1])
     ? at

@@ -11,6 +11,7 @@ import {
   keys,
   me,
   myAim,
+  myThrow,
   sendMove,
   world,
 } from "./game.js";
@@ -52,10 +53,17 @@ import {
 } from "./hotpick.js";
 import { ammoBar, stackBars, noReload, drawBar } from "./meters.js";
 
-import { isL4dd, downArm, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
+import {
+  isL4dd,
+  downArm,
+  slotsOf,
+  l4Cool,
+  kitOf,
+  throwOf,
+} from "./l4ddrules.js";
 import { GRENADE, slotOfPick, kitKeys } from "./kitslots.js";
 
-import { ARMS, BOARD_WEAPONS, THROWS, AUTO } from "./guns.js";
+import { ARMS, BOARD_WEAPONS, THROWS, AUTO, kindOf } from "./guns.js";
 
 import { sprintLeft, safeKeepLine } from "./l4dd.js";
 
@@ -154,7 +162,7 @@ function padArm() {
   if (downNow()) return downArm(R.state, R.me); // (down: what it uses, whatever the slider shows)
   const id = bar && bar.current && bar.current();
   if (id && R && isL4dd(R.state)) {
-    if (id === "grenade") return id;
+    if (id === "grenade" || kindOf(id) === "grenade") return heldNow(); // (the throwables' slot: what's in it)
     return ARMS[id] && ARMS[id].kind !== "special" && id === heldNow()
       ? id
       : null; // (the flashlight and the medkit don't attack: a tap on the slider uses them)
@@ -181,8 +189,9 @@ export function padAttack() {
   fire(id);
   return coolFor(id) / grCool(R.state, R.me); // (Sandbox: a group's Cooldown speed)
 }
-/* the handgun or the dagger, toward the mouse */
-export function fire(id) {
+/* the handgun or the dagger, toward the mouse; rel: a held charge let go (drawLet), so the host counts its draw; give:
+   the right button's, an item used on the teammate I aim at (l4ddrules.js GIVES) */
+export function fire(id, rel = false, give = false) {
   if (!me || me.x < 0 || !R || !onBoardPhase()) return;
   if (id === "safekeep") {
     /* Safe Keeping can't be used by hand: the chat says what it does, every time (the lone duck's line, or the room's) */
@@ -194,7 +203,11 @@ export function fire(id) {
     );
     return;
   }
-  const [ax, ay] = myAim();
+  const [ax, ay] = myAim(),
+    to =
+      ARMS[id] && (ARMS[id].kind === "grenade" || ARMS[id].breaks)
+        ? myThrow()
+        : null; // (a throw: where my mouse is)
   R.send({
     t: "use",
     what: id,
@@ -202,6 +215,9 @@ export function fire(id) {
     ax,
     ay,
     ...(meterOn() ? { fm: meterStrike() } : null), // (a Flyer holds me: a strike on its meter, flymeter.js)
+    ...(rel ? { rel: 1 } : null),
+    ...(give ? { give: 1 } : null),
+    ...(to ? { to } : null),
   });
   if (bar) setTimeout(() => bar && bar.refresh(), 60); // (the handgun's dots, a cooldown's bar)
 }
@@ -242,7 +258,7 @@ export function drawLet(shoot = true) {
   drawing = null;
   if (d) clearTimeout(d.tm);
   myDraw(null);
-  if (d && shoot && (heldNow() || "wing") === d.w) fire(d.w); // (the wing: nothing in hand)
+  if (d && shoot && (heldNow() || "wing") === d.w) fire(d.w, true); // (the wing: nothing in hand)
 }
 /* phones: the attack stick pushed (on) or let go: the bow draws and shoots, a swinging melee charges and swings,
    instead of firing again and again */

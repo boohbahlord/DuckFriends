@@ -13,7 +13,7 @@
 
    Plan px: x across (0 west … 4600 east), y is depth (0 north … 6200 south). Heights: 0 is the grass and every floor;
    the road lies ROAD.low under it. */
-import { CAR_TOP, carDeck, ELEV_PLAN } from "./vehicles.js";
+import { CAR_TOP, carDeck, turnedDeck, ELEV_PLAN } from "./vehicles.js";
 import { WET } from "../gamedefaults.js";
 import { hash } from "../random.js";
 export const K = 0.6;
@@ -79,9 +79,9 @@ const INNER = 120;
 export let FENCE_H = 200;
 /* the fence round the whole map, where a duck's walking stops (the owner's, Nov 17 11:11Z: "There must be a fence around
    the whole map WHERE the invisible wall is"), but across the road: that's open (the owner's, Nov 28 04:58Z: "remove the
-   fences on the road. We'll just leave it open"; the road's side fences out past the map's edges went with them: "Why is
-   there just a random fence just laying on the ground ... Remove that") */
+   fences on the road. We'll just leave it open"). Along the road's sides it runs on out (planBuild) */
 export const RIM = { x0: 60, x1: 4540, y0: 60, y1: 6140 };
+const OUT_ROAD = 300; // (how far past the map's west and east edges the road's side fences go: past what the camera shows)
 /* holes anyone walks through, smashed through the wall like the cabin's, and only where the owner circled them (Nov 17
    05:46Z): the storeroom's north wall at its north-west corner, the north wall over the counter, and the front door,
    which is one big hole (the door gone, and some of the wall and the glass either side with it). Zombies come in by
@@ -366,12 +366,17 @@ const CAR_LOOKS = [
   { smash: "both", dead: "yellow" },
   {},
   { smash: "front" },
+  {},
+  {},
+  {},
 ];
 /* a seed from where a thing stands (world px): its look, the same on every device */
 export const seedAt = (x, y) => Math.abs(Math.round(x / 7 + y / 13)) + 1;
 /* which way a car faces (its box's corner, world px): east on an even seed; the hood-up car west */
 export const carEast = (x, y, hood) => !hood && seedAt(x, y) % 2 === 0;
-/* the cars stopped on the road (420 by 200 each; one more by the hood-up car is HOOD) */
+/* the cars stopped on the road (420 by 200 each; one more by the hood-up car is HOOD), then one by the gas station's
+   west wall where it has no hole and two behind its back wall, clear of its holes and its ladder: to jump on and dodge
+   round (the owner's, Nov 29 01:49Z) */
 export const CARS = [
   [250, 2790],
   [1050, 3090],
@@ -379,7 +384,90 @@ export const CARS = [
   [2350, 3080],
   [2850, 2790],
   [1650, 3110],
+  [560, 850],
+  [1950, 280],
+  [3350, 300],
 ].map(([x, y]) => ({ x0: x, y0: y, x1: x + 420, y1: y + 200 }));
+/* the props made of boxes (the owner's, Nov 29 02:44Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt3TKvX4EFteFGToFNW8quDT): a dumpster
+   against the gas station's front wall, left of its windows, and three stacks of pallets by its west wall, 2, 3 and 4
+   high, the same pallet each time. A height in their pictures is their height (stationparts.js dumpsterSVG,
+   palletsSVG): their tops are floors at it (boxDeck), the dumpster's lid sloping `slope` down to its front. A duck jumps
+   onto the low stacks and drops onto the rest; zombies climb up their sides */
+export const DUMPSTER = {
+  x0: 1480,
+  y0: 1775,
+  x1: 1670,
+  y1: 1885,
+  h: 96,
+  slope: 14,
+};
+const PALLET = { w: 120, d: 100, ph: 12 };
+export const PALLETS = [
+  [655, 880, 2],
+  [775, 850, 3],
+  [895, 820, 4],
+].map(([x, y, layers]) => ({
+  x0: x,
+  y0: y,
+  x1: x + PALLET.w,
+  y1: y + PALLET.d,
+  layers,
+}));
+/* cars turned on the grass either side of the chapel (the owner's, Nov 29 03:07Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT: "stunning results"; not every car damaged: the west one's windows
+   smashed in; and 03:47Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtGnhse382PEcTWyG5rjyvty: something east of it too): drawn from 3D,
+   carSVG's own numbers seen by our camera (tools/props3d; its pictures tools/pixel-src/props), turned deg degrees (its
+   front from east toward south), its middle at (x, y). pic: its picture's box from its middle [u0, v0, w, h], cut into
+   that many strips TURN_STRIP wide, as render.cjs prints them. Its top is a car's, walked in its own frame (vehicles.js
+   turnedDeck); it isn't one of CARS, so nobody pushes it */
+const TURN_STRIP = 60;
+export const TURNED = [
+  {
+    x: 1280,
+    y: 4300,
+    deg: 30,
+    look: "car30smashed",
+    pic: [-235, -296, 470, 484],
+    strips: 8,
+  },
+  {
+    x: 3360,
+    y: 3900,
+    deg: 150,
+    look: "car150",
+    pic: [-235, -296, 470, 484],
+    strips: 8,
+  },
+].map((t) => {
+  const r = (t.deg * Math.PI) / 180,
+    ex = 210 * Math.abs(Math.cos(r)) + 100 * Math.abs(Math.sin(r)),
+    ey = 210 * Math.abs(Math.sin(r)) + 100 * Math.abs(Math.cos(r));
+  return { ...t, x0: t.x - ex, y0: t.y - ey, x1: t.x + ex, y1: t.y + ey };
+});
+/* a point (u along it, v across it, from its middle) on turned car t, in the map's numbers */
+const turnAt = (t, u, v) => {
+  const r = (t.deg * Math.PI) / 180;
+  return [
+    t.x + u * Math.cos(r) - v * Math.sin(r),
+    t.y + u * Math.sin(r) + v * Math.cos(r),
+  ];
+};
+/* how far south turned car t reaches between x0 and x1: a strip of its picture is in front of a duck north of that and
+   behind one south of it, as a car's whole picture is by its south side */
+function turnSouth(t, x0, x1) {
+  let y = -Infinity;
+  for (let n = -42; n <= 42; n++)
+    for (const [u, v] of [
+      [5 * n, -100],
+      [5 * n, 100],
+      [-210, (100 * n) / 42],
+      [210, (100 * n) / 42],
+    ]) {
+      const p = turnAt(t, u, v);
+      if (p[0] >= x0 && p[0] <= x1) y = Math.max(y, p[1]);
+    }
+  return y > -Infinity ? y : t.y;
+}
 export const PUMPS = [
   { x0: 1700, y0: 2180, x1: 2000, y1: 2260 },
   { x0: 2600, y0: 2180, x1: 2900, y1: 2260 },
@@ -650,6 +738,21 @@ function planBuild(b) {
     },
   );
   for (const p of PUMPS) solid("pump", p, 140);
+  /* the props made of boxes: solid up to their lowest top, and over it their tops are floors (boxDeck below), as a car's */
+  const boxed = (kind, r, h, low, o) =>
+    solid(kind, r, h, {
+      top: groundAt((r.x0 + r.x1) / 2, r.y1 - 1) + low,
+      pass: true,
+      climb: true,
+      ...o,
+    });
+  boxed("dumpster", DUMPSTER, DUMPSTER.h, DUMPSTER.h - DUMPSTER.slope, {
+    slope: DUMPSTER.slope,
+  });
+  for (const p of PALLETS)
+    boxed("pallets", p, p.layers * PALLET.ph, p.layers * PALLET.ph, {
+      layers: p.layers,
+    });
   solid(
     "generator",
     { x0: GEN.x0, y0: GEN.y0 + 20, x1: GEN.x1 - 60, y1: GEN.y1 - 20 },
@@ -658,6 +761,41 @@ function planBuild(b) {
   put("l4power", POWER_SPOT.x - 34, POWER_SPOT.y - 14, 68, 28, 120, {
     solid: true,
   });
+  /* the turned cars: their pictures in strips, each in front of a duck or behind it by how far south the car reaches
+     across it (turnSouth); under them blocks (out to its corners) that stop a shot up to the car's top there, the sides zombies climb
+     (zombieroofs.js wallUnder: climb). Their tops are floors (vehicles.js turnedDeck) */
+  for (const t of TURNED) {
+    const z = groundAt(t.x, t.y),
+      [u0, v0, pw, ph] = t.pic,
+      T = CAR_TOP;
+    for (let i = 0; i < t.strips; i++) {
+      const x = t.x + u0 + i * TURN_STRIP,
+        w = Math.min(TURN_STRIP, pw - i * TURN_STRIP);
+      put("turnedcar", x, t.y + v0, w, ph, 0, {
+        z,
+        key: turnSouth(t, x, x + w),
+        url: `tools/pixel-src/props/${t.look}-${i}.png`,
+      });
+    }
+    // (12 by 9 blocks: the fewest 40-wide squares on this turn that leave no gap in the car for a shot to pass)
+    for (let i = 0; i <= 11; i++)
+      for (let j = 0; j <= 8; j++) {
+        const u = -200 + (i * 400) / 11,
+          [x, y] = turnAt(t, u, -100 + j * 25),
+          top =
+            u > T.glass[0] - 210 && u < T.glass[1] - 210
+              ? T.h - T.below
+              : T.waist;
+        put("turnedblock", x - 20, y - 20, 40, 40, T.h, {
+          z,
+          solid: true,
+          pass: true,
+          climb: true,
+          layer: "none",
+          top: z + top,
+        });
+      }
+  }
   /* a car: solid up to its waist (over it, its top is a floor: vehicles.js carDeck). Walking into it is its floor's too
      (layout.js standable), so a jump that reaches its hood lands on it (a duck jumps 0.3 of an elevation, the hood's
      height: the owner's, Nov 21 10:48 ET) */
@@ -719,12 +857,21 @@ function planBuild(b) {
         const e = Math.min(c, y + 200);
         put("fence", x - 6, y, 12, e - y, FENCE_H, { solid: true, key: e });
       }
+  /* and where the west and east fences stop at the road, a pillar, then the north and south fence on out along both
+     sides of the road past the map's edges, so nobody gets caught on a fence's end (the owner's, Nov 29 02:00Z) */
   for (const x of [RIM.x0, RIM.x1])
-    for (const y of [RIM.y0, RIM.y1])
+    for (const y of [RIM.y0, RIM.y1, ROAD.y0, ROAD.y1])
       put("fencecorner", x - 6, y - 6, 12, 12, FENCE_H, { key: y + 7 });
-  for (const y of [RIM.y0, RIM.y1])
-    for (let x = RIM.x0; x < RIM.x1; x += 400) {
-      const e = Math.min(RIM.x1, x + 400);
+  const sides = [
+    ...[RIM.y0, RIM.y1].map((y) => [y, RIM.x0, RIM.x1]),
+    ...[ROAD.y0, ROAD.y1].flatMap((y) => [
+      [y, -OUT_ROAD, RIM.x0],
+      [y, RIM.x1, GS_W + OUT_ROAD],
+    ]),
+  ];
+  for (const [y, a, c] of sides)
+    for (let x = a; x < c; x += 400) {
+      const e = Math.min(c, x + 400);
       put("fencex", x, y - 6, e - x, 12, FENCE_H, {
         solid: true,
         key: y + 6,
@@ -1033,7 +1180,7 @@ function treeFit(p) {
    first forest (the owner's, Nov 17 05:46Z: sparser), and a duck or a zombie walks between any two trunks */
 const APART = { out: 285 / K, near: 400 / K, far: 520 / K },
   /* how likely a spot grows a tree: past the line, inside it within NEAR of it, and further in */
-  GROW = { out: 0.92, near: 0.55, far: 0.3 },
+  GROW = { out: 0.92, near: 0.14, far: 0.075 }, // (inside the line, a quarter of what grew there: the owner's, Nov 29 01:49Z, "far less trees")
   NEAR = 260 / K;
 /* the fallen tree's blocks, in the numbers FALLEN has now (the plan's while planBuild runs, then world px): squares along
    its line, every 40 at most, their tops on a straight line h over the ground at its two ends */
@@ -1143,11 +1290,10 @@ function forest(put) {
       if (toFallen(x, y) < 160) continue;
       const open = inOpen(x, y);
       if (
-        open &&
-        (CLEAR.some((r) => inR(x, y, r)) ||
-          [...CARS, ...PUMPS].some((r) =>
-            inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
-          ))
+        (open && CLEAR.some((r) => inR(x, y, r))) ||
+        [...CARS, ...PUMPS, DUMPSTER, ...PALLETS, ...TURNED].some((r) =>
+          inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
+        ) // (no trunk by a car or a prop, even one past the line)
       )
         continue;
       const zone = !open ? "out" : toLine(x, y) < NEAR ? "near" : "far";
@@ -1164,7 +1310,16 @@ function forest(put) {
    number here is turned to K of itself: the exported places and sizes in place (so whatever holds one of them, a prop's
    hole or building, sees the new one), and each prop's place, size, height and options as build() hands it on. The
    strength of a light (k) and its flicker stay. The cabin's own things keep their size, only their place moves */
-const KEEP = new Set(["k", "flick", "out", "big", "car"]),
+const KEEP = new Set([
+    "k",
+    "flick",
+    "out",
+    "big",
+    "car",
+    "layers",
+    "deg",
+    "strips",
+  ]),
   OWN_SIZE = new Set(["priest", "l4angel", "l4power", "toilet", "sink"]),
   done = new Set();
 function scaled(o) {
@@ -1212,6 +1367,7 @@ for (const o of [
 ])
   scaled(o);
 for (const o of [PRIEST, ANGEL, START, CARS, PUMPS, CANOPY, FALLEN]) scaled(o);
+for (const o of [DUMPSTER, PALLETS, TURNED]) scaled(o);
 for (const o of [BODY_AT, SOLDIER, FLARE, TROOPER]) scaled(o);
 for (const o of [PART_SPOTS, PUMP_E, LINE_SPOTS]) scaled(o);
 GS_W *= K;
@@ -1228,6 +1384,11 @@ FLOOD.depth = FLOOD.top - FLOOD.floor;
    the canopy over the pumps. key: the depth its top is drawn at (a duck on it is drawn just in front of it); bldg: the
    building it covers (a duck on it is outside, the building under it out of sight) */
 const OVER = 30 * K;
+/** @typedef {{ kind: string, x0: number, y0: number, x1: number, y1: number, h: number, key: number, holes: any[],
+    bldg: number, hAt?: (x: number, y: number) => number, inside?: (x: number, y: number) => boolean, solid?: boolean,
+    hop?: boolean, thin?: boolean, roof?: { x0: number, y0: number, x1: number, y1: number }, hood?: boolean,
+    car?: number }} Deck (what a duck stands on: hop, a zombie hops up onto it, zombies.js) */
+/** @type {Deck[]} */
 export const DECKS = [
   ...[STATION, CHAPEL].map((B, i) => ({
     kind: "roof",
@@ -1279,6 +1440,34 @@ DECKS.push(
     bldg: 0,
     thin: true, // (slats with gaps: seen through, layout.js seeLine)
   }, // (the plank: a slope from the car's roof up to the canopy)
+);
+/* a prop's top made of boxes (DUMPSTER, PALLETS): a floor over its box at its drawn height, the dumpster's lid sloping
+   down to its front edge; solid all the way down, its sides climbed (zombieroofs.js wallUnder: climb), a hop up as a
+   car's (hop) */
+const boxDeck = (kind, r, h, slope = 0) => {
+  const z = groundAt((r.x0 + r.x1) / 2, r.y1 - 1),
+    hAt = (x, y) =>
+      z + h - slope * Math.min(1, Math.max(0, (y - r.y0) / (r.y1 - r.y0)));
+  return {
+    kind,
+    x0: r.x0,
+    y0: r.y0,
+    x1: r.x1,
+    y1: r.y1,
+    h: z + h,
+    hAt,
+    key: r.y1,
+    holes: [],
+    bldg: 0,
+    solid: true,
+    hop: true,
+    roof: { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }, // (where a zombie jumps from: zombieroofs.js leapOf)
+  };
+};
+DECKS.push(
+  boxDeck("dumpster", DUMPSTER, DUMPSTER.h, DUMPSTER.slope),
+  ...PALLETS.map((p) => boxDeck("pallets", p, p.layers * PALLET.ph * K)),
+  ...TURNED.map((t) => turnedDeck(t.x, t.y, t.deg, groundAt(t.x, t.y), K)),
 );
 /* the fallen tree's top: a floor over its blocks, each at its own top, so a duck lands on it and walks its length (the
    ground is the only floor under a top that isn't a deck: layout.js floorH), solid all the way down as a car's

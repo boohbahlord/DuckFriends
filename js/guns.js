@@ -68,6 +68,16 @@ const CALIBERS = {
   "5.56mm": [1, 2.5],
   "7.62x39mm": [1.1, 2.6], // (Adam's pick, 18:05Z: 0.1 over 5.56mm, 0.15 under 7.62x51mm)
   "7.62x51mm": [1.25, 2.75],
+  /* the owner's Nov 29 calibers (03:07Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT), placed by muzzle energy
+     among the others (.32 ACP about 200 J, under the .380's 270; .30-06 about 3,800 J, just over .308's 3,500; .577
+     Nitro Express about 7,000 J, two fifths of the way from .308 to the .50 BMG's 18,000 on a log scale). The P90's
+     (5.7x28mm, about 450 J) and the MP7's (4.6x30mm, about 400 J) and the .32 on the line through .380 ACP (270 J) and
+     9mm (500 J): a little under 9mm, their damage from their fire rate (the owner's, Nov 29 03:24Z) */
+  "5.7x28mm": [0.45, 1.65],
+  "4.6x30mm": [0.4, 1.55],
+  ".32 ACP": [0.25, 1.15],
+  ".30-06": [1.3, 2.8],
+  ".577 Nitro": [2.2, 4.5],
   ".50 BMG": [3.5, 7],
   "12 ga buckshot": [0.5, 2],
   "12 ga slug": [3, 7],
@@ -92,7 +102,7 @@ const DMG_STEP = 0.05;
 const CHAMBER = {
   MS: 0.5,
   LMG: 0.75,
-  NONE: ["revolver", "m29", "dbarrel", "tommy"],
+  NONE: ["revolver", "m29", "dbarrel", "sawedoff", "tommy", "garand", "drifle"], // (the Garand's en bloc clip, the double rifle's two barrels)
 };
 export const loadTo = (w, n, cap) =>
   n < cap
@@ -119,6 +129,11 @@ const PUSH = {
   "5.56mm": 3.7,
   "7.62x39mm": 5.7,
   "7.62x51mm": 8,
+  "5.7x28mm": 2, // (a 2 g bullet at about 715 m/s, plus its gas)
+  "4.6x30mm": 2.4, // (2.6 g at about 725 m/s)
+  ".32 ACP": 1.6, // (4.6 g at about 300 m/s)
+  ".30-06": 9, // (9.7 g at about 880 m/s)
+  ".577 Nitro": 32, // (49 g at about 600 m/s)
   "12 ga buckshot": 13.6,
   "12 ga slug": 13.4,
   ".50 BMG": 37.8,
@@ -268,6 +283,19 @@ export const ARMS = {
   ppk: pistol(190, ".380 ACP", "short", 7, ARM_RELOAD),
   deagle: pistol(400, ".50 AE", "medium", 7, 1400, 1150),
   m29: pistol(380, ".44 Magnum", "medium", 6, 1700, 1150),
+  /* the Skorpion (the owner's, Nov 29 03:07Z): a machine pistol in the pistol bag, .32 ACP, very fast, full auto */
+  skorpion: {
+    kind: "ranged",
+    auto: true,
+    cool: 70,
+    cal: ".32 ACP",
+    barrel: "short",
+    speed: ARM_SPEED.handgun,
+    mag: 20,
+    all: matched(20, AMMO_TO.pistol),
+    reload: ARM_RELOAD,
+    k: "smg",
+  },
   bow: {
     kind: "ranged",
     cool: ARM_COOL.bow,
@@ -297,8 +325,83 @@ export const ARMS = {
     spread: 0.3,
     life: 420,
   },
-  medkit: { kind: "special", cool: ITEM_COOL, all: 1 },
-  bandage: { kind: "special", cool: ITEM_COOL, all: 1, heal: 0.5, least: 1 }, // (half the HP I've lost back, but at least 1 and never more than I lost; one held: the owner's, Nov 28 03:28Z and 04:05Z)
+  /* the SPAS-12 (the owner's, Nov 29 01:49Z and 02:13Z): the pump's 12 gauge, barrel and kick, but semi-auto, so it
+     fires about three times as fast; only that fire rate makes it harder to hold (recoilOf, heat.js), nothing else */
+  spas: {
+    kind: "ranged",
+    cool: 300,
+    cal: "12 ga buckshot",
+    barrel: "long",
+    speed: ARM_SPEED.shotgun,
+    all: 72,
+    mag: 8,
+    shell: 500,
+    pellets: 5,
+    spread: 0.3,
+    life: 420,
+  },
+  /* the Saiga-12 (the owner's, Nov 29 03:24Z and 03:32Z): semi-auto 12 gauge buckshot from a 10-round box, and a slow
+     box reload */
+  saiga: {
+    kind: "ranged",
+    cool: 280,
+    cal: "12 ga buckshot",
+    barrel: "long",
+    speed: ARM_SPEED.shotgun,
+    all: 80,
+    mag: 10,
+    reload: 3400,
+    pellets: 5,
+    spread: 0.3,
+    life: 420,
+  },
+  /* an item's use takes its `takes` ms, on me or a teammate alike (the owner's, Nov 29 03:24Z): the medkit's 4 s, on me
+     standing still (still: a step and it's put away), the bandage's 3 s walking; l4ddrules.js useTick */
+  medkit: {
+    kind: "special",
+    cool: ITEM_COOL,
+    all: 1,
+    takes: 4000,
+    still: true,
+  },
+  /* painkillers (the owner's, Nov 29 02:50Z: "the painkiller is 100% health filled, and it slowly fades away ... a
+     certain amount of time per health"): full HP at once, what it gave fading again one HP every `fade` ms, the clock
+     stopped in a rest (l4ddrules.js painFade) */
+  painkiller: { kind: "special", cool: ITEM_COOL, all: 1, fade: 15000 },
+  /* the Molotov (the owner's, Nov 29 02:50Z): thrown as a grenade is, it breaks where it lands and sets fire to the
+     zombies in an area `wide` times a grenade's, as the flamethrower does (l4ddrules.js molotov); flies as a grenade
+     until it has its own drawing (k) */
+  molotov: {
+    kind: "grenade", // (a throwable: the grenades' slot, kit.gt, l4ddrules.js throwOf)
+    cool: ITEM_COOL,
+    all: 1,
+    far: 300, // (thrown as far as a grenade)
+    breaks: 1, // (it goes off where it lands: no fuse)
+    wide: 1.2,
+    k: "grenade",
+  },
+  /* the smoke grenade (the owner's, Nov 29 03:07Z): thrown as the Molotov is, it breaks where it lands into a cloud
+     `wide` times a grenade's blast for `lasts` ms; a zombie in it swipes at nobody, and no zombie (specials too) sees or
+     finds a duck in it; ducks still see each other through it (zombies.js inSmoke). wide and lasts are my guesses */
+  smoke: {
+    kind: "grenade",
+    cool: ITEM_COOL,
+    all: 1,
+    far: 300,
+    breaks: 1,
+    wide: 1.5,
+    lasts: 15000,
+    k: "grenade",
+  },
+  bandage: {
+    kind: "special",
+    cool: ITEM_COOL,
+    all: 1,
+    most: 4,
+    heal: 0.5,
+    least: 1,
+    takes: 3000,
+  }, // (half the HP I've lost back, but at least 1 and never more than I lost: the owner's, Nov 28 03:28Z and 04:05Z; one a buy, up to 4 held: the owner's, Nov 29 01:49Z)
   grenade: {
     kind: "grenade",
     cool: ITEM_COOL,
@@ -364,6 +467,45 @@ export const ARMS = {
     reload: 1400, // ("same reload", the owner's, Nov 17 11:21Z: the SMG's and the Tommy gun's)
     k: "ump",
   },
+  /* the P90 and the MP7 (the owner's, Nov 29 03:07Z): under 9mm a bullet, faster fire, a little more ammo than the
+     SMGs, and no bullet goes through a zombie */
+  p90: {
+    kind: "ranged",
+    auto: true,
+    cool: 67,
+    cal: "5.7x28mm",
+    barrel: "medium",
+    speed: 1150,
+    mag: 50,
+    all: matched(50, Math.round(AMMO_TO.smg * 1.15)),
+    reload: 1700,
+    k: "smg",
+  },
+  mp7: {
+    kind: "ranged",
+    auto: true,
+    cool: 63,
+    cal: "4.6x30mm",
+    barrel: "short",
+    speed: 1150,
+    mag: 40,
+    all: matched(40, Math.round(AMMO_TO.smg * 1.15)),
+    reload: 1500,
+    k: "smg",
+  },
+  /* the M4 Carbine (the owner's, Nov 29 03:24Z): 5.56mm, full auto, a short barrel */
+  m4: {
+    kind: "ranged",
+    auto: true,
+    cool: 80,
+    cal: "5.56mm",
+    barrel: "short",
+    speed: 1200,
+    mag: 30,
+    all: AMMO_TO.rifle,
+    reload: 1900,
+    k: "ak",
+  },
   ak: {
     kind: "ranged",
     auto: true,
@@ -375,6 +517,56 @@ export const ARMS = {
     all: AMMO_TO.rifle, // (the rifles' total: 180 and 5 more magazines, the owner's, Nov 16)
     reload: 1900,
     k: "ak",
+  },
+  /* the M14 (the owner's, Nov 29 02:50Z: "a semi-auto rifle with a strong caliber. So it has slower fire rate, but more
+     damage"): 7.62x51mm (.308), a 20-round magazine */
+  m14: {
+    kind: "ranged",
+    cool: 300,
+    cal: "7.62x51mm",
+    barrel: "long",
+    speed: 1300,
+    mag: 20,
+    all: matched(20, AMMO_TO.rifle),
+    reload: 2200,
+  },
+  /* the owner's Nov 29 rifles (03:07Z): the M1 Garand, .30-06, 8 in an en bloc clip that reloads only when it's empty
+     (clip); the FAL, .308, 20 rounds, full auto, slower than the AK-47 and harder hitting (the BAR was here, gone by the owner's, Nov 29 10:55Z); the double rifle, .577, two shots, each through a line of zombies as the Barrett's is,
+     in the heavy bag. Their fire rates and reloads are my guesses */
+  garand: {
+    kind: "ranged",
+    cool: 250,
+    cal: ".30-06",
+    barrel: "long",
+    speed: 1300,
+    mag: 8,
+    all: matched(8, AMMO_TO.rifle),
+    reload: 2000,
+    clip: true,
+  },
+  fal: {
+    kind: "ranged",
+    auto: true,
+    cool: 125,
+    cal: "7.62x51mm",
+    barrel: "long",
+    speed: 1300,
+    mag: 20,
+    all: matched(20, AMMO_TO.rifle),
+    reload: 2200,
+    k: "ak",
+  },
+  drifle: {
+    kind: "ranged",
+    cool: 300,
+    cal: ".577 Nitro",
+    barrel: "long",
+    speed: 1500,
+    mag: 2,
+    all: 40,
+    shell: 1200, // (ms a cartridge: two in 2.4 s)
+    pierce: 3, // (zombies a bullet goes through, as the Barrett's)
+    k: "sniper",
   },
   revolver: {
     kind: "ranged",
@@ -432,6 +624,23 @@ export const ARMS = {
     critReload: true,
     k: "slug",
   },
+  /* the sawed-off (the owner's, Nov 29 03:32Z): the double barrel's slugs, cut short, in the secondary slot and the
+     pistol bag; its total is my guess */
+  sawedoff: {
+    kind: "ranged",
+    cool: 280,
+    cal: "12 ga slug",
+    barrel: "short",
+    halve: 0.5,
+    least: 0.5,
+    pierce: 3,
+    speed: 1500,
+    mag: 2,
+    all: 60,
+    shell: 1000,
+    critReload: true,
+    k: "slug",
+  },
   flamer: {
     kind: "ranged",
     auto: true,
@@ -469,7 +678,18 @@ export const ARMS = {
      adrenaline shot (my duck walks at the game's usual speed for
      20 s) */
   zebra: { kind: "special", cool: ITEM_COOL, all: 1, speed: 650, far: 520 },
-  adrenaline: { kind: "special", cool: ITEM_COOL, all: 1, ms: 20000 },
+  /* the adrenaline shot: the game's usual walk for `ms`, and `temp` of the HP I've lost as a painkiller's HP that fades
+     the same way (the owner's, Nov 29 03:24Z) */
+  adrenaline: {
+    kind: "special",
+    cool: ITEM_COOL,
+    all: 1,
+    ms: 30000,
+    temp: 0.25,
+  },
+  /* night vision (the owner's, Nov 29 03:24Z): on and off at each use, never used up (no ammo); while on my screen is
+     green and my face items are off (l4ddrules.js nvOn) */
+  nightvision: { kind: "special", cool: ITEM_COOL, nv: true },
   /* Justin's office chair (the owner's, Nov 3): thrown the way I aim, 3 to 5 HP to the zombie it hits and it shoves it
      back (knock: on the board 2.4 duck lengths, as it always has); no ammo unless a Sandbox sets one */
   safekeep: { kind: "special", cool: 300, all: 1 }, // (Safe Keeping: never used by hand, SAFE below)
@@ -504,6 +724,8 @@ export const PISTOLS = [
   "revolver",
   "deagle",
   "m29",
+  "skorpion",
+  "sawedoff",
 ];
 /* the six new pistols (the owner's, Nov 28) */
 export const NEW_PISTOLS = [
@@ -524,6 +746,20 @@ const LOOKS = {
   ppk: "handgun",
   deagle: "revolver",
   m29: "revolver",
+  m14: "ak", // (the M14 sounds and flashes as the AK-47 until it has its own)
+  sawedoff: "dbarrel",
+  saiga: "shotgun",
+  m4: "ak",
+  skorpion: "smg", // (the Nov 29 guns: each sounds, flashes and bleeds as its nearest until it has its own)
+  p90: "smg",
+  mp7: "smg",
+  garand: "ak",
+  fal: "ak",
+  drifle: "dbarrel",
+  painkiller: "medkit",
+  molotov: "grenade",
+  smoke: "grenade",
+  spas: "shotgun", // (the SPAS-12 sounds and bleeds as the pump until it has its own; no pump between its shots)
 };
 export const modelOf = (w) => LOOKS[w] || w;
 export const withLooks = (T) => {
@@ -545,7 +781,7 @@ export const DEAD_WEIGHT = {
 const DW_GROUPS = {
   light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
   medium: ["smg", "tommy", "ump", "axe"],
-  rifle: ["ak", "burst", "shotgun", "dbarrel", "glauncher"],
+  rifle: ["ak", "burst", "m14", "shotgun", "spas", "dbarrel", "glauncher"],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
 for (const [g, ws] of Object.entries(DW_GROUPS))
@@ -568,6 +804,22 @@ const perSecond = (A) =>
   A.critReload
     ? (A.mag * 1000) / (A.mag * A.cool + A.mag * A.shell)
     : ((A.burst || 1) * 1000) / A.cool;
+/* a gun's damage a second, on average: a hit's damage (its range's middle, the .50 BMG's rolls by their weights) times
+   its pellets and its hits a second (the director: director.js firepower); 0 for anything not a gun */
+const midOf = ([lo, hi]) => (lo + hi) / 2;
+const avgDmg = (A) =>
+  A.rolls
+    ? A.rolls.reduce((t, [k, r]) => t + k * midOf(r), 0) /
+      A.rolls.reduce((t, [k]) => t + k, 0)
+    : Array.isArray(A.dmg)
+      ? midOf(A.dmg)
+      : +A.dmg || 1;
+export const dpsOf = (w) => {
+  const A = ARMS[w];
+  return A && A.kind === "ranged" && A.cool
+    ? avgDmg(A) * (A.pellets || 1) * perSecond(A)
+    : 0;
+};
 export const critOf = (w, dr = 0) => {
   if (chargedFull(w, dr)) return 1; // (a bow drawn or a swing charged full: a sure crit, bowdraw.js)
   const A = ARMS[w];
@@ -601,7 +853,12 @@ export const GUN_NAMES = {
   bow: "Bow",
   dagger: "Dagger",
   shotgun: "Pump action shotgun", // (the owner's, Nov 21 17:25Z)
+  spas: "SPAS-12",
   medkit: "Medkit",
+  painkiller: "Painkillers",
+  molotov: "Molotov",
+  smoke: "Smoke grenade",
+  nightvision: "Night vision",
   bandage: "Bandage",
   safekeep: "Safe Keeping",
   grenade: "Grenade",
@@ -610,11 +867,21 @@ export const GUN_NAMES = {
   tommy: "Tommy gun",
   ump: "UMP-45",
   ak: "AK-47",
+  m14: "M14",
+  skorpion: "Skorpion",
+  sawedoff: "Sawed-off",
+  saiga: "Saiga-12",
+  m4: "M4 Carbine",
+  p90: "P90",
+  mp7: "MP7",
+  garand: "M1 Garand",
+  fal: "FAL",
+  drifle: "Double rifle",
   revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
   glock: "Glock 17",
   beretta: "Beretta 92",
-  shield: "S&W Shield",
-  ppk: "Walther PPK",
+  shield: "Shield", // (the owner's, Nov 29 02:32Z: "We do not have to call the shield Smith & Wesson")
+  ppk: "PPK",
   deagle: "Desert Eagle",
   m29: "S&W Model 29",
   glauncher: "Grenade launcher",
@@ -640,19 +907,38 @@ export const WEAPONS = [
   "bow",
   ...PISTOLS,
   "shotgun",
+  "spas",
+  "saiga",
   "dbarrel",
   "smg",
   "tommy",
   "ump",
+  "p90",
+  "mp7",
+  "m4",
   "ak",
   "burst",
+  "m14",
+  "garand",
+  "fal",
   "sniper",
   "glauncher",
   "lmg",
+  "drifle",
   "flamer",
   "laser",
 ];
-const ITEMS = ["medkit", "bandage", "zebra", "adrenaline", "safekeep"]; // (no chair in Dead Ducks Arcade: the owner's, Nov 28 04:05Z; no Jetpack any more: the owner's, Nov 18 12:19Z, "long jump is removed from zombies bag and slots", "normal jaime is removed from all zombie modes", "remove jet pack from the whole game")
+const ITEMS = [
+  "medkit",
+  "painkiller",
+  "bandage",
+  "zebra",
+  "adrenaline",
+  "molotov",
+  "smoke",
+  "nightvision",
+  "safekeep",
+]; // (no chair in Dead Ducks Arcade: the owner's, Nov 28 04:05Z; no Jetpack any more: the owner's, Nov 18 12:19Z, "long jump is removed from zombies bag and slots", "normal jaime is removed from all zombie modes", "remove jet pack from the whole game")
 export const POOL = [...WEAPONS, ...ITEMS];
 /* the guns that fire while the button is down, in every mode: ARMS' auto (the Laser Rifle only as a Mad God Justin
    pickup) */

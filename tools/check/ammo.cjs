@@ -60,7 +60,7 @@ const pistol = (p) =>
       me = window._r.me,
       { clockNow } = { clockNow: (await import("./js/clock.js")).now },
       kit = s.hang && s.hang.l4a && s.hang.l4a[me];
-    if (kit) return kit.am.handgun;
+    if (kit) return kit.am.ppk;
     const m = (await import("./js/ammo.js")).magOf(s, me, clockNow());
     return m && m.c;
   });
@@ -73,7 +73,7 @@ const lastRound = (p) =>
     if (kit)
       s.hang.l4a = {
         ...s.hang.l4a,
-        [me]: { ...kit, am: { ...kit.am, handgun: [1, 0] }, rl: 0, rw: "" },
+        [me]: { ...kit, am: { ...kit.am, ppk: [1, 0] }, rl: 0, rw: "" },
       };
     else s.mag = { ...(s.mag || {}), [me]: { c: [1, 0], r: 0, d: 0 } };
   });

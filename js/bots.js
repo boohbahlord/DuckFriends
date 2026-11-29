@@ -70,8 +70,9 @@ import {
   wildCrying,
   isWild,
   hasLeft,
+  throwOf,
 } from "./l4ddrules.js";
-import { kindOf } from "./guns.js";
+import { kindOf, ARMS } from "./guns.js";
 import { cooks } from "./bowdraw.js";
 import { ANGEL } from "./l4ddangel.js";
 import { powerOn } from "./l4ddpower.js";
@@ -119,6 +120,8 @@ import {
   TV_BOT_WRITTEN,
   TV_BOT_ANSWERS,
 } from "./botlines.js";
+/* a gun that fires a cone of pellets, close up only: the pump and the SPAS-12 */
+const pellets = (w) => !!(ARMS[w] || {}).pellets;
 
 const hash = (k) => {
   let h = 7;
@@ -914,7 +917,7 @@ const nadeOk = (b, crowd, m, d, now) =>
   crowd >= 4 &&
   m.g > 0 &&
   d > b.nadeMin &&
-  now - ((m.u || {}).grenade || 0) > b.nadeGap;
+  now - ((m.u || {})[throwOf(m)] || 0) > b.nadeGap; // (the throwable it holds: a Molotov's or a smoke's own clock)
 /* the nearest downed teammate: down, not dead for good; with zs, only one with no zombie within KEEP of it */
 function downMate(s, id, x, y, zs) {
   const l4p = s.hang.l4p || {};
@@ -960,6 +963,8 @@ export function l4Bot(s, id, now, out) {
     sl = m.sl,
     b = BOT_BREEDS.computer,
     send = (nx, ny, w, ax, ay) => out.push(moveOf(id, nx, ny, w, ax, ay));
+  if (m.rw === "medkit" && m.rl > now)
+    return void send(x, y, "medkit", p.face || 1, 0); // (a medkit at work: it stands still till it's done, l4ddrules.js useTick)
   /* a teammate down: go to it and hold E (the hold goes on by itself until the revive is done) */
   const down = downMate(s, id, x, y);
   if (down && Math.hypot(down.x - x, down.y - y) < b.revive) {
@@ -1004,7 +1009,7 @@ export function l4Bot(s, id, now, out) {
     u = m.u || {};
   /* a crowd: a grenade now and then */
   if (nadeOk(b, crowdOf(zs, best, b.crowd), m, bd, now)) {
-    out.push(useOf(id, "grenade", ax, ay));
+    out.push(useOf(id, throwOf(m), ax, ay));
     return;
   }
   /* its special, now and then, with a zombie close (the medkit waits for low HP below; the long
@@ -1025,10 +1030,10 @@ export function l4Bot(s, id, now, out) {
           ? "bandage"
           : bd < 75 || !loaded.length
             ? sl[0]
-            : (bd < 220 && loaded.find((v) => v === "shotgun")) || loaded[0];
+            : (bd < 220 && loaded.find(pellets)) || loaded[0];
   /* too close: back away while it shoots */
   let [nx, ny] = [x, y];
-  if (bd < TOO_CLOSE && kindOf(w) !== "melee")
+  if (bd < TOO_CLOSE && kindOf(w) !== "melee" && w !== "medkit")
     [nx, ny] = mapWalk(x, y, x - ax, y - ay, far);
   send(nx, ny, w, ax, ay);
   if (now - (u[w] || 0) >= l4Cool(s, id, w)) out.push(useOf(id, w, ax, ay));
@@ -1078,6 +1083,13 @@ const GUN_RANK = [
   "dbarrel",
   "ak",
   "burst",
+  "m14",
+  "fal",
+  "m4",
+  "garand",
+  "drifle",
+  "p90",
+  "mp7",
   "laser",
   "tommy",
   "ump",
@@ -1086,7 +1098,10 @@ const GUN_RANK = [
   "deagle",
   "m29",
   "revolver",
+  "spas",
+  "saiga",
   "shotgun",
+  "sawedoff",
   "handgun",
   "glock",
   "beretta",
@@ -1148,12 +1163,12 @@ function justinBot(s, id, now, out) {
   const crowd = seen ? crowdOf(zs, seen.z, b.crowd) : 0;
   const guns = gunsIn(sl).filter(loadedIn(s, id, now, m)),
     others = guns
-      .filter((w) => !(w === "shotgun" && seen && seen.d > 260))
+      .filter((w) => !(pellets(w) && seen && seen.d > 260))
       .sort(
         (a, b) =>
           ((GUN_RANK.indexOf(a) + 99) % 99) - ((GUN_RANK.indexOf(b) + 99) % 99),
       );
-  let gun = others[0] || (guns.includes("shotgun") ? "shotgun" : "");
+  let gun = others[0] || guns.find(pellets) || "";
   /* a downed teammate with no zombie on it (nor on him): go and hold E by it */
   const down = downMate(s, id, x, y, zs);
   if (down && d0 > CLOSE && Math.hypot(down.x - x, down.y - y) < b.revive) {
@@ -1203,7 +1218,7 @@ function justinBot(s, id, now, out) {
   } else send(nx, ny, sl[0], ax, ay);
   /* a grenade into a crowd that isn't on him */
   if (seen && nadeOk(b, crowd, m, seen.d, now))
-    out.push(useOf(id, "grenade", ax, ay));
+    out.push(useOf(id, throwOf(m), ax, ay));
 }
 /* Justin out there with no weapon (the owner's, Nov 17; Nov 19 19:27Z: "he still tries to protect himself"): he walks
    away from the nearest zombies (running only from one really close, with his meter: a duck's own, at the shared slow

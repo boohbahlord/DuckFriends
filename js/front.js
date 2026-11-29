@@ -117,6 +117,7 @@ register("front", {
           <button type="button" class="btn big ghost" data-a="customize">Customize</button>
           <button type="button" class="btn big ghost" data-a="settings">Settings</button>
           <button type="button" class="btn big ghost up-btn" data-a="updates">Updates</button>
+          <button type="button" class="btn big ghost" data-a="other">Other</button>
           ${installBtnHTML()}
         </div>
         <p class="front-line">Party games for friends on a voice call.</p>
@@ -141,6 +142,8 @@ register("front", {
           '<i class="up-dot" aria-label="New"></i>',
         );
     });
+    /** @type {HTMLElement} */ (s.querySelector('[data-a="other"]')).onclick =
+      () => import("./othermenu.js").then((m) => m.openOther());
     const ib = s.querySelector('[data-a="install"]');
     if (ib) ib.onclick = () => install();
     if (mbarOff) mbarOff();

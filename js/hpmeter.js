@@ -145,6 +145,7 @@ export function mountMeter() {
     shown = false,
     hurt = null, // a hit's blocks: { t0, from, to, white (ms till fully white), n (hits) }
     back = null, // an HP back: { t0, from, to }
+    come = 0, // the HP an item at work brings me to, as far as it's got (l4ddrules.js healComing): shown see-through
     moving = false; // (something drawn over the blocks last frame: cleared once it stops)
   /* each block's overlay: [left, width, how white] of it */
   const paint = (now) => {
@@ -152,9 +153,9 @@ export function mountMeter() {
       backEnd = back ? back.t0 + BACK_MS : 0;
     if (hurt && now >= hurtEnd) hurt = null;
     if (back && now >= backEnd) back = null;
-    if (!hurt && !back && !moving) return;
-    moving = !!(hurt || back);
-    [...blocks.children].forEach((b, i) => {
+    if (!hurt && !back && !moving && !(come > hp)) return;
+    moving = !!(hurt || back || come > hp);
+    Array.prototype.forEach.call(blocks.children, (b, i) => {
       let ol = 0,
         ow = 0,
         oa = 0;
@@ -187,6 +188,15 @@ export function mountMeter() {
           oa = (1 - u) * (on ? 1 : 0.55); // (white, blinking into red)
         }
       }
+      if (!ow && come > hp) {
+        const a = fillOf(i, k, hp, max),
+          z = fillOf(i, k, come, max);
+        if (z > a) {
+          ol = a;
+          ow = z - a;
+          oa = 0.35; // (see-through: not mine until the item's done, the owner's, Nov 29 03:24Z)
+        }
+      }
       /* in steps a block can show (a fiftieth of it, a twentieth of the white's strength): finer, the blocks were
          restyled every frame for changes nobody sees, and each one painted the bar round them again */
       const q = (x, st) => Math.round(x / st) * st;
@@ -208,8 +218,9 @@ export function mountMeter() {
     el,
     edge,
     remove: () => edge.remove(),
-    set(h, m, sprint = null, tired = false) {
+    set(h, m, sprint = null, tired = false, coming = 0) {
       const now = performance.now();
+      come = coming;
       if (!shown) {
         shown = true;
         el.classList.remove("gone");

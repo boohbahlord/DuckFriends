@@ -47,7 +47,7 @@ const wet = (x, y) =>
   !(x > CANOPY.x0 && x < CANOPY.x1 && y > CANOPY.y0 && y < CANOPY.y1);
 
 /* every frame: the steam and the fire at each Laser Rifle in hand (held: duck id → its gun on the screen, game.js; its
-   _tip is the lens), and each one's steam sound. heard(id): where a duck's sound comes from (game.js) */
+   _end is the lens), and each one's steam sound. heard(id): where a duck's sound comes from (game.js) */
 const STEAM = new Map(); // duck id → { carry: puffs owed, fire: fire pixels owed }
 let last = 0;
 export function laserFrame(s, held, fxl, size, heard) {
@@ -57,7 +57,7 @@ export function laserFrame(s, held, fxl, size, heard) {
     seen = new Set();
   last = t;
   for (const [id, g] of held) {
-    if (g.dataset.w !== "laser" || !heldOn(g, fxl) || g._gone || !g._tip)
+    if (g.dataset.w !== "laser" || !heldOn(g, fxl) || g._gone || !g._end)
       continue;
     const q = laserHeat(s, id, now),
       f = q.h / q.max, // (0 … 1, past 1 while overheated)
@@ -73,7 +73,7 @@ export function laserFrame(s, held, fxl, size, heard) {
       (rain ? 2 : 1);
     o.carry = Math.min(4, o.carry + rate * dt);
     o.fire = over ? Math.min(4, o.fire + 30 * dt) : 0;
-    const [tx, ty, rot] = g._tip,
+    const [tx, ty, rot] = g._end,
       back = size * 0.45; // (how far back along the barrel the steam comes off)
     for (; o.carry >= 1; o.carry--) {
       const a = Math.random() * back;

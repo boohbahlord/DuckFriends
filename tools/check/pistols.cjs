@@ -7,8 +7,8 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
 const WANT = {
   glock: [170, "9mm", "short", 17, 272, 1200, "green", "Glock 17"],
   beretta: [190, "9mm", "short", 15, 270, 1200, "green", "Beretta 92"],
-  shield: [210, "9mm", "short", 7, 280, 1200, "plain", "S&W Shield"],
-  ppk: [190, ".380 ACP", "short", 7, 280, 1200, "plain", "Walther PPK"],
+  shield: [210, "9mm", "short", 7, 280, 1200, "plain", "Shield"],
+  ppk: [190, ".380 ACP", "short", 7, 280, 1200, "plain", "PPK"],
   deagle: [400, ".50 AE", "medium", 7, 280, 1400, "purple", "Desert Eagle"],
   m29: [380, ".44 Magnum", "medium", 6, 276, 1700, "purple", "S&W Model 29"],
 };
@@ -129,7 +129,7 @@ const WANT = {
     bad("the M1911: 280 rounds, green");
   if (got.revolver !== 276) bad("the revolver: 46 cylinders, 276");
   const n = (w) => got.bag.filter((x) => x === w).length;
-  if (got.bag.length !== 13) bad("the pistol bag has 13 spots");
+  if (got.bag.length !== 15) bad("the pistol bag has 15 spots"); // (the Skorpion and the Sawed-off, Nov 29)
   for (const w of ["handgun", "glock", "beretta", "shield", "ppk"])
     if (n(w) !== 2) bad(w + " twice in the bag");
   for (const w of ["revolver", "deagle", "m29"])

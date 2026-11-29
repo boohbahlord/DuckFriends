@@ -131,7 +131,7 @@ import {
   GOLD_CHAIR,
   GRENADE,
   GRENADE_PIN,
-  GUNS,
+  muzzleAt,
   ROUNDS_ART,
 } from "./gunart.js";
 
@@ -249,6 +249,7 @@ import {
 import { mountPlayers, trackIdle, lobbyVote, kickItems } from "./players.js";
 
 import { chatNote, isMuted, said } from "./chat.js";
+import { nvGlass } from "./nightvision.js";
 
 import {
   specialById,
@@ -283,8 +284,6 @@ import { laserLook, laserArt, laserGlow, laserFrame } from "./laserfx.js";
 
 import { olAdd, olDraw, olAway, olRoofed } from "./outlines.js";
 
-import { LASER } from "./laserart.js";
-
 import {
   isL4dd,
   dodging,
@@ -301,6 +300,10 @@ import {
   weaponName,
   wildCrying,
   isWild,
+  GIVES,
+  healComing,
+  nvLook,
+  nvOn,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
@@ -699,7 +702,13 @@ function drawMeters(s, board, layer, now) {
   const hv = R.me && hpOf(s, R.me, now);
   if (hv) {
     const [sp, tired] = sprintLeft(); // (every mode's sprint (gamedefaults.js), stamina.js)
-    meter.set(hv[0], hv[1], sp, tired);
+    meter.set(
+      hv[0],
+      hv[1],
+      sp,
+      tired,
+      isL4dd(s) ? healComing(s, R.me, now) : 0,
+    ); // (an item at work on me: its HP coming, see-through)
     meter.bars(board && board.querySelector(".gduck.mine .gduck-name")); // (the cooldown and the ammo under it too)
     if (board && meter.edge.parentNode !== board) board.append(meter.edge); // (the red corners: the board's, not the window's)
   } else meter.hide();
@@ -860,6 +869,7 @@ function drawDucks(now = clockNow()) {
     olMe = olAt ? olAway(olAt.x, olAt.y, olAt.z).f : null; // (my floor)
   trackWalk();
   drawMeters(s, board, layer, now);
+  nvGlass(board, isL4dd(s) && nvOn(s, R.me)); // (my night vision: nightvision.js)
   const jp = !hang && justinShown(s) ? justinAt(s.justin, now) : null; // (the Justin option: he walks the board, never a player)
   if (jp && !jVoiced) {
     jVoiced = true;
@@ -1007,7 +1017,7 @@ function drawDucks(now = clockNow()) {
         isL4dd(s) && own && wildCrying(s, id, now)
           ? { ...own, eyes: "tears" }
           : own, // (Justin out there, hurt: the tears eyes for 10 s, l4ddrules.js CRY)
-      worn = dnHat(s, id, now) ? dunceDuck(cried) : cried,
+      worn = nvLook(s, id, dnHat(s, id, now) ? dunceDuck(cried) : cried), // (night vision on: its face item off)
       look = vc ? tinted(worn, vc) : worn, // (Vote colors: the tile's color under the duck)
       role = lawRole(s, id),
       wc =
@@ -1674,12 +1684,33 @@ function drawDucks(now = clockNow()) {
                   ] // (Quacky Zombies' new guns: each its own bullet)
                 : [
                     `bullet${sh.k === "pellet" ? " pellet" : ""}`,
-                    BULLET(colorsOf(duck, "handgun")[2]),
+                    BULLET(),
                     ang,
                   ];
       b = shotPool(cls, inner);
       b.setAttribute("style", style);
       b.dataset.n = sh.n;
+      b._m = b._hid = null;
+      /* a bullet comes out of its gun's muzzle (the held gun's _end, below): drawn beside its line by as much as the
+         muzzle sits off it, and only once it's past the muzzle (the owner's, Nov 29: "the barrels ... at the tip") */
+      const hd = fxl._held && fxl._held.get(sh.by),
+        e =
+          now - sh.t < 250 &&
+          cls.startsWith("bullet") &&
+          sh.k !== "arrow" &&
+          hd &&
+          heldOn(hd, fxl) &&
+          hd._end;
+      if (e) {
+        const [x0, y0] = shotFrom(sh, hang, size),
+          d = Math.hypot(vx, vy) || 1,
+          ux = vx / d,
+          uy = vy / d,
+          mx = e[0] - x0,
+          my = e[1] - y0,
+          al = mx * ux + my * uy;
+        b._m = [mx - al * ux, my - al * uy, al, ux, uy];
+      }
       b._blk = 0;
       b.classList.remove("blk");
       SHOT_EL.set(sh.n, b);
@@ -1687,7 +1718,17 @@ function drawDucks(now = clockNow()) {
       if (sh.k === "grenade" && sh.tb == null && now - sh.t < 400)
         pinDrop(fxl, duck, size * (sh.sc || 1), a.left, top, vx < 0); // (its pin stays behind: it drops from the hand and fades)
     }
-    b.style.transform = `translate(${a.left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+    let bx = a.left,
+      by = top;
+    if (b._m) {
+      const [px, py, al, ux, uy] = b._m,
+        [x0, y0] = shotFrom(sh, hang, size),
+        hid = (bx - x0) * ux + (by - y0) * uy < al;
+      if (b._hid !== hid) b.style.visibility = (b._hid = hid) ? "hidden" : "";
+      bx += px;
+      by += py;
+    }
+    b.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
     if (sh.blk && b._blk !== sh.blk) {
       b._blk = sh.blk;
       b.classList.remove("blk");
@@ -1820,27 +1861,10 @@ function drawDucks(now = clockNow()) {
       hy = c.top + sy + jy,
       reach = (w === "hammer" ? hs : ds) * out - kb;
     const turnTr = `rotate(${rot.toFixed(3)}rad) translateX(${reach.toFixed(1)}px) scaleY(${left ? -1 : 1})`;
-    /* where its end is on the board: a shot's flash and smoke come out of there (fx.js), and the laser sight */
-    const gl = ds * ((GUNS[w] && GUNS[w].w) || 0.5);
-    h._end = [
-      hx + Math.cos(rot) * (reach + gl * 0.5),
-      hy + Math.sin(rot) * (reach + gl * 0.5),
-      rot,
-    ];
+    /* where its barrel ends on the board (gunart.js muzzleAt): a shot's flash and smoke come out of there (fx.js), its
+       barrel's glow (barrelheat.js), its bullets, the laser sight and the Laser Rifle's beam */
+    h._end = muzzleAt(w, hx, hy, rot, reach, ds, left);
     h._aim = [c.left, c.top, mine ? ang + sa : ang]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim)
-    if (TIPS[w]) {
-      // where its barrel ends on the board, so its lines come out of there and nowhere else (the l4line fx)
-      const [tip, box] = TIPS[w],
-        wd = ds * GUNS[w].w,
-        along = ds * out + wd * (tip[0] / box[0] - 0.5),
-        down =
-          ((wd * box[1]) / box[0]) * (tip[1] / box[1] - 0.5) * (left ? -1 : 1);
-      h._tip = [
-        c.left + Math.cos(rot) * along - Math.sin(rot) * down,
-        c.top + Math.sin(rot) * along + Math.cos(rot) * down,
-        rot,
-      ];
-    }
     h.classList.toggle(
       "thrown-now",
       (w === "dagger" || w === "grenade") && !!sh && now < sh.until - 500,
@@ -2069,6 +2093,16 @@ function drawDucks(now = clockNow()) {
     o.classList.toggle("see-through", hit);
   }
 }
+/* where a shot set off from on the screen: its shooter's hand (one array, reused: it runs every frame for every
+   bullet; read it at once) */
+const SHOT_FROM = [0, 0];
+const shotFrom = (sh, hang, size) => {
+  const at = shotAt(sh, 0),
+    a = hang ? world.place(at, sh.hz) : place({ x: at.x, y: at.y }, 0, 1, true);
+  SHOT_FROM[0] = a.left;
+  SHOT_FROM[1] = a.top - at.z * size;
+  return SHOT_FROM;
+};
 /* the swung melees: [how long their swing takes against the hammer's, how far out they're held]: the fire axe 25%
    faster than the hammer, the short sword 50% faster than the knife, the pan as slow as the axe; the sword and the pan
    not as far out (the owner's, Nov 16) */
@@ -2077,11 +2111,6 @@ const SWUNG = {
   axe: [ARM_SWING.axe / ARM_SWING.hammer, 0.55],
   sword: [ARM_SWING.sword / ARM_SWING.hammer, 0.46],
   pan: [ARM_SWING.pan / ARM_SWING.hammer, 0.46],
-};
-/* the guns whose shots are lines out of their barrel's end (the l4line fx): where that end is in their drawing, and the
-   drawing's size (viewBox): the Laser Rifle's */
-const TIPS = {
-  laser: [LASER.tip, [80, 28]],
 };
 /* the pixel effects: their canvas over the board, where the world is (the camera), this frame (fx.js) */
 function drawFx(board, fxl, hang, size, s, now) {
@@ -2381,6 +2410,29 @@ export function myAim() {
   const c = bodyAt(R.me, me),
     up = isL4dd(R.state) && world ? world.lift(R.me, me) : 0; // (Quacky Zombies, up in the air (a jump): it aims from where it stands, as its shot flies along the ground from its feet, so it goes where I point; the owner's, Nov 15)
   return at(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up);
+}
+/* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade): the mouse's spot on the ground, in shares
+   of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only on where your mouse is placed"); null without a
+   mouse aim (a phone, the arrow keys: their throw goes its full way) */
+export function myThrow() {
+  if (!geo || !me || !mouse || keyAim || phoneAim() || !world) return null;
+  if (!isL4dd(R.state)) return null;
+  const board = origin($(".board", S));
+  if (!board) return null;
+  const r = board.getBoundingClientRect(),
+    f = world.place({ x: me.x, y: me.y }, me.z || 0),
+    [xx, xy, yx, yy] = axes(),
+    det = xx * yy - yx * xy,
+    w = swayNow(),
+    x = mouse.x - r.left - f.left,
+    y = mouse.y - r.top - f.top,
+    dx = x * Math.cos(w) - y * Math.sin(w), // (the screen's sway, as myAim's)
+    dy = x * Math.sin(w) + y * Math.cos(w);
+  if (!det) return null;
+  return [
+    +((yy * dx - yx * dy) / det).toFixed(4),
+    +((-xy * dx + xx * dy) / det).toFixed(4),
+  ];
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 export function sendMove(force) {
@@ -3912,14 +3964,20 @@ const bowIn = () => {
   const w = R ? heldNow() || "wing" : "";
   return charges(w) ? w : "";
 };
+/* … and an item in hand (l4ddrules.js GIVES) is used on the teammate I aim at (the owner's, Nov 29 03:07Z) */
+const giveIn = () => {
+  const w = R && isL4dd(R.state) ? heldNow() : "";
+  return w && GIVES.includes(w) ? w : "";
+};
 function drawPress(e) {
   if (e.button !== 2 || e.pointerType !== "mouse" || !onBoardPhase()) return;
+  if (giveIn() && aimHere(e)) return void fire(giveIn(), false, true);
   const w = bowIn();
   if (!w || !aimHere(e)) return;
   drawHold(w, "right"); // (no preventDefault here: it held back the mouse's moves till the button was up, so the aim stuck while charging; the menu is noMenu's)
 }
 const noMenu = (e) => {
-  if (bowIn() && aimHere(e)) e.preventDefault();
+  if ((bowIn() || giveIn()) && aimHere(e)) e.preventDefault();
 };
 register("game", {
   guard: () => !!activeRoom(),
@@ -3940,6 +3998,7 @@ register("game", {
   leave() {
     letGo(); // (a held trigger never fires on into the next screen)
     drawLet(false); // (nor a drawn bow)
+    nvGlass(null, false); // (night vision ends with the game)
     if (off) off();
     off = null;
     weaponsOff();

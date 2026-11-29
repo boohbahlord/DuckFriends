@@ -12,6 +12,7 @@ import {
   priceOf,
   WEAPON_BAGS,
   merchantPrice,
+  MERCH,
   missOf,
 } from "./l4ddrules.js";
 import {
@@ -35,24 +36,38 @@ const SAY = {
   axe: "A big swing, a little faster than the hammer: 1 to 4 damage.",
   sword: "Short, quick swings, faster than the knife.",
   pan: "Misses half the time, but half its hits are headshots.",
-  handgun: "The gun you start with.",
+  handgun: "A sturdy pistol with seven rounds.",
   revolver: "Six big shots, fast, then a reload.",
   glock: "The fastest pistol, with a big magazine.",
   beretta: "Quick, with a big magazine.",
   shield: "A small, slower 9mm.",
-  ppk: "Small and light, with weaker .380 rounds.",
+  ppk: "The gun you start with: small and light, with weaker .380 rounds.",
   deagle: "Huge .50 rounds, slow to fire.",
   m29: "Six big .44 shots, then a reload.",
   bow: "Hold the right button to draw it: full, it's a sure crit. 300 arrows.",
   dagger: "Thrown. It falls to the floor after.",
   shotgun:
     "A cone of pellets that doesn't fly far. A tube of 8 shells, loaded one at a time.",
+  spas: "Semi-auto: the pump's shells, three times as fast. A tube of 8, loaded one at a time.",
   sniper:
     "Each bullet goes through 3 zombies, 1 less damage to each after the first. A bolt action between shots.",
   smg: "Hold to fire. Fast, light bullets.",
   tommy: "Hold to fire. A 50-round drum.",
   ump: "Hold to fire. 2 damage a bullet, 7 a second.",
   ak: "Hold to fire. Harder hits.",
+  m14: "Semi-auto. Slower than the AK-47, its .308 rounds hit harder.",
+  p90: "Hold to fire. Very fast, light 5.7mm bullets, a 50-round magazine.",
+  mp7: "Hold to fire. The fastest, lightest bullets, 40 a magazine.",
+  sawedoff:
+    "A short double barrel for the pistol slot. Two slugs, each through zombie after zombie.",
+  saiga: "Semi-auto 12 gauge from a 10-round box. The box is slow to change.",
+  m4: "Hold to fire. Fast 5.56 rounds, a short barrel.",
+  skorpion:
+    "A pistol that fires as long as you hold. Very fast, weak .32 bullets.",
+  garand:
+    "Semi-auto, 8 hard-hitting .30-06 rounds. It reloads only when it's empty.",
+  fal: "Hold to fire. Slower than the AK-47, its .308 rounds hit harder.",
+  drifle: "Two huge .577 shots. Each goes through 3 zombies in a line.",
   lmg: "Hold to fire. A huge magazine.",
   dbarrel:
     "Two slugs. Each goes through zombie after zombie: 6 damage to the first, then 1 or 1.5 less to each one after.",
@@ -60,19 +75,28 @@ const SAY = {
     "Hold to burn everything in front of you; the longer you hold, the farther it reaches. The ground burns and the fire spreads.",
   burst: "Three rounds a click, as hard as the AK-47.",
   laser:
-    "Hold to fire. A red beam once a second through every zombie in its line. 300 shots, and six in a row overheat it for 8 seconds.",
+    "Hold to fire. A red beam once a second through every zombie in its line. 200 shots, and six in a row overheat it for 8 seconds.",
   glauncher:
     "Its grenades fly in a high arc over the zombies, land, and go off 3 seconds after the shot, killing every zombie in the blast.",
   medkit:
     "Puts your HP back to full. Held while you revive someone, it gets them up at once.",
-  bandage: "Gives back half the HP you've lost, at least 1. You can hold one.",
+  bandage: "Gives back half the HP you've lost, at least 1. You can hold four.",
+  painkiller:
+    "Full HP at once, but what it gave fades again: 1 HP every 15 seconds of a round.",
+  nightvision:
+    "Use it to turn it on or off. While it's on you see in green, and it never runs out.",
+  smoke:
+    "Thrown. It breaks into a cloud of smoke: zombies inside it stop attacking, and no zombie can see or find you in it. Your friends still can.",
+  molotov:
+    "Thrown. It breaks where it lands and sets every zombie near it on fire, and the ground burns a while.",
   safekeep:
     "A halo, used once. When you go down it gets you up: E while down, or by itself when nobody else is standing, and 6 seconds nothing hurts you after. If you die instead, you come back with your upgrades.",
   zebra:
     "Thrown. Every zombie goes for it and bites it until it's gone. Justin's favorite.",
-  adrenaline: "You walk at the game's usual speed for 20 seconds.",
+  adrenaline:
+    "You walk at the game's usual speed for 30 seconds, and a quarter of the HP you've lost comes back for a while, fading as Painkillers' does.",
   grenade:
-    "Hold to pull the pin, let go to throw: it goes off 5 seconds after the pin. Kills every zombie in its blast.",
+    "Hold to pull the pin, let go to throw: it goes off 3.5 seconds after the pin. Kills every zombie in its blast.",
   kill: "Every hit kills, for 45 seconds.",
   ammo: "Fills everyone's ammo and grenades (not the medkit).",
   nuke: "Kills every zombie on the map, and everyone gets the points.",
@@ -132,12 +156,15 @@ function stats(w) {
     if (A.ms) out.push(["Lasts", secs(A.ms)]);
     if (A.dmg) out.push(["Damage", A.dmg]);
   }
-  /* a merchant: the bow always, anything in the bags maybe (the owner's, Nov 18 13:46Z) */
-  if (w === "bow") out.push(["Every merchant sells it", merchantPrice(w)]);
+  /* a merchant: bandages always, anything in his bags maybe */
+  if (w === "bandage") out.push(["Every merchant sells it", merchantPrice(w)]);
   else if (
-    [...Object.values(SLOT_BAGS), ...Object.values(WEAPON_BAGS)].some((b) =>
-      b.includes(w),
-    )
+    [
+      ...Object.values(SLOT_BAGS),
+      ...Object.values(WEAPON_BAGS),
+      MERCH.COMMON,
+      ["safekeep"],
+    ].some((b) => b.includes(w))
   )
     out.push(["A merchant may sell it", merchantPrice(w)]);
   return out;

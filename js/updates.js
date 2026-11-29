@@ -9,6 +9,24 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v292",
+    version: 292,
+    date: "Nov 29, 2026",
+    title: "New guns, items and a fairer horde",
+    news: [
+      "For everyone: guns have new pictures from pixel artists' packs, and the flash and bullets start right at each barrel's tip. Their names are in Credits, under the new Other button on the front page.",
+      "For everyone: new guns: SPAS-12, M4, M14, M1 Garand, FAL, P90, MP7, Skorpion, Saiga-12, a sawed-off with slugs and a double rifle. Pump shotguns and the SPAS-12 load shell by shell, and shooting or switching stops the reload.",
+      "For Dead Ducks Arcade: you start with a PPK and 500 points, and there's no starting-round choice. Prices go up as your team earns points.",
+      "For Dead Ducks Arcade: round 1 is gentler, and each round brings more. The horde grows with how much health, ammo and firepower your team carries, comes in waves, and spikes once a round. With more players there are more zombies, and every zombie is worth more points.",
+      "For Dead Ducks Arcade: one merchant at a time, with a fresh mix every visit: weapon slots, a cheap common slot, bandages and one big item bag. Criminals escort each merchant. Hurt one and the whole group turns on you. Merchants can't be killed by zombies.",
+      "For Dead Ducks Arcade: new items: painkillers, smoke grenades, Molotovs and night vision. The medkit takes 4 seconds standing still, a bandage 3 seconds on the move (it heals half of what you're missing, and they stack to 4), and adrenaline lasts 30 seconds. You can see how much HP you'll get while healing. Right-click an item to use it on a teammate.",
+      "For Dead Ducks Arcade: on a computer, grenades, smoke and Molotovs land where your mouse is. Grenades go off after 3.5 seconds.",
+      "For Dead Ducks Arcade: zombies only do a quarter of their damage during rests. The generator runs dry after round 1, and it's a little brighter with the power off.",
+      "For Dead Ducks Arcade: Downpour has far fewer trees and more to climb: a dumpster, stacks of pallets, cars turned on their side by the chapel, and the fence now runs to the corner pillars. The jump dodge is shorter, and campfires light the night.",
+      "For everyone: game messages are plain grey letters, the item switch makes a very quiet ding, empty slots say what goes in them on a computer, and NPCs other than Justin talk less often.",
+    ],
+  },
+  {
     id: "v291",
     version: 291,
     date: "Nov 28, 2026",

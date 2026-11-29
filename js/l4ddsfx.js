@@ -179,6 +179,7 @@ export function l4Hear(s, ctx) {
       if (
         mc.st !== (st.mst || {})[mc.v] &&
         !st.first &&
+        !mc.g && // (his criminals ring no bell)
         (mc.st === "here" || mc.st === "out")
       )
         play(mc.st === "here" ? "merchantIn" : "merchantOut", {

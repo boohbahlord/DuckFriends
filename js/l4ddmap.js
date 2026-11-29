@@ -64,7 +64,7 @@ export function mapUnmount() {
 }
 /* just under the top left's words and buttons, however many show (the starting round's only before round 1); when the
    screen changes, and every second (mapDraw) */
-const OVER = ".gbar-l, .cabin-end, .l4-sr";
+const OVER = ".gbar-l, .cabin-end";
 let placedAt = 0;
 function place() {
   if (!cv || !board) return;

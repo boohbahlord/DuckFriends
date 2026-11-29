@@ -10,13 +10,7 @@
    (there is no square to switch one on: the one picked is the one toggled, the owner's, Nov 16). */
 import { esc } from "./ui.js";
 import { heldTag, nameOf, ARMS } from "./guns.js";
-import {
-  KEYS,
-  specialById,
-  looksOf,
-  ammoHTML,
-  pistolIcon,
-} from "./specials.js";
+import { KEYS, specialById, looksOf, ammoHTML } from "./specials.js";
 
 const LIFE = 5000; // how long a key just pressed glows (and the ring of specials stays on a phone)
 const HOLD = 450;
@@ -50,11 +44,7 @@ export function mountHotbar(S, api) {
     if (api.look) return api.look(id);
     const own = api.own && api.own(id); // (a slot the game draws itself, the rest the specials: Sandbox's spawn buttons)
     if (own) return own;
-    const duck = api.duck && api.duck(),
-      sp = looksOf(specialById(id), duck);
-    return sp && sp.id === "handgun"
-      ? { ...sp, icon: pistolIcon(duck) } // (as the one in my hand, not the emoji)
-      : sp;
+    return looksOf(specialById(id), api.duck && api.duck());
   };
   /* Sandbox's hotbar is "full and empty" (the owner's answer, Nov 19 01:57Z): every slot shows from the start, an empty
      one as an empty square, on a computer and in a phone's slider (api.full() → true); in the slider an empty slot is

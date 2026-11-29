@@ -15,7 +15,7 @@ import {
   SPAWN,
 } from "./gamedefaults.js";
 import { carsSwing } from "./carpush.js";
-import { badShare, doingWell, ducks, badly } from "./director.js";
+import { badShare, doingWell, ducks, badly, resting } from "./director.js";
 import { helmeted } from "./wounds.js";
 /* Dead Ducks Arcade's zombies' swipe in every round: its wind-up (from the tell to the hit) and the ms from one hit to the
    next, rounds 1 to 4's (the owner's, Nov 21 18:24Z: "all of the zombies have the default attack speed as they do in
@@ -147,7 +147,7 @@ export const zOk = (x, y, z, up = STEP) =>
    heartbeat before, so a zombie forgot its way up the moment it chose it (the owner's, Nov 17 19:11Z: "WHY THE FUCK ARE
    ZOMBIES NOT COMMITTING ON WALL CLIMBS EVEN WHEN IM STILL ON THE SAME FUCKING ROOF!!!") */
 const KEEP =
-  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw ru".split(
+  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw ru hw".split(
     " ",
   ); // (gt, gc, gk: till when the Giant waits to throw a zombie, and to try a car, and the car it knocked: giantStep; tw: a zombie it threw; fy, fc, fh: a Flyer's hold on a duck, till when it waits to leap, and its held duck's last strike at it: flyerStep, l4ddrules.js flyHit; ws: which way it goes round a Sandbox wall, sandboxrules.js sbWallGo; sp, dm: a Sandbox spawn's zombie, its spawn and its damage: sbspawn.js; hd, sg, tc: the way it faces, till when it staggers, how many it touches: steer)
 // (sr, sx, hu, na: its spot round its duck, the one it gave up, since when it is held up, the way up it gave up: crowd.js SUR)
@@ -279,6 +279,11 @@ export function newZombie(s, L, T, zs = [], kind = "", at = null) {
             ),
           )
         : pick.at;
+      const eyes = players(s)
+        .filter((id) => s.pos[id])
+        .map((id) => toPx(s.pos[id])); // (a downed duck sees too)
+      if (at && seenBy(eyes, ...from) && !seenBy(eyes, ...pick.at))
+        from = pick.at; // (its horde's spread along the fence never puts it where anyone sees it come)
     } else from = byFence(o.fence, FENCE.from, rnd(...o.fence.climb)); // (nowhere to land that leads to anyone: anywhere along it)
   }
   const i = L.next++;
@@ -911,7 +916,14 @@ export const l4Live = (s) =>
         .filter((z) => z.st !== 3)
         .map((z) => ({ i: z.i, x: z.x / W, y: z.y / H, sp: z.sp }))
     : [];
+/* a smoke grenade's clouds (s.hang.l4sm: [[x, y, until, r]], world px; the owner's, Nov 29 03:07Z): a zombie in one
+   swipes at nobody, and no zombie, specials too, sees or finds a duck in one (moveZombies leaves it out of pls) */
+const inSmoke = (s, x, y, now) =>
+  ((s.hang && s.hang.l4sm) || []).some(
+    (c) => c[2] > now && Math.hypot(x - c[0], y - c[1]) <= c[3],
+  );
 export function moveZombies(s, zs, now, T, up, seers = up) {
+  up = up.filter((id) => !s.pos[id] || !inSmoke(s, ...toPx(s.pos[id]), now));
   const tk = (s.hidden && s.hidden.l4tk) || now - 200,
     dt = Math.min(0.35, Math.max(0.05, (now - tk) / 1000)),
     brd = { ...(s.hang.brd || {}) },
@@ -992,7 +1004,8 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
     reach: CLAW,
     way: (x, y, tx, ty) => wayTo(x, y, tx, ty, now),
     bite: (x, y) => addFx(s, { kind: "l4bite", who: [], t: now, x, y }),
-    claw: (target, z, fl) => mapClaw(s, p4, target, z, now, fl),
+    claw: (target, z, fl) =>
+      !inSmoke(s, z.x, z.y, now) && mapClaw(s, p4, target, z, now, fl),
     hitZ: (o, ux, uy, px) => zombieHit(s, o, clawDmg(), ux, uy, px, now, T), // (the Giant's swing on a zombie)
     down: (q) => !!(p4[q.id] || {}).dn, // (a duck down, Safe Keeping's too: a Flyer lets go)
     latch: (q, dmg) => hurtDuck(s, p4, q.id, now, "claw", dmg), // (a Flyer's bite: true once its duck is down)
@@ -1016,7 +1029,8 @@ function mapClaw(s, p4, target, z, now, fl) {
     target.id,
     now,
     "claw",
-    z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg(), // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
+    (z.dm ? (valueOf({ ok: z.dm }, SB_BOXES.damage) ?? 1) : clawDmg()) * // (the owner's, Nov 19 19:27Z: "zombies could do anywhere from 0.6 to 1 damage")
+      (resting(s, now) ? DIRECTOR.REST_CLAW : 1), // (in a rest, a quarter of it: the owner's, Nov 29 02:50Z)
   );
   const u = fl && Math.hypot(fl[0], fl[1]);
   if (u && !down)
@@ -1137,7 +1151,7 @@ function walkAll(zs, c) {
     if (z.st === 6) {
       // up a wall onto a roof (its own: z.k), straight in from its edge, slowly (its height: climbZ)
       const e = edgeOf(z.x, z.y, deckOf(z)),
-        far = v * dt * CL.speed * cl * (deckOf(z)?.kind === "car" ? CL.hop : 1); // (a car: a hop up)
+        far = v * dt * CL.speed * cl * (deckOf(z)?.hop ? CL.hop : 1); // (a car, or a low prop: a hop up)
       if (!pls.some((q) => reaches(q, e.d))) {
         /* nobody left up there (off the roof, not just jumping on it): it gives up its climb and climbs back down (the
            owner's, Nov 19 19:27Z: "If a player jumps off a roof, zombies will stop committing to their climb if they

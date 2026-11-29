@@ -207,7 +207,11 @@ export function chatWidget() {
       wait = held.splice(0);
     if (r && profile.settings.chatFloat !== false)
       for (const [m, at] of wait)
-        if (Date.now() - at < HELD_MS && floatable(r.state, r.me, m))
+        if (
+          Date.now() - at < HELD_MS &&
+          m.t >= ui.chatFrom && // (none from before a \clear)
+          floatable(r.state, r.me, m)
+        )
           showFloat(r.state, r.me, m); // (asked again now: a writer muted meanwhile stays out)
     ui.long.clear();
     panel.hidden = true;

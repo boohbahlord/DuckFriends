@@ -18,7 +18,7 @@ import {
 import { svgDataURL } from "./hangout/art.js";
 import { zombieLook, tintOf } from "./l4ddrules.js";
 import { kindOf } from "./guns.js";
-import { specialById, pistolIcon } from "./specials.js";
+import { specialById } from "./specials.js";
 import { justinSVG } from "./hangout/npcart.js";
 
 const INK = "#1c1c28";
@@ -589,9 +589,8 @@ export const ICONS = {
 
 const GOLD_CHAIR_ICON = GOLD_CHAIR.replace("<svg ", '<svg class="sp-chair" ');
 /* a weapon's picture: the specials' bar's (the knife, the pistol, the bow …), and the new guns' own (gunart.js) */
-export const weaponIcon = (w, duck) =>
-  (w === "handgun" && pistolIcon(duck)) ||
-  (w === "chair" && GOLD_CHAIR_ICON) || // (here the chair is golden: the owner's, Nov 18 12:19Z) // (the pistol: as the one in my duck's hand, in my colors; the owner's, Nov 17)
+export const weaponIcon = (w) =>
+  (w === "chair" && GOLD_CHAIR_ICON) || // (here the chair is golden: the owner's, Nov 18 12:19Z)
   (GUNS[w] && GUNS[w].icon) ||
   (specialById(w) || {}).icon ||
   "";

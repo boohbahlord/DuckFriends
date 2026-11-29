@@ -62,7 +62,9 @@ export const jumpKept = (j, a) =>
           : {}),
       }
     : {};
-/* a jump dodges attacks, but not in its first and its last fifth: I want a dodge timed, not a jump held as a shield.
+const DODGE_OFF = 0.26;
+/* a jump dodges attacks, but not in its first and its last 26% (DODGE_OFF): I want a dodge timed, not a jump held as a shield (it
+   was the first and last fifth; the dodge a fifth shorter: the owner's, Nov 29 01:49Z).
    T: its length in ms (a trampoline's bounce is longer; Dead Ducks Arcade counts a plain jump's, l4ddrules.js dodging) */
 export function jumpDodges(
   p,
@@ -74,7 +76,7 @@ export function jumpDodges(
   if (!p || !p.j) return false;
   T *= 2 * bump(p.hr, jumpCfg(p).H); // (a bumped jump is shorter: so is its dodge)
   const end = p.j + T;
-  return now - p.j > T * 0.2 && end - now > T * 0.2;
+  return now - p.j > T * DODGE_OFF && end - now > T * DODGE_OFF;
 }
 /* a duck in a jump, on the room's clock: its arc's height now, from where it began (pos.b, world px: the maps' ducks;
    heights.js zOf asks it), or null (not in a jump, or no maps' height) */

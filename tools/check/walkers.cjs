@@ -27,6 +27,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       );
       tick(room, 3000);
       const s = room.state;
+      /* the lights off: Downpour's generator runs through the first round now (l4ddpower.js powerSetUp), so it's
+         switched off here, to see the dark rest's most */
+      s.hang.power = 0;
+      s.hang.pw = { ...s.hang.pw, on: 0, left: 0 };
       s.hang.l4 = { ...s.hang.l4, made: s.hang.l4.n };
       Z.store(s, [], false);
       tick(room, 400);
@@ -86,6 +90,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     }
     /* the lights on, then the next round: they join it, and it's a tenth bigger */
     room.state.hang.power = 1;
+    room.state.hang.pw = { ...room.state.hang.pw, on: 1, left: 5 }; // (fuel for the next round too)
     const up = Z.zombies(room.state)
       .filter((z) => z.wk && z.st !== 3)
       .map((z) => z.i);

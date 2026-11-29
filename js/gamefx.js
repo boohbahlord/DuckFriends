@@ -59,6 +59,7 @@ import { now as clockNow } from "./clock.js";
 import {
   fxImpact,
   fxSmolder,
+  fxCloud,
   fxSteam,
   fxSparks,
   fxMelee,
@@ -163,6 +164,7 @@ function sbZoneLooks(s, spot, ground, size, half) {
 const idSeed = (id) =>
   [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 let flamesAt = 0;
+const NO_SMOKE = []; // (no new array each frame)
 export function flames(s, now, hang, size, fxl, heldAll) {
   const dt = Math.min(0.05, flamesAt ? (now - flamesAt) / 1000 : 0),
     l4 = isL4dd(s),
@@ -210,6 +212,14 @@ export function flames(s, now, hang, size, fxl, heldAll) {
   }
   if (isSb(s)) sbZoneLooks(s, spot, ground, size, half);
   fxGround(ground);
+  /* the smoke grenades' clouds (l4ddrules.js smokeOut), thinning out in their last 2 s */
+  for (const c of (l4 && s.hang.l4sm) || NO_SMOKE) {
+    const left = c[2] - now;
+    if (left <= 0) continue;
+    const a = spot(c[0] / HW, c[1] / HH, 0),
+      e = spot((c[0] + c[3]) / HW, c[1] / HH, 0);
+    fxCloud(a.left, a.top, Math.abs(e.left - a.left), left < 2000 ? 1 : 2);
+  }
 }
 /* my screen blinks in and out of crimson while it shakes (the flamethrower's fire on my duck, the owner's, Nov 16): a
    steady faint red instead with the heavy effects off (css/app.css html.crimson) */
@@ -556,7 +566,7 @@ export function playFx(f) {
       kind = "laser",
       hd = fxl._held && fxl._held.get(f.by),
       gun = heldOn(hd, fxl) && hd.dataset.w === kind ? hd : null,
-      [x0, y0, aim] = (gun && gun._tip) || [
+      [x0, y0, aim] = (gun && gun._end) || [
         a.left,
         a.top - up,
         Math.atan2(b.top - a.top, b.left - a.left),

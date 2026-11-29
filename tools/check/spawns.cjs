@@ -14,6 +14,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
         const L = r.state.hang && r.state.hang.l4;
         return L && !L.wait && window.__now >= L.t0;
       });
+    room.state.hang.l4.n = 60; // (a later round's count: round 1's 12 a duck mostly come one at a time in the opening, the director's)
     const seen = new Set(Z.zombiesOf(room.state).map((z) => z.i)),
       beats = [];
     for (let k = 0; k < 400; k++) {
@@ -29,7 +30,9 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
           T,
           n: fresh.length,
           far: fresh.filter(
-            (z) => Math.hypot(z.x - me[0], z.y - me[1]) >= G.SPAWN.FAR,
+            (z) =>
+              z.st === 2 && // (already inside: not one coming over a fence)
+              Math.hypot(z.x - me[0], z.y - me[1]) >= G.SPAWN.FAR,
           ).length,
           most: Math.max(
             ...fresh.map(

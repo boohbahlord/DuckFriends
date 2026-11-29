@@ -13,8 +13,10 @@ import { BOARD_WEAPONS, THROWS, loadTo } from "./guns.js";
 import { capOf, magOf, reloadTo } from "./ammo.js";
 import { unlimited } from "./actplay.js";
 import { l4Ammo } from "./l4dd.js";
-import { isL4dd, downArm, kitOf, l4Hp, slotsOf } from "./l4ddrules.js";
-import { GRENADE, slotOfPick, staysPick } from "./kitslots.js";
+import { isL4dd, downArm, kitOf, l4Hp, slotsOf, throwOf } from "./l4ddrules.js";
+import { GRENADE, slotName, slotOfPick, staysPick } from "./kitslots.js";
+import { chatNote } from "./chat.js";
+import { isPhone } from "./pointer.js";
 import { whyNot } from "./sandbox.js";
 import { sbHotOn, mountHotWin } from "./sbhotview.js";
 import { sbSlots, spawnOf } from "./sbhot.js";
@@ -180,7 +182,7 @@ export function heldNow() {
     if (da) return da === "wing" ? "" : da; // (down: what it uses, l4ddrules.js; the wing: nothing in hand)
     if (l4Hp(C.R.state, C.R.me) <= 0 || hand.bare) return ""; // (bare: an empty slot picked)
     return hand.in === GRENADE
-      ? "grenade"
+      ? throwOf(kitOf(C.R.state, C.R.me)) // (the grenades' slot: a grenade, a Molotov or a smoke grenade)
       : slotsOf(C.R.state, C.R.me)[slotOfPick(hand.in)] || "";
   }
   return hand.held && hasKey(C.playDuck(), hand.held) ? hand.held : "";
@@ -271,9 +273,10 @@ export function l4Pick(i) {
     kit = kitOf(C.R.state, C.R.me);
   mine();
   if (slotOfPick(i) < 0 && i !== GRENADE) return;
-  if (i === GRENADE ? !(kit && kit.g > 0) : !sl[slotOfPick(i)])
+  if (i === GRENADE ? !(kit && kit.g > 0) : !sl[slotOfPick(i)]) {
     hand.bare = true; // (an empty slot, or no grenades: nothing in hand, the one rule)
-  else put(i);
+    if (!isPhone()) chatNote(slotName(i)); // (the owner's, Nov 29: on a computer an empty slot says its name, bottom left)
+  } else put(i);
   C.sendMove(true);
   if (C.bar) C.bar.refresh();
 }

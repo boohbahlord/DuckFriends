@@ -8,8 +8,6 @@
    my duck's green bar. */
 import { el, kept } from "./ui.js";
 import { ICONS, weaponIcon } from "./l4ddart.js";
-/* my duck's look (its pistol's colors) */
-const duckOf = (s, me) => (s.players[me] || {}).duck;
 import {
   slotsOf,
   kitOf,
@@ -19,6 +17,7 @@ import {
   tintOf,
   slotFor,
   durLeft,
+  throwOf,
 } from "./l4ddrules.js";
 import {
   SLOT_KINDS,
@@ -41,7 +40,7 @@ import { charges } from "./bowdraw.js";
 /* what a slot says under it: the magazine and the rest, or how many are left (tools/check/wear.cjs reads it) */
 export const count = (w, m) => {
   if (!m) return "";
-  if (w === "grenade") return String(m.g);
+  if (kindOf(w) === "grenade") return String(m.g); // (the throwables' slot)
   const c = (m.am || {})[w];
   if (w === "flamer" && c)
     return Math.ceil((c[0] / ARMS.flamer.all) * 100) + "%"; // (its tank left)
@@ -68,7 +67,7 @@ const switchWords = (w) => {
 /* a slot with nothing left in it (no grenades, a weapon out of ammo) */
 const spent = (w, m) => {
   const c = m && (m.am || {})[w];
-  return w === "grenade" ? !m || m.g <= 0 : !!c && c[0] + c[1] <= 0;
+  return kindOf(w) === "grenade" ? !m || m.g <= 0 : !!c && c[0] + c[1] <= 0;
 };
 /* a reload going on fills the weapon's box from the bottom with a darker color until it's done (the owner's, Nov 16):
    a CSS animation as long as the reload, started where it is now */
@@ -117,7 +116,8 @@ export function mountL4Bar(S, api) {
     if (next === sig) return;
     sig = next;
     const t = heldTag(down || held);
-    if (shown !== null && t && t !== shown && !down) gameMsg(switchWords(held)); // (a switch: its words; not the first, nor going down or getting up)
+    if (shown !== null && t && t !== shown && !down)
+      gameMsg(switchWords(held), true); // (a switch: its words, its ding very quiet; not the first, nor going down or getting up)
     shown = down ? null : t;
     /* each icon made once and kept (ui.js kept), put in its slot's <i>: the row is made again at every shot (its
        counts), and made again with it, every icon went through pxdom again */
@@ -137,26 +137,21 @@ export function mountL4Bar(S, api) {
       ],
       slots = [
         ...sl.map(one),
-        [String(GRENADE + 1), "grenade", "grenade", "grenade"],
+        [String(GRENADE + 1), throwOf(m), "grenade", "grenade"], // (the throwable in it: a grenade, a Molotov, a smoke grenade)
         ...(dark ? [] : [["0", "fl", "light", "fl"]]),
       ];
     const slot = ([key, w, kind, does]) => {
       const n = w ? count(w, m) : "",
         empty = !w || spent(w, m),
         name = w === "fl" ? "Flashlight" : w ? weaponName(w) : "Special",
-        icon =
-          w === "fl"
-            ? ICONS.flashlight(!off)
-            : w
-              ? weaponIcon(w, duckOf(s, me))
-              : "";
+        icon = w === "fl" ? ICONS.flashlight(!off) : w ? weaponIcon(w) : "";
       const tint = w && w !== "fl" ? tintOf(w) : ""; // (its own color: l4ddrules.js tintOf)
       const into = does === String(to); // (what I'm about to take goes here)
       ics.push(icon);
       return `<button type="button" class="l4s k-${kind}${tint ? " " + tint : ""}${w && w === held ? " sel" : ""}${empty ? " empty" : ""}${into ? " l4s-to" : ""}" data-l4w="${does}"${w && w !== "fl" ? ` data-item="${w}"` : ""} aria-label="${name}${n ? ", " + n : ""}"${out || (!w && does !== "fl") ? " disabled" : ""}>${w ? reloadMeter(s, me, w, m) : ""}${into ? toGlow(toW) : ""}<i></i><kbd>${key}</kbd>${n ? `<small>${n}</small>` : ""}</button>`;
     };
     /* (my HP isn't here any more: it's the red meter under the hotbar, hpmeter.js; owner 2026-11-04 03:16Z) */
-    const ics = down ? [weaponIcon(down, duckOf(s, me))] : [],
+    const ics = down ? [weaponIcon(down)] : [],
       n = down && count(down, m),
       html = down
         ? [
@@ -226,7 +221,7 @@ export function l4Slider(api) {
     const k = kit();
     if (!k) return [];
     if (downArm(k.s, k.me)) return [downArm(k.s, k.me)]; // (down: only what it uses)
-    return kitKeys(k.sl);
+    return kitKeys(k.sl, throwOf(k.m)); // (the throwable I hold, its name and picture)
   };
   const kindAt = (i) =>
     i === GRENADE
@@ -243,14 +238,14 @@ export function l4Slider(api) {
         ? {
             id,
             name: weaponName(id),
-            icon: weaponIcon(id, duckOf(k.s, k.me)),
+            icon: weaponIcon(id),
             off: false,
             keep: false,
             cls: `k-${kindOf(id)} ${tintOf(id) || "c-plain"}`,
           }
         : null; // (down: only what it uses)
     const i =
-      id === "grenade"
+      kindOf(id) === "grenade"
         ? GRENADE
         : id === "fl"
           ? LIGHT
@@ -259,10 +254,7 @@ export function l4Slider(api) {
     return {
       id,
       name: id === "fl" ? "Flashlight" : weaponName(id),
-      icon:
-        id === "fl"
-          ? ICONS.flashlight(!lightOff(k))
-          : weaponIcon(id, duckOf(k.s, k.me)),
+      icon: id === "fl" ? ICONS.flashlight(!lightOff(k)) : weaponIcon(id),
       off: out(k.s, k.me) || (i !== LIGHT && spent(id, k.m)),
       keep: isItem(i) || i === LIGHT,
       cls: `k-${kindAt(i)}${id === "fl" ? "" : " " + tintOf(id)}${i === toSlot(k.s, k.me, api)[0] ? " l4s-to" : ""}`.trim(), // (its own color; the ring where what I'm about to take goes)
@@ -286,7 +278,7 @@ export function l4Slider(api) {
       if (i === LIGHT) api.flash();
       else if (isItem(i) && keep) api.pick(i);
       else if (isItem(i)) api.fire(k.sl[slotOfPick(i)]);
-      else if (i === GRENADE && !keep) api.fire("grenade"); // (a tap on the grenades picked: one is thrown)
+      else if (i === GRENADE && !keep) api.fire(throwOf(kitOf(k.s, k.me))); // (a tap on the grenades picked: one is thrown)
     },
     select(i) {
       const k = kit();

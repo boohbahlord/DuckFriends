@@ -32,8 +32,8 @@ export function heatUp(id, gun) {
     gun,
   }); // (the cooling since the last shot is given back: firing, it only heats)
 }
-/* every frame: a glow at each hot barrel's end. held: duck id → its weapon in hand (game.js; _tip, a line gun's
-   barrel end, or _end), fxl: the layer they're in, size: a duck's size */
+/* every frame: a glow at each hot barrel's end. held: duck id → its weapon in hand (game.js; _end, its
+   barrel's end), fxl: the layer they're in, size: a duck's size */
 const GLOW = new Map(); // duck id → its glow
 /* is a weapon in hand (game.js .held) still on this board? In fxl, or with its duck in the ducks' layer under a roof
    (game.js); _gone: hidden with its duck */
@@ -51,7 +51,7 @@ export function heatDraw(held, fxl, size) {
         o && heldOn(h, fxl) && !h._gone && h.dataset.w === o.gun
           ? heatOf(id, now)
           : 0,
-      at = h._tip || h._end;
+      at = h._end;
     let g = GLOW.get(id);
     if (heat < SHOW || !at) {
       if (g) g.hidden = true;

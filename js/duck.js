@@ -602,7 +602,7 @@ ${F.beak}${F.eyes}${F.face}${F.eyesZap}${F.hatFront}${k !== 1 ? "</g>" : ""}${ex
   const lifted = !pose
     ? ""
     : sleeved || SL.wing
-      ? `<g transform="${turned(pose)}">${sleeved ? `${OF.bare ? solid + bare : ""}<g${bt}>${OF.sleeve}</g>` : SL.wing}</g>` // (a style's wing and a bare arm carry their build already)
+      ? `<g transform="${turned(pose)}">${sleeved ? `${OF.bare ? solid + bare : ""}${ripped(`<g${bt}>${OF.sleeve}</g>`)}` : SL.wing}</g>` // (a style's wing and a bare arm carry their build already; its tears turn with it)
       : (() => {
           const W = posedWing(pose);
           return `<defs><clipPath id="${id}wp"><path d="${W}"/></clipPath>${pose === "swipe" ? `<mask id="${id}wm" maskUnits="userSpaceOnUse" x="-60" y="-60" width="240" height="240"><path d="${W}" fill="#fff"/><path d="${W}" fill="#000" transform="translate(0 ${-px})"/></mask>` : ""}</defs>

@@ -2643,7 +2643,7 @@ html:not(.keyboard) .game.docked > :is(header, .bbar) {
   border-radius: 0;
   box-shadow: none;
 }
-.game.hang .hang-board > :not(canvas, .hang-world, .fxl) {
+.game.hang .hang-board > :not(canvas, .hang-world, .fxl, .l4-blink) {
   margin-top: var(--ui-top, 0);
   margin-bottom: var(--ui-bot, 0);
 } /* (its words and windows: Round N, my points, the guestbook, the Butler, the cards … just under the top bar, or
@@ -13513,10 +13513,18 @@ svg.defs {
   overflow: hidden;
   text-shadow: 0 0.05rem 0.15rem #0006;
 }
+/* the game's own line: grey filled letters, the grey the chat's log gives the game's own lines (.chat-log .sys), so
+   grey means "the game said this" in both places; no box behind it, fully solid (the owner's, Nov 29 01:49Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtFUstjuFpNanZA3BYShEztW, and his pick 02:50Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg) */
 .gmsg.game {
+  padding: 0 0.1rem;
+  background: none;
+  color: var(--dim);
+  font-family: var(--fun);
   font-size: calc(
-    1.1rem * var(--ts)
+    1.2rem * var(--ts)
   ); /* (a little bigger than chat's: the owner's, Nov 28) */
+  letter-spacing: 0.02em;
 }
 .gmsg.chat.on {
   animation: gmsg-out-chat 9s ease forwards; /* (each its own while, as Minecraft's chat: the owner's, Nov 28 21:10Z) */
@@ -13551,21 +13559,21 @@ svg.defs {
     transform: translateY(0.4rem);
   }
   5% {
-    opacity: 0.95;
+    opacity: 1;
     transform: none;
   }
   10% {
     opacity: 0.5;
   }
   15% {
-    opacity: 0.95;
+    opacity: 1;
   }
   20% {
     opacity: 0.5;
   }
   25%,
   80% {
-    opacity: 0.95;
+    opacity: 1;
   }
   100% {
     opacity: 0;
@@ -15650,18 +15658,9 @@ html.moving .l4-heat.hot::after {
    page's style matching in Downpour, every time the jump pad or Exit Downpour restyled: A2, Nov 22) */
 .screen:has(> .gmain > * > .l4-shopping) .tpad,
 .screen:has(> .gmain > * > .l4-shopping) .cabin-end,
-.screen:has(> .gmain > * > .l4-shopping) > .l4-sr,
-.screen:has(> .gmain > * > .l4-shopping) > .l4-srv,
-.screen:has(> .gmain > * > .l4-shopping) > .l4-srb,
 body:has(> .win-back) .screen > .cabin-end,
-body:has(> .win-back) .screen > .l4-sr,
-body:has(> .win-back) .screen > .l4-srv,
-body:has(> .win-back) .screen > .l4-srb,
 .screen:has(> * > .dock-panel:not([hidden]), > .pmenu:not([hidden]))
-  > .cabin-end,
-.screen:has(> * > .dock-panel:not([hidden]), > .pmenu:not([hidden])) > .l4-sr,
-.screen:has(> * > .dock-panel:not([hidden]), > .pmenu:not([hidden])) > .l4-srv,
-.screen:has(> * > .dock-panel:not([hidden]), > .pmenu:not([hidden])) > .l4-srb {
+  > .cabin-end {
   visibility: hidden;
 } /* (on a phone the jump and aim buttons step aside for it: they sat over its last row; Exit Cabin too: it sat on its
      tabs) */
@@ -15715,6 +15714,17 @@ body:has(> .win-back) .screen > .l4-srb,
 .l4-buyw .l4orb {
   width: 2.2rem;
   height: 2.2rem;
+}
+/* on a computer his window is wider and shows what he sells in 2 columns, scrolling down as a page; a phone keeps one
+   (the owner's, Nov 29 02:44Z) */
+@media (min-width: 700px) {
+  html.keyboard .hang-book.l4-shop {
+    width: min(46rem, 70%);
+  }
+  html.keyboard .l4-shop-list ul.l4-shop-guns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 .l4-up {
   display: grid;
@@ -17723,93 +17733,6 @@ html.map-is-nwk .game .btn.cabin-end {
 @media (max-width: 700px) {
   html.map-is-nwk .game .btn.cabin-end {
     top: 82px;
-  }
-}
-/* Quacky Zombies' Change starting round (js/hangout/cabinend.js): under Exit Cabin; the vote's words at the top middle,
-   Yes and No at the bottom middle */
-.game .l4-sr {
-  position: fixed;
-  top: 88px;
-  left: 18px;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-@media (min-width: 701px) {
-  html.map-is-nwk .game .l4-sr {
-    top: calc(88px + var(--nk-bez) + 4px);
-  } /* (under the button, which moved down with Kenoma's top bar) */
-}
-.game .l4-sr[hidden],
-.game .l4-srv[hidden],
-.game .l4-srb[hidden] {
-  display: none;
-}
-.l4-sr .btn {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.85rem;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.l4-sr-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  max-width: 16rem;
-}
-.l4-sr-say {
-  color: #fff;
-  font-size: 0.85rem;
-}
-.game .l4-srv {
-  position: fixed;
-  top: 206px;
-  left: 50%;
-  translate: -50% 0;
-  z-index: 31;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.game .l4-srb {
-  position: fixed;
-  bottom: 120px;
-  left: 50%;
-  translate: -50% 0;
-  z-index: 31;
-  display: flex;
-  gap: 0.6rem;
-}
-/* on a phone the Ready button sits in the middle under the round, so Change starting round goes below it (never under
-   it, and down with it when the top bar grows: --ui-top, game.js watchInsets), and the vote's words below that */
-@media (max-width: 700px) {
-  /* on a phone they're small, near the PC's size on its screen (the owner, Nov 17) */
-  .l4-sr .btn {
-    padding: 0.2rem 0.5rem;
-    font-size: 0.7rem;
-  }
-  .l4-sr-say {
-    font-size: 0.7rem;
-  }
-  .game .l4-srv {
-    padding: 0.25rem 0.7rem;
-    font-size: 0.75rem;
-  }
-  .game .l4-srb .btn {
-    padding: 0.3rem 0.9rem;
-    font-size: 0.8rem;
-  }
-  .game .l4-sr {
-    top: calc(var(--ui-top, 38px) + 154px);
-    left: 10px;
-  }
-  .game .l4-srv {
-    top: calc(var(--ui-top, 38px) + 188px);
   }
 }
 /* Duck Cabin's Justin knocked down by a hit (hangout/characters.js): the same pool, spreading under him */
@@ -21833,4 +21756,31 @@ html.nojustin .jumps-jk {
   to {
     scale: 1;
   }
+}
+/* night vision (nightvision.js, html.nv): the world's layers green and a little more contrasted; over them the glass,
+   with faint scan lines, a still grain and a dark ring at the edges, under the board's words, windows and bars, so the
+   UI is as it always is. No flicker: nothing on it moves */
+html.nv .map-layer,
+html.nv .board > :is(.hang-ground, .hang-world, .hang-dark, .ol-px, .fx-px) {
+  filter: grayscale(1) sepia(1) hue-rotate(62deg) saturate(2.6) brightness(1.25)
+    contrast(1.2);
+}
+.board > .nv-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 24500; /* (over the world, its dark and its outlines; under the board's words and windows, 30000 on) */
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 52%,
+      rgba(0, 8, 0, 0.55) 82%,
+      rgba(0, 4, 0, 0.85) 100%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      rgba(0, 0, 0, 0.12) 2px 3px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 1 0 0 0 0 .55 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }

@@ -78,12 +78,12 @@ const { url, fail, noErrors } = require("./lib.cjs");
       { reloadReady } = await import("./js/hotpick.js"),
       { l4Ammo } = await import("./js/l4dd.js"),
       a = r.state.hang.l4a[r.me];
-    r.state.pos[r.me] = { ...r.state.pos[r.me], w: "handgun" };
-    const am = a.am.handgun,
+    r.state.pos[r.me] = { ...r.state.pos[r.me], w: "ppk" };
+    const am = a.am.ppk,
       t = now(),
-      ready = reloadReady(r.state, "handgun", t),
-      f = (l4Ammo(r.state, r.me, "handgun") || {}).f;
-    r.send({ t: "reload", w: "handgun" });
+      ready = reloadReady(r.state, "ppk", t),
+      f = (l4Ammo(r.state, r.me, "ppk") || {}).f;
+    r.send({ t: "reload", w: "ppk" });
     const m = r.state.hang.l4a[r.me];
     return {
       am,
@@ -98,12 +98,12 @@ const { url, fail, noErrors } = require("./lib.cjs");
     const r = window._r,
       { l4Ammo } = await import("./js/l4dd.js");
     r.send({ t: "use", what: "knife", ax: 0, ay: 0, face: 1 }); // (anything used: a reload that's done is counted in)
-    r.send({ t: "reload", w: "handgun" });
+    r.send({ t: "reload", w: "ppk" });
     const a = r.state.hang.l4a[r.me];
     return {
-      am: a.am.handgun,
+      am: a.am.ppk,
       again: !!a.rl,
-      f: (l4Ammo(r.state, r.me, "handgun") || {}).f,
+      f: (l4Ammo(r.state, r.me, "ppk") || {}).f,
     };
   });
   await b.close();

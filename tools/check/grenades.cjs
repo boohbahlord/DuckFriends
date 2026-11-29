@@ -1,11 +1,11 @@
 /* I want the maps' grenades checked (the director plan, Nov 28; bowdraw.js, weaponuse.js nadeFly, l4ddrules.js l4Use,
-   NADE): held 2 s, one thrown goes off 3 s later; held to its fuse's end, it goes off in the hand; thrown on open
+   NADE): held 2 s, one thrown goes off the rest of its fuse later (NADE.FUSE 3.5 s, the owner, Nov 29); held to its fuse's end, it goes off in the hand; thrown on open
    ground it rises and lands about its range away, and lies there; thrown under the pump roof, it comes back down off it till its fuse ends; thrown at the church's wall,
    taller than its arc, it comes back off it; the launcher's flies over a zombie in its way, lands, and goes off 3 s
    after the shot. The board's is the same: cooked, an arc, off at its fuse's end, even cooked inside its long wait.
    Run: node tools/check/run.mjs grenades */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
-const NADE_FUSE = 5000; // (gamedefaults.js NADE.FUSE)
+const NADE_FUSE = 3500; // (gamedefaults.js NADE.FUSE)
 (async () => {
   const { b, p, errs } = await fakedPage();
   const got = await p.evaluate(async () => {
@@ -79,7 +79,7 @@ const NADE_FUSE = 5000; // (gamedefaults.js NADE.FUSE)
     out.cooked = sh ? sh.end - sh.t : -1;
     let top = 0,
       lay = null;
-    tick(2900, () => {
+    tick(NADE.FUSE - 2100, () => {
       const q = mine();
       if (!q) return;
       const at = nadeAt(q, window.__now);
@@ -202,7 +202,7 @@ const NADE_FUSE = 5000; // (gamedefaults.js NADE.FUSE)
       bd.send({ t: "use", what: "grenade", ax: 1, ay: 0, face: 1 });
       const g = nade();
       let top = 0;
-      step(3200, () => {
+      step(NADE.FUSE - 1800, () => {
         const q = nade();
         if (q) top = Math.max(top, nadeAt(q, window.__now).z);
       });
@@ -212,7 +212,7 @@ const NADE_FUSE = 5000; // (gamedefaults.js NADE.FUSE)
         gone:
           !nade() &&
           (bd.state.fx || []).some(
-            (f) => f.kind === "boom" && f.t >= at + 4900,
+            (f) => f.kind === "boom" && f.t >= at + NADE.FUSE - 100,
           ),
       };
       /* cooked again inside the board's long wait (12 s): held to its fuse's end, it still goes off, and the draw ends */
@@ -230,7 +230,8 @@ const NADE_FUSE = 5000; // (gamedefaults.js NADE.FUSE)
   await b.close();
   noErrors(errs);
   const bad = (m) => fail("grenades: " + m + " " + JSON.stringify(got));
-  if (got.cooked !== 3000) bad("cooked 2 s: off 3 s after the throw");
+  if (got.cooked !== NADE_FUSE - 2000)
+    bad("cooked 2 s: off the rest of its fuse after the throw");
   if (!(got.top > 64)) bad("it flies over an arc");
   if (!(Math.abs(got.far - got.range) < got.range * 0.15))
     bad("it lands about its range away");
