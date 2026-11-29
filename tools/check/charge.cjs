@@ -17,7 +17,9 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       { l4Room } = await import("./tools/check/l4room.js");
     const SW = ["hammer", "axe", "sword", "pan", "wing"],
       out = {
-        not: ["knife", "dagger", "grenade", "handgun"].filter(BD.charges),
+        not: ["knife", "dagger", "grenade", "handgun"].filter((w) =>
+          BD.charges(w),
+        ),
         bow: [BD.charges("bow"), BD.drawMost("bow")],
         full: SW.map((w) => [w, BD.drawMost(w)]),
         crit: SW.map((w) => [
