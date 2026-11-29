@@ -539,12 +539,13 @@ export function act_use({ state, s, a, now, me, boss }) {
       dx = aim[0] / rx,
       dy = aim[1] / ry,
       dl = Math.hypot(dx, dy) || 1; // (the aim in duck lengths: the shotgun's cone and the grenade's throw are measured in them)
-    if (sp === "shotgun") {
-      // a cone of pellets
+    const pellets = ARMS[sp] && ARMS[sp].pellets;
+    if (pellets) {
+      // a cone of pellets (the pump's, the SPAS-12's)
       const out = [];
       for (const [i, an] of coneOf(
         Math.atan2(dy, dx),
-        ARMS.shotgun.pellets,
+        pellets,
         PELLET_SPREAD,
       ).entries()) {
         const bx = Math.cos(an) * rx,

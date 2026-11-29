@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the profile
-actplay.js 879 a game's actions
+actplay.js 880 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
 aimsnap.js 39 my shot goes where I

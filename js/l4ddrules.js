@@ -980,7 +980,6 @@ export function newRound(s, r, now, wait) {
     ...s.hang.l4,
     r,
     t0: now + wait,
-    n: countFor(s, r),
     made: 0,
     owe: 0,
     os: 0,
@@ -998,6 +997,7 @@ export function newRound(s, r, now, wait) {
       ? { next: now + wait + rnd(BOLT.FROM, BOLT.TO) }
       : null; // (Downpour: a strike of lightning this round, now and then: boltTick)
   powerRound(s, r, now, PH);
+  s.hang.l4.n = countFor(s, r); // (after the power's set for this round: a dry generator's round counts as dark)
 }
 /* everyone up again, full: a new game, or a ghost back at the next round (where it stands now, or at a start spot) */
 function bringBack(s, id, now, k, fresh) {
