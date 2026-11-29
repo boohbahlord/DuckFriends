@@ -13513,21 +13513,18 @@ svg.defs {
   overflow: hidden;
   text-shadow: 0 0.05rem 0.15rem #0006;
 }
-/* the game's own line wears the game's letters, not chat's box: yellow, outlined dark like "Max Ammo", no box behind
-   it, and fully solid, so I can tell it is from the game (the owner's, Nov 29 01:49Z,
-   cmsg_01LTpp6fzv8sfYUR5KoHADKtFUstjuFpNanZA3BYShEztW) */
+/* the game's own line: grey filled letters, the grey the chat's log gives the game's own lines (.chat-log .sys), so
+   grey means "the game said this" in both places; no box behind it, fully solid (the owner's, Nov 29 01:49Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtFUstjuFpNanZA3BYShEztW, and his pick 02:50Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg) */
 .gmsg.game {
   padding: 0 0.1rem;
   background: none;
-  color: var(--yellow);
+  color: var(--dim);
   font-family: var(--fun);
   font-size: calc(
     1.2rem * var(--ts)
   ); /* (a little bigger than chat's: the owner's, Nov 28) */
   letter-spacing: 0.02em;
-  -webkit-text-stroke: 0.14em #14161c;
-  paint-order: stroke fill;
-  text-shadow: 0 0.08em 0 #14161c;
 }
 .gmsg.chat.on {
   animation: gmsg-out-chat 9s ease forwards; /* (each its own while, as Minecraft's chat: the owner's, Nov 28 21:10Z) */
