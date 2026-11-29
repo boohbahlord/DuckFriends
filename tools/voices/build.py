@@ -62,29 +62,29 @@ def babble(line):
 
 # ---- Yoruba: syllables (a vowel with the consonants before it, or a lone n or m with a tone), each on its tone ----
 YV = {"a": "a", "e": "e", "ẹ": "eh", "i": "i", "o": "o", "ọ": "aw", "u": "u"}
-TONE = {"́": "+35%", "̀": "-30%"}  # (acute high, grave low; no mark, mid)
+TONE = {"\u0301": "+35%", "\u0300": "-30%"}  # (acute high, grave low; no mark, mid)
 
 
 def yoruba(line):
     """a Yoruba line as SSML babble, each syllable's pitch on its tone mark"""
     out = []
-    for tok in re.findall(r"\w[\ẁ-ͯ'-]*|[^\w]+", unicodedata.normalize("NFC", line)):
+    for tok in re.findall(r"\w(?:\w|[\u0300-\u036f'-])*|\W+", unicodedata.normalize("NFC", line)):
         if not re.match(r"\w", tok):
             out.append(html.escape(tok))
             continue
         d = unicodedata.normalize("NFD", tok.lower())
         sy = []
-        for c, v, marks in re.findall(r"([^aeioù-ͯ]*?)([aeiou]|(?<![aeiou])[nm](?=[̀́]))([̀-ͯ]*)", d):
-            base = unicodedata.normalize("NFC", v + ("̣" if "̣" in marks else ""))
+        for c, v, marks in re.findall(r"([^aeiou\u0300-\u036f]*?)([aeiou]|(?<![aeiou])[nm](?=[\u0300\u0301]))([\u0300-\u036f]*)", d):
+            base = unicodedata.normalize("NFC", v + ("\u0323" if "\u0323" in marks else ""))
             pitch = next((TONE[m] for m in marks if m in TONE), "+0%")
-            k = soft(re.sub(r"[̀-ͯ]", "", c)[-1:]) if c else ""
+            k = soft(re.sub(r"[\u0300-\u036f]", "", c)[-1:]) if c else ""
             sy.append(f'<prosody pitch="{pitch}">{k}{YV.get(base, "m" if v in "nm" else "a")}</prosody>')
         out.append(" ".join(sy) or "m")
     return "<speak>" + " ".join(out) + "</speak>"
 
 
 def has_tones(line):
-    return any(ch in unicodedata.normalize("NFD", line) for ch in "̣̀́")
+    return any(ch in unicodedata.normalize("NFD", line) for ch in "\u0300\u0301\u0323")
 
 
 # ---- rendering ----
