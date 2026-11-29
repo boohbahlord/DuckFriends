@@ -106,6 +106,8 @@ const PLAN = new Set([
     "half",
     "z",
     "sunk",
+    "slope",
+    "ph",
   ]),
   PLAN_AT = new Set(["x0", "y0", "x1", "y1"]);
 const atK =
