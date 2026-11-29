@@ -71,7 +71,7 @@ import {
   isWild,
   hasLeft,
 } from "./l4ddrules.js";
-import { kindOf } from "./guns.js";
+import { kindOf, ARMS } from "./guns.js";
 import { cooks } from "./bowdraw.js";
 import { ANGEL } from "./l4ddangel.js";
 import { powerOn } from "./l4ddpower.js";
@@ -119,6 +119,8 @@ import {
   TV_BOT_WRITTEN,
   TV_BOT_ANSWERS,
 } from "./botlines.js";
+/* a gun that fires a cone of pellets, close up only: the pump and the SPAS-12 */
+const pellets = (w) => !!(ARMS[w] || {}).pellets;
 
 const hash = (k) => {
   let h = 7;
@@ -1025,7 +1027,7 @@ export function l4Bot(s, id, now, out) {
           ? "bandage"
           : bd < 75 || !loaded.length
             ? sl[0]
-            : (bd < 220 && loaded.find((v) => v === "shotgun")) || loaded[0];
+            : (bd < 220 && loaded.find(pellets)) || loaded[0];
   /* too close: back away while it shoots */
   let [nx, ny] = [x, y];
   if (bd < TOO_CLOSE && kindOf(w) !== "melee")
@@ -1086,6 +1088,7 @@ const GUN_RANK = [
   "deagle",
   "m29",
   "revolver",
+  "spas",
   "shotgun",
   "handgun",
   "glock",
@@ -1148,12 +1151,12 @@ function justinBot(s, id, now, out) {
   const crowd = seen ? crowdOf(zs, seen.z, b.crowd) : 0;
   const guns = gunsIn(sl).filter(loadedIn(s, id, now, m)),
     others = guns
-      .filter((w) => !(w === "shotgun" && seen && seen.d > 260))
+      .filter((w) => !(pellets(w) && seen && seen.d > 260))
       .sort(
         (a, b) =>
           ((GUN_RANK.indexOf(a) + 99) % 99) - ((GUN_RANK.indexOf(b) + 99) % 99),
       );
-  let gun = others[0] || (guns.includes("shotgun") ? "shotgun" : "");
+  let gun = others[0] || guns.find(pellets) || "";
   /* a downed teammate with no zombie on it (nor on him): go and hold E by it */
   const down = downMate(s, id, x, y, zs);
   if (down && d0 > CLOSE && Math.hypot(down.x - x, down.y - y) < b.revive) {

@@ -3,7 +3,8 @@
    2. his stock is his own: the same again when he comes back, full, plus 1 or 2 bandages for each duck while one is low on health;
    3. several can come at once (MERCH.CHAIN, every roll held low: all of them), each a different one;
    4. he comes in by the chapel's entrance, never a window; shot at, he runs with that duck as his foe;
-   5. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them.
+   5. a zombie's hit takes half of itself and never his last HP: only players kill him (the owner's, Nov 29 02:13Z);
+   6. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them.
    Run: node tools/check/run.mjs merchants */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -47,6 +48,11 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     out.band =
       (R.favStock(s, m.id).find(([w]) => w === "bandage") || [])[2] || 0;
     out.nd = (await import("./js/director.js")).ducks(s).length;
+    const hp0 = R.merchantOf(s).hp;
+    R.merchantHurt(s, null, 1, (now += 100));
+    out.zhalf = hp0 - R.merchantOf(s).hp;
+    for (let i = 0; i < 20; i++) R.merchantHurt(s, null, 2, (now += 100));
+    out.zlive = R.merchantOf(s).st !== "dead" && R.merchantOf(s).hp >= 1;
     R.merchantHurt(s, me, 0.5, (now += 100));
     out.ran = R.merchantOf(s).st === "out" && R.merchantOf(s).foe === me;
     Math.random = () => 0.01;
@@ -69,4 +75,6 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.band < got.nd || got.band > 2 * got.nd)
     bad("1 or 2 bandages for each duck while one is low");
   if (got.purse !== 1000) bad("killed, a purse of 1,000 points");
+  if (got.zhalf !== 0.5 || !got.zlive)
+    bad("a zombie's hit on him is half, and never his last HP");
 })();

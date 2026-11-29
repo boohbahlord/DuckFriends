@@ -152,11 +152,13 @@ const canOdds = (s, base) => {
 };
 
 /* ---------- the rules' side (l4ddrules.js calls these; h: its helpers) ---------- */
-/* a new game: the box built, the power off and no gas (Downpour's too) */
+/* a new game: the box built and no gas; the power off, but Downpour's generator runs through the first round and goes
+   dry as round 2 starts, so everyone sees how it works (the owner's, Nov 29 02:24Z) */
 export function powerSetUp(s) {
-  s.hang.pw = { fit: [...PARTS], on: 0, left: 0, gas: 0, cr: 0, n: 0 };
+  const on = dpOn() ? 1 : 0;
+  s.hang.pw = { fit: [...PARTS], on, left: on, gas: 0, cr: 0, n: 0 };
   s.hang.pk = [];
-  s.hang.power = 0;
+  s.hang.power = on;
 }
 /* the power on or off, for everyone: the lights, the TV, and every flashlight off (on) or back on (off). I want every
    flashlight to turn back on by itself when the power goes out, on Cabin and on every map where it can (Downpour's

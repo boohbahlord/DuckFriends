@@ -297,6 +297,21 @@ export const ARMS = {
     spread: 0.3,
     life: 420,
   },
+  /* the SPAS-12 (the owner's, Nov 29 01:49Z and 02:13Z): the pump's 12 gauge, barrel and kick, but semi-auto, so it
+     fires about three times as fast; only that fire rate makes it harder to hold (recoilOf, heat.js), nothing else */
+  spas: {
+    kind: "ranged",
+    cool: 300,
+    cal: "12 ga buckshot",
+    barrel: "long",
+    speed: ARM_SPEED.shotgun,
+    all: 72,
+    mag: 8,
+    shell: 500,
+    pellets: 5,
+    spread: 0.3,
+    life: 420,
+  },
   medkit: { kind: "special", cool: ITEM_COOL, all: 1 },
   bandage: {
     kind: "special",
@@ -531,6 +546,7 @@ const LOOKS = {
   ppk: "handgun",
   deagle: "revolver",
   m29: "revolver",
+  spas: "shotgun", // (the SPAS-12 sounds and bleeds as the pump until it has its own; no pump between its shots)
 };
 export const modelOf = (w) => LOOKS[w] || w;
 export const withLooks = (T) => {
@@ -552,7 +568,7 @@ export const DEAD_WEIGHT = {
 const DW_GROUPS = {
   light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
   medium: ["smg", "tommy", "ump", "axe"],
-  rifle: ["ak", "burst", "shotgun", "dbarrel", "glauncher"],
+  rifle: ["ak", "burst", "shotgun", "spas", "dbarrel", "glauncher"],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
 for (const [g, ws] of Object.entries(DW_GROUPS))
@@ -608,6 +624,7 @@ export const GUN_NAMES = {
   bow: "Bow",
   dagger: "Dagger",
   shotgun: "Pump action shotgun", // (the owner's, Nov 21 17:25Z)
+  spas: "SPAS-12",
   medkit: "Medkit",
   bandage: "Bandage",
   safekeep: "Safe Keeping",
@@ -620,8 +637,8 @@ export const GUN_NAMES = {
   revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
   glock: "Glock 17",
   beretta: "Beretta 92",
-  shield: "S&W Shield",
-  ppk: "Walther PPK",
+  shield: "Shield", // (the owner's, Nov 29 02:32Z: "We do not have to call the shield Smith & Wesson")
+  ppk: "PPK",
   deagle: "Desert Eagle",
   m29: "S&W Model 29",
   glauncher: "Grenade launcher",
@@ -647,6 +664,7 @@ export const WEAPONS = [
   "bow",
   ...PISTOLS,
   "shotgun",
+  "spas",
   "dbarrel",
   "smg",
   "tommy",

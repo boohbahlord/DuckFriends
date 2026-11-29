@@ -171,7 +171,7 @@ import {
 } from "./l4ddpower.js";
 import { machineBuy, ANGEL } from "./l4ddangel.js";
 
-import { NPC_RUN, NPC_DMG } from "./npcshared.js";
+import { NPC_RUN, NPC_DMG, NPC_TALK } from "./npcshared.js";
 import { ducks, lowHp, badly, needsCrate, pressure } from "./director.js";
 import { grHp, grCool } from "./sbgroups.js";
 import { setGrid, openNear, flowFrom, heading } from "./zombiepath.js";
@@ -357,7 +357,7 @@ export const SLOT_BAGS = {
 export const WEAPON_BAGS = {
   melee: ["axe", "sword", "hammer"],
   weak: ["dagger", "knife", "pan", "bow"],
-  shotgun: ["shotgun", "dbarrel"],
+  shotgun: ["shotgun", "spas", "dbarrel"],
   /* one pistol bag (the owner's, Nov 28 20:15Z: the smaller calibers more common): the small calibers twice each,
      the magnums once */
   pistol: [
@@ -400,6 +400,7 @@ const TINTS = {
   sword: "green",
   hammer: "green",
   shotgun: "green",
+  spas: "green",
   revolver: "green",
   zebra: "blue",
   dbarrel: "blue",
@@ -1328,7 +1329,7 @@ function setUp(s, now) {
   s.hang.l4bag = [...BAGGED];
   s.hang.l4b = {};
   s.hang.l4f = {};
-  powerSetUp(s); // (the power is cut: the lamps are dark; the fires burn. Its box and its four parts: l4ddpower.js)
+  powerSetUp(s); // (the power is cut: the lamps are dark; the fires burn; Downpour's generator runs its first round. Its box and its four parts: l4ddpower.js)
   s.hang.l4k = [];
   s.hang.l4cr = null; // (a crate from the last game doesn't land in this one)
   s.shots = [];
@@ -2034,6 +2035,11 @@ export const MERCH = {
   GREET: 220, // (world px: a duck this near gets a greeting)
   SAY: 3500, // (ms a line shows: l4dd.js)
   LATE: 25000, // (ms: stuck on his way in, he's at his spot; running away this long, he's gone)
+  /* only players kill a merchant (the owner's, Nov 29 02:13Z): a zombie's hit on him is ZHIT of itself, and never takes his
+     last HP; on his way he steers round every zombie within DODGE world px, the nearer the harder (a steering
+     behavior's "avoid": Reynolds) */
+  ZHIT: 0.5,
+  DODGE: 220,
 };
 export const merchantOf = (s) => (s && s.hang && s.hang.l4m) || null;
 /* is he standing at his spot, selling? */
@@ -2629,7 +2635,9 @@ export const merchantHurtAt = (s, k, ...a) =>
 export function merchantHurt(s, by, n, now, w = "", how = "") {
   const m = merchantOf(s);
   if (!m || m.st === "dead" || m.st === "jump") return false;
-  const hp = Math.max(0, m.hp - n),
+  const hp = by
+      ? Math.max(0, m.hp - n)
+      : Math.max(Math.min(1, m.hp), m.hp - n * MERCH.ZHIT), // (a zombie's: never his last HP, MERCH.ZHIT)
     had = m.w || "";
   /* his wounds, a duck's (wounds.js codes, drawn as a player's: the owner's, Nov 18 15:35Z "any merchant that gets damage
      gets gore effects ... all the gore effects that everyone else gets"): a crit that kills him blows his head off
@@ -2872,7 +2880,7 @@ function merchantTick1(s, now) {
       } else if (d > MERCH.GREET * 1.5 && near[id]) delete near[id];
     }
     setMh(s, { near, tk: now });
-    if (greet && now - ((m0.say && m0.say.t) || 0) > 2500)
+    if (greet && now - ((m0.say && m0.say.t) || 0) > NPC_TALK)
       merchantSays(s, "greet", now);
     if (merchantFire(s, m0, now)) return; // (a zombie in his building)
     if (!Object.keys(near).length) merchantWander(s, m0, now, h);
@@ -2919,10 +2927,13 @@ function merchantTick1(s, now) {
     const d = Math.hypot(leg.to[0] - m.x, leg.to[1] - m.y);
     if (d < 14) done = true;
     else {
-      const aim =
+      const aim = dodged(
+        s,
+        m,
         d < 160 && walkable(m.x, m.y, ...leg.to)
           ? leg.to
-          : heading(flowFrom([openNear(...leg.to)]), m.x, m.y) || leg.to;
+          : heading(flowFrom([openNear(...leg.to)]), m.x, m.y) || leg.to,
+      );
       const bh = dp() && boardsAhead(m, aim, s.hang.brd || {});
       if (!bh) stepZombie(m, aim, far, []); // (a boarded window he can't pass: the owner's, Nov 28)
     }
@@ -2951,6 +2962,34 @@ function merchantTick1(s, now) {
     ...(leg.jump ? { st: "jump" } : {}),
   };
   if (done) setMh(s, { p: (h.p || 0) + 1 });
+}
+/* where he heads, bent away from the zombies within MERCH.DODGE of him (m: where he is, world px): each pushes him off
+   by how near it is, added to his way there (one step ahead, so a zombie beside him turns him and one behind speeds
+   him on) */
+function dodged(s, m, aim) {
+  const D = MERCH.DODGE;
+  let ux = aim[0] - m.x,
+    uy = aim[1] - m.y;
+  const d = Math.hypot(ux, uy) || 1;
+  ux /= d;
+  uy /= d;
+  let ax = 0,
+    ay = 0;
+  for (const z of zombies(s)) {
+    if (z.st === 3) continue; // (a dead one)
+    const zx = m.x - z.x,
+      zy = m.y - z.y,
+      zd = Math.hypot(zx, zy);
+    if (zd >= D || zd < 1) continue;
+    const k = (D - zd) / D;
+    ax += (zx / zd) * k;
+    ay += (zy / zd) * k;
+  }
+  if (!ax && !ay) return aim;
+  const wx = ux + ax * 1.5,
+    wy = uy + ay * 1.5,
+    w = Math.hypot(wx, wy) || 1;
+  return [m.x + (wx / w) * 60, m.y + (wy / w) * 60];
 }
 /* selling with nobody by him: he walks about his building near his spot (MERCH.WANDER), standing a while at each place */
 function merchantWander(s, m0, now, h) {

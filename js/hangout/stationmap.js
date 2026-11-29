@@ -79,9 +79,9 @@ const INNER = 120;
 export let FENCE_H = 200;
 /* the fence round the whole map, where a duck's walking stops (the owner's, Nov 17 11:11Z: "There must be a fence around
    the whole map WHERE the invisible wall is"), but across the road: that's open (the owner's, Nov 28 04:58Z: "remove the
-   fences on the road. We'll just leave it open"; the road's side fences out past the map's edges went with them: "Why is
-   there just a random fence just laying on the ground ... Remove that") */
+   fences on the road. We'll just leave it open"). Along the road's sides it runs on out (planBuild) */
 export const RIM = { x0: 60, x1: 4540, y0: 60, y1: 6140 };
+const OUT_ROAD = 300; // (how far past the map's west and east edges the road's side fences go: past what the camera shows)
 /* holes anyone walks through, smashed through the wall like the cabin's, and only where the owner circled them (Nov 17
    05:46Z): the storeroom's north wall at its north-west corner, the north wall over the counter, and the front door,
    which is one big hole (the door gone, and some of the wall and the glass either side with it). Zombies come in by
@@ -727,12 +727,21 @@ function planBuild(b) {
         const e = Math.min(c, y + 200);
         put("fence", x - 6, y, 12, e - y, FENCE_H, { solid: true, key: e });
       }
+  /* and where the west and east fences stop at the road, a pillar, then the north and south fence on out along both
+     sides of the road past the map's edges, so nobody gets caught on a fence's end (the owner's, Nov 29 02:00Z) */
   for (const x of [RIM.x0, RIM.x1])
-    for (const y of [RIM.y0, RIM.y1])
+    for (const y of [RIM.y0, RIM.y1, ROAD.y0, ROAD.y1])
       put("fencecorner", x - 6, y - 6, 12, 12, FENCE_H, { key: y + 7 });
-  for (const y of [RIM.y0, RIM.y1])
-    for (let x = RIM.x0; x < RIM.x1; x += 400) {
-      const e = Math.min(RIM.x1, x + 400);
+  const sides = [
+    ...[RIM.y0, RIM.y1].map((y) => [y, RIM.x0, RIM.x1]),
+    ...[ROAD.y0, ROAD.y1].flatMap((y) => [
+      [y, -OUT_ROAD, RIM.x0],
+      [y, RIM.x1, GS_W + OUT_ROAD],
+    ]),
+  ];
+  for (const [y, a, c] of sides)
+    for (let x = a; x < c; x += 400) {
+      const e = Math.min(c, x + 400);
       put("fencex", x, y - 6, e - x, 12, FENCE_H, {
         solid: true,
         key: y + 6,

@@ -7,8 +7,8 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
 const WANT = {
   glock: [170, "9mm", "short", 17, 272, 1200, "green", "Glock 17"],
   beretta: [190, "9mm", "short", 15, 270, 1200, "green", "Beretta 92"],
-  shield: [210, "9mm", "short", 7, 280, 1200, "plain", "S&W Shield"],
-  ppk: [190, ".380 ACP", "short", 7, 280, 1200, "plain", "Walther PPK"],
+  shield: [210, "9mm", "short", 7, 280, 1200, "plain", "Shield"],
+  ppk: [190, ".380 ACP", "short", 7, 280, 1200, "plain", "PPK"],
   deagle: [400, ".50 AE", "medium", 7, 280, 1400, "purple", "Desert Eagle"],
   m29: [380, ".44 Magnum", "medium", 6, 276, 1700, "purple", "S&W Model 29"],
 };
