@@ -321,7 +321,8 @@ if __name__ == "__main__":
     old = open(os.path.join(HERE, "../../js/gunpixels.js")).read()
     for key in keys:
         if key in APPROVED:  # (kept as it is in js/gunpixels.js)
-            b = re.search(r"\n  %s: \[(.*?)\n  \],?\n" % key, old, re.S)[1]
+            f = re.search(r"\n  %s: (?:\[([^\n]*)\]|\[(.*?)\n  \]),?\n" % key, old, re.S)  # (as written here, or formatted)
+            b = f[1] or f[2]
             rows, pal, _ = json.loads("[" + re.sub(r",(\s*[\]}])", r"\1", re.sub(r"(\b[A-Za-z]): ", r'"\1": ', b.rstrip().rstrip(","))) + "]")
             m = None
         else:
