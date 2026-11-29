@@ -3876,7 +3876,7 @@ export function hurtDuck(s, p4, id, now, w = "", dmg = 1) {
    ammo and wear. null when it isn't down, and for Justin out there (no weapon when he's down: Nov 17 20:02Z) */
 export function downArm(s, id) {
   const kit = kitOf(s, id);
-  if (!kit || !isDown(s, id) || isWild(s, id)) return null;
+  if (!kit || !isDown(s, id) || isWild(s, id) || P4(s, id).ex) return null; // (out for good: nothing)
   const sec = kit.sl[SECONDARY],
     c = sec && (kit.am || {})[sec],
     mel = kit.sl[0];

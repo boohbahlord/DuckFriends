@@ -3495,7 +3495,12 @@ function keydown(e) {
     e.preventDefault();
     if (heldNow())
       drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it; a swinging melee charges)
-    else if (hand.lastKey >= 0 && !isL4dd(R.state)) useKey(hand.lastKey, false);
+    else if (
+      hand.lastKey >= 0 &&
+      !isL4dd(R.state) &&
+      keysOf(playDuck())[hand.lastKey]
+    )
+      useKey(hand.lastKey, false); // (an empty slot picked last: my wing, below)
     else drawHold("wing") || fire("wing"); // (nothing in hand: my wing, guns.js; held, it charges)
     return;
   } // V: the weapon in hand, or else the one I used last, or my wing
@@ -3879,7 +3884,7 @@ function l4Press(e) {
     return;
   const w = heldNow();
   if (!onBoardPhase() || !aimHere(e)) return;
-  if (meterOn()) return void (w && fire(w)); // (a Flyer holds me: one strike on its meter a click, flymeter.js)
+  if (meterOn()) return void fire(w || "wing"); // (nothing in hand: my wing. A Flyer holds me: one strike on its meter a click, flymeter.js)
   if (cooks(w) && drawHold(w, true)) return; // (gamehand.js)
   holdTrigger(() => {
     if (!R || !isL4dd(R.state) || meterOn()) return 0; // (a Flyer took hold while I held the button: one strike a click from now)
