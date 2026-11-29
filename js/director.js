@@ -8,6 +8,7 @@
 import { DIRECTOR } from "./gamedefaults.js";
 import { kindOf, dpsOf, ARMS } from "./guns.js";
 import { fullAmmo } from "./ammo.js";
+import { isSb } from "./sandboxrules.js";
 import {
   players,
   isWild,
@@ -73,6 +74,13 @@ export const spikeOk = (s) => {
   return (
     !!ds.length && ds.every((d) => d.share > DIRECTOR.SPIKE.S && !lowHp(d))
   );
+};
+/* a rest: between rounds (End turn's wait) and the "Round N" before its zombies come; the painkiller's fade and the
+   adrenaline shot's clock stop in it, and a zombie's swipe does DIRECTOR.REST_CLAW of its damage. Never in Sandbox: its
+   rest never ends */
+export const resting = (s, now) => {
+  const L = s.hang && s.hang.l4;
+  return !!L && !isSb(s) && (!!L.wait || now < (L.t0 || 0));
 };
 /* every player's duck (not the wild Justin's) */
 export const ducks = (s) =>

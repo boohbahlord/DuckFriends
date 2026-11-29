@@ -89,6 +89,13 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     const inRest = hp();
     tick(ARMS.painkiller.fade * 2);
     out.rested = inRest - hp();
+    /* and between rounds, End turn's wait */
+    s().hang.l4 = { ...s().hang.l4, t0, wait: { r: 99, v: {} } };
+    tick(ARMS.painkiller.fade * 2);
+    out.waited = inRest - hp();
+    s().hang.l4 = { ...s().hang.l4, wait: null };
+    tick(ARMS.painkiller.fade + 100);
+    out.again = inRest - hp(); // (the fade goes on where it stopped)
     /* in that rest, a swipe does REST_CLAW of its damage */
     const z = Object.assign(Z.newZombie(s(), s().hang.l4, 0, []), {
       x: ox + 30,
@@ -165,7 +172,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.full[0] !== got.full[1] || got.spent !== 0)
     bad("Painkillers: full HP at once, one used");
   if (Math.abs(got.faded - 2) > 0.05) bad("it fades one HP a fade");
-  if (got.rested !== 0) bad("in a rest, the fade waits");
+  if (got.rested !== 0 || got.waited !== 0 || !(got.again > 0))
+    bad("in a rest, the fade waits, then goes on");
   if (
     !(got.claw[0] >= 0.6) ||
     !(got.claw[1] >= 0.6 * D.REST_CLAW - 0.01) ||

@@ -46,7 +46,7 @@ crowd.js 297 crowds: walkers keep out of
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
-director.js 109 the director: how Dead Ducks
+director.js 117 the director: how Dead Ducks
 dock.js 75 the docks: where Notes and
 duck.js 845 the rubber duck avatar
 duckparts.js 599 the ducks made from pixel
@@ -121,7 +121,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5130 the rules of Quacky Zombies
+l4ddrules.js 5126 the rules of Quacky Zombies
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number

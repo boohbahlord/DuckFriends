@@ -185,6 +185,7 @@ import {
   pressure,
   zombiesFor,
   spikeOk,
+  resting,
 } from "./director.js";
 import { grHp, grCool } from "./sbgroups.js";
 import { setGrid, openNear, flowFrom, heading } from "./zombiepath.js";
@@ -1002,35 +1003,30 @@ export function newRound(s, r, now, wait) {
   powerRound(s, r, now, PH);
   s.hang.l4.n = countFor(s, r); // (after the power's set for this round: a dry generator's round counts as dark)
 }
-/* a painkiller's HP fading, one HP every ARMS.painkiller.fade ms (p.pk = { n: what's left of what it gave, t: its clock
-   }): its clock stopped in a rest and while down; a hit takes from it first (it's never more than the HP there is); it
-   never takes the last tenth, so it never downs a duck */
+/* a painkiller's HP fading, one HP every ARMS.painkiller.fade ms (p.pk = { n: what's left of what it gave, t: its clock,
+   p: when its clock stopped }): its clock stops in a rest and while down (director.js resting); a hit takes from it
+   first (it's never more than the HP there is); it never takes the last tenth, so it never downs a duck */
 function painFade(s, p, now) {
-  const left = Math.min(p.pk.n, p.hp),
-    t0 = (s.hang.l4 && s.hang.l4.t0) || 0;
-  if (now < t0)
-    // (a rest: its clock starts again when the rest ends, set once)
-    return p.pk.t >= t0 && left === p.pk.n
+  const left = Math.min(p.pk.n, p.hp);
+  if (p.dn || resting(s, now))
+    return p.pk.p && left === p.pk.n
       ? p
-      : { ...p, pk: { n: left, t: t0 } };
-  if (p.dn) return { ...p, pk: { n: left, t: now } };
+      : { ...p, pk: { ...p.pk, n: left, p: p.pk.p || now } }; // (stopped once, not every beat)
+  const t = p.pk.p ? p.pk.t + now - p.pk.p : p.pk.t; // (going again: the stop's time left out)
   const k =
     Math.floor(
       Math.min(
         left,
-        (now - p.pk.t) / ARMS.painkiller.fade,
+        (now - t) / ARMS.painkiller.fade,
         Math.max(0, p.hp - 0.1),
       ) * 100,
     ) / 100;
-  if (k <= 0 && left === p.pk.n) return p;
+  if (k <= 0 && left === p.pk.n && !p.pk.p) return p;
   const n = hundredths(left - k);
   return {
     ...p,
     hp: hundredths(p.hp - k),
-    pk:
-      n > 0 && p.hp - k > 0.1
-        ? { n, t: p.pk.t + k * ARMS.painkiller.fade }
-        : null,
+    pk: n > 0 && p.hp - k > 0.1 ? { n, t: t + k * ARMS.painkiller.fade } : null,
   };
 }
 /* everyone up again, full: a new game, or a ghost back at the next round (where it stands now, or at a start spot) */
