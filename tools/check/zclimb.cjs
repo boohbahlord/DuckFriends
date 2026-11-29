@@ -10,6 +10,8 @@
    3. With my duck on the canopy by its east edge, just west of the plank, in round 6, the crowd coming from the south
       east gets up to it (the owner's, Nov 22 06:18Z: "Zombies got stuck and werent moving up to the gas pump roof,
       seemingly stuck on notbing"): on a slow phone (350 ms heartbeats) they waited at the red car for good.
+   4. With my duck on the roof of the car turned on the grass west of the chapel (the owner's, Nov 29 03:07Z), the zombies
+      get up to it, up its turned sides (stationmap.js TURNED, vehicles.js turnedDeck).
    Fixed seed and fake clock (tools/npc-golden/init.js), so it plays the same every time. */
 const fs = require("fs"),
   path = require("path");
@@ -17,13 +19,13 @@ const { chromium } = require("playwright");
 const { url, fail, noErrors } = require("./lib.cjs");
 const INIT = path.resolve(__dirname, "../npc-golden/init.js");
 /* a game with my duck parked at spot on the canopy for 300 heartbeats of ms each; r6: in round 6, the zombies put
-   south east of the canopy as they come */
+   south east of the canopy as they come; turned: on the turned car's roof instead, at its middle */
 async function play(b, errs, o) {
   const p = await b.newPage({ viewport: { width: 800, height: 450 } });
   p.on("pageerror", (e) => errs.push(e.message));
   await p.addInitScript(fs.readFileSync(INIT, "utf8"));
   await p.goto(url, { waitUntil: "networkidle" });
-  return p.evaluate(async ({ spot, ms, r6 }) => {
+  return p.evaluate(async ({ spot, ms, r6, turned }) => {
     const net = await import("./js/net.js"),
       { botActions } = await import("./js/bots.js"),
       LY = await import("./js/hangout/layout.js"),
@@ -55,8 +57,9 @@ async function play(b, errs, o) {
        of them took 49 of 72 off it): this checks the way up to a player, so they leave */
     (await import("./js/l4ddrules.js")).helperOut(room.state);
     const S = ZR.stationDeck(),
-      C = ZR.canopyDeck(),
+      C = turned ? GS.DECKS.find((d) => d.turn) : ZR.canopyDeck(),
       ci = GS.DECKS.indexOf(C);
+    if (turned) spot = C.turn.world(0, 0);
     // 1. along the restroom's south wall, under the broken corner: every nearest climb spot has roof over its wall
     const bad = [];
     for (let x = S.x0; x <= S.x0 + 360; x += 20) {
@@ -128,7 +131,8 @@ async function play(b, errs, o) {
   const b = await chromium.launch(),
     errs = [],
     r = await play(b, errs, { spot: [880, 1420], ms: 200 }), // (by the ladder)
-    e = await play(b, errs, { spot: [1876, 1400], ms: 350, r6: true }); // (by the plank)
+    e = await play(b, errs, { spot: [1876, 1400], ms: 350, r6: true }), // (by the plank)
+    t = await play(b, errs, { ms: 200, turned: true }); // (on the turned car)
   noErrors(errs);
   if (r.bad.length)
     fail(
@@ -143,6 +147,10 @@ async function play(b, errs, o) {
       fail(
         `only ${q.up} of ${q.all} zombies got up on the canopy (${w}) in 300 beats`,
       );
+  if (t.up < t.all * 0.8)
+    fail(
+      `only ${t.up} of ${t.all} zombies got up on the turned car in 300 beats`,
+    );
   if (r.ladder < 2)
     fail(`only ${r.ladder} zombie up the canopy's ladder at a time`); // (the owner's, Nov 21 14:52Z: "more than one zombie climb a ladder at the same time")
   if (r.drops > 3)
@@ -150,7 +158,7 @@ async function play(b, errs, o) {
       `zombies dropped off the station's roof at its south edge ${r.drops} times`,
     );
   console.log(
-    `zclimb: ${r.up} of ${r.all} on the canopy by the ladder, ${e.up} of ${e.all} by the plank (round 6), ${r.ladder} up the ladder at once, ${r.drops} drops, restroom wall spots ok`,
+    `zclimb: ${r.up} of ${r.all} on the canopy by the ladder, ${e.up} of ${e.all} by the plank (round 6), ${r.ladder} up the ladder at once, ${r.drops} drops, restroom wall spots ok, ${t.up} of ${t.all} on the turned car`,
   );
   await b.close();
 })();

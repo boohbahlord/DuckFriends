@@ -13,7 +13,7 @@
 
    Plan px: x across (0 west … 4600 east), y is depth (0 north … 6200 south). Heights: 0 is the grass and every floor;
    the road lies ROAD.low under it. */
-import { CAR_TOP, carDeck, ELEV_PLAN } from "./vehicles.js";
+import { CAR_TOP, carDeck, turnedDeck, ELEV_PLAN } from "./vehicles.js";
 import { WET } from "../gamedefaults.js";
 import { hash } from "../random.js";
 export const K = 0.6;
@@ -405,6 +405,52 @@ export const PALLETS = [
   y1: y + PALLET.d,
   layers,
 }));
+/* a car turned on the grass west of the chapel, its windows smashed in (the owner's, Nov 29 03:07Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT: "stunning results"; not every car damaged): drawn from 3D,
+   carSVG's own numbers seen by our camera (tools/props3d; its pictures tools/pixel-src/props), turned deg degrees (its
+   front from east toward south), its middle at (x, y). pic: its picture's box from its middle [u0, v0, w, h], cut into
+   that many strips TURN_STRIP wide, as render.cjs prints them. Its top is a car's, walked in its own frame (vehicles.js
+   turnedDeck); it isn't one of CARS, so nobody pushes it */
+const TURN_STRIP = 60;
+export const TURNED = [
+  {
+    x: 1280,
+    y: 4300,
+    deg: 30,
+    look: "car30smashed",
+    pic: [-235, -296, 470, 484],
+    strips: 8,
+  },
+].map((t) => {
+  const r = (t.deg * Math.PI) / 180,
+    ex = 210 * Math.abs(Math.cos(r)) + 100 * Math.abs(Math.sin(r)),
+    ey = 210 * Math.abs(Math.sin(r)) + 100 * Math.abs(Math.cos(r));
+  return { ...t, x0: t.x - ex, y0: t.y - ey, x1: t.x + ex, y1: t.y + ey };
+});
+/* a point (u along it, v across it, from its middle) on turned car t, in the map's numbers */
+const turnAt = (t, u, v) => {
+  const r = (t.deg * Math.PI) / 180;
+  return [
+    t.x + u * Math.cos(r) - v * Math.sin(r),
+    t.y + u * Math.sin(r) + v * Math.cos(r),
+  ];
+};
+/* how far south turned car t reaches between x0 and x1: a strip of its picture is in front of a duck north of that and
+   behind one south of it, as a car's whole picture is by its south side */
+function turnSouth(t, x0, x1) {
+  let y = -Infinity;
+  for (let k = -1; k <= 1; k += 1 / 42)
+    for (const [u, v] of [
+      [210 * k, -100],
+      [210 * k, 100],
+      [-210, 100 * k],
+      [210, 100 * k],
+    ]) {
+      const p = turnAt(t, u, v);
+      if (p[0] >= x0 && p[0] <= x1) y = Math.max(y, p[1]);
+    }
+  return y > -Infinity ? y : t.y;
+}
 export const PUMPS = [
   { x0: 1700, y0: 2180, x1: 2000, y1: 2260 },
   { x0: 2600, y0: 2180, x1: 2900, y1: 2260 },
@@ -698,6 +744,39 @@ function planBuild(b) {
   put("l4power", POWER_SPOT.x - 34, POWER_SPOT.y - 14, 68, 28, 120, {
     solid: true,
   });
+  /* the turned cars: their pictures in strips, each in front of a duck or behind it by how far south the car reaches
+     across it (turnSouth); under them blocks that stop a shot up to the car's top there, the sides zombies climb
+     (zombieroofs.js wallUnder: climb). Their tops are floors (vehicles.js turnedDeck) */
+  for (const t of TURNED) {
+    const z = groundAt(t.x, t.y),
+      [u0, v0, pw, ph] = t.pic,
+      T = CAR_TOP;
+    for (let i = 0; i < t.strips; i++) {
+      const x = t.x + u0 + i * TURN_STRIP,
+        w = Math.min(TURN_STRIP, pw - i * TURN_STRIP);
+      put("turnedcar", x, t.y + v0, w, ph, 0, {
+        z,
+        key: turnSouth(t, x, x + w),
+        url: `tools/pixel-src/props/${t.look}-${i}.png`,
+      });
+    }
+    for (let u = -175; u <= 175; u += 50)
+      for (let v = -75; v <= 75; v += 50) {
+        const [x, y] = turnAt(t, u, v),
+          top =
+            u > T.glass[0] - 210 && u < T.glass[1] - 210
+              ? T.h - T.below
+              : T.waist;
+        put("turnedblock", x - 25, y - 25, 50, 50, T.h, {
+          z,
+          solid: true,
+          pass: true,
+          climb: true,
+          layer: "none",
+          top: z + top,
+        });
+      }
+  }
   /* a car: solid up to its waist (over it, its top is a floor: vehicles.js carDeck). Walking into it is its floor's too
      (layout.js standable), so a jump that reaches its hood lands on it (a duck jumps 0.3 of an elevation, the hood's
      height: the owner's, Nov 21 10:48 ET) */
@@ -1185,7 +1264,7 @@ function forest(put) {
       if (
         open &&
         (CLEAR.some((r) => inR(x, y, r)) ||
-          [...CARS, ...PUMPS, DUMPSTER, ...PALLETS].some((r) =>
+          [...CARS, ...PUMPS, DUMPSTER, ...PALLETS, ...TURNED].some((r) =>
             inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
           ))
       )
@@ -1204,7 +1283,16 @@ function forest(put) {
    number here is turned to K of itself: the exported places and sizes in place (so whatever holds one of them, a prop's
    hole or building, sees the new one), and each prop's place, size, height and options as build() hands it on. The
    strength of a light (k) and its flicker stay. The cabin's own things keep their size, only their place moves */
-const KEEP = new Set(["k", "flick", "out", "big", "car", "layers"]),
+const KEEP = new Set([
+    "k",
+    "flick",
+    "out",
+    "big",
+    "car",
+    "layers",
+    "deg",
+    "strips",
+  ]),
   OWN_SIZE = new Set(["priest", "l4angel", "l4power", "toilet", "sink"]),
   done = new Set();
 function scaled(o) {
@@ -1252,7 +1340,7 @@ for (const o of [
 ])
   scaled(o);
 for (const o of [PRIEST, ANGEL, START, CARS, PUMPS, CANOPY, FALLEN]) scaled(o);
-for (const o of [DUMPSTER, PALLETS]) scaled(o);
+for (const o of [DUMPSTER, PALLETS, TURNED]) scaled(o);
 for (const o of [BODY_AT, SOLDIER, FLARE, TROOPER]) scaled(o);
 for (const o of [PART_SPOTS, PUMP_E, LINE_SPOTS]) scaled(o);
 GS_W *= K;
@@ -1352,6 +1440,7 @@ const boxDeck = (kind, r, h, slope = 0) => {
 DECKS.push(
   boxDeck("dumpster", DUMPSTER, DUMPSTER.h, DUMPSTER.slope),
   ...PALLETS.map((p) => boxDeck("pallets", p, p.layers * PALLET.ph * K)),
+  ...TURNED.map((t) => turnedDeck(t.x, t.y, t.deg, groundAt(t.x, t.y), K)),
 );
 /* the fallen tree's top: a floor over its blocks, each at its own top, so a duck lands on it and walks its length (the
    ground is the only floor under a top that isn't a deck: layout.js floorH), solid all the way down as a car's
