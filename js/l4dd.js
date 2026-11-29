@@ -179,8 +179,8 @@ const DARK_ON = 0.5, // … and with the power on: the lights are on, still nigh
 const CONE = { far: 560, half: (27 * Math.PI) / 180 }; // the flashlight: how far, and half its width
 const GLOW = 80; // world px: the faint light round every duck
 const FIRE_LIGHT = { r: 110, k: 0.5 }; // the light round a zombie or a duck on fire
-/* the screen's edges darker, in a circle: clear out to `clear` of the way from the middle to a corner, as much darker
-   as `k` at `mid` of the way, and all black from `black` of the way out to the corners, far off in the night (the
+/* the screen's edges darker, in the screen's shape: clear out to `clear` of the way from the middle to an edge, as much
+   darker as `k` at `mid` of the way, and all black from `black` of the way out to every edge, far off in the night (the
    owner's, Nov 28 01:57Z, and 03:28Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "the distance in the night
    for line of sight eventually becomes completely black when it is far away enough"); the flashlights and the lights
    still cut through it */
@@ -1658,26 +1658,25 @@ function paint(now, ctx) {
   const dk = powerOn(s) ? (Wd.inside ? DARK_ON_IN : DARK_ON) : DARK;
   g.fillStyle = `rgba(3,4,10,${dk})`;
   g.fillRect(0, 0, w, h);
-  const vr = Math.hypot(w, h) / 2,
-    vg = g.createRadialGradient(
-      w / 2,
-      h / 2,
-      vr * VIGNETTE.clear,
-      w / 2,
-      h / 2,
-      vr,
+  if (dk) {
+    /* the screen's shape: as far out to each edge as to the others, so every edge goes all the way black, not only the
+       corners (the owner's, Nov 28 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk: "the screen does not get
+       darker on the outside of the screen, all the way fading to black, unless the flashlight is in its direction") */
+    const vg = g.createRadialGradient(0, 0, VIGNETTE.clear, 0, 0, 1);
+    vg.addColorStop(0, "rgba(3,4,10,0)");
+    vg.addColorStop(
+      (VIGNETTE.mid - VIGNETTE.clear) / (1 - VIGNETTE.clear),
+      `rgba(3,4,10,${VIGNETTE.k})`,
     );
-  vg.addColorStop(0, "rgba(3,4,10,0)");
-  vg.addColorStop(
-    (VIGNETTE.mid - VIGNETTE.clear) / (1 - VIGNETTE.clear),
-    `rgba(3,4,10,${(VIGNETTE.k * dk) / DARK})`,
-  ); // (as dark as the night is: none in a lit room)
-  vg.addColorStop(
-    (VIGNETTE.black - VIGNETTE.clear) / (1 - VIGNETTE.clear),
-    `rgba(3,4,10,${dk / DARK})`,
-  ); // (far off: black, at night)
-  g.fillStyle = vg;
-  g.fillRect(0, 0, w, h); // (the edges, in a circle)
+    vg.addColorStop(
+      (VIGNETTE.black - VIGNETTE.clear) / (1 - VIGNETTE.clear),
+      "rgba(3,4,10,1)",
+    ); // (far off: black. None in a lit room: dk 0)
+    g.setTransform(w / 2, 0, 0, h / 2, w / 2, h / 2);
+    g.fillStyle = vg;
+    g.fillRect(-1, -1, 2, 2);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
   g.globalCompositeOperation = "destination-out";
   const st = stamp();
   for (const [x, y, r, k] of holes) {

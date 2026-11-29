@@ -38,11 +38,20 @@ export function sayRead(S, board, layer, geo, now) {
     );
   }
 }
-/* the write: duck d's bubble where it fits, for a duck at (left, top) of the layer, z up, size px. False when its
-   measures aren't read yet (its first frame: placed on the next) */
-export function sayPlace(d, at, z, size) {
+/* the write: duck d's bubble where it fits, for a duck at (left, top) of the layer, z up, size px (world: in a world
+   that moves with my duck). False when its measures aren't read yet (its first frame: placed on the next) */
+export function sayPlace(d, at, z, size, world = false) {
   const sb = d._sb || (d._sb = d.querySelector(".gduck-say"));
   if (!talking || !seen || sb._m !== sb._n) return false;
+  /* a world that moves with my duck (Duck Cabin, Downpour): the screen is all world, so the bubble stays right over
+     its duck (in Dead Ducks Arcade it was pushed far from it: the owner's, Nov 28 21:10Z) */
+  if (world) {
+    if (d._below) d.classList.remove("say-below");
+    if (d._sdx) sb.style.setProperty("--say-dx", "0px");
+    d._below = false;
+    d._sdx = 0;
+    return true;
+  }
   const { lay, br, over } = seen,
     bw = sb._w,
     bh = sb._h,
