@@ -3,9 +3,9 @@
    mode's own phases. It imports back from rules.js as duncerules.js does; rules.js calls it from the phase table and the
    actions. */
 import { CRIT_DOWN } from "./wounds.js";
+import { ZOMBIE_ROOM } from "./gamedefaults.js";
 
 import { critOf, armOfShot, armDmg } from "./guns.js";
-import { drawDmg } from "./bowdraw.js";
 
 import {
   DAGGER_LIFE,
@@ -274,10 +274,11 @@ const REACH = {
   axe: [3, 0.5],
   sword: [2.3, 0.5],
   pan: [2.3, 0.5],
+  wing: [ZOMBIE_ROOM.CLAW, 0.5], // (as far as a zombie's claw: guns.js ARMS.wing)
 }; // how far (duck lengths), and how wide (the cosine of the half angle): the fire axe swings as far as the hammer, the short sword and the pan not as far out
 /* the melees, swung or stabbed up close (the fire axe, the short sword and the pan: the owner's, Nov 16) */
-export const MELEE = ["knife", "hammer", "axe", "sword", "pan"];
-function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
+export const MELEE = ["knife", "hammer", "axe", "sword", "pan", "wing"];
+function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
   // (from: where the swing starts; Justin on the boards isn't in s.pos)
   const p0 = from,
     hang = isHang(s),
@@ -321,7 +322,7 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
   }
   if (sp === "knife") hits = hits.sort((a, b) => a.d - b.d).slice(0, 1);
   for (const h of hits) {
-    const crit = critRoll(s, sp);
+    const crit = critRoll(s, sp, { dr }); // (dr: its charge, a full one a sure crit: bowdraw.js)
     if (!hitSoaks(s, h.id, now, sp, crit, by, sizeOf(s, by))) {
       s.players[h.id].dead = true;
       holdDown(s, h.id, now);
@@ -349,7 +350,9 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
   ) {
     // (the Justin option: he can be hit back)
     const n = justinAt(s.justin, now),
-      got = near(n.x, n.y, 0, 0) ? justinHit(s, by, now, logLine, sp) : 0;
+      got = near(n.x, n.y, 0, 0)
+        ? justinHit(s, by, now, logLine, sp, { dr })
+        : 0; // (a full charge: a sure crit on him too)
     if (got === 2) justinKilled(s, by, sp);
     stab = got > 0;
   }
@@ -366,6 +369,9 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
       sp,
       now,
       by,
+      null,
+      null,
+      dr, // (a full charge: a sure crit on them too)
     )
   )
     stab = true; // (Sandbox's board zombies in reach too)
@@ -378,7 +384,7 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
       if (
         q &&
         near(q.x, q.y, n.z, inCabin(n.x, n.y) ? 1 : 0, n.at ? 1 : n.r) &&
-        hangHit(s, n.id, by, now, sp)
+        hangHit(s, n.id, by, now, sp, dr) // (a full charge: a sure crit on them too)
       ) {
         done.push("h:" + n.id);
         if (n.id === "justin") justinKilled(s, by, sp);
@@ -392,9 +398,9 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = []) {
    hits once; the hammer everything it touches, each once.
    s.atk = [{ by, sp, ax, ay, t, until, hit: [who it hit] }] */
 const ATK_MS = ARM_SWING;
-export function strike(s, by, sp, aim, now, from = s.pos[by]) {
+export function strike(s, by, sp, aim, now, from = s.pos[by], dr = 0) {
   if (swingMisses(sp)) return []; // (the pan, half its swings: it swings through nothing)
-  const hit = swing(s, by, sp, aim, now, from);
+  const hit = swing(s, by, sp, aim, now, from, [], dr);
   s.atk = swingOn(
     s.atk,
     {
@@ -405,6 +411,7 @@ export function strike(s, by, sp, aim, now, from = s.pos[by]) {
       t: now,
       until: now + ATK_MS[sp],
       hit: [...hit],
+      ...(dr ? { dr } : {}), // (its charge: bowdraw.js)
       ...(from !== s.pos[by]
         ? { at: { x: from.x, y: from.y, z: from.z } }
         : {}), // (Justin's swing: from where he stood)
@@ -433,7 +440,7 @@ export function attacks(s, now) {
       continue;
     } // (the swinger is down, or gone)
     const before = a.hit.length,
-      hit = swing(s, a.by, a.sp, [a.ax, a.ay], now, from, a.hit);
+      hit = swing(s, a.by, a.sp, [a.ax, a.ay], now, from, a.hit, a.dr);
     if (hit.length) {
       a.hit.push(...hit);
       s.fxN = (s.fxN || 0) + 1;
@@ -982,7 +989,7 @@ function shotHits(s, sh, at, x0, y0, dx, dy, now) {
         hLock(sh, duckH(s, p)); // (the first it passes over sets its height)
         if (sh.fake) continue; // (a shot that harms nobody)
         const crit = critRoll(s, sh.k, sh);
-        if (hitSoaks(s, id, now, sh.k, crit, sh.by, 1, drawDmg(sh.dr)))
+        if (hitSoaks(s, id, now, sh.k, crit, sh.by))
           sh.got = [...(sh.got || []), id];
         else {
           P.dead = true;
@@ -1133,8 +1140,8 @@ export const critRoll = (s, w, sh) =>
   pwOn(s) && Math.random() < critOf(armOfShot(w), sh && sh.dr); // (a drawn arrow: its draw's, bowdraw.js)
 /* a hit of weapon (or shot kind) k on duck id: a crit doubles it (guns.js critOf); it takes exactly that much (raw),
    so a big hit on a Sandbox duck with more HP takes its damage, never all of it */
-export function hitSoaks(s, id, now, k, crit, by, big = 1, more = 0) {
-  const d = dmgOf(s, k) * big + more; // (big: a melee swinger's Size, push.js; more: a drawn arrow's, bowdraw.js)
+export function hitSoaks(s, id, now, k, crit, by, big = 1) {
+  const d = dmgOf(s, k) * big; // (big: a melee swinger's Size, push.js)
   return soaks(s, id, now, crit ? d * 2 : d, by, true);
 }
 /* duck id was hit by weapon w: a wound, or (crit, and it went down) its head blown off, down CRIT_DOWN ms, and a

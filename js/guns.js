@@ -3,10 +3,10 @@
    it; its kind). A mode that does a weapon its own way gives only the numbers that differ (Type Object: GUN_BREEDS);
    the rules ask through their own functions (rules.js coolFor; every gun's ammo: ammo.js). Drawings:
    gunart.js */
-import { HANDGUN } from "./gamedefaults.js";
+import { HANDGUN, ZOMBIE_ROOM } from "./gamedefaults.js";
 import { ARM_SPEED, ARM_COOL, ARM_SWING, ARM_RELOAD } from "./armspeed.js";
 import { FLAME } from "./flamer.js";
-import { draws, cooks, drawCrit } from "./bowdraw.js";
+import { chargedFull } from "./bowdraw.js";
 /* the weapons here, each of one kind (its slot): melee, ranged, special or the grenades. Melee swings twice as fast as
    anywhere else and hurts only mid-swing, in a bubble just past it (at: how far, r: how big); the pistol: 72 bullets in
    all, 8 a magazine; the bow: arrows that never run out (the owner's, Nov 18), one every 0.4 s; the dagger is thrown and falls to the floor; the shotgun a
@@ -18,11 +18,19 @@ import { draws, cooks, drawCrit } from "./bowdraw.js";
 const ITEM_COOL = 750;
 /* a melee weapon breaks (the owner's, Nov 19 22:41Z): its bar is 100% of the damage it can deal, HP actually taken off
    (not overkill), 450 for each, the cast iron pan only 50 ("cast irons is only 50 damage"). At 0% it is gone for good
-   and its slot is empty; it is never refilled. An Angelic melee weapon never breaks. One number for each weapon: ARMS'
+   and its slot is empty; it is never refilled. One number for each weapon: ARMS'
    dur */
-const MELEE_DUR = 150; // (a third of 450: the owner's, Nov 23 00:32Z, "make it only a third as much durability on a melee weapon ... just make every melee just have less durability"; the hotbar's percent was right, it went down slowly)
-/* every pistol carries 20 magazines (the owner's, Nov 21 18:16Z) */
-const PISTOL_MAGS = 20;
+const MELEE_DUR = 75; // (half again: the owner's, Nov 28 21:10Z, "Melee should have half as much durability", cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk)
+// (a third of 450: the owner's, Nov 23 00:32Z, "make it only a third as much durability on a melee weapon ... just make every melee just have less durability"; the hotbar's percent was right, it went down slowly)
+/* ammo by class (the owner's, Nov 28 20:15Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6rk2uY45xSdnaNNAneVqfm: "the amount of magazines they have
+   would match up to their counterparts ... Maybe rounded down ... the LMG should match the AK-47's amount of ammo ...
+   round up with the LMG"; 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk: "increase all pistol ammo by like 100% ... the ammo system still applies
+   to every gun"): each gun carries as many whole magazines as come closest to its class's total, rounded down (the LMG
+   up). The pistols' total is the M1911's 140 doubled; the SMGs' the MP5's, the rifles' the AK-47's. The sniper, the
+   shotguns and the specials are their own */
+const AMMO_TO = { pistol: 280, smg: 340, rifle: 330 };
+const matched = (mag, to, up = false) =>
+  (up ? Math.ceil : Math.floor)(to / mag) * mag;
 /* a hit's damage from a weapon's `dmg` range: one of its numbers a `step` apart (1 unless the weapon says: a gun's 0.05,
    the dagger's 0.5), every one as likely as the next. A gun with rolls (the Barrett's) first rolls which range it hits
    in, each as often as its weight. Kept to hundredths, so 0.05 steps never come out as 2.2499999 */
@@ -81,7 +89,11 @@ const DMG_STEP = 0.05;
    The Tommy gun fires from an open bolt, so it holds no round in its chamber either. loadTo(w, n, cap): what a reload
    of gun w with n rounds in a magazine of cap fills it to and how much of its time it takes, [rounds, share], or null
    when it can't reload */
-const CHAMBER = { MS: 0.5, LMG: 0.75, NONE: ["revolver", "dbarrel", "tommy"] };
+const CHAMBER = {
+  MS: 0.5,
+  LMG: 0.75,
+  NONE: ["revolver", "m29", "dbarrel", "tommy"],
+};
 export const loadTo = (w, n, cap) =>
   n < cap
     ? [cap, 1]
@@ -157,6 +169,17 @@ export const barrelOf = (w) => {
   const b = (ARMS[w] || {}).barrel;
   return b && b !== "none" ? b : "";
 };
+/* a pistol's row: its wait between shots, caliber, barrel, magazine and reload (ms), and its bullet's speed */
+const pistol = (cool, cal, barrel, mag, reload, speed = ARM_SPEED.handgun) => ({
+  kind: "ranged",
+  cool,
+  cal,
+  barrel,
+  speed,
+  mag,
+  all: matched(mag, AMMO_TO.pistol),
+  reload,
+});
 export const ARMS = {
   knife: {
     kind: "melee",
@@ -203,7 +226,7 @@ export const ARMS = {
   },
   pan: {
     kind: "melee",
-    dur: 17, // (a third of its 50, Nov 23)
+    dur: 8.5, // (a third of its 50, Nov 23; half of that, Nov 28 21:10Z)
     cool: ARM_COOL.pan,
     dmg: 5, // (5: the owner's, Nov 18 15:28Z, "The pan has 5 damage"; 2 to 6 at 15:25Z)
     crit: 0.5,
@@ -213,6 +236,19 @@ export const ARMS = {
     r: 40,
     knock: 30, // (blunt: next to the hammer)
   },
+  /* a duck's wing, swiped when nothing is in hand, in every mode (the owner's, Nov 28 20:20Z and 20:30Z,
+     cmsg_01LTpp6fzv8sfYUR5KoHADKt3s1B5F7vNSJ7kjhid5tLdd, cmsg_01LTpp6fzv8sfYUR5KoHADKtARu54cLsNjqq1qUFzkpu5A): 0.5 a
+     hit, one every 0.75 s, it never breaks, and it reaches as far as a zombie's claw (its bubble, at + r + a zombie's 22,
+     ends there: l4ddrules.js meleeHits; the board's, boardfire.js REACH). It pushes as a swing does, little: push.js */
+  wing: {
+    kind: "melee",
+    cool: ARM_COOL.wing,
+    dmg: 0.5,
+    swing: ARM_SWING.wing,
+    at: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2,
+    r: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2 - 22,
+    knock: 2, // (as the knife: almost nothing; more for a heavier, bigger duck, push.js meleePush)
+  },
   handgun: {
     kind: "ranged",
     cool: ARM_COOL.handgun,
@@ -220,9 +256,18 @@ export const ARMS = {
     barrel: "short",
     speed: ARM_SPEED.handgun,
     mag: HANDGUN.mag, // (the one M1911, 7 rounds: gamedefaults.js)
-    all: HANDGUN.mag * PISTOL_MAGS,
+    all: matched(HANDGUN.mag, AMMO_TO.pistol),
     reload: ARM_RELOAD,
   },
+  /* the owner's six new pistols (Nov 28; their numbers: /mnt/project-files/adam/briefs/2026-11-28-pistols.md, the
+     owner's answers to Adam). The M1911 is the benchmark at 200 ms; none fires faster than 170, so none feels like an
+     SMG. The Desert Eagle and the Model 29 have medium barrels and fly as the revolver's slug does */
+  glock: pistol(170, "9mm", "short", 17, ARM_RELOAD),
+  beretta: pistol(190, "9mm", "short", 15, ARM_RELOAD),
+  shield: pistol(210, "9mm", "short", 7, ARM_RELOAD),
+  ppk: pistol(190, ".380 ACP", "short", 7, ARM_RELOAD),
+  deagle: pistol(400, ".50 AE", "medium", 7, 1400, 1150),
+  m29: pistol(380, ".44 Magnum", "medium", 6, 1700, 1150),
   bow: {
     kind: "ranged",
     cool: ARM_COOL.bow,
@@ -258,7 +303,7 @@ export const ARMS = {
     kind: "grenade",
     cool: ITEM_COOL,
     far: 300, // (its blast: blast.js rings)
-    start: 0, // (none at the start, bought from the merchant one at a time: the owner's, Nov 28 03:28Z)
+    start: 1, // (one at the start: the owner's, Nov 28 21:10Z, "players should get to start with 1 grenade")
     most: 4,
   }, // (r: 50% wider than its first 140, owner 2026-11-04)
   /* the owner's new ones (Stage 3). The sniper's bullet goes through every zombie to the wall, 2 or 3 to each, a bolt
@@ -286,7 +331,7 @@ export const ARMS = {
     barrel: "medium",
     speed: 1100,
     mag: 25, // (the owner's, Nov 19 19:27Z: "MP5 should have 25 bullets")
-    all: 20 * 17, // (13 magazines, 160 and 5 more: the owner's, Nov 16; then 25% more, rounded up: the owner's, Nov 18 16:43Z)
+    all: AMMO_TO.smg, // (the SMGs' total: 13 magazines, 160 and 5 more, the owner's, Nov 16; then 25% more, rounded up, Nov 18 16:43Z)
     reload: 1400,
     k: "smg",
   },
@@ -302,7 +347,7 @@ export const ARMS = {
     barrel: "medium",
     speed: 1100,
     mag: 50,
-    all: 50 * 6, // (more ammo than the SMG's 260, and the SMG's reload: "the same stats as the SMG but slower fire rate but larger ammo capacity", the owner's, Nov 17 11:07Z)
+    all: matched(50, AMMO_TO.smg), // (the SMG's reload: "the same stats as the SMG but slower fire rate", the owner's, Nov 17 11:07Z; its ammo matched to the SMGs' since Nov 28)
     reload: 1400,
     k: "tommy",
   },
@@ -315,7 +360,7 @@ export const ARMS = {
     barrel: "medium",
     speed: 1100,
     mag: 25, // (the owner's, Nov 18 16:43Z)
-    all: 25 * 6,
+    all: matched(25, AMMO_TO.smg),
     reload: 1400, // ("same reload", the owner's, Nov 17 11:21Z: the SMG's and the Tommy gun's)
     k: "ump",
   },
@@ -327,18 +372,18 @@ export const ARMS = {
     barrel: "long",
     speed: 1200,
     mag: 30,
-    all: 180 + 5 * 30, // (5 more magazines: the owner's, Nov 16)
+    all: AMMO_TO.rifle, // (the rifles' total: 180 and 5 more magazines, the owner's, Nov 16)
     reload: 1900,
     k: "ak",
   },
   revolver: {
     kind: "ranged",
-    cool: 333, // (3 a second: the owner's, Nov 18 16:43Z)
+    cool: 280, // (faster than it was, 333: the owner's, Nov 29 00:03Z, "i dont think it is realistic or fun how slow the revolver is")
     cal: ".357 Magnum",
     barrel: "short",
     speed: 1150,
     mag: 6, // (the owner's, Nov 21 18:16Z)
-    all: (75 + 5 * 5) * 1.5,
+    all: matched(6, AMMO_TO.pistol),
     reload: 1700,
     k: "revolver",
   },
@@ -358,7 +403,7 @@ export const ARMS = {
     barrel: "long",
     speed: 1150,
     mag: 100, // (the owner's, Nov 17: 100 bullets and twice the reload time)
-    all: 225 + 3 * 75, // (3 more magazines: the owner's, Nov 16)
+    all: matched(100, AMMO_TO.rifle, true), // (the rifles' total, rounded up to whole belts: the owner's, Nov 28 20:15Z)
     reload: 5600,
     k: "lmg",
   },
@@ -400,7 +445,7 @@ export const ARMS = {
     barrel: "long",
     speed: 1250,
     mag: 21,
-    all: 21 * 10,
+    all: matched(21, AMMO_TO.rifle),
     reload: 2000,
     burst: 3,
     gap: 70, // ms between a burst's rounds
@@ -409,9 +454,7 @@ export const ARMS = {
   /* the Laser Rifle (the owner's, Nov 17 11:07Z): a red beam once a second, at once, through every zombie on its line
      to the first wall, 1 damage to each, never a crit or a miss; no ammo to run out of. It heats up a fifth for each
      beam (heat: 5 in a row is its limit) and cools a fifth a second once it stops; a beam past its limit overheats it:
-     it hisses, burns its duck's look (no damage) and can't fire for 8 s while it cools back to nothing (over).
-     Angelic (ANGEL.LASER): a beam every 0.75 s, cooling a sixth every 0.75 s, a limit of 6, and each zombie it goes
-     through has a 1 in 3 chance of taking 2 */
+     it hisses, burns its duck's look (no damage) and can't fire for 8 s while it cools back to nothing (over) */
   laser: {
     kind: "ranged",
     auto: true,
@@ -420,7 +463,7 @@ export const ARMS = {
     far: 3000,
     heat: 5,
     over: 8000,
-    all: 300, // (300 shots, as the bow's arrows: nothing in a gun slot is endless, the director plan, Nov 28)
+    all: 200, // (200 shots: nothing in a gun slot is endless, the director plan, Nov 28; 300 was a lot, the owner's, Nov 28 23:02Z)
   },
   /* the new specials: the zebra cake (thrown; every zombie goes for it and bites it until it's gone), the
      adrenaline shot (my duck walks at the game's usual speed for
@@ -451,6 +494,43 @@ for (const A of Object.values(ARMS))
         r.map((n) => cents(n + b)),
       ]);
   }
+/* every pistol, the small calibers then the magnums (the secondary slot holds them, kitslots.js) */
+export const PISTOLS = [
+  "handgun",
+  "glock",
+  "beretta",
+  "shield",
+  "ppk",
+  "revolver",
+  "deagle",
+  "m29",
+];
+/* the six new pistols (the owner's, Nov 28) */
+export const NEW_PISTOLS = [
+  "glock",
+  "beretta",
+  "shield",
+  "ppk",
+  "deagle",
+  "m29",
+];
+/* the new pistols look and sound like the M1911 or the revolver until each has its own: their muzzle flash, kick,
+   wounds and sounds (modelOf: the one whose look a weapon borrows; withLooks(T): table T, keyed by weapon, given a row
+   for each that has none, its model's) */
+const LOOKS = {
+  glock: "handgun",
+  beretta: "handgun",
+  shield: "handgun",
+  ppk: "handgun",
+  deagle: "revolver",
+  m29: "revolver",
+};
+export const modelOf = (w) => LOOKS[w] || w;
+export const withLooks = (T) => {
+  for (const [w, m] of Object.entries(LOOKS))
+    if (!(w in T) && m in T) T[w] = T[m];
+  return T;
+};
 /* dead weight (the owner's, Nov 21 16:53Z: "We can give guns different weight stats ... dead weight ... when it adds to
    your weight, it does not add to your knockback"): each weapon's group (ARMS dw) and what it weighs, in duck weights
    (the groups: 18:59Z, /mnt/project-files/adam/calibers.md). push.js weightOf adds it to its carrier's; recoilOf reads
@@ -463,7 +543,7 @@ export const DEAD_WEIGHT = {
   superheavy: 0.25,
 };
 const DW_GROUPS = {
-  light: ["handgun", "revolver", "knife", "dagger", "sword", "pan", "bow"],
+  light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
   medium: ["smg", "tommy", "ump", "axe"],
   rifle: ["ak", "burst", "shotgun", "dbarrel", "glauncher"],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
@@ -475,13 +555,12 @@ for (const [g, ws] of Object.entries(DW_GROUPS))
    weapon's swings) a second, with no top. Only the double barrel counts its reload (critReload: 2 shells, then 2 s,
    about 0.78 a second). The cast iron pan keeps its own (crit: half its hits). A crit doubles the damage; it blows the
    head off only when it kills (the rules: l4ddrules.js strike, rules.js wounded, wounds.js WOUND_BREEDS). The
-   grenades, the grenade launcher, the flamethrower and the Laser Rifle never crit. The bow's is its draw's (dr: how
-   many ms its arrow was drawn, bowdraw.js drawCrit), the one bow rule for every hit. Upgrades and Angelic: l4ddrules.js
-   headOf */
+   grenades, the grenade launcher, the flamethrower and the Laser Rifle never crit. A bow drawn or a swing charged full
+   (dr: how many ms, bowdraw.js chargedFull) is a sure crit, the one rule for every hit. Upgrades: l4ddrules.js headOf */
 const CRIT_AT_ONE = 0.25;
 const NO_CRIT = ["grenade", "glauncher", "flamer", "laser"];
 /* a gun's shots a second at its top rate (a burst's rounds each count; heat.js reads it too) */
-export const fireRate = (w) => {
+const fireRate = (w) => {
   const A = ARMS[w];
   return A && A.cool ? ((A.burst || 1) * 1000) / A.cool : 0;
 };
@@ -489,11 +568,8 @@ const perSecond = (A) =>
   A.critReload
     ? (A.mag * 1000) / (A.mag * A.cool + A.mag * A.shell)
     : ((A.burst || 1) * 1000) / A.cool;
-/* a weapon's shots (a melee weapon's swings) a second, as its crits count them (Angelic reads it too: l4ddangel.js) */
-export const shotsOf = (w) =>
-  ARMS[w] && ARMS[w].cool ? perSecond(ARMS[w]) : 0;
 export const critOf = (w, dr = 0) => {
-  if (draws(w) && !cooks(w)) return drawCrit(dr);
+  if (chargedFull(w, dr)) return 1; // (a bow drawn or a swing charged full: a sure crit, bowdraw.js)
   const A = ARMS[w];
   if (!A || NO_CRIT.includes(w) || (A.kind !== "melee" && A.kind !== "ranged"))
     return 0;
@@ -520,6 +596,7 @@ export const GUN_NAMES = {
   axe: "Fire axe",
   sword: "Short sword",
   pan: "Cast iron pan",
+  wing: "Wing",
   handgun: HANDGUN.name,
   bow: "Bow",
   dagger: "Dagger",
@@ -533,7 +610,13 @@ export const GUN_NAMES = {
   tommy: "Tommy gun",
   ump: "UMP-45",
   ak: "AK-47",
-  revolver: "Revolver",
+  revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
+  glock: "Glock 17",
+  beretta: "Beretta 92",
+  shield: "S&W Shield",
+  ppk: "Walther PPK",
+  deagle: "Desert Eagle",
+  m29: "S&W Model 29",
   glauncher: "Grenade launcher",
   lmg: "M249 SAW",
   dbarrel: "Slug double barrel",
@@ -555,8 +638,7 @@ export const WEAPONS = [
   "pan",
   "dagger",
   "bow",
-  "handgun",
-  "revolver",
+  ...PISTOLS,
   "shotgun",
   "dbarrel",
   "smg",
@@ -585,7 +667,7 @@ export const BOARD_GUNS = [
   "tommy",
   "ump",
   "ak",
-  "revolver",
+  ...PISTOLS.slice(1), // (every pistol but the M1911, which is the board's own special)
   "lmg",
   "glauncher",
   "dbarrel",
@@ -600,6 +682,7 @@ export const BOARD_WEAPONS = [
   "axe",
   "sword",
   "pan",
+  "wing",
   "shotgun",
   "grenade",
   "bow",
@@ -622,6 +705,7 @@ export const GUN_BREEDS = {
       axe: ARM_COOL.axe,
       sword: ARM_COOL.sword,
       pan: ARM_COOL.pan,
+      wing: ARM_COOL.wing,
       shotgun: ARM_COOL.shotgun,
       grenade: 12000,
       confetti: 15000,

@@ -13,6 +13,7 @@ import {
   neckSpray,
   podLift,
   shows,
+  wingAt,
   toScreen,
   world,
 } from "./game.js";
@@ -38,7 +39,7 @@ import { BEAM } from "./laserart.js";
 
 import { isL4dd, inHand } from "./l4ddrules.js";
 
-import { ARMS, BOARD_WEAPONS, AUTO } from "./guns.js";
+import { ARMS, BOARD_WEAPONS, AUTO, modelOf } from "./guns.js";
 
 import { l4Got } from "./l4dd.js";
 import { l4Pick } from "./hotpick.js";
@@ -360,7 +361,7 @@ export function playFx(f) {
     boomShake(at, f.wide || 1);
     (f.wide > 1 ? sfx.boomBig : f.wide < 1 ? sfx.boomSmall : sfx.boom)(
       geo.hang ? { x: f.x * HW, y: f.y * HH } : {},
-    ); // (a smaller blast, as the Angelic pistol's, its own, weaker)
+    ); // (a smaller blast, the grenade launcher's, its own, weaker)
     if (geo.hang)
       for (const [x, y] of f.gore || []) {
         const z = world.place({ x: x / HW, y: y / HH }, 0);
@@ -394,7 +395,9 @@ export function playFx(f) {
       return;
     } // (Mad God Justin's throws: they fly from the room's state)
     if (isL4dd(s) && ARMS[f.what]) {
-      if (inHand(f.what))
+      if (f.what === "wing")
+        wingAt[f.by] = now; // (the wing: nothing held out, the duck's own wing swipes: game.js)
+      else if (inHand(f.what))
         shows[f.by] = {
           what: f.what,
           t: now,
@@ -410,6 +413,7 @@ export function playFx(f) {
         axe: sfx.axe,
         sword: sfx.sword,
         pan: sfx.pan,
+        wing: sfx.swipe,
         dagger: sfx.throw,
         shotgun: sfx.shotgun,
         medkit: sfx.medkit,
@@ -426,7 +430,7 @@ export function playFx(f) {
         ...NEW_GUN_SFX,
         zebra: sfx.cakeThrow,
         adrenaline: sfx.adrenaline,
-      })[f.what]?.(heard(f.by));
+      })[modelOf(f.what)]?.(heard(f.by));
       return;
     } // (Quacky Zombies: the weapon turns toward the aim; the shot flies from the room's state)
     if (f.what === "zebra") {
@@ -444,6 +448,11 @@ export function playFx(f) {
       };
       sfx.shotgun(heard(f.by));
       setTimeout(() => sfx.pump(heard(f.by)), 520);
+      return;
+    }
+    if (f.what === "wing") {
+      wingAt[f.by] = now; // (the wing: nothing held out, the duck's own wing swipes: game.js)
+      sfx.swipe(heard(f.by));
       return;
     }
     if (BOARD_WEAPONS.includes(f.what)) {
@@ -484,7 +493,7 @@ export function playFx(f) {
           axe: sfx.axe,
           sword: sfx.sword,
           pan: sfx.pan,
-        })[f.what] || sfx.throw
+        })[modelOf(f.what)] || sfx.throw
       )(heard(f.by)); // (the dagger and the grenade: thrown) // (every gun its own sound, as in Dead Ducks Arcade)
       if (f.what === "hammer" && f.hit && f.hit.length)
         setTimeout(() => sfx.bonk(), KB_LAND); // (the hammer's duck landed; a knife's hit is the hit sound as it goes down)

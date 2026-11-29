@@ -1,0 +1,13 @@
+language variant
+name duckjustin2
+gender male 40
+pitch 88 132
+flutter 75
+formant 0 100 70 110
+formant 1 112 110 80
+formant 2 110 105 85
+formant 3 106 105 100
+formant 4 104 100 100
+breath 9 8 6 5 3 2
+breathw 150 150 200 200 400 400
+tone 600 170 1200 100 2000 140 4000 110

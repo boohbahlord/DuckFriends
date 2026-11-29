@@ -1,0 +1,12 @@
+language variant
+name duckjustinshout
+gender male 40
+pitch 110 185
+flutter 115
+formant 0 100 60 120
+formant 1 115 115 75
+formant 2 113 110 80
+formant 3 108 105 100
+breath 12 10 8 6 4 3
+breathw 150 150 200 200 400 400
+tone 600 170 1200 100 2000 150 4000 120

@@ -47,7 +47,7 @@ export function mountPad(api) {
     flag(box, "gone", !on);
     flag(box, "armed", !!w);
     hide(atk, !w);
-    hide(jumpBtn, !!(api.noJump && api.noJump())); // (a duck that's down can't jump: only its down pistol)
+    hide(jumpBtn, !!(api.noJump && api.noJump())); // (a duck that's down can't jump: it only attacks, l4ddrules.js downArm)
     const rl = !!on && !!api.reloadOn && !!api.reloadOn(); // (the small R above the jump button: the guns that reload)
     hide(rlBtn, !rl);
     flag(box, "rl", rl);

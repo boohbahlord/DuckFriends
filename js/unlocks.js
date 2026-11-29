@@ -19,7 +19,7 @@ import { fmtJumps } from "./format.js";
 import { toast } from "./ui.js";
 import { modeOf } from "./modes.js";
 import { cheated } from "./cheatflag.js";
-import { nameOf } from "./guns.js";
+import { nameOf, NEW_PISTOLS } from "./guns.js";
 
 const CODE = "1357911";
 const LOCKS = [
@@ -72,6 +72,12 @@ const LOCKS = [
     later: true,
     name: nameOf("revolver", "board"),
   },
+  ...NEW_PISTOLS.map((id) => ({
+    kind: "special",
+    id,
+    later: true,
+    name: nameOf(id, "board"),
+  })),
   { kind: "special", id: "lmg", later: true, name: nameOf("lmg", "board") },
   {
     kind: "special",

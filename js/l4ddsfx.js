@@ -12,6 +12,7 @@
    Each fades with its distance from my duck (sound.js), and the voices are capped (here a few footsteps and groans at
    once at most). */
 import { play, loadSounds } from "./sound.js";
+import { BELL } from "./gamedefaults.js";
 import { heightAt, layoutVariant } from "./hangout/layout.js";
 import { OPENINGS, BUTLER, ptsOf } from "./l4ddrules.js";
 import { zombiesOf } from "./zombies.js";
@@ -60,7 +61,6 @@ function allow(k, ms, most, now, who) {
 }
 /* Downpour's church bell (sound.js "churchBell"), rung as each round starts: its four strikes, s after it starts
    (Noah's bell swings on these: bellStrikes()) */
-const BELL = [0.01, 2.12, 4.24, 6.35];
 let bellAt = 0; // performance.now() when the bell last started
 export const bellStrikes = () =>
   bellAt ? BELL.map((t) => bellAt + t * 1000) : null;
@@ -83,6 +83,8 @@ function fresh() {
 export function l4Reset() {
   st = fresh();
   loadSounds("l4dd"); // (its own sounds, fetched as the mode starts)
+  loadSounds("merchants"); // (the merchants' voices, and Justin's, who can come out here: voices.js)
+  loadSounds("justin");
 }
 
 /* the state's news: boards up and down, a sale, a new round, the zombies' new spots */
@@ -114,6 +116,8 @@ export function l4Hear(s, ctx) {
         rang.add(f.by);
       } else if (f.n > st.fx && f.kind === "l4heli")
         play("heli"); // (the supply crate's helicopter, heard everywhere: the rules' crateCome)
+      else if (f.n > st.fx && f.kind === "l4horde")
+        play("horde"); // (the rest's walkers join the round: the rules' round tick)
       else if (f.n > st.fx && f.kind === "l4thud")
         play("thud", { x: f.x, y: f.y }); // (the supply crate lands: the rules' crateTick)
     st.fx = s.fxN || 0;
@@ -202,6 +206,19 @@ export function l4Hear(s, ctx) {
       st.clr = L.r;
     }
   }
+  /* a duck back up: revived by a friend, a medkit or its Safe Keeping (down, then up with HP: the rules' l4p), a rising
+     jingle where it stands, mine full (the owner's, Nov 28: a sound "that matches the act of being revived") */
+  const p4 = h.l4p || {},
+    downs = new Set();
+  for (const id of s.seat || []) {
+    const p = p4[id];
+    if (p && p.dn) downs.add(id);
+    else if (st.downs && st.downs.has(id) && p && p.hp > 0 && !p.gh) {
+      const a = id !== ctx.me && ctx.world.at(id);
+      play("revive", a ? { x: a.x, y: a.y } : {});
+    }
+  }
+  st.downs = downs;
   st.first = false;
   /* the zombies: how fast each is going, from its last two spots */
   const seen = new Set(),

@@ -181,7 +181,7 @@ const PIN = path.join(__dirname, "knock.json");
           ),
         );
       out.dda = {};
-      for (const w of ["knife", "hammer", "axe", "sword", "pan"])
+      for (const w of ["knife", "hammer", "axe", "sword", "pan", "wing"])
         for (const st of [2, 3]) {
           place({ w, z: st });
           use(w, 40, 0);

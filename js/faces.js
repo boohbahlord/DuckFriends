@@ -60,7 +60,11 @@ export const FACES = [
     colors: [["c1", "Diamond", "#1f4fd8"]],
   },
 ];
-export const faceById = (id) => FACES.find((f) => f.id === id) || null;
+/* the face items only zombies wear (never in Customize): the SWAT zombie's helmet and visor (the owner's OK, Nov 28
+   21:13Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtNboXw5bsAB5eE1r1RoTTfo) */
+export const ZFACES = [{ id: "swat", name: "SWAT helmet" }];
+export const faceById = (id) =>
+  FACES.find((f) => f.id === id) || ZFACES.find((f) => f.id === id) || null;
 /* the face items the beak can't show through (the owner's, Nov 18 14:10Z: "wearing the cardboad box, the pumpkin head,
    the paper bag, the motorcyle helmet, the gas mask, and the armored helmet will HIDE the beak (like it makes it no
    beak not under the selection but makes the beak invisible"): the duck keeps its beak pick, it just doesn't show
@@ -72,6 +76,7 @@ const OVER_BEAK = new Set([
   "moto",
   "gasmask",
   "scifi",
+  "swat",
 ]);
 export const hidesBeak = (face) => !!(face && OVER_BEAK.has(face.id));
 /* how Customize shows the face items: in themed groups, each under a small heading */
@@ -104,6 +109,20 @@ const NOSE = {
   hole: [97, 41],
 };
 const DRAW = {
+  /* the SWAT helmet, in profile (the duck looks right): a dark dome down to the brow in front and low over the back of
+     the head, its rim a darker line, lit at its top left; the visor smoked glass (nothing seen through it), the
+     helmet's own round front carried down over the face to the chin and cut straight across there, with a glint of
+     the light at its top left; the beak hidden, as under our other helmets (OVER_BEAK). Made from shapes, so it is
+     the same helmet at every size; its colors are the game's own (pixelpalette.js), so none shifts */
+  swat: (f, id) => {
+    const above = "M0 -40H120V21.3L0 71.7Z"; // (above the rim: y = 71.7 - 0.42 x, at the brow in front, low at the back)
+    return `<defs><clipPath id="${id}r"><path d="${above}"/></clipPath><clipPath id="${id}l"><path d="M0 -40H135.6L0 95.6Z"/></clipPath></defs>
+    <circle cx="76.1" cy="38.6" r="31.2" fill="#111417" clip-path="url(#${id}r)"/>
+    <path d="M78.75 30H105V52.5H101.25V56.25H78.75Z" fill="#143b64"/><path d="M78.75 48.75H105V52.5H101.25V56.25H78.75Z" fill="#171d3a"/>
+    <path d="M83.5 44L92.8 34.7" stroke="#849097" stroke-width="3.75"/>
+    <g clip-path="url(#${id}r)"><circle cx="76.1" cy="38.6" r="27.4" fill="#27253b"/><circle cx="76.1" cy="38.6" r="27.4" fill="#414d59" clip-path="url(#${id}l)"/></g>
+    <path d="M40 53L105 25.7" stroke="#1d1e29" stroke-width="3.75" clip-path="url(#${id}r)"/>`;
+  },
   moto: (f, id) => {
     const c = f.c1,
       t = f.c2;

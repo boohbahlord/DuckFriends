@@ -263,6 +263,20 @@ const SHADOW_LINES = [
 ];
 const SHUT_UPS = E_LINES.filter((l) => /^shut up/i.test(l));
 const RANT_SHOUT = "SHUT UP!";
+/* every line he can say, in any mode (tools/voices/build.py gives each its voice) */
+export const SAYS = [
+  ...new Set([
+    ...E_LINES,
+    ...DEATH_LINES,
+    ...GOD_LINES,
+    DRANK,
+    POOL_LINE,
+    ...WIN_LINES,
+    ...LOSE_LINES,
+    ...SHADOW_LINES,
+    RANT_SHOUT,
+  ]),
+];
 
 const WALK = 300,
   SPRINT = 620;

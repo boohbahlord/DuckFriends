@@ -9,6 +9,35 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v291",
+    version: 291,
+    date: "Nov 28, 2026",
+    title: "Voices, pistols and hordes",
+    news: [
+      "For everyone: hold the left button to keep firing or swinging any weapon. Hold the right button to charge a hammer, axe, sword, pan, your wing or the bow: full, it's a sure crit, and you can still aim the whole time.",
+      "For everyone: with nothing in hand your duck swipes its wing. Melee weapons wear out twice as fast, the knife swings a little slower and now really wears down, and you start with a grenade. Your duck also stops the moment you let go.",
+      "For everyone: six new pistols (Glock 17, Beretta 92, S&W Shield, Walther PPK, Desert Eagle, S&W Model 29) and the revolver is now the Colt Python. Both revolvers fire faster. Pistols carry twice the ammo, and every gun's ammo is matched to its class by whole magazines.",
+      "For everyone: recoil builds with each shot and fades over time, so slow guns like the Barrett barely kick. Crit text is a little smaller. Shooting from a car hood or a roof hits the zombie under your mouse.",
+      "For everyone: Justin talks out loud, the merchants babble in their own voices (Babatunde and Omowunmi in Yoruba's tones), and a duck that gets back up plays a little jingle.",
+      "For Dead Ducks Arcade: a round opens with a few lone zombies, then hordes of 6 to 10 come over one stretch of fence. Some turn up already inside, far from you. The rest's walkers join at the bell's third strike, with a horde sound.",
+      "For Dead Ducks Arcade: a downed duck fights with its pistol, then its melee, then its wing. Your screen blinks white when you go down and when you're back up. Safe Keeping leaves your hotbar once used.",
+      "For Dead Ducks Arcade: the Angel machine is the upgrade shop (Angelic weapons are gone), merchants don't sell upgrades or stand by it, and Critical Chance adds a quarter more crit chance a buy. Merchants carry 1 or 2 bandages for each duck when someone is low, and every standing duck gets half an HP back each rest.",
+      "For Dead Ducks Arcade: the Laser Rifle has 200 shots. Chat shows over the duck and stacks in the bottom left, the minimap is in the top left, there's no Notes button, and the screen's edges fade to black outside your flashlight.",
+      "For Dead Ducks Arcade: the helicopter is a real recording, loudest when the crate drops, and the game over jingle is softer.",
+    ],
+  },
+  {
+    id: "v290",
+    version: 290,
+    date: "Nov 28, 2026",
+    title: "Fixes",
+    news: [
+      "The game fills the window again: no scroll bar, no strip at the top, and the bottom bar isn't cut off.",
+      "Your duck moves the moment you press a key, with no speeding up first. It still slows down a little when you let go.",
+      "Switching to the bow tells you how to draw it.",
+    ],
+  },
+  {
     id: "v289",
     version: 289,
     date: "Nov 28, 2026",

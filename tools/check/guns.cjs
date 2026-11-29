@@ -169,7 +169,6 @@ const INIT = fs.readFileSync(
         SP.pistolIcon(duck),
         SP.daggerHTML(duck),
         ART.BULLET(),
-        SP.dualPistolHTML(duck),
         SP.ammoHTML(3),
       ]);
       out.boxes = H(per((w) => SP.heldBoxHTML(w, duck, 40)));

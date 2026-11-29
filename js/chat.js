@@ -56,6 +56,7 @@ function optsWords(m) {
 }
 
 /* ---------- the widget ---------- */
+const HELD_MS = 9000; // (as long as a chat line floats: css .gmsg.chat.on)
 const ui = {
   open: false,
   ping: false,
@@ -66,9 +67,10 @@ const ui = {
   dodRoom: "",
   dodVotes: [],
 }; // notes: chat lines only you see; long: unfolded long messages; chatFrom: clear hides the chat before it, on your screen
+/* every regex sign in a name is escaped (a "-" is left bare: with the u flag "\-" is not allowed outside [ ]) */
 const mentionRe = (n) =>
   new RegExp(
-    `(^|[^\\\\\\p{L}\\p{N}_-])@(${tag(n).replace(/[-]/g, "\\-")}|everyone)(?![\\p{L}\\p{N}_-])`,
+    `(^|[^\\\\\\p{L}\\p{N}_-])@(${tag(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|everyone)(?![\\p{L}\\p{N}_-])`,
     "iu",
   );
 
@@ -198,8 +200,15 @@ export function chatWidget() {
     inp.focus();
     refresh(); // always open on the newest message
   };
+  const held = []; // floats that came while the chat was open: [message, when]
   const closePanel = () => {
     ui.open = false;
+    const r = room(),
+      wait = held.splice(0);
+    if (r && profile.settings.chatFloat !== false)
+      for (const [m, at] of wait)
+        if (Date.now() - at < HELD_MS && floatable(r.state, r.me, m))
+          showFloat(r.state, r.me, m); // (asked again now: a writer muted meanwhile stays out)
     ui.long.clear();
     panel.hidden = true;
     btn.setAttribute("aria-pressed", "false");
@@ -321,15 +330,14 @@ export function chatWidget() {
 
   /* the newest message floats by the chat button for a few seconds (Settings → Chat → Floating messages, on unless turned
      off), see-through and in its writer's font; so do the room's rule changes, silly commands and group changes others
-     make. One at a time, never while the chat is open, and it lets every tap through (gamemsg.js, with the game's own
+     make. Several at a time, stacking up, never while the chat is open, and it lets every tap through (gamemsg.js, with the game's own
      messages) */
   const floatable = (s, me, m) => {
     if (m.npc || m.mine) return false;
     if (m.sys) return !!m.float && m.by !== me;
     return (
       !!s.players[m.from] &&
-      m.from !== me &&
-      (!m.to || m.to === me) &&
+      (!m.to || m.to === me || m.from === me) && // (mine too: the owner's, Nov 28 21:10Z)
       !isMuted(s, m.from, "text")
     );
   };
@@ -384,11 +392,19 @@ export function chatWidget() {
         }
       }
       const fl =
-        !ui.open &&
-        profile.settings.chatFloat !== false &&
-        btn.isConnected &&
-        [...fresh].reverse().find((m) => floatable(s, r.me, m));
-      if (fl) showFloat(s, r.me, fl);
+        profile.settings.chatFloat !== false && btn.isConnected
+          ? fresh.filter((m) => floatable(s, r.me, m))
+          : [];
+      /* while the chat is open they wait, and float when it closes if they're still new (mine, sent from the open chat,
+         included) */
+      if (ui.open) {
+        for (const m of fl) held.push([m, Date.now()]);
+        while (
+          held.length &&
+          (held.length > 6 || Date.now() - held[0][1] >= HELD_MS)
+        )
+          held.shift(); // (only what could still show: the newest six, under 9 s old)
+      } else for (const m of fl) showFloat(s, r.me, m);
       drawLog();
     }
   };
