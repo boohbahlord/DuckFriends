@@ -7,7 +7,7 @@ actplay.js 880 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
 aimsnap.js 39 my shot goes where I
-ammo.js 98 THE ONE AMMO RULE, every
+ammo.js 99 THE ONE AMMO RULE, every
 armpage.js 142 a page of Customize's tiles
 armspeed.js 36 how fast the weapons work,
 art.js 403 pictures drawn in code
@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
-bots.js 1338 computers
+bots.js 1342 computers
 bowdraw.js 102 held to charge: the bow,
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -46,7 +46,7 @@ crowd.js 297 crowds: walkers keep out of
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
-director.js 117 the director: how Dead Ducks
+director.js 122 the director: how Dead Ducks
 dock.js 75 the docks: where Notes and
 duck.js 845 the rubber duck avatar
 duckparts.js 599 the ducks made from pixel
@@ -56,7 +56,7 @@ dunce.js 139 Duncelation: what the screen shows
 duncerules.js 387 the rules of Duncelation
 euclid.js 351 Euclid's Squares
 eyes.js 187 eyes
-faces.js 283 face items
+faces.js 286 face items
 feet.js 70 footsteps in every mode
 flamer.js 49 the flamethrower
 flowfield.js 173 the zombies' flow field, worked
@@ -67,13 +67,13 @@ front.js 150 the front page
 fx.js 1221 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 239 how a held weapon and
-game.js 4487 the game screen
+game.js 4522 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
-gamedefaults.js 308 the game's own numbers, for
-gamefx.js 715 the board's specials and the
-gamehand.js 539 the hand: the number-key specials,
+gamedefaults.js 314 the game's own numbers, for
+gamefx.js 716 the board's specials and the
+gamehand.js 552 the hand: the number-key specials,
 gamemsg.js 110 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
@@ -85,20 +85,20 @@ gmodes.js 272 Sandbox Phase 6: made game
 grenade.js 33 a grenade going off
 ground.js 55 what a duck walks on,
 gspreview.js 88 Game Settings: the pictures in
-gssettings.js 747 Game Settings: every setting, its
+gssettings.js 734 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
-gunart.js 667 every weapon, drawn: one drawing
+gunart.js 674 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 971 every weapon's numbers: one sheet
+guns.js 1030 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
 hotbar.js 515 the specials on the number
-hotpick.js 279 What goes in my duck's
+hotpick.js 282 What goes in my duck's
 hpmath.js 63 HP in hundredths
-hpmeter.js 311 HP meters and the little
+hpmeter.js 322 HP meters and the little
 idbstore.js 38 One place that opens a
 invisible.js 11 Who is invisible right now
 itemtip.js 104 hold I on an item:
@@ -107,21 +107,21 @@ jump.js 87 a duck's jump: one arc
 jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
-kitslots.js 57 the walk-around hotbar: which key
+kitslots.js 68 the walk-around hotbar: which key
 l4dd.js 3559 Quacky Zombies on every screen
 l4ddangel.js 35 Dead Ducks Arcade's Angel machine:
 l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 610 Quacky Zombies' pictures
-l4ddbar.js 323 Quacky Zombies' weapons bar
+l4ddbar.js 324 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
-l4ddcatalog.js 243 Quacky Zombies: the Butler's Items
+l4ddcatalog.js 249 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
 l4ddloot.js 58 Dead Ducks Arcade: what lies
 l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5227 the rules of Quacky Zombies
+l4ddrules.js 5321 the rules of Quacky Zombies
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
@@ -147,6 +147,7 @@ musicbar.js 169 the music bar: the song
 name.js 147 fonts and how a player's
 nbperms.js 167 Seriat: everyone's home folder, and
 net.js 127 the room connection
+nightvision.js 20 night vision, as I see
 notes.js 101 Notes : question ideas, written
 npcrules.js 81 what every NPC's brain shares
 npcs.js 49 the characters you can mute:
@@ -183,7 +184,7 @@ roomrules.js 347 room governance: groups and permissions
 rooms.js 256 Play: create a room, and
 roundline.js 36 Dead Ducks Arcade's round line,
 router.js 112 screens
-rules.js 1670 the rules of Agree or
+rules.js 1669 the rules of Agree or
 sandbox.js 1348 Sandbox: the key windows
 sandboxrules.js 2033 Sandbox: which map it plays
 saybubble.js 87 a duck's speech bubble kept
@@ -243,7 +244,7 @@ sprintblur.js 54 the sprint's blurred border of
 stamina.js 61 my sprint's stamina, in every
 statrows.js 82 I want one table for
 stats.js 161 stats: a player's stat box
-store.js 256 what this device remembers
+store.js 254 what this device remembers
 story.js 205 Story Chain: what the screen
 styles.js 386 duck styles
 svgurl.js 10 a drawing as a data:
@@ -286,7 +287,7 @@ beachball.js 364 the beach ball
 blackjack.js 1388 the blackjack table in the
 book.js 170 the guestbook: a book on
 bricks.js 482 loose bricks, drawn as pixels
-cabinend.js 135 End Cabin / Exit Cabin
+cabinend.js 47 End Cabin / Exit Cabin
 cats.js 662 Duck Cabin's cats: Annabelle, Bubbles,
 chalk.js 627 the chalk floor: draw on
 characters.js 600 Duck Cabin's characters on the

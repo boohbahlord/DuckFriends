@@ -19,6 +19,7 @@ import {
   tintOf,
   slotFor,
   durLeft,
+  throwOf,
 } from "./l4ddrules.js";
 import {
   SLOT_KINDS,
@@ -41,7 +42,7 @@ import { charges } from "./bowdraw.js";
 /* what a slot says under it: the magazine and the rest, or how many are left (tools/check/wear.cjs reads it) */
 export const count = (w, m) => {
   if (!m) return "";
-  if (w === "grenade") return String(m.g);
+  if (kindOf(w) === "grenade") return String(m.g); // (the throwables' slot)
   const c = (m.am || {})[w];
   if (w === "flamer" && c)
     return Math.ceil((c[0] / ARMS.flamer.all) * 100) + "%"; // (its tank left)
@@ -68,7 +69,7 @@ const switchWords = (w) => {
 /* a slot with nothing left in it (no grenades, a weapon out of ammo) */
 const spent = (w, m) => {
   const c = m && (m.am || {})[w];
-  return w === "grenade" ? !m || m.g <= 0 : !!c && c[0] + c[1] <= 0;
+  return kindOf(w) === "grenade" ? !m || m.g <= 0 : !!c && c[0] + c[1] <= 0;
 };
 /* a reload going on fills the weapon's box from the bottom with a darker color until it's done (the owner's, Nov 16):
    a CSS animation as long as the reload, started where it is now */
@@ -138,7 +139,7 @@ export function mountL4Bar(S, api) {
       ],
       slots = [
         ...sl.map(one),
-        [String(GRENADE + 1), "grenade", "grenade", "grenade"],
+        [String(GRENADE + 1), throwOf(m), "grenade", "grenade"], // (the throwable in it: a grenade, a Molotov, a smoke grenade)
         ...(dark ? [] : [["0", "fl", "light", "fl"]]),
       ];
     const slot = ([key, w, kind, does]) => {
@@ -227,7 +228,7 @@ export function l4Slider(api) {
     const k = kit();
     if (!k) return [];
     if (downArm(k.s, k.me)) return [downArm(k.s, k.me)]; // (down: only what it uses)
-    return kitKeys(k.sl);
+    return kitKeys(k.sl, throwOf(k.m)); // (the throwable I hold, its name and picture)
   };
   const kindAt = (i) =>
     i === GRENADE
@@ -251,7 +252,7 @@ export function l4Slider(api) {
           }
         : null; // (down: only what it uses)
     const i =
-      id === "grenade"
+      kindOf(id) === "grenade"
         ? GRENADE
         : id === "fl"
           ? LIGHT
@@ -287,7 +288,7 @@ export function l4Slider(api) {
       if (i === LIGHT) api.flash();
       else if (isItem(i) && keep) api.pick(i);
       else if (isItem(i)) api.fire(k.sl[slotOfPick(i)]);
-      else if (i === GRENADE && !keep) api.fire("grenade"); // (a tap on the grenades picked: one is thrown)
+      else if (i === GRENADE && !keep) api.fire(throwOf(kitOf(k.s, k.me))); // (a tap on the grenades picked: one is thrown)
     },
     select(i) {
       const k = kit();

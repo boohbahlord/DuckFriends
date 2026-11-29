@@ -52,9 +52,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       m.stock
         .slice(0, 2)
         .every(([w, , k]) => bagged.includes(w) && k === nPl) &&
-      ["bandage", "grenade", "safekeep"].every((w) =>
-        m.stock.some(([x]) => x === w),
-      ) &&
+      ["bandage", "safekeep"].every((w) => m.stock.some(([x]) => x === w)) &&
       m.stock.length >= 5 &&
       m.stock.length <= 6;
     out.same = JSON.stringify(m.stock) === JSON.stringify(h.fav[m.id]);
@@ -117,7 +115,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (!got.zkill) bad("a zombie kills a criminal: gone, no body");
   if (!got.mad) bad("a player kills a criminal: the merchant turns on him");
   if (!got.slotsOk)
-    bad("two weapons, a common, bandages, grenades and Safe Keeping");
+    bad("two weapons, a common, bandages, an item and Safe Keeping"); // (no grenades' slot: the throwables are items now, Nov 29 03:24Z)
   if (got.zhalf !== 0.5 || !got.zlive)
     bad("a zombie's hit on him is half, and never his last HP");
 })();

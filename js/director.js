@@ -59,13 +59,18 @@ function duckState(s, id) {
   };
 }
 const PPK_DPS = dpsOf("ppk");
-/* the zombies in round r (DIRECTOR.Z): each duck's, times its share; with no duck to read, one duck's */
-export const perDuck = (r) =>
+/* the zombies in round r (DIRECTOR.Z): one duck's times players^DIRECTOR.TEAM, times the ducks' shares' average; with
+   no duck to read, one duck's */
+const perDuck = (r) =>
   Math.min(DIRECTOR.Z.MOST, DIRECTOR.Z.FIRST + DIRECTOR.Z.STEP * (r - 1));
 export function zombiesFor(s, r) {
   const ds = ducks(s);
   return ds.length
-    ? ds.reduce((t, d) => t + Math.round(perDuck(r) * d.share), 0)
+    ? Math.round(
+        perDuck(r) *
+          Math.pow(ds.length, DIRECTOR.TEAM) *
+          (ds.reduce((t, d) => t + d.share, 0) / ds.length),
+      )
     : perDuck(r);
 }
 /* a spike may come (DIRECTOR.SPIKE): every duck's share over S and none low on health */

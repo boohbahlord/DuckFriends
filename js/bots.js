@@ -70,6 +70,7 @@ import {
   wildCrying,
   isWild,
   hasLeft,
+  throwOf,
 } from "./l4ddrules.js";
 import { kindOf, ARMS } from "./guns.js";
 import { cooks } from "./bowdraw.js";
@@ -916,7 +917,7 @@ const nadeOk = (b, crowd, m, d, now) =>
   crowd >= 4 &&
   m.g > 0 &&
   d > b.nadeMin &&
-  now - ((m.u || {}).grenade || 0) > b.nadeGap;
+  now - ((m.u || {})[throwOf(m)] || 0) > b.nadeGap; // (the throwable it holds: a Molotov's or a smoke's own clock)
 /* the nearest downed teammate: down, not dead for good; with zs, only one with no zombie within KEEP of it */
 function downMate(s, id, x, y, zs) {
   const l4p = s.hang.l4p || {};
@@ -962,6 +963,8 @@ export function l4Bot(s, id, now, out) {
     sl = m.sl,
     b = BOT_BREEDS.computer,
     send = (nx, ny, w, ax, ay) => out.push(moveOf(id, nx, ny, w, ax, ay));
+  if (m.rw === "medkit" && m.rl > now)
+    return void send(x, y, "medkit", p.face || 1, 0); // (a medkit at work: it stands still till it's done, l4ddrules.js useTick)
   /* a teammate down: go to it and hold E (the hold goes on by itself until the revive is done) */
   const down = downMate(s, id, x, y);
   if (down && Math.hypot(down.x - x, down.y - y) < b.revive) {
@@ -1006,7 +1009,7 @@ export function l4Bot(s, id, now, out) {
     u = m.u || {};
   /* a crowd: a grenade now and then */
   if (nadeOk(b, crowdOf(zs, best, b.crowd), m, bd, now)) {
-    out.push(useOf(id, "grenade", ax, ay));
+    out.push(useOf(id, throwOf(m), ax, ay));
     return;
   }
   /* its special, now and then, with a zombie close (the medkit waits for low HP below; the long
@@ -1018,7 +1021,6 @@ export function l4Bot(s, id, now, out) {
     out.push(useOf(id, sp, ax, ay));
     return;
   }
-  if (m.rw === "medkit" && m.rl > now) return void send(x, y, "medkit", ax, ay); // (a medkit at work: it stands still till it's done, l4ddrules.js medkitTick)
   const loaded = gunsIn(sl).filter(loadedIn(s, id, now, m)),
     hp = ((h.l4p || {})[id] || {}).hp,
     w =
@@ -1083,8 +1085,8 @@ const GUN_RANK = [
   "burst",
   "m14",
   "fal",
+  "m4",
   "garand",
-  "bar",
   "drifle",
   "p90",
   "mp7",
@@ -1097,7 +1099,9 @@ const GUN_RANK = [
   "m29",
   "revolver",
   "spas",
+  "saiga",
   "shotgun",
+  "sawedoff",
   "handgun",
   "glock",
   "beretta",
@@ -1214,7 +1218,7 @@ function justinBot(s, id, now, out) {
   } else send(nx, ny, sl[0], ax, ay);
   /* a grenade into a crowd that isn't on him */
   if (seen && nadeOk(b, crowd, m, seen.d, now))
-    out.push(useOf(id, "grenade", ax, ay));
+    out.push(useOf(id, throwOf(m), ax, ay));
 }
 /* Justin out there with no weapon (the owner's, Nov 17; Nov 19 19:27Z: "he still tries to protect himself"): he walks
    away from the nearest zombies (running only from one really close, with his meter: a duck's own, at the shared slow

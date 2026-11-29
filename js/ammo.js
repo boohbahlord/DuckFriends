@@ -65,6 +65,7 @@ export function magOf(s, id, now, w = "handgun") {
 }
 /* a reload of duck id's gun w starts (by R, or by itself once empty); false when it can't */
 export function reloadMag(s, id, now, w, inf, m = magOf(s, id, now, w)) {
+  if (m && ARMS[w] && ARMS[w].clip && m.c && m.c[0] > 0) return false; // (the M1 Garand: only when its clip is empty, in every mode)
   const to = m && !m.r && reloadTo(w, m.c, capOf(w), inf);
   if (!to) return false;
   const d = reloadMs(w, m.c, inf) * to[1];

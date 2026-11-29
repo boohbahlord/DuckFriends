@@ -168,6 +168,12 @@ export const DIRECTOR = {
   /* a zombie's hit in a rest does this much of itself (zombies.js mapClaw; the owner's, Nov 29 02:50Z: "zombies do only
      25% of their damage on the rest phase") */
   REST_CLAW: 0.25,
+  /* prices rise with the team's points earned a duck (l4ddrules.js priceUp): about twice by round 10 for a team earning
+     about 640 a duck a round in rounds 1 to 8 and 960 in round 9 (8 × 640 + 960) */
+  PRICE_D: 6080,
+  /* a bigger team (the owner's, Nov 29 03:45Z): a round's zombies are one duck's times players^TEAM (not one duck's each),
+     and every point a zombie gives times players^TEAM too, so each duck's points a round stay about even */
+  TEAM: 0.5,
   /* the round's zombies (director.js countFor; the owner approved the math, Nov 29 02:50Z): for each duck, FIRST in
      round 1 and STEP more each round up to MOST, times its share (health times the square root of its firepower, kept
      to SHARE) */

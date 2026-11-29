@@ -47,6 +47,14 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       };
     const give = (w, n = 1) => {
       const kit = R.kitOf(s(), me);
+      if (ARMS[w].kind === "grenade") {
+        s().hang.l4a = {
+          ...s().hang.l4a,
+          [me]: { ...kit, gt: w, g: n, u: {} },
+        };
+        s().pos[me] = { ...s().pos[me], w };
+        return;
+      } // (a throwable: the grenades' slot)
       s().hang.l4a = {
         ...s().hang.l4a,
         [me]: {
@@ -179,7 +187,12 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     };
     give("bandage", 2);
     room.send({ t: "use", what: "bandage", ax: 1, ay: 0, face: 1, give: 1 });
-    out.gave = [R.l4Hp(s(), mate), hp()];
+    const g0 = R.l4Hp(s(), mate);
+    for (let t = 0; t < ARMS.bandage.takes + 200; t += 100) {
+      s().pos[mate] = { ...s().pos[mate], x: (ox + 60) / LY.W, y: oy / LY.H };
+      tick(100);
+    } // (it stays by me)
+    out.gave = [g0, R.l4Hp(s(), mate), hp()];
     /* the medkit: ARMS.medkit.takes standing still; a step and it's put away, not used up */
     s().hang.l4p = { ...s().hang.l4p, [me]: { hp: 1, at: 0 } };
     give("medkit");
@@ -196,6 +209,18 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     s().pos[me] = { ...s().pos[me], x: (ox + 40) / LY.W };
     tick(ARMS.medkit.takes);
     out.moved = [hp(), (R.kitOf(s(), me).am.medkit || [0])[0]];
+    s().pos[me] = { ...s().pos[me], x: ox / LY.W };
+    /* on a teammate too: a step of mine puts it away */
+    s().hang.l4p = { ...s().hang.l4p, [mate]: { hp: 1, at: 0 } };
+    give("medkit");
+    room.send({ t: "use", what: "medkit", ax: 1, ay: 0, face: 1, give: 1 });
+    tick(1000);
+    s().pos[me] = { ...s().pos[me], x: (ox + 20) / LY.W };
+    for (let t = 0; t < ARMS.medkit.takes; t += 100) {
+      s().pos[mate] = { ...s().pos[mate], x: (ox + 60) / LY.W, y: oy / LY.H };
+      tick(100);
+    }
+    out.mateMoved = [R.l4Hp(s(), mate), (R.kitOf(s(), me).am.medkit || [0])[0]];
     s().pos[me] = { ...s().pos[me], x: ox / LY.W };
     /* an adrenaline shot's clock stops in a rest */
     give("adrenaline");
@@ -235,6 +260,79 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
         { dmg: ARMS[w].dmg, pierce: ARMS[w].pierce || 0, cool: ARMS[w].cool },
       ]),
     );
+    /* throwables are items (the owner's, Nov 29 03:24Z): one of a kind at a time, up to ARMS.grenade.most; another
+       kind takes their place */
+    const tk = R.kitOf(s(), me);
+    s().hang.l4a = { ...s().hang.l4a, [me]: { ...tk, g: 0, gt: "" } };
+    const tg = [];
+    for (let i = 0; i < 5; i++) tg.push(R.give(s(), me, "grenade", "knife"));
+    const tg1 = { ...R.kitOf(s(), me) };
+    R.give(s(), me, "molotov", "knife");
+    const tg2 = R.kitOf(s(), me);
+    out.throws = [tg, tg1.g, tg1.gt, tg2.g, tg2.gt, ARMS.grenade.most];
+    /* a computer's throw lands at the mouse (the owner's, Nov 29 03:41Z): 120 px right of my feet */
+    s().pos[me] = { ...s().pos[me], w: "molotov" };
+    s().shots = [];
+    room.send({
+      t: "use",
+      what: "molotov",
+      ax: 1,
+      ay: 0,
+      face: 1,
+      to: [120 / LY.W, 0],
+    });
+    const sh = (s().shots || []).slice(-1)[0];
+    out.thrown = sh ? (sh.vx * LY.W * (sh.end - sh.tb)) / 1000 : null;
+    /* the pump loads shell by shell (the owner's, Nov 29 03:24Z): one more each wait, on till full; a shot stops it */
+    const pk = R.kitOf(s(), me);
+    s().hang.l4a = {
+      ...s().hang.l4a,
+      [me]: {
+        ...pk,
+        sl: [pk.sl[0], pk.sl[1], "shotgun", ...pk.sl.slice(3)],
+        am: { ...pk.am, shotgun: [2, 20] },
+        rl: 0,
+        rw: "",
+        u: {},
+      },
+    };
+    s().pos[me] = { ...s().pos[me], w: "shotgun" };
+    R.l4Reload(s(), { id: me, w: "shotgun" }, window.__now);
+    const one = R.kitOf(s(), me).rt;
+    tick(one + 100);
+    const sh1 = R.kitOf(s(), me).am.shotgun[0];
+    tick(one);
+    const sh2 = R.kitOf(s(), me).am.shotgun[0];
+    room.send({ t: "use", what: "shotgun", ax: 1, ay: 0, face: 1 });
+    const cut = R.kitOf(s(), me).rw;
+    tick(one * 2);
+    out.shell = [sh1, sh2, cut, R.kitOf(s(), me).am.shotgun[0]];
+    /* a zombie's points times teamOf^DIRECTOR.TEAM in fives, the rest kept (the owner's, Nov 29 03:45Z); the prices
+       rise with the points earned a duck, never fall (03:32Z) */
+    const ps = JSON.parse(JSON.stringify(s()));
+    ps.hang.l4pt = { [me]: 0 };
+    ps.hang.l4pc = {};
+    ps.hang.l4ern = null;
+    ps.seat = [me]; // (just me: the computer duck is a teammate too)
+    R.zPts(ps, me, 10);
+    const solo = R.ptsOf(ps, me);
+    ps.players.zz = { ...ps.players[me], name: "Z2" };
+    ps.pos.zz = { ...ps.pos[me] };
+    ps.seat.push("zz");
+    const two = [];
+    for (let i = 0; i < 3; i++) {
+      const b0 = R.ptsOf(ps, me);
+      R.zPts(ps, me, 10);
+      two.push(R.ptsOf(ps, me) - b0);
+    }
+    const up = R.priceUp(ps);
+    for (let i = 0; i < 4; i++) {
+      ps.players["zz" + i] = { ...ps.players[me] };
+      ps.pos["zz" + i] = { ...ps.pos[me] };
+      ps.seat.push("zz" + i);
+    }
+    R.zPts(ps, me, 5);
+    out.pts = [solo, two, up, R.priceUp(ps), ps.hang.l4ern.n];
     /* the director: one duck's share */
     const st = JSON.parse(JSON.stringify(s())),
       mine = () => D.ducks(st).find((d) => d.id === me);
@@ -256,10 +354,18 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     out.rich = mine().share;
     st.hang.l4p[me] = { hp: R.maxHp(st, me) * 0.2, at: 0 };
     out.weak = mine().share;
-    out.z = [D.perDuck(1), D.perDuck(2), D.perDuck(99)];
+    const none = { seat: [], players: {}, pos: {}, hang: {} }; // (no duck to read: one duck's)
+    out.z = [1, 2, 99].map((r) => D.zombiesFor(none, r));
     out.spike = D.spikeOk(st);
     out.D = DIRECTOR;
     window.__fake = false;
+    /* a grenade's own blast takes the painkillers' HP first, like a hit */
+    const self = R.hpTo({ hp: 3, pk: { n: 2, t: 0 } }, 2);
+    out.self = [
+      self.hp,
+      self.pk && self.pk.n,
+      R.hpTo({ hp: 3, pk: { n: 1, t: 0 } }, 1).pk,
+    ];
     return out;
   });
   await b.close();
@@ -282,8 +388,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("a Molotov breaks, lights the zombie and the ground, no blast");
   if (!got.cloud || got.smoke[0] !== 0 || !(got.smoke[1] > 0))
     bad("a smoke grenade's cloud: no swipe at a duck in it");
-  if (!(got.gave[0] > 1) || got.gave[1] !== 1)
-    bad("the right button: a bandage on the teammate I aim at");
+  if (got.gave[0] !== 1 || !(got.gave[1] > 1) || got.gave[2] !== 1)
+    bad(
+      "the right button: a bandage on the teammate I aim at, once its time is up",
+    );
   if (
     got.medkit[0] !== 1 ||
     got.medkit[1] !== 1 ||
@@ -291,6 +399,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     got.medkit[3] !== 0
   )
     bad("a medkit heals once its time is up, and it's used");
+  if (got.mateMoved[0] !== 1 || got.mateMoved[1] !== 1)
+    bad("a step while my medkit works on a teammate: put away, not used");
   if (got.moved[0] !== 1 || got.moved[1] !== 1)
     bad("a step while the medkit works: put away, not used");
   if (!got.ad[0] || !got.ad[1] || got.ad[2])
@@ -322,6 +432,29 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   )
     bad("zombies per duck: FIRST, +STEP a round, up to MOST");
   if (got.spike) bad("no spike while a duck is weak");
+  if (got.self[0] !== 2 || got.self[1] !== 1 || got.self[2] !== null)
+    bad("a loss of HP takes the painkillers' HP first");
+  const [tg, g1, gt1, g2, gt2, most] = got.throws;
+  if (
+    tg.filter(Boolean).length !== most ||
+    g1 !== most ||
+    gt1 !== "grenade" ||
+    g2 !== 1 ||
+    gt2 !== "molotov"
+  )
+    bad("throwables: up to most of one kind, another kind takes their place");
+  if (!(Math.abs(got.thrown - 120) < 1)) bad("a throw lands at the mouse");
+  if (got.shell[0] !== 3 || got.shell[1] !== 4 || got.shell[2] !== "")
+    bad("shell by shell: +1 a wait, a shot stops it");
+  const [solo, two, up, up2, earnedN] = got.pts;
+  if (solo !== 10 || two.join() !== "10,15,15")
+    bad("points: times teamOf^TEAM, in fives, the rest kept");
+  if (
+    Math.abs(up - (1 + 50 / 2 / D.PRICE_D)) > 1e-3 ||
+    up2 < up ||
+    !(earnedN > 50)
+  )
+    bad("prices: up with points earned a duck, never down");
 })().catch((e) => {
   console.error(e);
   process.exit(1);

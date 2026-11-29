@@ -73,7 +73,7 @@ export function createLocalRoom({
       const next = safeReduce(state, a, now());
       if (next === state) return;
       state = next;
-      useUmaps(state.umap); // (the maps the host made, for every map list and picture: maps.js)
+      useUmaps(/** @type {any} */ (state).umap); // (the maps the host made, for every map list and picture: maps.js)
       fns.forEach((f) => f(state, a));
     },
     on(f) {
