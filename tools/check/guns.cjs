@@ -165,7 +165,7 @@ const INIT = fs.readFileSync(
       const ART = { ...SP, ...GA }; // (the drawings: gunart.js since there is one)
       out.bits = H([
         ART.GRENADE(["#a", "#b", "#c"]),
-        SP.pistolIcon(duck),
+        GA.GUNS.handgun.icon,
         SP.daggerHTML(duck),
         ART.BULLET(),
         SP.ammoHTML(3),

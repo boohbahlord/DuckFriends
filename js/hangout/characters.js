@@ -218,8 +218,8 @@ function dress(id, o) {
 /* his gun: a ready-made picture 26 px wide (css .hang-npc-held.gun) times the board's scale (handSc: the scale his
    drawings were last made at), made while the game loads (warmJustin), never the first time he draws it */
 const GUN = heldHTML("handgun", JUSTIN).replace(
-  "<svg ",
-  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="24" ',
+  /<svg viewBox="0 0 (\S+) (\S+)"/,
+  '<svg xmlns="http://www.w3.org/2000/svg" width="$1" height="$2" viewBox="0 0 $1 $2"',
 );
 let handSc = 1;
 /* what's in Justin's hand: his gun, a glass */

@@ -19,7 +19,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../js/gunpixels.js")
-PISTOLS = {"glock", "beretta", "deagle", "m29", "revolver"}  # (the pistol slot's picture)
+PISTOLS = {"handgun", "glock", "beretta", "deagle", "m29", "revolver"}  # (the pistol slot's picture)
 # each pack: where its pictures are, and what brings it to our size (its AK's length: 80, 155, 44, 64, 58 px)
 PACKS = {
     "mikkepixel": ("labelled/A-mikkepixel-30-modern-guns/Modern gun pack Asset pack Update 1/%s.png", "as drawn"),
@@ -30,6 +30,7 @@ PACKS = {
 }
 # our gun: its pack, and its picture there (as the pack names it)
 GUNS = {
+    "handgun": ("mikkepixel", "Handguns/M1911"),  # (the owner's, Nov 29 11:35Z: the pack's, in its own colors)
     "glock": ("mikkepixel", "Handguns/Glock 17"),
     "beretta": ("mikkepixel", "Handguns/Beretta M9"),
     "deagle": ("mikkepixel", "Handguns/Desert Eagle"),

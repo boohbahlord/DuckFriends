@@ -7,7 +7,7 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
   const { b, p, errs } = await fakedPage();
   const bad = await p.evaluate(async () => {
     const SP = await import("./js/specials.js"),
-      { GUNS, muzzleAt, tipOf } = await import("./js/gunart.js"),
+      { GUNS, muzzleAt } = await import("./js/gunart.js"),
       out = [];
     for (const w of [...Object.keys(GUNS), "handgun", "flamer"]) {
       if (!(GUNS[w] && GUNS[w].tip) && w !== "handgun" && w !== "flamer")
@@ -26,7 +26,7 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
           document.body.append(h);
           const svg = h.querySelector("svg"),
             [, , W, H] = svg.getAttribute("viewBox").split(/\s+/).map(Number),
-            [tx, ty] = tipOf(w),
+            [tx, ty] = (GUNS[w] && GUNS[w].tip) || [1, 0.5],
             pt = svg.createSVGPoint(),
             /* a gun in pixels: its muzzle read off the drawing itself, the top run of its far right column; a drawn one:
                where gunart.js says */
