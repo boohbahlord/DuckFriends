@@ -3650,7 +3650,7 @@ export function l4Use(s, a, now) {
         to =
           Array.isArray(a.to) &&
           a.to.length === 2 &&
-          a.to.every(Number.isFinite)
+          a.to.every((v) => Number.isFinite(v) && Math.abs(v) < 4) // (shares of the map from my feet: never past a few maps, so it stays a real spot)
             ? [a.to[0] * W, a.to[1] * H]
             : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
         d = to ? Math.hypot(...to) : A.far,
