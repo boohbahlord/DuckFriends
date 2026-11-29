@@ -90,7 +90,7 @@ const { chromium } = require("playwright");
     grenade: [0, "none"],
     sniper: [0.71, "a lot"],
     smg: [0.32, "medium"],
-    tommy: [0.35, "medium"],
+    tommy: [0.25, "small"], // (a rifle's weight now, Nov 29 20:04Z: heavier, less kick)
     ump: [0.34, "medium"],
     ak: [0.32, "medium"],
     revolver: [0.51, "heavy"], // (it fires faster, Nov 29: its rate counts)
@@ -100,6 +100,14 @@ const { chromium } = require("playwright");
     flamer: [0, "none"],
     burst: [0.17, "small"],
     laser: [0, "none"],
+    // (the newer guns, weighed in Nov 29 20:04Z: before it they had no kick at all)
+    saiga: [0.5, "heavy"],
+    p90: [0.25, "small"],
+    mp7: [0.35, "medium"],
+    m4: [0.34, "medium"],
+    garand: [0.39, "medium"],
+    fal: [0.41, "medium"],
+    drifle: [0.74, "a lot"],
   };
   for (const [w, v] of Object.entries(table))
     if (JSON.stringify(got.scores[w]) !== JSON.stringify(v))

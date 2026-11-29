@@ -1,6 +1,7 @@
 /* ---------- the hand: the number-key specials, firing, reloading, the wheel and the aim keys ----------
    Moved out of game.js to keep that file small (a pure move). It imports back from game.js, which imports it. */
 import { meterOn, meterStrike } from "./flymeter.js";
+import { tucks } from "./guntuck.js";
 import { onBoardPhase } from "./game.js";
 import {
   R,
@@ -11,6 +12,7 @@ import {
   keys,
   me,
   myAim,
+  tuckAim,
   myThrow,
   sendMove,
   world,
@@ -203,7 +205,7 @@ export function fire(id, rel = false, give = false) {
     );
     return;
   }
-  const [ax, ay] = myAim(),
+  const [ax, ay] = tucks(id) ? tuckAim(...myAim()) : myAim(), // (my gun raised or knocked aside: the shot goes where it points, guntuck.js; anything else, where I aim)
     to =
       ARMS[id] &&
       (ARMS[id].kind === "grenade" || ARMS[id].breaks || id === "glauncher")
