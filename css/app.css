@@ -13513,10 +13513,18 @@ svg.defs {
   overflow: hidden;
   text-shadow: 0 0.05rem 0.15rem #0006;
 }
+/* the game's own line: grey filled letters, the grey the chat's log gives the game's own lines (.chat-log .sys), so
+   grey means "the game said this" in both places; no box behind it, fully solid (the owner's, Nov 29 01:49Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtFUstjuFpNanZA3BYShEztW, and his pick 02:50Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg) */
 .gmsg.game {
+  padding: 0 0.1rem;
+  background: none;
+  color: var(--dim);
+  font-family: var(--fun);
   font-size: calc(
-    1.1rem * var(--ts)
+    1.2rem * var(--ts)
   ); /* (a little bigger than chat's: the owner's, Nov 28) */
+  letter-spacing: 0.02em;
 }
 .gmsg.chat.on {
   animation: gmsg-out-chat 9s ease forwards; /* (each its own while, as Minecraft's chat: the owner's, Nov 28 21:10Z) */
@@ -13551,21 +13559,21 @@ svg.defs {
     transform: translateY(0.4rem);
   }
   5% {
-    opacity: 0.95;
+    opacity: 1;
     transform: none;
   }
   10% {
     opacity: 0.5;
   }
   15% {
-    opacity: 0.95;
+    opacity: 1;
   }
   20% {
     opacity: 0.5;
   }
   25%,
   80% {
-    opacity: 0.95;
+    opacity: 1;
   }
   100% {
     opacity: 0;
