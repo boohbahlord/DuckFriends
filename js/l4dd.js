@@ -2688,7 +2688,7 @@ function openShop(ctx, crate = false, angel = false) {
     ? "Inside"
     : "Weapons";
   shop.pts.parentElement.hidden = crate;
-  if (crate) pickTab(shop.el, "buy"); // (a crate opens on its things, whatever tab was last picked)
+  if (crate || angel) pickTab(shop.el, "buy"); // (a crate or the Angel machine opens on its things, whatever tab was last picked)
   ctx.world.board.classList.add("l4-shopping");
   shop.sig = "";
   shop.el.hidden = false;

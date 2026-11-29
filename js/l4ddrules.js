@@ -256,6 +256,19 @@ export const hasLeft = (s, id, w) =>
   slotsOf(s, id).includes(w) &&
   (((kitOf(s, id) || {}).am || {})[w] || [0])[0] > 0;
 const hasSafe = (s, id) => hasLeft(s, id, "safekeep");
+/* Safe Keeping used (it got duck id up, or kept its stuff when it died): gone from its slot, the slot free again (the
+   owner's, Nov 28 23:55Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt275CyPvxuEo6FRt8BvpLGy; only Safe Keeping: the other items still
+   stay in their slot used up) */
+function spendSafe(s, id) {
+  const kit = kitOf(s, id);
+  if (!kit) return;
+  const am = { ...kit.am };
+  delete am.safekeep;
+  s.hang.l4a = {
+    ...s.hang.l4a,
+    [id]: { ...kit, sl: kit.sl.map((w) => (w === "safekeep" ? "" : w)), am },
+  };
+}
 const invulnOf = (s, id, now) =>
   ((s && s.hang && s.hang.l4inv) || {})[id] > now;
 export const WALK = 380 * 0.6 * 1.05; // world px a second: ducks at 63% of Duck Cabin's walk (world.js SPEED, l4dd.js SPEED: 5% faster than 60%, the owner's, Nov 3), at the Normal Walking speed; every zombie's speed is a share of it
@@ -3884,12 +3897,7 @@ function getUp(s, id, now, full, safe) {
   delete still[id];
   s.hang.still = still;
   if (safe) {
-    const kit = kitOf(s, id);
-    if (kit)
-      s.hang.l4a = {
-        ...s.hang.l4a,
-        [id]: { ...kit, am: { ...kit.am, safekeep: [0, 0] } },
-      }; // (used up: it stays in its slot, empty)
+    spendSafe(s, id);
     s.hang.l4inv = { ...(s.hang.l4inv || {}), [id]: now + SAFE.INV };
     addFx(s, { kind: "l4safe", by: id, who: [id], t: now });
   }
@@ -4506,12 +4514,7 @@ function l4Tick(s, now) {
         /* the duck died: its upgrades go, unless it holds Safe Keeping, which then keeps them (and is spent: the
            owner's, Nov 19 19:27Z, "you can either revive yourself, or if you die, you come back with your stuff") */
         if (safe) {
-          const kit = kitOf(s, id);
-          if (kit && hasSafe(s, id))
-            s.hang.l4a = {
-              ...s.hang.l4a,
-              [id]: { ...kit, am: { ...kit.am, safekeep: [0, 0] } },
-            };
+          if (hasSafe(s, id)) spendSafe(s, id);
           addFx(s, { kind: "l4safe", by: id, who: [id], t: now });
         } else s.hang.l4u = { ...(s.hang.l4u || {}), [id]: {} };
         const q = s.pos[id];
