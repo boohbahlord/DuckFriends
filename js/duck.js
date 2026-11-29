@@ -592,7 +592,7 @@ ${F.beak}${F.eyes}${F.face}${F.eyesZap}${F.hatFront}${k !== 1 ? "</g>" : ""}${ex
   /* its wing lifted (wing: POSES): out of the body's clip and over its edge, outlined as the body is. The light stays
      at the top left (the owner's, Nov 28 20:20Z): raised, only its top edge is lit, almost no shadow; swung down, its
      top edge lit and its bottom edge dark, its middle not. A sleeve, or a style's own wing, is turned with it */
-  const pose = lift && POSES[lift] ? lift : null,
+  const pose = lift === "up" ? "up" : lift === "swipe" ? "swipe" : null,
     px = 3.75; // (a pixel of the biggest sheet, in duck units)
   const lifted = !pose
     ? ""
