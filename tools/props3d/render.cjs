@@ -5,7 +5,6 @@
      npm i --prefix /tmp/three three@0.160.0
      THREE=/tmp/three/node_modules/three node tools/props3d/render.cjs
    Needs Playwright's Chromium (its software WebGL) and Python's Pillow and numpy */
-const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -25,32 +24,36 @@ const LOOKS = [
   ["car30smashed", 30, "565d77,353636", "both"],
 ];
 
-/* the page and the one three.js file it loads, nothing else */
-const FILES = {
-  "/car.html": path.join(HERE, "car.html"),
-  "/three/three.module.js": path.join(THREE, "three.module.js"),
-};
-const srv = http.createServer((req, res) => {
-  const f = FILES[new URL(req.url, "http://x").pathname];
-  if (!f) return res.writeHead(404).end();
-  res.writeHead(200, {
-    "content-type": f.endsWith(".html") ? "text/html" : "text/javascript",
-  });
-  fs.createReadStream(f).pipe(res);
-});
-srv.listen(0, "127.0.0.1", async () => {
-  const port = srv.address().port,
-    b = await chromium.launch({
+/* the page and the one three.js file it loads, handed to the browser straight from disk (no server: nothing else is
+   ever read) */
+const FILES = new Map([
+  ["/car.html", path.join(HERE, "car.html")],
+  ["/three/three.module.js", path.join(THREE, "three.module.js")],
+]);
+const ORIGIN = "https://props3d.invalid"; // (never fetched: every request is answered from FILES)
+(async () => {
+  const b = await chromium.launch({
       args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"],
     }),
-    tmp = fs.mkdtempSync("/tmp/props3d-");
+    tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "props3d-"));
   fs.mkdirSync(OUT, { recursive: true });
   for (const [name, a, c, smash] of LOOKS) {
     let box = null;
     for (const pass of ["base", "glass"]) {
       const p = await b.newPage();
+      await p.route(ORIGIN + "/**", (r) => {
+        const f = FILES.get(new URL(r.request().url()).pathname);
+        return f
+          ? r.fulfill({
+              path: f,
+              contentType: f.endsWith(".html")
+                ? "text/html"
+                : "text/javascript",
+            })
+          : r.abort();
+      });
       await p.goto(
-        `http://127.0.0.1:${port}/car.html?a=${a}&c=${c}&smash=${smash}&s=${S}&pass=${pass}`,
+        `${ORIGIN}/car.html?a=${a}&c=${c}&smash=${smash}&s=${S}&pass=${pass}`,
       );
       await p.waitForFunction(() => window.done, null, { timeout: 30000 });
       box = await p.evaluate(() => window.done);
@@ -75,5 +78,4 @@ srv.listen(0, "127.0.0.1", async () => {
     console.log(name, JSON.stringify({ ...box, n }));
   }
   await b.close();
-  srv.close();
-});
+})();
