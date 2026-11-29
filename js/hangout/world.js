@@ -1089,12 +1089,12 @@ export function mountWorld(board, api) {
   function crowd(x, y, me, now, skip) {
     const r = R(),
       s = r.state;
+    crowdBy = null;
     if (me.j || me.vz != null) return 0;
     if (isInvisible(s, r.me, now)) return 0; // (invisible: through everyone, and they through me)
     const ka = duckRoom((s.players[r.me] || {}).duck),
       here = L.whereIn(x, y, me.z);
     let d = 0;
-    crowdBy = null;
     for (const id of s.seat) {
       const p = s.pos[id];
       if (id === r.me || id === skip || !p || (p.j && now < api.landsAt(p)))
@@ -1109,11 +1109,17 @@ export function mountWorld(board, api) {
         dx = (x - ox) / (28 * (ka.x + kb.x)),
         dy = (y - oy) / (12.8 * (ka.y + kb.y)),
         e = 1 - (dx * dx + dy * dy);
-      if (e > d) [d, crowdBy] = [e, id];
+      if (e > d) {
+        d = e;
+        crowdBy = id;
+      }
     }
     for (const a of acts()) {
       const e = a.crowd ? a.crowd(x, y, me, ctx) : 0; // (an activity's own walkers: Quacky Zombies' zombies)
-      if (e > d) [d, crowdBy] = [e, null];
+      if (e > d) {
+        d = e;
+        crowdBy = null;
+      }
     }
     return d;
   }
@@ -1656,18 +1662,18 @@ export function mountWorld(board, api) {
               s = ctx.state(),
               p = id != null && s.pos[id],
               k = p ? walkPush(s, ctx.me, id, now) : 0,
-              [px, py] = [sx * k, sy * k];
+              px = sx * k,
+              py = sy * k,
+              e = ev.push || { id, x: 0, y: 0 }, // (one duck a frame)
+              tx = p && p.x * L.W + e.x * L.W + px, // (where it'll be, with this frame's steps before)
+              ty = p && p.y * L.H + e.y * L.H + py;
             if (
               !k ||
-              !L.standable(p.x * L.W + px, p.y * L.H + py, p.z || 0, L.STEP, [
-                p.x * L.W,
-                p.y * L.H,
-              ]) ||
+              e.id !== id ||
+              !L.standable(tx, ty, p.z || 0, L.STEP, [tx - px, ty - py]) ||
               !ok(x + px, y + py, id)
             )
               return false;
-            const e =
-              ev.push && ev.push.id === id ? ev.push : { id, x: 0, y: 0 };
             e.x += px / L.W;
             e.y += py / L.H;
             ev.push = e;

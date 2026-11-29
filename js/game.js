@@ -201,7 +201,7 @@ import { walkOf, strengthOf, walkPush } from "./push.js";
 
 import { isSudo } from "./roomrules.js";
 
-import { shotAt } from "./boardfire.js";
+import { shotAt, walkHolds } from "./boardfire.js";
 
 import { isCounsel, ATT_PHASES } from "./lawrules.js";
 
@@ -2589,7 +2589,8 @@ const STILL_MS = 600; // ms between my duck's updates on a Poor connection while
 let pushOut = null;
 const pushedBy = (e) => {
   if (!e) return;
-  if (!pushOut || pushOut.id !== e.id) pushOut = { id: e.id, x: 0, y: 0 };
+  if (pushOut && pushOut.id !== e.id) sendMove(true); // (another duck: the first one's push goes now)
+  if (!pushOut) pushOut = { id: e.id, x: 0, y: 0 };
   pushOut.x += e.x;
   pushOut.y += e.y;
 };
@@ -2896,7 +2897,10 @@ export function step(dt, now) {
     /* straight into a duck lighter than my push: it goes back that share of my step, and mine with it (push.js
        walkPush; the host moves it: pushOut) */
     const id = to ? null : crowd(nx, ny, now).id,
-      k = id != null ? walkPush(R.state, R.me, id, now) : 0;
+      k =
+        id != null && !walkHolds(R.state, id, clockNow())
+          ? walkPush(R.state, R.me, id, now)
+          : 0;
     if (!to && k && !into(x0 + dx * k, y0 + dy * k, id)) {
       to = [x0 + dx * k, y0 + dy * k, ""];
       pushedBy({ id, x: dx * k, y: dy * k });

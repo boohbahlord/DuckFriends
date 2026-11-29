@@ -310,7 +310,7 @@ export function act_move({ state, s, a, now, me }) {
       ? { kb: was.kb }
       : {}),
   }; // q: squashed against l/r/u/d; sp: sprinting; tb: a trampoline bounce's height
-  if (a.pu) walkShove(s, a.id, a.pu, now); // (it walked another duck back: boardfire.js)
+  if (a.pu) walkShove(s, a.id, a.pu, was, now); // (it walked another duck back: boardfire.js)
   quackMoved(s, a.id); // (Who is the Quack?: first onto the Quack's tile)
   if (me.dead && (x !== was.x || y !== was.y)) {
     delete me.dead;

@@ -12,7 +12,10 @@ import {
   FASTER,
   boardPhases,
   daggerZ,
+  heldCol,
   isHang,
+  KB_LAND,
+  KB_MS,
   logLine,
   playing,
 } from "./rules.js";
@@ -282,28 +285,39 @@ function slide(s, id, vx, vy, now, side, more, n) {
 }
 /* duck by walked into duck id and pushed it back (dx, dy), shares (its move's pu: game.js pushOut), as its own screen
    found by push.js walkPush. The host asks walkPush too, so only a duck stronger than the other's weight ever pushes,
-   and only one right by it (near: duck lengths for each of their Sizes), a short way (most: shares): then it slides
-   there on its feet (f), every screen and its own (game.js pos.kb) */
+   only one right by it (near: duck lengths for each of their Sizes), toward it, as far as by itself walked, a short
+   way (most: shares). Then it slides there on its feet (f), every screen and its own (game.js pos.kb). Never a duck
+   that's voted (it holds its column: rules.js heldCol), nor one a hit is still throwing, nor where it can't go */
 const WALK_PUSH = { near: 3, most: 0.03, ms: 150 };
-export function walkShove(s, by, pu, now) {
+export const walkHolds = (s, id, now) => {
+  const k = s.pos[id] && s.pos[id].kb;
+  return (
+    heldCol(s, id) != null ||
+    (!!k && !k.f && now - k.t < (k.l ?? KB_LAND) + (k.ms || KB_MS))
+  );
+};
+export function walkShove(s, by, pu, was, now) {
   if (!Array.isArray(pu) || typeof pu[0] !== "string") return;
   const [id, dx, dy] = pu,
     p = s.pos[id],
     q = s.pos[by];
-  if (id === by || !p || !q || p.x < 0 || p.j || !s.players[id]) return;
+  if (id === by || !p || !q || !was || p.x < 0 || p.j || !s.players[id]) return;
   if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
   const d = Math.hypot(dx, dy),
     [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
   if (
     !d ||
     Math.hypot((p.x - q.x) / rx, (p.y - q.y) / ry) >
-      WALK_PUSH.near * (sizeOf(s, id) + sizeOf(s, by))
+      WALK_PUSH.near * (sizeOf(s, id) + sizeOf(s, by)) ||
+    (p.x - q.x) * dx + (p.y - q.y) * dy <= 0 || // (toward it)
+    Math.hypot(q.x - was.x, q.y - was.y) < d / 2 // (it walked, as far)
   )
     return;
-  if (!(walkPush(s, by, id, now) > 0)) return;
+  if (!(walkPush(s, by, id, now) > 0) || walkHolds(s, id, now)) return;
   const k = Math.min(1, WALK_PUSH.most / d),
     side = isHang(s) ? (inCabin(...toPx(p)) ? 1 : 0) : 0;
   slide(s, id, dx * k, dy * k, now, side, { l: 0, ms: WALK_PUSH.ms, f: 1 }, 4);
+  if (s.pos[id].x === p.x && s.pos[id].y === p.y) s.pos[id] = p; // (nowhere to go: as it was)
 }
 /* the knife's stab and the hammer's swing, from duck `by` toward its aim: every duck on the ground in reach plays dead
    (the knife: the nearest one right in front; the hammer: all of them in a third of a circle, shoved back). Distances
