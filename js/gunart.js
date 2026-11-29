@@ -183,14 +183,14 @@ const pixelsSVG = (rows, pal) =>
 const GLOCK = pixelsSVG(
   [
     ".............",
-    "...WWWWWWWWW.",
-    "...kSSSASSSS.",
-    "..GGPPPPPPPP.",
-    "..BGGCkCD....",
-    "...GgE.......",
-    "..gGG........",
-    "..GgG........",
-    ".............",
+    "..BWWWWWWWWW.",
+    "..AkSSSCSSSS.",
+    ".AGGPPPPPPPP.",
+    ".AAGGCkCC....",
+    "..AGgABBC....",
+    ".AgGGA.......",
+    ".AGgGA.......",
+    ".A...........",
   ],
   {
     G: "#363a44",
@@ -199,25 +199,23 @@ const GLOCK = pixelsSVG(
     W: "#7c8292",
     g: "#4a4f5c",
     k: "#2a2d36",
-    A: "#3c404b", // (its edge: the color beside it, darker)
-    B: "#272a31", // (its edge: the color beside it, darker)
-    C: "#1e2027", // (its edge: the color beside it, darker)
-    D: "#23252c", // (its edge: the color beside it, darker)
-    E: "#353942", // (its edge: the color beside it, darker)
+    A: "#272a31", // (shape ink: the color beside it, darker)
+    B: "#1e2027", // (shape ink: the color beside it, darker)
+    C: "#23252c", // (shape ink: the color beside it, darker)
   },
 );
 const BERETTA = pixelsSVG(
   [
-    "...............",
-    "..WWWACCCCCAWW.",
-    "..SkSDBBBBBBDS.",
+    ".....DEEEEEDDD.",
+    "..WWWFEEEEEEWW.",
+    "..SkSABBBBBBAS.",
     "..sssssssssssS.",
-    "..GGGsssssss...",
-    "..GyGEk........",
-    "..GgG..........",
-    "..gGG..........",
-    ".GGg...........",
-    "...............",
+    "..GGGsssssssAA.",
+    "..GyGCkA.AAA...",
+    "..GgGC.HAA.....",
+    "..gGGC.........",
+    "CGGgC..........",
+    "C..............",
   ],
   {
     B: "#b8bdc6",
@@ -228,21 +226,23 @@ const BERETTA = pixelsSVG(
     k: "#14161c",
     s: "#2e323c",
     y: "#c9a24a",
-    A: "#484c58", // (its edge: the color beside it, darker)
-    C: "#84888f", // (its edge: the color beside it, darker)
-    D: "#21242b", // (its edge: the color beside it, darker)
-    E: "#0e1014", // (its edge: the color beside it, darker)
+    A: "#21242b", // (shape ink: the color beside it, darker)
+    C: "#1e2027", // (shape ink: the color beside it, darker)
+    D: "#484c58", // (shape ink: the color beside it, darker)
+    E: "#84888f", // (shape ink: the color beside it, darker)
+    F: "#2d303a", // (shape ink: the color beside it, darker)
+    H: "#0e1014", // (shape ink: the color beside it, darker)
   },
 );
 const SHIELD = pixelsSVG(
   [
     "...........",
-    "..WWWWWWWW.",
-    "..kkSSASSS.",
-    ".GGPPPPPP..",
-    ".BGgCkC....",
-    "..GGBD.....",
-    "..ttt......",
+    ".EWWWWWWWWD",
+    ".AkkSSCSSSD",
+    "AGGPPPPPPD.",
+    "AAGgCkCCC..",
+    ".AGGBBE....",
+    ".AtttB.....",
     "...........",
   ],
   {
@@ -253,21 +253,22 @@ const SHIELD = pixelsSVG(
     g: "#4a4f5c",
     k: "#6c727e",
     t: "#5d636f",
-    A: "#7a7d84", // (its edge: the color beside it, darker)
-    B: "#272a31", // (its edge: the color beside it, darker)
-    C: "#23252c", // (its edge: the color beside it, darker)
-    D: "#4e525b", // (its edge: the color beside it, darker)
+    A: "#272a31", // (shape ink: the color beside it, darker)
+    B: "#434750", // (shape ink: the color beside it, darker)
+    C: "#23252c", // (shape ink: the color beside it, darker)
+    D: "#7a7d84", // (shape ink: the color beside it, darker)
+    E: "#4e525b", // (shape ink: the color beside it, darker)
   },
 );
 const PPK = pixelsSVG(
   [
-    "..........",
-    ".hWWWWWWW.",
-    "..SkSSSSS.",
-    "..GGsss...",
-    "..GgAk....",
-    "..GGBA....",
-    "..gGG.....",
+    "D.........",
+    "DhWWWWWWWB",
+    "..SkSSSSSB",
+    "..GGsssBB.",
+    "..GgAkE...",
+    "..GGACC...",
+    "..gGGA....",
     "..........",
   ],
   {
@@ -278,22 +279,25 @@ const PPK = pixelsSVG(
     h: "#5c6888",
     k: "#22283a",
     s: "#343e58",
-    A: "#181d2a", // (its edge: the color beside it, darker)
-    B: "#2a2527", // (its edge: the color beside it, darker)
+    A: "#2a2527", // (shape ink: the color beside it, darker)
+    B: "#353e54", // (shape ink: the color beside it, darker)
+    C: "#181d2a", // (shape ink: the color beside it, darker)
+    D: "#424b62", // (shape ink: the color beside it, darker)
+    E: "#252d3f", // (shape ink: the color beside it, darker)
   },
 );
 const DEAGLE = pixelsSVG(
   [
     "..................",
-    "..WWWWWWWWWWWWWWW.",
+    "AAWWWWWWWWWWWWWWW.",
     "..SSSSSSSSSSSSSSS.",
     "..SSSSSSSSSSSSSSS.",
-    "..GGGAB.C.........",
-    "..GGGAs...........",
-    "..GGGA............",
-    "..GGG.............",
-    ".GGG..............",
-    ".GGG..............",
+    "..GGGAAAA.........",
+    "..GGGBs.A.........",
+    "..GGGBCCC.........",
+    "..GGGB............",
+    "BGGGB.............",
+    "BGGGB.............",
     "..................",
   ],
   {
@@ -301,23 +305,23 @@ const DEAGLE = pixelsSVG(
     S: "#b9bec8",
     W: "#eef1f5",
     s: "#959ba7",
-    A: "#202228", // (its edge: the color beside it, darker)
-    B: "#6b7078", // (its edge: the color beside it, darker)
-    C: "#858990", // (its edge: the color beside it, darker)
+    A: "#858990", // (shape ink: the color beside it, darker)
+    B: "#202228", // (shape ink: the color beside it, darker)
+    C: "#6b7078", // (shape ink: the color beside it, darker)
   },
 );
 const M29 = pixelsSVG(
   [
-    ".....................",
-    "...................A.",
-    "...WWWWWWWWWWWWWWWWW.",
-    "...BBDCCCDBBBBBBBBBB.",
-    "...BBEkkkEBBBBBD.....",
-    "...wBDE.E............",
-    "..wwBDs..............",
-    "..wwF................",
-    ".www.................",
-    ".www.................",
+    "..F................F.",
+    "..F................FF",
+    "...WWWWWWWWWWWWWWWWWA",
+    "...BBFCCCFBBBBBBBBBBA",
+    "...BBAkkkABBBBBA....A",
+    "...wBADDDD.....A.....",
+    ".EwwBAs.D............",
+    ".EwwEAGG.............",
+    "EwwwE................",
+    "EwwwE................",
     ".....................",
   ],
   {
@@ -327,26 +331,27 @@ const M29 = pixelsSVG(
     k: "#1c2333",
     s: "#56688c",
     w: "#6e4426",
-    A: "#5b6a84", // (its edge: the color beside it, darker)
-    D: "#2a3449", // (its edge: the color beside it, darker)
-    E: "#141925", // (its edge: the color beside it, darker)
-    F: "#4f311b", // (its edge: the color beside it, darker)
+    A: "#2a3449", // (shape ink: the color beside it, darker)
+    D: "#141925", // (shape ink: the color beside it, darker)
+    E: "#4f311b", // (shape ink: the color beside it, darker)
+    F: "#5b6a84", // (shape ink: the color beside it, darker)
+    G: "#3e4b65", // (shape ink: the color beside it, darker)
   },
 );
 /* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, the vent rib
    with its posts, the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
 const PYTHON = pixelsSVG(
   [
-    ".................",
-    ".................",
+    "..E............E.",
+    "..E........E.E.EE",
     "...WWWWWWWWWWWWW.",
-    "...SSACCCASSSSSS.",
-    "...SSBkkkBSSSSSS.",
-    "...wSAB.B........",
-    "..wwSDs..........",
-    "..wyE............",
-    ".www.............",
-    ".www.............",
+    "...SSECCCESSSSSS.",
+    "...SSAkkkASSSSSS.",
+    "...wSABBBB.......",
+    ".DwwSAs.B........",
+    ".DwyDFFF.........",
+    "DwwwD............",
+    "DwwwD............",
     ".................",
   ],
   {
@@ -357,10 +362,11 @@ const PYTHON = pixelsSVG(
     s: "#959ba7",
     w: "#6e4426",
     y: "#c9a24a",
-    A: "#858990", // (its edge: the color beside it, darker)
-    B: "#4c515a", // (its edge: the color beside it, darker)
-    D: "#6b7078", // (its edge: the color beside it, darker)
-    E: "#917535", // (its edge: the color beside it, darker)
+    A: "#858990", // (shape ink: the color beside it, darker)
+    B: "#4c515a", // (shape ink: the color beside it, darker)
+    D: "#4f311b", // (shape ink: the color beside it, darker)
+    E: "#abaeb0", // (shape ink: the color beside it, darker)
+    F: "#6b7078", // (shape ink: the color beside it, darker)
   },
 );
 /* a pistol's slot picture: its pixels at the one size for all of them, unturned, in the middle of a square as wide as the
@@ -580,20 +586,20 @@ export const BANDAGE = pixelsSVG(
     "........................",
     "........................",
     "...........pppppp.......",
-    "...EEEwwwwwppppppwwww...",
-    "..EFFFEewwwppppppwwww...",
+    "..CEEEwwwwwppppppwwwwB..",
+    "..EFFFEewwwppppppwwwwB..",
     "..EFFFFeeeerrrrrrwwwww..",
     "..FFssFEbbbrrrrrrbbbbb..",
     ".EFsFsFEbbbrrxxrrbbbbb..",
     ".EFsFFFEbbbrrxxrrbbbbb..",
-    ".EFFAFsFbbbrxxxxrbbbbb..",
-    ".EFFAFsFbbbrxxxxrbbbbb..",
+    ".EFFBFsFbbbrxxxxrbbbbb..",
+    ".EFFBFsFbbbrxxxxrbbbbb..",
     ".EFsFFFEsssrrxxrrsssss..",
     ".EFsFsFEsssrrxxrrsssss..",
     "..FFssFEsssrrrrrrsssss..",
     "..EFFFFssssRRRRRRsssss..",
-    "..EFFFEddddRRRRRRdddd...",
-    "...EEEdddddRRRRRRdddd...",
+    "..EFFFEddddRRRRRRddddA..",
+    "..CEEEdddddRRRRRRddddA..",
     "...........RRRRRR.......",
     "........................",
     "........................",
@@ -610,7 +616,9 @@ export const BANDAGE = pixelsSVG(
     r: "#d8352a",
     R: "#9c2118",
     x: "#ffffff",
-    A: "#b0b5b6", // (its edge: the color beside it, darker)
+    A: "#4c7886", // (shape ink: the color beside it, darker)
+    B: "#b0b5b6", // (shape ink: the color beside it, darker)
+    C: "#8aa3aa", // (shape ink: the color beside it, darker)
   },
 );
 
