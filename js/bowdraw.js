@@ -41,11 +41,12 @@ export const drawOf = (s, id, w) => {
   const d = s.draw && s.draw[id];
   return d && d.w === w ? d : null;
 };
-/* the host, at a move of duck id with w in hand: another weapon picked puts a cooking grenade away (its draw ends; on the
-   maps a grenade in hand isn't kept in s.pos, so the move's own w says what it holds) */
+/* the host, at a move of duck id with w in hand (none: its wing): another weapon picked ends the draw, a cooking grenade
+   put away, a charge or a drawn bow let go unused, so it is never kept for a later use (on the maps a grenade in hand
+   isn't kept in s.pos, so the move's own w says what it holds) */
 export function drawSwitched(s, id, w) {
   const d = s.draw && s.draw[id];
-  if (!d || !cooks(d.w) || w === d.w) return false;
+  if (!d || (w || "wing") === d.w) return false;
   const o = { ...s.draw };
   delete o[id];
   s.draw = o;
