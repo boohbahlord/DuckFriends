@@ -1087,7 +1087,6 @@ const GUN_RANK = [
   "fal",
   "m4",
   "garand",
-  "bar",
   "drifle",
   "p90",
   "mp7",

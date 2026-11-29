@@ -381,7 +381,7 @@ export const WEAPON_BAGS = {
   ],
   smg: ["tommy", "ump", "smg", "p90", "mp7"],
   rifle: ["ak", "burst", "m14", "garand", "fal", "m4"],
-  heavy: ["sniper", "glauncher", "lmg", "bar", "drifle"],
+  heavy: ["sniper", "glauncher", "lmg", "drifle"],
 };
 const BAGS = { odds: SLOT_ODDS, slot: SLOT_BAGS, weapon: WEAPON_BAGS };
 export const weaponName = (w) => GUN_NAMES[w] || w;
@@ -433,7 +433,6 @@ const TINTS = {
   mp7: "blue",
   garand: "blue",
   fal: "blue",
-  bar: "purple",
   drifle: "purple",
   skorpion: "green",
   sawedoff: "green",
@@ -467,7 +466,6 @@ const BULLETS = new Set([
   "mp7",
   "garand",
   "fal",
-  "bar",
   "drifle",
   "m4",
   "sawedoff",

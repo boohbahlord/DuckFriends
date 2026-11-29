@@ -531,8 +531,7 @@ export const ARMS = {
     reload: 2200,
   },
   /* the owner's Nov 29 rifles (03:07Z): the M1 Garand, .30-06, 8 in an en bloc clip that reloads only when it's empty
-     (clip); the FAL, .308, 20 rounds, full auto, slower than the AK-47 and harder hitting; the BAR, .30-06, full auto,
-     20 rounds, in the heavy bag; the double rifle, .577, two shots, each through a line of zombies as the Barrett's is,
+     (clip); the FAL, .308, 20 rounds, full auto, slower than the AK-47 and harder hitting (the BAR was here, gone by the owner's, Nov 29 10:55Z); the double rifle, .577, two shots, each through a line of zombies as the Barrett's is,
      in the heavy bag. Their fire rates and reloads are my guesses */
   garand: {
     kind: "ranged",
@@ -556,18 +555,6 @@ export const ARMS = {
     all: matched(20, AMMO_TO.rifle),
     reload: 2200,
     k: "ak",
-  },
-  bar: {
-    kind: "ranged",
-    auto: true,
-    cool: 150,
-    cal: ".30-06",
-    barrel: "long",
-    speed: 1300,
-    mag: 20,
-    all: matched(20, AMMO_TO.rifle),
-    reload: 2600,
-    k: "lmg",
   },
   drifle: {
     kind: "ranged",
@@ -768,7 +755,6 @@ const LOOKS = {
   mp7: "smg",
   garand: "ak",
   fal: "ak",
-  bar: "lmg",
   drifle: "dbarrel",
   painkiller: "medkit",
   molotov: "grenade",
@@ -890,7 +876,6 @@ export const GUN_NAMES = {
   mp7: "MP7",
   garand: "M1 Garand",
   fal: "FAL",
-  bar: "BAR",
   drifle: "Double rifle",
   revolver: "Colt Python", // (the owner's, Nov 28 21:32Z: a 4 in barrel, the "short" it has)
   glock: "Glock 17",
@@ -939,7 +924,6 @@ export const WEAPONS = [
   "sniper",
   "glauncher",
   "lmg",
-  "bar",
   "drifle",
   "flamer",
   "laser",

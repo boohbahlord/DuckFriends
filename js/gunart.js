@@ -611,7 +611,6 @@ for (const [w, m] of Object.entries({
   mp7: "smg",
   garand: "ak",
   fal: "ak",
-  bar: "lmg",
   drifle: "dbarrel",
 }))
   GUNS[w] = GUNS[m];
