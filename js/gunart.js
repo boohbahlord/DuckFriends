@@ -155,16 +155,14 @@ const pixelsSVG = (rows, pal) =>
     .join("")}</svg>`;
 
 /* a pistol's slot picture: its pixels at the one size for all of them, unturned, in the middle of a square as wide as the
-   longest (the Model 29), on whole pixels */
+   longest (the Model 29), on whole pixels. PISTOL_SLOT is in pixels of a duck of 32; ppd: the gun's pixels to a duck */
 const PISTOL_SLOT = 21;
-const slotPic = (svg) => {
-  const [, w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/),
-    x = Math.floor((PISTOL_SLOT - w) / 2),
-    y = Math.floor((PISTOL_SLOT - h) / 2);
-  return svg.replace(
-    /viewBox="[^"]+"/,
-    `viewBox="${-x} ${-y} ${PISTOL_SLOT} ${PISTOL_SLOT}"`,
-  );
+const slotPic = (svg, ppd) => {
+  const S = (PISTOL_SLOT * ppd) / 32,
+    [, w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/),
+    x = Math.floor((S - w) / 2),
+    y = Math.floor((S - h) / 2);
+  return svg.replace(/viewBox="[^"]+"/, `viewBox="${-x} ${-y} ${S} ${S}"`);
 };
 /* where a gun's barrel ends in its picture, [across, down] as parts of its width and height, and its height over its
    width: in the pixels, the top run of the far right column that has any (a magazine tube or a rod under the barrel
@@ -179,15 +177,17 @@ const muzzleOf = (rows) => {
   while (bot + 1 < H && rows[bot + 1][x] !== ".") bot++;
   return [(x + 1) / W, (top + bot + 1) / 2 / H, H / W];
 };
-/* a gun in pixels (a pack's sprite, gunpixels.js, or drawn for us): in the hand as long as its pixels on a duck of 32; in its slot,
-   a pistol at the pistols' one size, a long gun turned and filling it */
-/** @param {any[]} px [rows, colors, pistol] */
-const pixelGun = ([rows, pal, pistol]) => {
-  const svg = pixelsSVG(rows, pal);
+/* a gun in pixels: in the hand as long as its pixels, at ppd of them to a duck (the packs' sprites, gunpixels.js, 64:
+   their guns' own sizes, the owner's, Nov 29 10:55Z; the ones drawn for us on a duck of 32, 32); in its slot, a pistol
+   at the pistols' one size, a long gun turned and filling it */
+/** @param {any[]} px [rows, colors, pistol] @param {number} [ppd] */
+const pixelGun = (px, ppd = 64) => {
+  const [rows, pal, pistol] = px,
+    svg = pixelsSVG(rows, pal);
   return {
     held: svg,
-    icon: pistol ? slotPic(svg) : iconOf(svg, 0.8, true),
-    w: rows[0].length / 32,
+    icon: pistol ? slotPic(svg, ppd) : iconOf(svg, 0.8, true),
+    w: rows[0].length / ppd,
     tip: muzzleOf(rows),
   };
 };
@@ -322,10 +322,10 @@ const DRAWN = {
     w: 1,
     tip: [72.6 / 74, 11.2 / 28, 28 / 74],
   },
-  glock: pixelGun(GLOCK),
-  beretta: pixelGun(BERETTA),
-  shield: pixelGun(SHIELD),
-  ppk: pixelGun(PPK),
+  glock: pixelGun(GLOCK, 32),
+  beretta: pixelGun(BERETTA, 32),
+  shield: pixelGun(SHIELD, 32),
+  ppk: pixelGun(PPK, 32),
   lmg: {
     held: LMG,
     icon: iconOf(LMG, 0.8, true),
