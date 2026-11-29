@@ -27,8 +27,6 @@ import {
   MEDKIT,
   BANDAGE,
   PAN,
-  PISTOL,
-  SHOTGUN,
   SWORD,
   WRENCH,
   ZEBRA,
@@ -195,14 +193,9 @@ export const SPECIALS = [
     name: HANDGUN.name, // (one gun everywhere: gamedefaults.js)
     kind: "item",
     get icon() {
-      return PISTOL(["#2b2d35", "#5a3a22"]); // (the pistol in the hand, not the emoji: the owner's, Nov 19; looksOf paints it in my colors)
+      return GUNS.handgun.icon; // (the M1911 in the hand, the pack's in its own colors: the owner's, Nov 29 11:35Z)
     },
     tip: "Bullets fly toward your mouse; any duck one passes through plays dead. Nine shots, then it reloads (R reloads sooner). Shift and its key keeps it out: left click shoots. (Off when the host turns off the silly commands.)",
-    colors: [
-      ["a", P, "#2b2d35"],
-      ["b", S2, "#5a3a22"],
-      ["c", A, "#c9a24a"],
-    ],
   },
   {
     id: "dagger",
@@ -283,7 +276,7 @@ export const SPECIALS = [
     id: "shotgun",
     name: nameOf("shotgun", "board"),
     kind: "item",
-    icon: iconOf(SHOTGUN, 0.82),
+    icon: GUNS.shotgun.icon,
     tip: "A blast of pellets in a cone toward your mouse: every duck one hits plays dead. Then a pump before the next. Shift and its key keeps it out: left click shoots. (Off when the host turns off the silly commands.)",
   },
   {
@@ -810,7 +803,6 @@ export function warmHands(s, size) {
    that picked the wrench (its ⚙ under Customize → Specials: duck.wrench) */
 const WRENCH_COLORS = ["#a8322a", "#a4a8ad", "#7a4a2e"]; // (the BioShock wrench keeps its own colors)
 export function heldHTML(id, duck) {
-  if (id === "shotgun") return SHOTGUN;
   if (id === "bow") return BOW;
   if (id === "medkit") return MEDKIT;
   if (id === "bandage") return BANDAGE;
@@ -831,19 +823,14 @@ export function heldHTML(id, duck) {
           ? (duck || {}).wrench
             ? WRENCH(WRENCH_COLORS)
             : HAMMER(c)
-          : PISTOL(c);
+          : GUNS.handgun.held;
 }
 /* a special as this duck shows it: the hammer is "Wrench", with its picture, on a duck that picked the wrench */
 const WRENCH_ICON = iconOf(WRENCH(WRENCH_COLORS));
 export const looksOf = (sp, duck) =>
   sp && sp.id === "hammer" && duck && duck.wrench
     ? { ...sp, name: "Wrench", icon: WRENCH_ICON }
-    : sp && sp.id === "handgun" && duck
-      ? { ...sp, icon: pistolIcon(duck) } // (the pistol as the one in my hand, in my colors, wherever it's shown)
-      : sp;
-/* the pistol in a hotbar: drawn as the one in my duck's hand, in my colors (the owner, Nov 17 12:28Z: "the pistol in
-   the hotbar should resemble the pistol in the hand of the player, so it shouldnt be green"), never the emoji */
-export const pistolIcon = (duck) => PISTOL(colorsOf(duck, "handgun"));
+    : sp;
 /* the handgun's magazine under its key: a dot for each of its seven shots, full until fired */
 export const ammoHTML = (left, n = HANDGUN.mag) =>
   `<span class="ammo" aria-label="${left} of ${n} shots">${Array.from({ length: n }, (_, i) => `<i${i < left ? ' class="full"' : ""}></i>`).join("")}</span>`;

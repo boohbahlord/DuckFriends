@@ -8,8 +8,6 @@
    my duck's green bar. */
 import { el, kept } from "./ui.js";
 import { ICONS, weaponIcon } from "./l4ddart.js";
-/* my duck's look (its pistol's colors) */
-const duckOf = (s, me) => (s.players[me] || {}).duck;
 import {
   slotsOf,
   kitOf,
@@ -146,19 +144,14 @@ export function mountL4Bar(S, api) {
       const n = w ? count(w, m) : "",
         empty = !w || spent(w, m),
         name = w === "fl" ? "Flashlight" : w ? weaponName(w) : "Special",
-        icon =
-          w === "fl"
-            ? ICONS.flashlight(!off)
-            : w
-              ? weaponIcon(w, duckOf(s, me))
-              : "";
+        icon = w === "fl" ? ICONS.flashlight(!off) : w ? weaponIcon(w) : "";
       const tint = w && w !== "fl" ? tintOf(w) : ""; // (its own color: l4ddrules.js tintOf)
       const into = does === String(to); // (what I'm about to take goes here)
       ics.push(icon);
       return `<button type="button" class="l4s k-${kind}${tint ? " " + tint : ""}${w && w === held ? " sel" : ""}${empty ? " empty" : ""}${into ? " l4s-to" : ""}" data-l4w="${does}"${w && w !== "fl" ? ` data-item="${w}"` : ""} aria-label="${name}${n ? ", " + n : ""}"${out || (!w && does !== "fl") ? " disabled" : ""}>${w ? reloadMeter(s, me, w, m) : ""}${into ? toGlow(toW) : ""}<i></i><kbd>${key}</kbd>${n ? `<small>${n}</small>` : ""}</button>`;
     };
     /* (my HP isn't here any more: it's the red meter under the hotbar, hpmeter.js; owner 2026-11-04 03:16Z) */
-    const ics = down ? [weaponIcon(down, duckOf(s, me))] : [],
+    const ics = down ? [weaponIcon(down)] : [],
       n = down && count(down, m),
       html = down
         ? [
@@ -245,7 +238,7 @@ export function l4Slider(api) {
         ? {
             id,
             name: weaponName(id),
-            icon: weaponIcon(id, duckOf(k.s, k.me)),
+            icon: weaponIcon(id),
             off: false,
             keep: false,
             cls: `k-${kindOf(id)} ${tintOf(id) || "c-plain"}`,
@@ -261,10 +254,7 @@ export function l4Slider(api) {
     return {
       id,
       name: id === "fl" ? "Flashlight" : weaponName(id),
-      icon:
-        id === "fl"
-          ? ICONS.flashlight(!lightOff(k))
-          : weaponIcon(id, duckOf(k.s, k.me)),
+      icon: id === "fl" ? ICONS.flashlight(!lightOff(k)) : weaponIcon(id),
       off: out(k.s, k.me) || (i !== LIGHT && spent(id, k.m)),
       keep: isItem(i) || i === LIGHT,
       cls: `k-${kindAt(i)}${id === "fl" ? "" : " " + tintOf(id)}${i === toSlot(k.s, k.me, api)[0] ? " l4s-to" : ""}`.trim(), // (its own color; the ring where what I'm about to take goes)
