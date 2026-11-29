@@ -207,7 +207,7 @@ const GLOCK = pixelsSVG(
 );
 const BERETTA = pixelsSVG(
   [
-    "..WWWWF.....WW.",
+    "..WWWWWWWWWWWW.",
     ".kSkSABBBBBBAS.",
     ".kssssssssssA..",
     ".GGGG.k.A......",
@@ -228,20 +228,18 @@ const BERETTA = pixelsSVG(
     y: "#c9a24a",
     A: "#21242b", // (shape ink: the color beside it, darker)
     C: "#1e2027", // (shape ink: the color beside it, darker)
-    F: "#2d303a", // (shape ink: the color beside it, darker)
   },
 );
 const SHIELD = pixelsSVG(
   [
-    "...........",
-    ".EWWWWWWWWD",
-    ".AkkSSCSSSD",
-    "AGGPPPPPPD.",
-    "AAGgCkCCC..",
-    ".AGGBBE....",
-    ".AGgG......",
-    ".AtttB.....",
-    "...........",
+    ".WWWWWWWWW",
+    "SkkSSSSSSS",
+    "GGPPPPPPP.",
+    ".GgG.P....",
+    ".GGGP.....",
+    ".GgG......",
+    "GgG.......",
+    "tGt.......",
   ],
   {
     G: "#363a44",
@@ -250,41 +248,36 @@ const SHIELD = pixelsSVG(
     W: "#eef1f5",
     g: "#4a4f5c",
     k: "#6c727e",
-    t: "#5d636f",
-    A: "#272a31", // (shape ink: the color beside it, darker)
-    B: "#434750", // (shape ink: the color beside it, darker)
-    C: "#23252c", // (shape ink: the color beside it, darker)
-    D: "#7a7d84", // (shape ink: the color beside it, darker)
-    E: "#4e525b", // (shape ink: the color beside it, darker)
+    t: "#5d636f", // (its magazine's base)
   },
 );
 const PPK = pixelsSVG(
   [
-    ".hWWWWWWWB",
-    "DSkSSSSSSB",
-    "GGsssssssB",
-    "GGgGs.k.s.",
-    "GgGGAsss..",
-    "GGgG......",
-    "AGGA......",
+    "DWWWWWWWW.",
+    "hSkSSSSSSB",
+    ".GGssssssB",
+    ".GgG..s...",
+    ".GGGss....",
+    ".GgG......",
+    ".AGA......",
   ],
   {
     G: "#3a3436",
     S: "#4a5674",
     W: "#9aa8c4",
     g: "#56494c",
-    h: "#5c6888",
+    h: "#5c6888", // (the hammer)
     k: "#22283a",
     s: "#343e58",
-    A: "#2a2527", // (shape ink: the color beside it, darker)
-    B: "#353e54", // (shape ink: the color beside it, darker)
-    D: "#424b62", // (shape ink: the color beside it, darker)
+    A: "#2a2527", // (the grip's round bottom)
+    B: "#353e54", // (the slide's round front)
+    D: "#424b62", // (the hammer's spur)
   },
 );
 const DEAGLE = pixelsSVG(
   [
     "....WWWWWWWWWWWWWW",
-    "..SSSSSSSSSSSSSSSS",
+    ".CSSSSSSSSSSSSSSSS",
     "..SSSSSSSSSSSSSSSS",
     ".GGGGGGssssssssss.",
     "..GGGGG..C........",
@@ -304,7 +297,6 @@ const DEAGLE = pixelsSVG(
 );
 const M29 = pixelsSVG(
   [
-    "..F................F.",
     "..F................FF",
     "...WWWWWWWWWWWWWWWWWA",
     "...BBFCCCFBBBBBBBBBBA",
