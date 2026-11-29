@@ -29,7 +29,7 @@ export const CHARGE = { TIMES: 2, SHAKE: [0.04, 0.22] };
    light thing off a heavy one), and a floor under it stops it. The grenade launcher's: its range (guns.js far, at its
    speed) over an arc LPEAK high, over a crowd, its fuse LFUSE ms from the shot */
 export const NADE = {
-  FUSE: 5000,
+  FUSE: 3500, // (the owner's, Nov 29 02:50Z: "the grenade should go down to, let's say, 3.5 seconds cook time")
   YELLOW: 0.5,
   RED: 0.8,
   T: 900,
@@ -165,6 +165,27 @@ export const DIRECTOR = {
   },
   /* the HP every standing duck gets back as a rest starts (l4ddrules.js restHeal; the owner's, Nov 28 21:10Z) */
   REST_HP: 0.5,
+  /* a zombie's hit in a rest does this much of itself (zombies.js mapClaw; the owner's, Nov 29 02:50Z: "zombies do only
+     25% of their damage on the rest phase") */
+  REST_CLAW: 0.25,
+  /* prices rise with the team's points earned a duck (l4ddrules.js priceUp): about twice by round 10 for a team earning
+     about 640 a duck a round in rounds 1 to 8 and 960 in round 9 (8 × 640 + 960) */
+  PRICE_D: 6080,
+  /* a bigger team (the owner's, Nov 29 03:45Z): a round's zombies are one duck's times players^TEAM (not one duck's each),
+     and every point a zombie gives times players^TEAM too, so each duck's points a round stay about even */
+  TEAM: 0.5,
+  /* the round's zombies (director.js countFor; the owner approved the math, Nov 29 02:50Z): for each duck, FIRST in
+     round 1 and STEP more each round up to MOST, times its share (health times the square root of its firepower, kept
+     to SHARE) */
+  Z: { FIRST: 12, STEP: 4, MOST: 48 },
+  SHARE: [0.5, 1.5],
+  /* hordes come in waves (l4ddrules.js comeIn, Left 4 Dead 2's build, peak and relax): after a horde comes, no other
+     until PEAK ms have gone and it's down to LEFT of itself (or HOLD ms have gone, so one stuck somewhere never stops
+     the round), then RELAX ms of none */
+  WAVE: { PEAK: 5000, LEFT: 0.25, HOLD: 45000, RELAX: 20000 },
+  /* once a round, while every duck's share is over S and none is low on health, one horde comes OVER bigger, even past
+     the most on the board by as much */
+  SPIKE: { S: 1.2, OVER: 0.25 },
   /* bandages (l4ddrules.js bandagesCome): 1 bandage ONE of the time, else 2, BY world px each side of the duck */
   BANDAGE: { ONE: 0.5, BY: 70 },
   /* walkers in a rest (l4ddrules.js walkersTick, zombies.js walkerAt; old Survival's): one turns up every EVERY ms, up to

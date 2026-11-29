@@ -32,7 +32,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       ...s.hang.l4a,
       [me]: {
         ...kit,
-        am: { ...kit.am, handgun: [1, 0] },
+        am: { ...kit.am, ppk: [1, 0] },
         du: { knife: 0.5 },
         u: {},
       },
@@ -64,10 +64,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     };
     out.arms.push(R.downArm(s, me));
     out.knifeFirst = use("knife").ok; // (the pistol still has a round)
-    out.shot = use("handgun");
-    out.left = R.kitOf(s, me).am.handgun;
+    out.shot = use("ppk");
+    out.left = R.kitOf(s, me).am.ppk;
     out.arms.push(R.downArm(s, me));
-    out.pistolEmpty = use("handgun").ok;
+    out.pistolEmpty = use("ppk").ok;
     out.swing = use("knife");
     out.knife = R.kitOf(s, me).sl[0];
     out.arms.push(R.downArm(s, me));
@@ -79,7 +79,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   await b.close();
   noErrors(errs);
   const bad = (m) => fail("downorder: " + m + " " + JSON.stringify(got));
-  if (got.arms.join() !== "handgun,knife,wing")
+  if (got.arms.join() !== "ppk,knife,wing")
     bad("pistol, then knife, then wing");
   if (got.knifeFirst) bad("the knife isn't used while the pistol has rounds");
   if (!got.shot.ok || got.left[0] + got.left[1] !== 0)

@@ -79,9 +79,9 @@ const INNER = 120;
 export let FENCE_H = 200;
 /* the fence round the whole map, where a duck's walking stops (the owner's, Nov 17 11:11Z: "There must be a fence around
    the whole map WHERE the invisible wall is"), but across the road: that's open (the owner's, Nov 28 04:58Z: "remove the
-   fences on the road. We'll just leave it open"; the road's side fences out past the map's edges went with them: "Why is
-   there just a random fence just laying on the ground ... Remove that") */
+   fences on the road. We'll just leave it open"). Along the road's sides it runs on out (planBuild) */
 export const RIM = { x0: 60, x1: 4540, y0: 60, y1: 6140 };
+const OUT_ROAD = 300; // (how far past the map's west and east edges the road's side fences go: past what the camera shows)
 /* holes anyone walks through, smashed through the wall like the cabin's, and only where the owner circled them (Nov 17
    05:46Z): the storeroom's north wall at its north-west corner, the north wall over the counter, and the front door,
    which is one big hole (the door gone, and some of the wall and the glass either side with it). Zombies come in by
@@ -366,12 +366,17 @@ const CAR_LOOKS = [
   { smash: "both", dead: "yellow" },
   {},
   { smash: "front" },
+  {},
+  {},
+  {},
 ];
 /* a seed from where a thing stands (world px): its look, the same on every device */
 export const seedAt = (x, y) => Math.abs(Math.round(x / 7 + y / 13)) + 1;
 /* which way a car faces (its box's corner, world px): east on an even seed; the hood-up car west */
 export const carEast = (x, y, hood) => !hood && seedAt(x, y) % 2 === 0;
-/* the cars stopped on the road (420 by 200 each; one more by the hood-up car is HOOD) */
+/* the cars stopped on the road (420 by 200 each; one more by the hood-up car is HOOD), then one by the gas station's
+   west wall where it has no hole and two behind its back wall, clear of its holes and its ladder: to jump on and dodge
+   round (the owner's, Nov 29 01:49Z) */
 export const CARS = [
   [250, 2790],
   [1050, 3090],
@@ -379,6 +384,9 @@ export const CARS = [
   [2350, 3080],
   [2850, 2790],
   [1650, 3110],
+  [560, 850],
+  [1950, 280],
+  [3350, 300],
 ].map(([x, y]) => ({ x0: x, y0: y, x1: x + 420, y1: y + 200 }));
 export const PUMPS = [
   { x0: 1700, y0: 2180, x1: 2000, y1: 2260 },
@@ -719,12 +727,21 @@ function planBuild(b) {
         const e = Math.min(c, y + 200);
         put("fence", x - 6, y, 12, e - y, FENCE_H, { solid: true, key: e });
       }
+  /* and where the west and east fences stop at the road, a pillar, then the north and south fence on out along both
+     sides of the road past the map's edges, so nobody gets caught on a fence's end (the owner's, Nov 29 02:00Z) */
   for (const x of [RIM.x0, RIM.x1])
-    for (const y of [RIM.y0, RIM.y1])
+    for (const y of [RIM.y0, RIM.y1, ROAD.y0, ROAD.y1])
       put("fencecorner", x - 6, y - 6, 12, 12, FENCE_H, { key: y + 7 });
-  for (const y of [RIM.y0, RIM.y1])
-    for (let x = RIM.x0; x < RIM.x1; x += 400) {
-      const e = Math.min(RIM.x1, x + 400);
+  const sides = [
+    ...[RIM.y0, RIM.y1].map((y) => [y, RIM.x0, RIM.x1]),
+    ...[ROAD.y0, ROAD.y1].flatMap((y) => [
+      [y, -OUT_ROAD, RIM.x0],
+      [y, RIM.x1, GS_W + OUT_ROAD],
+    ]),
+  ];
+  for (const [y, a, c] of sides)
+    for (let x = a; x < c; x += 400) {
+      const e = Math.min(c, x + 400);
       put("fencex", x, y - 6, e - x, 12, FENCE_H, {
         solid: true,
         key: y + 6,
@@ -1033,7 +1050,7 @@ function treeFit(p) {
    first forest (the owner's, Nov 17 05:46Z: sparser), and a duck or a zombie walks between any two trunks */
 const APART = { out: 285 / K, near: 400 / K, far: 520 / K },
   /* how likely a spot grows a tree: past the line, inside it within NEAR of it, and further in */
-  GROW = { out: 0.92, near: 0.55, far: 0.3 },
+  GROW = { out: 0.92, near: 0.14, far: 0.075 }, // (inside the line, a quarter of what grew there: the owner's, Nov 29 01:49Z, "far less trees")
   NEAR = 260 / K;
 /* the fallen tree's blocks, in the numbers FALLEN has now (the plan's while planBuild runs, then world px): squares along
    its line, every 40 at most, their tops on a straight line h over the ground at its two ends */
@@ -1143,11 +1160,10 @@ function forest(put) {
       if (toFallen(x, y) < 160) continue;
       const open = inOpen(x, y);
       if (
-        open &&
-        (CLEAR.some((r) => inR(x, y, r)) ||
-          [...CARS, ...PUMPS].some((r) =>
-            inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
-          ))
+        (open && CLEAR.some((r) => inR(x, y, r))) ||
+        [...CARS, ...PUMPS].some((r) =>
+          inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
+        ) // (no trunk by a car, even one past the line)
       )
         continue;
       const zone = !open ? "out" : toLine(x, y) < NEAR ? "near" : "far";

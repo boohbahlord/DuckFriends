@@ -1,4 +1,5 @@
-/* I want the generator's E checked (the director plan, Nov 28; l4ddpower.js powerAct): off with no fuel, held does
+/* I want the generator's E checked (the director plan, Nov 28; l4ddpower.js powerAct): it runs the first round and is
+   dry as round 2 starts (the owner's, Nov 29 02:24Z); off with no fuel, held does
    nothing; a can poured in turns it on; held, it switches the power off with fuel left and keeps that fuel; a tap pours a jerry can in, which doesn't turn back on what was switched off by
    hand; held again, it's on; with no fuel left, held does nothing.
    Run: node tools/check/run.mjs generator */
@@ -21,8 +22,16 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       x: PW.E[0] / LY.W,
       y: PW.E[1] / LY.H,
     };
+    const out = { first: pw() };
+    (await import("./js/l4ddpower.js")).powerRound(
+      room.state,
+      room.state.hang.l4.r + 1,
+      window.__now,
+      { players: () => [], addFx: () => {} },
+    ); // (round 2: dry)
+    out.dry = pw();
     E(true);
-    const out = { start: pw() };
+    out.start = pw();
     room.state.hang.pw = { ...room.state.hang.pw, gas: PW.FULL };
     E(false);
     out.lit = pw();
@@ -39,7 +48,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   await b.close();
   noErrors(errs);
   const bad = (m) => fail("generator: " + m + " " + JSON.stringify(got));
-  const { start, lit, off, poured, on } = got;
+  const { first, dry, start, lit, off, poured, on } = got;
+  if (!first.on || !first.power || first.left !== 1)
+    bad("the first round: the generator runs");
+  if (dry.on || dry.power || dry.left) bad("round 2: it's dry");
   if (start.on || start.left) bad("no fuel: held does nothing");
   if (!lit.on || !(lit.left > 0)) bad("a can poured in turns it on");
   if (off.on || off.power || off.left !== lit.left)

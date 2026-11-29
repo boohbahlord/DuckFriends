@@ -87,7 +87,7 @@ async function click(p) {
       "handgun",
       "Digit2",
     ],
-    ["Dead Ducks Arcade", "l4dd", "cabin", null, "Digit2", "handgun", "Digit3"],
+    ["Dead Ducks Arcade", "l4dd", "cabin", null, "Digit2", "ppk", "Digit3"],
   ]) {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
     p.on("pageerror", (e) => errs.push(name + ": " + String(e).slice(0, 200)));

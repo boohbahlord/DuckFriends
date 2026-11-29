@@ -3,7 +3,8 @@
    never the knife, the daggers or a gun; each is full after
    twice its own wait between swings (1,760, 1,760, 334, 1,760 and 1,500 ms) and let go full it is a sure crit, one
    ms short it is not (guns.js critOf, every mode's). In Dead Ducks Arcade on Downpour, through the room (the draw, then
-   the use): a full charge hits a zombie for twice a plain swing, one let go early for the same as a plain swing.
+   the use): a full charge hits a zombie for twice a plain swing, one let go early for the same as a plain swing, and a
+   click (a use that isn't a held one let go: no rel) after a draw that was never let go for a plain swing too.
    Every roll held at 0.99 (no crit of its own, no miss), the clock faked. Run: node tools/check/run.mjs charge */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -37,7 +38,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     const me = room.me,
       at = [2600, 2000], // (open ground by the road, north of the cars)
       rnd = Math.random;
-    const swing = (w, dr) => {
+    const swing = (w, dr, rel = true) => {
       const s = room.state;
       s.pos[me] = {
         ...s.pos[me],
@@ -75,7 +76,15 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
         room.send({ t: "draw", id: me, w });
         window.__now += dr;
       }
-      room.send({ t: "use", id: me, what: w, ax: 40 / LY.W, ay: 0, face: 1 });
+      room.send({
+        t: "use",
+        id: me,
+        what: w,
+        ax: 40 / LY.W,
+        ay: 0,
+        face: 1,
+        ...(dr != null && rel ? { rel: 1 } : null),
+      });
       Math.random = rnd;
       return 50 - Z.zombies(room.state)[0].hp;
     };
@@ -84,6 +93,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
         swing(w),
         swing(w, BD.drawMost(w)),
         swing(w, BD.drawMost(w) - 50),
+        swing(w, BD.drawMost(w), false),
       ];
     window.__fake = false;
     return out;
@@ -106,10 +116,12 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("full after twice its own wait");
   if (got.crit.some(([c, short]) => c !== 1 || !short))
     bad("full a sure crit, a ms short not");
-  for (const [w, [plain, full, early]] of Object.entries(got.hits)) {
+  for (const [w, [plain, full, early, kept]] of Object.entries(got.hits)) {
     if (!(plain > 0) || full !== plain * 2)
       bad(w + ": a full charge hits twice as hard");
     if (early !== plain) bad(w + ": let go early, a plain swing");
+    if (kept !== plain)
+      bad(w + ": a click after a draw never let go, a plain swing");
   }
 })().catch((e) => {
   console.error(e);

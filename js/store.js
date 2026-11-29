@@ -94,11 +94,9 @@ export const STAT_MODES = [
   ["l4dd", "Dead Ducks Arcade"],
   ["l4r16", "Round 16 Start"], // (Quacky Zombies with the Round 16 Start setting: its own stats, the owner's)
 ];
-/* which stats a game counts toward: its mode's, or Round 16 Start's for Quacky Zombies starting on round 13 or later */
-export const statMode = (s) => {
-  const m = (s && s.options && s.options.mode) || "aod";
-  return m === "l4dd" && +s.options.l4start >= 13 ? "l4r16" : m;
-};
+/* which stats a game counts toward: its mode's (Round 16 Start's stay as they were: no game starts past round 1 since
+   Nov 29) */
+export const statMode = (s) => (s && s.options && s.options.mode) || "aod";
 export function cleanStats(o) {
   const out = {},
     n = (v) => Math.max(0, Math.min(1e9, Math.floor(+v || 0)));

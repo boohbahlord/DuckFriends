@@ -363,7 +363,103 @@ export const MERCHANTS = [
     looks: [PRIEST],
   },
 ];
-export const merchantById = (id) => MERCHANTS.find((m) => m.id === id) || null;
+/* the criminals who walk with a merchant and guard him (the owner's, Nov 29 02:32Z): each look a number the rules roll,
+   built from the players' own hoodies, plaid shirts, caps and masks (the parts Survival's criminals wore that are still
+   in the game); their names, plain first names, from the bag the friendly squad used (the owner's, Nov 19 23:33Z) */
+const pick = (list, n, salt) =>
+  list[
+    ((Math.imul(n + 1, 2654435761) ^ Math.imul(salt, 40503)) >>> 0) %
+      list.length
+  ];
+const CRIM = {
+  colors: ["#ffd23f", "#ffd23f", "#f2c230", "#ffdc5e"],
+  outfits: [
+    { id: "hoodie", c1: "#2b2f3a" },
+    { id: "hoodie", c1: "#6b1f2a" },
+    { id: "hoodie", c1: "#8a8f9a" },
+    { id: "hoodie", c1: "#3d4a3a" },
+    { id: "leather", pants: "jeans" },
+    { id: "plaid", c1: "#b3202a", c2: "#1c1c28" },
+    { id: "plaid", c1: "#2f5fa8", c2: "#1c1c28" },
+  ],
+  hats: ["", "", { id: "cap", c1: "#1c1c28" }, { id: "cap", c1: "#d7263d" }],
+  faces: [
+    "",
+    { id: "ski", c1: "#26262e" },
+    { id: "shades" },
+    { id: "glasses", c1: "#1c1c28" },
+  ],
+};
+const CRIMINAL = {
+  id: "crim",
+  name: "Criminal",
+  looks: Array.from({ length: 28 }, (_, n) => {
+    const hat = pick(CRIM.hats, n, 3),
+      face = pick(CRIM.faces, n, 4);
+    return {
+      color: pick(CRIM.colors, n, 1),
+      outfit: { ...pick(CRIM.outfits, n, 2) },
+      ...(hat ? { hat: { ...hat } } : {}),
+      ...(face ? { face: { ...face } } : {}),
+    };
+  }),
+};
+export const CRIM_NAMES = [
+  "Bob",
+  "Steve",
+  "Dave",
+  "Gary",
+  "Larry",
+  "Jerry",
+  "Carl",
+  "Frank",
+  "Earl",
+  "Doug",
+  "Phil",
+  "Hank",
+  "Bill",
+  "Rick",
+  "Ron",
+  "Don",
+  "Jim",
+  "Ted",
+  "Walt",
+  "Stan",
+  "Gus",
+  "Ed",
+  "Joe",
+  "Roy",
+  "Ray",
+  "Lou",
+  "Hal",
+  "Norm",
+  "Glen",
+  "Dale",
+  "Linda",
+  "Barb",
+  "Carol",
+  "Donna",
+  "Pam",
+  "Deb",
+  "Sue",
+  "Peg",
+  "Joan",
+  "Judy",
+  "Kathy",
+  "Nancy",
+  "Janet",
+  "Brenda",
+  "Doris",
+  "Gail",
+  "Marge",
+  "Bev",
+  "Rita",
+];
+export const merchantById = (id) =>
+  id === CRIMINAL.id ? CRIMINAL : MERCHANTS.find((m) => m.id === id) || null;
+/* who one here is: a criminal shows his own name */
+export const merchantWho = (m) =>
+  m.nm ? { ...CRIMINAL, name: m.nm } : merchantById(m.id);
 /* the look he has this time: roll is the number the rules rolled when he arrived (any whole number) */
 export const merchantLook = (m, roll = 0) =>
   m.looks[Math.abs(Math.floor(+roll || 0)) % m.looks.length];

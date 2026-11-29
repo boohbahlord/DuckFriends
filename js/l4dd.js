@@ -44,7 +44,12 @@ import { sway, stutterOf, lightNow, beamStutter } from "./hangout/flicker.js";
 import { play, setListener } from "./hangout/sounds.js";
 import { svgDataURL } from "./svgurl.js";
 import { justinSVG } from "./hangout/npcart.js";
-import { merchantById, merchantSVG, merchantLook } from "./merchants.js";
+import {
+  merchantById,
+  merchantWho,
+  merchantSVG,
+  merchantLook,
+} from "./merchants.js";
 import { FLAME, TELEPORT } from "./fxart.js";
 import { rainbowHTML } from "./art.js";
 import { low } from "./gfx.js";
@@ -88,7 +93,6 @@ import {
   TOILET,
   waitNeed,
   waitVotes,
-  startOf,
   kitOf,
   openingById,
   reloadOf,
@@ -100,7 +104,7 @@ import {
   pierceOf,
   shotArm,
   shotWalled,
-  hasLeft,
+  buysAgain,
   merchantOf,
   merchantsOf,
   nearestMerchant,
@@ -112,6 +116,7 @@ import {
   ZOUTFITS,
   Z_BREED,
   standing,
+  throwOf,
 } from "./l4ddrules.js";
 import { SLOT_KINDS } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
@@ -173,7 +178,7 @@ import {
 const RX = 56,
   RY = 25.6; // (a zombie's room on the floor, as the rules')
 const SPEED = 0.6 * 1.05; // my duck at 63% of Duck Cabin's walk: I wanted it 20% faster than the half it was, then 5% more (Nov 3; sprint goes from it)
-const DARK = 0.84; // how dark the dark is: still dark, but I wanted it a little lighter than 0.93
+const DARK = 0.78; // how dark the dark is: still dark, but I wanted it a little lighter than 0.93, then a smidgen lighter again (the owner's, Nov 29 01:49Z)
 const DARK_ON = 0.5, // … and with the power on: the lights are on, still night outside
   DARK_ON_IN = 0; // … and inside the cabin as bright as Hangout is with its power on (the owner's, Nov 20: it brightens when the generator is on)
 const CONE = { far: 560, half: (27 * Math.PI) / 180 }; // the flashlight: how far, and half its width
@@ -214,7 +219,7 @@ const P4 = (s, id) => ((s && s.hang && s.hang.l4p) || {})[id] || null;
 const merchantNow = (s, at = null) => {
   const k = at ? nearestMerchant(s, at[0], at[1]) : 0,
     m = merchantsOf(s)[Math.max(0, k)] || null;
-  return m ? { ...m, who: merchantById(m.id) } : null;
+  return m ? { ...m, who: merchantWho(m) } : null;
 };
 /* where my duck is (world px), or null */
 const meAt = (ctx) => {
@@ -1264,14 +1269,14 @@ function seeHud(s, ctx) {
   /* between rounds: End turn (Ready before round 1), with how many pressed it and how many it takes */
   const w = !L.over && !isSb(s) && L.wait, // (Sandbox: round 0 for good, with no Ready to press)
     mine = !!(w && w.v[ctx.me]),
-    es = w ? [L.r, mine, waitVotes(s), waitNeed(s), startOf(s)].join() : "";
+    es = w ? [L.r, mine, waitVotes(s), waitNeed(s)].join() : "";
   if (es !== endSig) {
     endSig = es;
     endEl.hidden = !w;
     ctx.world.board.classList.toggle("l4-waiting", !!w);
     if (w) {
       const word = L.r === 0 ? "Ready" : "End turn",
-        next = L.r === 0 ? startOf(s) : w.r;
+        next = w.r;
       endEl.innerHTML = `<button type="button" class="btn ${mine ? "purple" : "yellow"}" aria-pressed="${mine}">${word}${mine ? " ✓" : ""} <span class="l4-end-n">${waitVotes(s)}/${waitNeed(s)}</span></button><span class="l4-end-say">${mine ? `Round ${next} starts when ${waitNeed(s)} ${waitNeed(s) === 1 ? "duck is" : "ducks are"} ${L.r === 0 ? "ready" : "done"}` : L.r === 0 ? `Ready for round ${next}?` : `Round ${L.r} cleared`}</span>`;
     }
   }
@@ -1928,8 +1933,7 @@ function drawMerchants(ctx, t) {
         }),
       ); // (made once a visit, then kept: nothing new each frame)
     ({ butler, mSig, mAt, mSeen, mPoolAt } = o);
-    if (o.src !== mm)
-      [o.src, o.view] = [mm, { ...mm, who: merchantById(mm.id) }]; // (remade only when he changes)
+    if (o.src !== mm) [o.src, o.view] = [mm, { ...mm, who: merchantWho(mm) }]; // (remade only when he changes)
     drawMerchant(ctx, t, o.view);
     o.butler = butler;
     o.mSig = mSig;
@@ -2445,8 +2449,8 @@ export function l4Ammo(s, me, w) {
   if (!m) return null;
   w = downArm(s, me) || w; // (down: what it uses, l4ddrules.js)
   const rl = !!w && m.rw === w && m.rl > now;
-  if (w === "grenade")
-    return { f: m.g / ARMS.grenade.most, rl: false, dry: m.g <= 0 };
+  if (kindOf(w) === "grenade")
+    return { f: m.g / ARMS.grenade.most, rl: false, dry: m.g <= 0 }; // (the throwables' slot)
   if (!w || !ARMS[w] || kindOf(w) !== "ranged") return null;
   const c = (m.am || {})[w];
   if (!c) return null;
@@ -2469,7 +2473,7 @@ function ammoBars(tag, s, me) {
   const w = heldFn() || "",
     a = l4Ammo(s, me, w),
     dry = a && a.dry ? w : "";
-  if (dry && dry !== dryW && w !== "grenade") noReload();
+  if (dry && dry !== dryW && kindOf(w) !== "grenade") noReload();
   dryW = dry;
   ammoBar(tag, a);
   drawBar(tag, myDrawShare(clockNow()), w === "grenade"); // (the bow drawn, a grenade cooking: bowdraw.js)
@@ -2505,7 +2509,7 @@ function peek(tag, s, me) {
     x ? [x, `k-${SLOT_KINDS[i]} ${tintOf(x)}`.trim()] : null; // (each in its own color: l4ddrules.js tintOf)
   const list = [
     ...m.sl.map(one), // (then the grenades, as on the bar: kitslots.js)
-    m.g > 0 ? ["grenade", "k-grenade"] : null,
+    m.g > 0 ? [throwOf(m), "k-grenade"] : null,
   ].filter(Boolean);
   const to = Math.max(
       0,
@@ -2581,12 +2585,12 @@ function shopFill(s, ctx) {
   }
   shop.list.innerHTML = ""; // (no upgrades: the Angel machine's, machineFill)
   /* what he has this visit (the rules' merchantStock): Buy (its price), Owned when I have it (an item of mine that's used
-     up can be bought full again); a Sale strikes the old price through */
+     up, or a bandage under 4, can be bought again: buysAgain); a Sale strikes the old price through */
   shop.guns.innerHTML = stock.length
     ? stock
         .map(([w, p, n]) => {
           const have = !!kit && kit.sl.includes(w),
-            again = have && kindOf(w) === "special" && !hasLeft(s, me, w),
+            again = buysAgain(s, me, w),
             price = stockPrice(s, p, w, kit),
             was = saleOn(s) ? `<s>${stockPrice(null, p, w, kit)}</s> ` : "",
             off = price <= 0 || (have && !again) || pts < price; // (0: grenades, I have them all)
