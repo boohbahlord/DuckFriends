@@ -67,9 +67,10 @@ const ui = {
   dodRoom: "",
   dodVotes: [],
 }; // notes: chat lines only you see; long: unfolded long messages; chatFrom: clear hides the chat before it, on your screen
+/* every regex sign in a name is escaped (a "-" is left bare: with the u flag "\-" is not allowed outside [ ]) */
 const mentionRe = (n) =>
   new RegExp(
-    `(^|[^\\\\\\p{L}\\p{N}_-])@(${tag(n).replace(/[-]/g, "\\-")}|everyone)(?![\\p{L}\\p{N}_-])`,
+    `(^|[^\\\\\\p{L}\\p{N}_-])@(${tag(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|everyone)(?![\\p{L}\\p{N}_-])`,
     "iu",
   );
 

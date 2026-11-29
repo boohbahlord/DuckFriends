@@ -23,7 +23,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
       G = await import("./js/guns.js");
     return {
       full: B.drawMost("bow"),
-      fast: [0, 400, 800].map(B.drawFast),
+      fast: [0, 400, 800].map((ms) => B.drawFast(ms)),
       critOf: [undefined, 0, 799, 800].map((d) => G.critOf("bow", d)),
     };
   });
