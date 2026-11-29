@@ -84,7 +84,7 @@ const again = (p) => {
   p.classList.add("on");
 };
 /* the game's message to me (soft: only a switch between my items, its ding very quiet: the owner's, Nov 29 01:49Z) */
-const SOFT = 0.15;
+const SOFT = 0.05;
 export function gameMsg(text, soft = false) {
   if (!text) return;
   const same =
