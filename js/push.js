@@ -60,7 +60,7 @@ const knockK = (s) => ({ ...KNOCK, ...modeOf(baseMode(s.options)).push });
 /* duck id's strength now: 1, or 1 + ADRENALINE_STRENGTH while its adrenaline shot lasts (Dead Ducks Arcade's s.hang.l4ad:
    id: when it wears off). Never its weight: what pushes it, its walk and its falls go by weightOf as ever */
 export const strengthOf = (s, id, now) =>
-  now != null && s && s.hang && ((s.hang.l4ad || {})[id] || 0) > now
+  now != null && s && s.hang && ((s.hang.l4ad && s.hang.l4ad[id]) || 0) > now
     ? 1 + ADRENALINE_STRENGTH
     : 1;
 export const meleePush = (s, by, w, now) =>

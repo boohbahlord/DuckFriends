@@ -3654,9 +3654,10 @@ export function l4Use(s, a, now) {
             ? [a.to[0] * W, a.to[1] * H]
             : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
         d = to ? Math.hypot(...to) : A.far,
-        far = g ? d : Math.min(A.far, d), // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
+        aimed = !!to && d > 1, // (the mouse on my own feet: no spot to aim at, the launcher fires its full way)
+        far = g ? d : aimed ? Math.min(A.far, d) : A.far, // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
         T = g ? NADE.T : (far / A.speed) * 1000, // (its range, guns.js far, at its speed)
-        [tx, ty] = to && d > 1 ? [to[0] / d, to[1] / d] : [dx, dy];
+        [tx, ty] = aimed ? [to[0] / d, to[1] / d] : [dx, dy];
       s.shots = [
         ...(s.shots || []),
         shot(shotKind(what), 0, 0, 0, {
@@ -3666,7 +3667,7 @@ export function l4Use(s, a, now) {
             far,
             T,
             g ? NADE.PEAK : NADE.LPEAK,
-            A.breaks || (!g && to)
+            A.breaks || (!g && aimed)
               ? now + T // (it breaks where it lands; a launched round aimed at the mouse bursts there)
               : now +
                   (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
