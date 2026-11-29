@@ -181,8 +181,8 @@ export function padAttack() {
   fire(id);
   return coolFor(id) / grCool(R.state, R.me); // (Sandbox: a group's Cooldown speed)
 }
-/* the handgun or the dagger, toward the mouse */
-export function fire(id) {
+/* the handgun or the dagger, toward the mouse; rel: a held charge let go (drawLet), so the host counts its draw */
+export function fire(id, rel = false) {
   if (!me || me.x < 0 || !R || !onBoardPhase()) return;
   if (id === "safekeep") {
     /* Safe Keeping can't be used by hand: the chat says what it does, every time (the lone duck's line, or the room's) */
@@ -202,6 +202,7 @@ export function fire(id) {
     ax,
     ay,
     ...(meterOn() ? { fm: meterStrike() } : null), // (a Flyer holds me: a strike on its meter, flymeter.js)
+    ...(rel ? { rel: 1 } : null),
   });
   if (bar) setTimeout(() => bar && bar.refresh(), 60); // (the handgun's dots, a cooldown's bar)
 }
@@ -242,7 +243,7 @@ export function drawLet(shoot = true) {
   drawing = null;
   if (d) clearTimeout(d.tm);
   myDraw(null);
-  if (d && shoot && (heldNow() || "wing") === d.w) fire(d.w); // (the wing: nothing in hand)
+  if (d && shoot && (heldNow() || "wing") === d.w) fire(d.w, true); // (the wing: nothing in hand)
 }
 /* phones: the attack stick pushed (on) or let go: the bow draws and shoots, a swinging melee charges and swings,
    instead of firing again and again */

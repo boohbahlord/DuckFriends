@@ -60,12 +60,12 @@ const SAY = {
     "Hold to burn everything in front of you; the longer you hold, the farther it reaches. The ground burns and the fire spreads.",
   burst: "Three rounds a click, as hard as the AK-47.",
   laser:
-    "Hold to fire. A red beam once a second through every zombie in its line. 300 shots, and six in a row overheat it for 8 seconds.",
+    "Hold to fire. A red beam once a second through every zombie in its line. 200 shots, and six in a row overheat it for 8 seconds.",
   glauncher:
     "Its grenades fly in a high arc over the zombies, land, and go off 3 seconds after the shot, killing every zombie in the blast.",
   medkit:
     "Puts your HP back to full. Held while you revive someone, it gets them up at once.",
-  bandage: "Gives back half the HP you've lost, at least 1. You can hold one.",
+  bandage: "Gives back half the HP you've lost, at least 1. You can hold four.",
   safekeep:
     "A halo, used once. When you go down it gets you up: E while down, or by itself when nobody else is standing, and 6 seconds nothing hurts you after. If you die instead, you come back with your upgrades.",
   zebra:

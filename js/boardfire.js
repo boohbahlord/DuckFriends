@@ -1043,7 +1043,7 @@ function shotHits(s, sh, at, x0, y0, dx, dy, now) {
     const k = len ? Math.max(0, Math.min(1, (px * ux + py * uy) / len)) : 0;
     const got =
       Math.hypot(px - k * ux, py - k * uy) < (sh.r || 1)
-        ? justinHit(s, sh.by, now, logLine, sh.k)
+        ? justinHit(s, sh.by, now, logLine, sh.k, sh) // (sh.dr: a full draw's sure crit)
         : 0;
     if (got) sh.got = [...(sh.got || []), JUSTIN_ID];
     if (got === 2) justinKilled(s, sh.by, sh.k);

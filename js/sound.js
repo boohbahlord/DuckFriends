@@ -892,10 +892,11 @@ const SFX = {
     return play("nuke", o);
   },
   boomBig: (o = {}) => play("boom", { ...o, k: (o.k ?? 1) * 1.6 }), // (the same boom, about 4 dB louder)
-  /* a game message (gamemsg.js): a soft, short double ding, the chat's ping higher, twice (the owner's, Nov 28 04:05Z) */
-  gameMsg: () => {
-    play("ping", { k: 0.55, rate: 1.35 });
-    setTimeout(() => play("ping", { k: 0.45, rate: 1.6 }), 120);
+  /* a game message (gamemsg.js): a soft, short double ding, the chat's ping higher, twice (the owner's, Nov 28 04:05Z);
+     k: how loud of that (a switch between my items: very quiet, the owner's, Nov 29 01:49Z) */
+  gameMsg: (k = 1) => {
+    play("ping", { k: 0.55 * k, rate: 1.35 });
+    setTimeout(() => play("ping", { k: 0.45 * k, rate: 1.6 }), 120);
   },
   steam,
   meteor: (fall = 1.4) =>

@@ -29,7 +29,9 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
           T,
           n: fresh.length,
           far: fresh.filter(
-            (z) => Math.hypot(z.x - me[0], z.y - me[1]) >= G.SPAWN.FAR,
+            (z) =>
+              z.st === 2 && // (already inside: not one coming over a fence)
+              Math.hypot(z.x - me[0], z.y - me[1]) >= G.SPAWN.FAR,
           ).length,
           most: Math.max(
             ...fresh.map(

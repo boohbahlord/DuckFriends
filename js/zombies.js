@@ -279,6 +279,8 @@ export function newZombie(s, L, T, zs = [], kind = "", at = null) {
             ),
           )
         : pick.at;
+      if (at && seenBy(pts, ...from) && !seenBy(pts, ...pick.at))
+        from = pick.at; // (its horde's spread along the fence never puts it where anyone sees it come)
     } else from = byFence(o.fence, FENCE.from, rnd(...o.fence.climb)); // (nowhere to land that leads to anyone: anywhere along it)
   }
   const i = L.next++;

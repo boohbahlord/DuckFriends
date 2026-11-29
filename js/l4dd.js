@@ -100,7 +100,7 @@ import {
   pierceOf,
   shotArm,
   shotWalled,
-  hasLeft,
+  buysAgain,
   merchantOf,
   merchantsOf,
   nearestMerchant,
@@ -173,7 +173,7 @@ import {
 const RX = 56,
   RY = 25.6; // (a zombie's room on the floor, as the rules')
 const SPEED = 0.6 * 1.05; // my duck at 63% of Duck Cabin's walk: I wanted it 20% faster than the half it was, then 5% more (Nov 3; sprint goes from it)
-const DARK = 0.84; // how dark the dark is: still dark, but I wanted it a little lighter than 0.93
+const DARK = 0.78; // how dark the dark is: still dark, but I wanted it a little lighter than 0.93, then a smidgen lighter again (the owner's, Nov 29 01:49Z)
 const DARK_ON = 0.5, // … and with the power on: the lights are on, still night outside
   DARK_ON_IN = 0; // … and inside the cabin as bright as Hangout is with its power on (the owner's, Nov 20: it brightens when the generator is on)
 const CONE = { far: 560, half: (27 * Math.PI) / 180 }; // the flashlight: how far, and half its width
@@ -2581,12 +2581,12 @@ function shopFill(s, ctx) {
   }
   shop.list.innerHTML = ""; // (no upgrades: the Angel machine's, machineFill)
   /* what he has this visit (the rules' merchantStock): Buy (its price), Owned when I have it (an item of mine that's used
-     up can be bought full again); a Sale strikes the old price through */
+     up, or a bandage under 4, can be bought again: buysAgain); a Sale strikes the old price through */
   shop.guns.innerHTML = stock.length
     ? stock
         .map(([w, p, n]) => {
           const have = !!kit && kit.sl.includes(w),
-            again = have && kindOf(w) === "special" && !hasLeft(s, me, w),
+            again = buysAgain(s, me, w),
             price = stockPrice(s, p, w, kit),
             was = saleOn(s) ? `<s>${stockPrice(null, p, w, kit)}</s> ` : "",
             off = price <= 0 || (have && !again) || pts < price; // (0: grenades, I have them all)

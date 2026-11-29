@@ -590,6 +590,8 @@ export const BANDAGE = pixelsSVG(
   },
 );
 
+GUNS.bandage = { held: BANDAGE, icon: BANDAGE, w: 0.34 }; // (its own picture in its slot too: the owner's, Nov 29 01:49Z)
+
 /* Mad God Justin's big black office chair (padded back, a seat, one post, five legs on wheels; no arms): his throw, and
    the Chair special's (specials.js) */
 export const CHAIR = `<svg viewBox="0 0 100 120" aria-hidden="true">

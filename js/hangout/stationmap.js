@@ -366,12 +366,17 @@ const CAR_LOOKS = [
   { smash: "both", dead: "yellow" },
   {},
   { smash: "front" },
+  {},
+  {},
+  {},
 ];
 /* a seed from where a thing stands (world px): its look, the same on every device */
 export const seedAt = (x, y) => Math.abs(Math.round(x / 7 + y / 13)) + 1;
 /* which way a car faces (its box's corner, world px): east on an even seed; the hood-up car west */
 export const carEast = (x, y, hood) => !hood && seedAt(x, y) % 2 === 0;
-/* the cars stopped on the road (420 by 200 each; one more by the hood-up car is HOOD) */
+/* the cars stopped on the road (420 by 200 each; one more by the hood-up car is HOOD), then one by the gas station's
+   west wall where it has no hole and two behind its back wall, clear of its holes and its ladder: to jump on and dodge
+   round (the owner's, Nov 29 01:49Z) */
 export const CARS = [
   [250, 2790],
   [1050, 3090],
@@ -379,6 +384,9 @@ export const CARS = [
   [2350, 3080],
   [2850, 2790],
   [1650, 3110],
+  [560, 850],
+  [1950, 280],
+  [3350, 300],
 ].map(([x, y]) => ({ x0: x, y0: y, x1: x + 420, y1: y + 200 }));
 export const PUMPS = [
   { x0: 1700, y0: 2180, x1: 2000, y1: 2260 },
@@ -1033,7 +1041,7 @@ function treeFit(p) {
    first forest (the owner's, Nov 17 05:46Z: sparser), and a duck or a zombie walks between any two trunks */
 const APART = { out: 285 / K, near: 400 / K, far: 520 / K },
   /* how likely a spot grows a tree: past the line, inside it within NEAR of it, and further in */
-  GROW = { out: 0.92, near: 0.55, far: 0.3 },
+  GROW = { out: 0.92, near: 0.14, far: 0.075 }, // (inside the line, a quarter of what grew there: the owner's, Nov 29 01:49Z, "far less trees")
   NEAR = 260 / K;
 /* the fallen tree's blocks, in the numbers FALLEN has now (the plan's while planBuild runs, then world px): squares along
    its line, every 40 at most, their tops on a straight line h over the ground at its two ends */

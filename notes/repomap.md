@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the profile
-actplay.js 876 a game's actions
+actplay.js 879 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
 aimsnap.js 39 my shot goes where I
@@ -31,7 +31,7 @@ brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card
 carpush.js 100 a car pushed: Downpour's cars
 chair.js 14 the chair: one thing in
-chat.js 444 text chat
+chat.js 448 text chat
 chatmutes.js 284 The chat's suggestions, mutes and
 cheatflag.js 16 a game with test commands
 cheats.js 78 test commands: round N, give
@@ -73,8 +73,8 @@ gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
 gamedefaults.js 293 the game's own numbers, for
 gamefx.js 706 the board's specials and the
-gamehand.js 536 the hand: the number-key specials,
-gamemsg.js 109 lines by the chat button:
+gamehand.js 537 the hand: the number-key specials,
+gamemsg.js 110 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
 gameround.js 551 round
@@ -87,9 +87,9 @@ ground.js 55 what a duck walks on,
 gspreview.js 88 Game Settings: the pictures in
 gssettings.js 747 Game Settings: every setting, its
 gstext.js 200 Game Settings: what a setting
-gunart.js 646 every weapon, drawn: one drawing
+gunart.js 648 every weapon, drawn: one drawing
 gunparts.js 15 the pieces every weapon's drawing
-guns.js 744 every weapon's numbers: one sheet
+guns.js 751 every weapon's numbers: one sheet
 hats.js 1003 hats
 heat.js 96 a gun's heat: the spread
 heights.js 97 a shot's height, Doom's way
@@ -103,7 +103,7 @@ idbstore.js 38 One place that opens a
 invisible.js 11 Who is invisible right now
 itemtip.js 104 hold I on an item:
 itemtone.js 98 the colors an outfit or
-jump.js 85 a duck's jump: one arc
+jump.js 87 a duck's jump: one arc
 jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
@@ -112,7 +112,7 @@ l4dd.js 3555 Quacky Zombies on every screen
 l4ddangel.js 35 Dead Ducks Arcade's Angel machine:
 l4ddangelui.js 115 Dead Ducks Arcade's Angel machine
 l4ddart.js 610 Quacky Zombies' pictures
-l4ddbar.js 322 Quacky Zombies' weapons bar
+l4ddbar.js 323 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell and
 l4ddcatalog.js 222 Quacky Zombies: the Butler's Items
 l4dddrops.js 63 Quacky Zombies' drops, drawn
@@ -121,7 +121,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 4875 the rules of Quacky Zombies
+l4ddrules.js 4874 the rules of Quacky Zombies
 l4ddsfx.js 531 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
@@ -235,7 +235,7 @@ settings.js 298 Settings
 sfxlist.js 157 the sound files
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
-sound.js 907 the game's sounds: real recordings,
+sound.js 908 the game's sounds: real recordings,
 specials.js 850 Specials
 spectate.js 98 Sandbox: watching the others once
 splash.js 71 the start screen: your duck
@@ -271,7 +271,7 @@ who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
 zombieroofs.js 332 the zombies' walk over Downpour's
-zombies.js 1880 the zombies: one module for
+zombies.js 1882 the zombies: one module for
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so the
@@ -329,7 +329,7 @@ stage.js 134 the stage: half an oval
 stationart.js 52 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared pieces
 stationcars.js 523 Downpour's drawings: the cars, the
-stationmap.js 1320 Dead Ducks Arcade's second map:
+stationmap.js 1328 Dead Ducks Arcade's second map:
 stationparts.js 452 Downpour's drawings: the gas station's
 stationroof.js 340 Downpour's drawings: the roofs, their
 stationtrees.js 592 Downpour's drawings: the swamp's trees

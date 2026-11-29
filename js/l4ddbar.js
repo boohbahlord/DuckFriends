@@ -117,7 +117,8 @@ export function mountL4Bar(S, api) {
     if (next === sig) return;
     sig = next;
     const t = heldTag(down || held);
-    if (shown !== null && t && t !== shown && !down) gameMsg(switchWords(held)); // (a switch: its words; not the first, nor going down or getting up)
+    if (shown !== null && t && t !== shown && !down)
+      gameMsg(switchWords(held), true); // (a switch: its words, its ding very quiet; not the first, nor going down or getting up)
     shown = down ? null : t;
     /* each icon made once and kept (ui.js kept), put in its slot's <i>: the row is made again at every shot (its
        counts), and made again with it, every icon went through pxdom again */

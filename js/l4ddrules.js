@@ -255,6 +255,11 @@ const SAFE = {
 export const hasLeft = (s, id, w) =>
   slotsOf(s, id).includes(w) &&
   (((kitOf(s, id) || {}).am || {})[w] || [0])[0] > 0;
+/* an item of mine the merchant can sell me again: one used up, or a bandage under its most (ARMS most, else 1) */
+export const buysAgain = (s, id, w) =>
+  slotsOf(s, id).includes(w) &&
+  kindOf(w) === "special" &&
+  (((kitOf(s, id) || {}).am || {})[w] || [0])[0] < (ARMS[w].most || 1);
 const hasSafe = (s, id) => hasLeft(s, id, "safekeep");
 /* Safe Keeping used (it got duck id up, or kept its stuff when it died): gone from its slot, the slot free again (the
    owner's, Nov 28 23:55Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt275CyPvxuEo6FRt8BvpLGy; only Safe Keeping: the other items still
@@ -336,7 +341,7 @@ export const inHand = (w, s, id) => {
   return c && c[0] <= 0 ? "" : w;
 };
 /* what a kit starts with: the knife and the pistol (its slots: kitslots.js; the bow is in the weak bag) */
-const START = kitSlots(["knife", "handgun"]);
+const START = kitSlots(["knife", "ppk"]); // (the PPK, the weakest pistol, to start: the owner's, Nov 29 01:49Z)
 /* the bags a merchant's stock is rolled from (the owner's, Nov 18 12:19Z, and the answers to Adam's questions at 12:32Z;
    they were the fireplace's, which no longer spins: the owner's, Nov 28). Rolled the rarest
    first, each only if the one before it failed: the Special bag 5%, the Item bag 20%, else the Weapon bag (the chair's
@@ -1904,7 +1909,7 @@ export function slotFor(s, id, w, hand0) {
     },
     mine = kit ? kit.sl.indexOf(w) : -1;
   if (!kit) return -1;
-  if (mine >= 0) return kind === "special" && used(mine) ? mine : -1; // (an item of mine used up: a new one fills it)
+  if (mine >= 0) return buysAgain(s, id, w) ? mine : -1; // (an item of mine used up, or a bandage under 4: one more in it)
   const hand = kit.sl.includes(hand0) ? hand0 : ((s.pos || {})[id] || {}).w;
   if (kind === "ranged") return gunSlotFor(kit.sl, w, hand); // (kitslots.js)
   if (kind !== "special") return kind === "melee" ? 0 : -1;
@@ -1921,7 +1926,8 @@ export function give(s, id, w, hand0) {
     k = slotFor(s, id, w, hand0);
   if (k < 0) return false;
   const old = kit.sl[k],
-    am = { ...kit.am };
+    am = { ...kit.am },
+    had = old === w ? (am[w] || [0])[0] : 0; // (bandages I hold: one more, buysAgain)
   delete am[old];
   const du = { ...(kit.du || {}) };
   delete du[old];
@@ -1929,7 +1935,7 @@ export function give(s, id, w, hand0) {
   const lm = { ...(kit.lm || {}) };
   delete lm[old];
   delete lm[w]; // (it comes plain: a loot orb's numbers are set after, l4Loot)
-  if (fullAmmo(w)) am[w] = fullAmmo(w);
+  if (fullAmmo(w)) am[w] = had ? [had + 1, 0] : fullAmmo(w);
   if (isSb(s) && s.sb && s.sb.it) {
     const g = sbItemMods(s, w); // (Sandbox: G's ammo for every copy of it, plan Loot 5)
     if (g.ammo != null || g.ammoP != null || g.inf != null || g.n != null)
@@ -3041,21 +3047,14 @@ function merchantBuy(s, id, w, mx, my, hand, now) {
   const i = m.stock.findIndex(([x]) => x === w),
     kit = kitOf(s, id);
   if (i < 0 || !kit) return false;
-  const price = stockPrice(s, m.stock[i][1], w, kit),
-    have = kit.sl.includes(w);
+  const price = stockPrice(s, m.stock[i][1], w, kit);
   if (price <= 0 || ptsOf(s, id) < price) return false;
   if (w === "grenade") {
     s.hang.l4a = {
       ...s.hang.l4a,
       [id]: { ...kit, g: Math.min(ARMS.grenade.most, (kit.g || 0) + 1) },
     };
-  } else if (have) {
-    if (kindOf(w) !== "special" || hasLeft(s, id, w)) return false; // (one I have, or a gun of mine: no ammo from him)
-    s.hang.l4a = {
-      ...s.hang.l4a,
-      [id]: { ...kit, am: { ...kit.am, [w]: fullAmmo(w) } },
-    };
-  } else if (!give(s, id, w, hand)) return false;
+  } else if (!give(s, id, w, hand)) return false; // (a gun of mine: no ammo from him; an item of mine: buysAgain)
   addPts(s, id, -price);
   soldSays(
     s,
@@ -4073,7 +4072,7 @@ function meleeHits(s, now) {
     }
     if (dp()) carsSwing(s, bx, by, R, k, push); // (Downpour's cars in it: carpush.js)
     if (L4_HOOKS.npc)
-      L4_HOOKS.npc(s, k.by, bx, by, now, k.w, R, R, null, k.hit); // (Sandbox's NPCs in its bubble, each once a swing: sbcabin.js)
+      L4_HOOKS.npc(s, k.by, bx, by, now, k.w, R, R, null, k.hit, k.dr || 0); // (Sandbox's NPCs in its bubble, each once a swing: sbcabin.js; dr: its charge)
     for (const j of wilds(s))
       if (
         !k.hit.includes("j" + j) &&

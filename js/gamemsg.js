@@ -83,8 +83,9 @@ const again = (p) => {
   void p.offsetWidth;
   p.classList.add("on");
 };
-/* the game's message to me */
-export function gameMsg(text) {
+/* the game's message to me (soft: only a switch between my items, its ding very quiet: the owner's, Nov 29 01:49Z) */
+const SOFT = 0.15;
+export function gameMsg(text, soft = false) {
   if (!text) return;
   const same =
     box &&
@@ -97,7 +98,7 @@ export function gameMsg(text) {
     p.textContent = text;
     again(p);
   }
-  sfx.gameMsg();
+  sfx.gameMsg(soft ? SOFT : 1);
 }
 /* a chat message, under the ones still showing */
 export function chatFloat(html) {

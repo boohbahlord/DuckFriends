@@ -423,7 +423,10 @@ export function act_use({ state, s, a, now, me, boss }) {
   if (!me || !p || p.x < 0 || !boardPhases(s).includes(s.phase)) return state;
   if (holds(sp)) {
     if (cooks(sp) && !drawOf(s, a.id, sp)) return state; // (a grenade let go after it went off in the hand: bowdraw.js cookedOff)
-    a = { ...a, dr: drawTaken(s, a.id, now, drawMost(sp), sp) }; // (the bow: how long it was drawn; a grenade: how long it cooked; a swing: how long it was charged, bowdraw.js)
+    a = {
+      ...a,
+      dr: cooks(sp) || a.rel ? drawTaken(s, a.id, now, drawMost(sp), sp) : 0,
+    }; // (the bow: how long it was drawn; a grenade: how long it cooked; a swing: how long it was charged, bowdraw.js. Only a held one let go (rel): a draw kept after a use the rules turned down never makes a later click a sure crit)
   }
   if (isL4dd(s)) return l4Use(s, a, now) ? s : state; // (Quacky Zombies: its own weapons, l4ddrules.js)
   /* the normal games: a downed duck can't use a weapon, and neither can one just back from dying, in its spawn protection,
