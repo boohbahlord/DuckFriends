@@ -15,8 +15,40 @@ from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 PISTOL, RIFLE = 0.6, 34.6 / 32
-METAL = ["#22252c", "#30343d", "#4a4f5c", "#6c727e", "#a4a8b4"]  # (the guns' metal, dark to light)
-METAL_AT = [45, 75, 115, 165]  # (the photo's brightness where each tone starts)
+# each gun's metal finish (the owner's, Nov 29 07:27Z: color is how a player tells guns apart, so no two in one loot bag
+# look alike): a real finish the gun is made in; a gun not here keeps its photo's own color. Its five tones: the finish
+# times these, the photo's darkest fifth of the metal the first ... its brightest the last
+FINISH = {
+    "glock": "#4e5a3c",  # (OD green frame)
+    "beretta": "#2b2d33",  # (Bruniton black)
+    "shield": "#80868f",  # (light grey)
+    "m29": "#27324c",  # (blued)
+    "revolver": "#2c4f96",  # (Colt's Royal Blue)
+    "sawedoff": "#9aa1ab",  # (case-hardened steel)
+    "smg": "#2b2d33",  # (MP5: black)
+    "ump": "#8a7a58",  # (flat dark earth)
+    "p90": "#55613f",  # (OD green)
+    "mp7": "#7b8089",  # (light grey)
+    "tommy": "#55524a",  # (Parkerized)
+    "m4": "#6a6d72",  # (tungsten grey Cerakote)
+    "fal": "#4e5a3c",  # (OD green furniture)
+    "m14": "#4d4c47",  # (Parkerized)
+    "garand": "#6a6f60",  # (Parkerized, grey-green)
+    "ak": "#2e3340",  # (blued)
+    "burst": "#25272b",  # (black receiver and barrel on a mud-tan stock)
+    "spas": "#2b2d33",  # (black)
+    "shotgun": "#26304a",  # (high-polish blued, a Wingmaster)
+    "dbarrel": "#8d939c",  # (bright steel)
+    "skorpion": "#2e3340",  # (blued)
+    "saiga": "#8a7a58",  # (flat dark earth)
+    "sniper": "#8f7f5c",  # (flat dark earth Cerakote)
+    "lmg": "#2b2d33",  # (black)
+    "glauncher": "#4e5a3c",  # (olive drab)
+    "bar": "#4d4c47",  # (Parkerized)
+    "drifle": "#2a3650",  # (blued)
+}
+LADDER = [0.5, 0.72, 1.0, 1.3, 1.65]
+METAL_AT = [15, 45, 80, 95]  # (the percentiles of its metal's brightness where each tone starts)
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATCHES = json.load(open(os.path.join(HERE, "patches.json")))  # (gun: [[x, y, color or null], ...]: tools/check/gunpixels.cjs keeps them)
 THR = 0.35  # (a pixel is the gun's if the gun covers this much of it: low, so thin parts like barrels survive)
@@ -27,9 +59,9 @@ GUNS = {
     "shield": ("mp-shield-sportsmansoutdoorsuperstore.jpg", 6.1, PISTOL, {"cut": "bg"}),
     "m29": ("sw-model-29-midwayusa.jpg", 11.875, PISTOL, {"cut": "bg"}),
     "handgun": None,  # (the M1911 is drawn in its duck's own colors, gunart.js PISTOL: its photo, m1911-collectorsfirearms.jpg, waits on the owner)
-    "sniper": ("barrett-m82-meditours.jpg", 57, RIFLE, {"cut": "grab", "turn": -10, "rect": (0.03, 0.2, 0.98, 0.56), "not": [(0.62, 0.4, 0.78, 0.56)], "gray": 45}),
+    "sniper": ("barrett-m82-side.jpg", 57, RIFLE, {"cut": "grab", "rect": (0.04, 0.34, 0.94, 0.69), "not": [(0.43, 0.655, 0.62, 0.72), (0.62, 0.515, 0.94, 0.69), (0.67, 0.34, 0.94, 0.452), (0.445, 0.34, 0.67, 0.445)]}),
     "smg": ("mp5-armsunlimited.jpg", 26.8, RIFLE, {"cut": "bg"}),
-    "tommy": ("thompson-alamy.jpg", 32, RIFLE, {"cut": "grab", "turn": -14, "rect": (0.08, 0.25, 0.9, 0.62), "not": [(0.62, 0.39, 0.92, 0.55)]}),
+    "tommy": ("thompson-side.jpg", 33.5, RIFLE, {"cut": "bg"}),  # (an M1928A1: finned barrel, Cutts compensator)
     "ump": ("ump-45-guncritic.jpg", 27.2, RIFLE, {"cut": "bg"}),
     "lmg": ("m249-saw-fnamerica.jpg", 40.75, RIFLE, {"cut": "grab", "rect": (0, 0.08, 1, 0.64), "not": [(0.72, 0.53, 0.82, 0.64)]}),
     "burst": ("steyr-aug-midwayusa.jpg", 28, RIFLE, {"cut": "bg"}),  # (the Steyr AUG)
@@ -40,20 +72,20 @@ GUNS = {
     "ppk": ("walther-ppk-turbosquid.jpg", 6.1, PISTOL, {"cut": "bg", "t": 4}),
     "skorpion": ("skorpion-vz61-loadoutroom.jpg", 10.6, PISTOL, {"cut": "bg"}),
     "p90": ("p90-armsunlimited.jpg", 19.9, RIFLE, {"cut": "bg"}),
-    "mp7": ("mp7-militaryfactory.jpg", 16.7, RIFLE, {"cut": "bg"}),
-    "m4": ("m4-armsunlimited.jpg", 29.75, RIFLE, {"cut": "bg"}),
-    "shotgun": ("remington-870-sportsmansoutdoorsuperstore.jpg", 37.25, RIFLE, {"cut": "bg"}),  # (the pump: a Remington 870)
+    "mp7": ("mp7-militaryfactory.jpg", 16.3, RIFLE, {"cut": "bg"}),
+    "m4": ("m4-side.jpg", 32, RIFLE, {"cut": "bg", "box": (0.014, 0.075, 0.986, 0.925)}),  # (a Colt LE6920, stock in)
+    "shotgun": ("remington-870-stocked-side.jpg", 48.5, RIFLE, {"cut": "bg", "box": (0.014, 0.208, 0.986, 0.791)}),  # (the pump: a Remington 870 Wingmaster)
     "spas": (  # (from its Left 4 Dead 2 picture, the owner's, Nov 29 06:37Z)
         "spas-12-l4d2-storage.jpg", 31, RIFLE, {"cut": "grab", "rect": (0.01, 0.2, 0.99, 0.82)}),
     "fal": ("fn-fal-oldarmsofidaho.jpg", 43, RIFLE, {"cut": "grab", "turn": 8, "rect": (0, 0.18, 0.99, 0.68), "gray": 40}),
     "m14": ("m14-armyhistory.jpg", 44.3, RIFLE, {"cut": "bg"}),
     "garand": ("m1-garand-chelmsfordmilitaria.jpg", 43.6, RIFLE, {"cut": "grab", "turn": 2, "rect": (0, 0.45, 1, 0.75)}),
-    "bar": ("bar-m1918-sketchfab.jpg", 47.8, RIFLE, {"cut": "grab", "turn": -4, "rect": (0, 0.27, 0.99, 0.71), "not": [(0.58, 0.62, 1, 0.71)]}),
-    "drifle": ("double-rifle-revivaler.jpg", 44, RIFLE, {"cut": "grab", "turn": -20, "rect": (0.05, 0.33, 0.99, 0.64), "not": [(0.52, 0.46, 1, 0.64), (0.22, 0.56, 0.52, 0.64), (0.4, 0.33, 1, 0.375)]}),
+    "bar": ("bar-m1918-side.jpg", 47, RIFLE, {"cut": "grab", "rect": (0.04, 0.28, 0.99, 0.58), "not": [(0.48, 0.48, 0.9, 0.58), (0.28, 0.5, 0.4, 0.58), (0.04, 0.57, 0.25, 0.6), (0, 0.4, 0.052, 0.6), (0, 0.28, 0.29, 0.36), (0, 0.545, 0.065, 0.6)]}),  # (the M1918; its shadow boxed out)
+    "drifle": ("double-rifle-side.jpg", 41, RIFLE, {"cut": "bg"}),
     "ak": ("ak-47-wallpapersafari.jpg", 34.6, RIFLE, {"cut": "bg"}),
     "saiga": ("saiga-12-airsoftgi.jpg", 33, RIFLE, {"cut": "bg"}),  # (the short-barreled one in its photo, stock out)
     "sawedoff": ("sawed-off-rifleshooter.jpg", 36.5, RIFLE, {"cut": "grab", "rect": (0.02, 0.3, 0.99, 0.75)}),
-    "dbarrel": ("double-barrel-invaluable.jpg", 45, RIFLE, {"cut": "grab", "rect": (0.0, 0.0, 1.0, 0.5)}),
+    "dbarrel": ("hammer-double-side.jpg", 45.7, RIFLE, {"cut": "grab", "rect": (0.012, 0.123, 0.988, 0.876), "not": [(0.62, 0.27, 0.988, 0.876), (0.36, 0.45, 0.62, 0.876), (0.012, 0.123, 0.2, 0.3)]}),  # (a Colt 1878: its 30 in barrels give its length)
 }
 
 
@@ -140,6 +172,10 @@ def make(refs, key, thr=THR):
         wc = col[wood].mean(0)
         WOOD = [hexs(wc * 0.62), hexs(wc * 0.85), hexs(wc * 1.12)]
         wl = np.percentile(lum[wood], [35, 75])
+    metal = fill & ~wood
+    mc = np.array([int(FINISH[key][k : k + 2], 16) for k in (1, 3, 5)]) if key in FINISH else col[metal].mean(0)
+    METAL = [hexs(mc * f) for f in LADDER]
+    ml = np.percentile(lum[metal], METAL_AT) if metal.any() else [0, 0, 0, 0]
     rows = []
     for j in range(H):
         row = []
@@ -150,7 +186,7 @@ def make(refs, key, thr=THR):
             if wood[j, i]:
                 k, t = "wood", int(np.searchsorted(wl, lum[j, i]))
             else:
-                k, t = "metal", int(np.searchsorted(METAL_AT, lum[j, i]))
+                k, t = "metal", int(np.searchsorted(ml, lum[j, i]))
             row.append([k, t])
         rows.append(row)
     for j in range(H):  # (each part's top row: its light, the next tone up)
