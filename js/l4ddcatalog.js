@@ -67,7 +67,6 @@ const SAY = {
   garand:
     "Semi-auto, 8 hard-hitting .30-06 rounds. It reloads only when it's empty.",
   fal: "Hold to fire. Slower than the AK-47, its .308 rounds hit harder.",
-  bar: "Hold to fire. Heavy .30-06 rounds, 20 a magazine.",
   drifle: "Two huge .577 shots. Each goes through 3 zombies in a line.",
   lmg: "Hold to fire. A huge magazine.",
   dbarrel:

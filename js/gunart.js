@@ -585,10 +585,7 @@ GUNS.smoke = { held: SMOKE, icon: SMOKE, w: 0.3 };
 for (const [w, m] of Object.entries({
   m14: "ak",
   garand: "ak",
-  fal: "ak",
-  mp7: "smg",
   skorpion: "glock",
-  bar: "lmg",
   drifle: "dbarrel",
   saiga: "shotgun",
 }))
