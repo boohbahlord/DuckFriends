@@ -113,5 +113,11 @@ export function tuckFrame(id, w, o) {
 export const tuckU = (id) => (G.get(id) || { u: 0 }).u;
 const ease = (u) => u * u * (3 - 2 * u);
 
+/* duck id's gun put away: down and still, its last shot kept (a quick swap never makes it tuck) */
+export function tuckRest(id) {
+  const g = G.get(id);
+  if (g) g.u = g.n = g.v = 0;
+}
+
 /* forget a duck gone from the board */
 export const tuckGone = (id) => G.delete(id);

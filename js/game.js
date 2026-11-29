@@ -307,7 +307,7 @@ import {
   nvOn,
   walled,
 } from "./l4ddrules.js";
-import { tuckFrame, tuckFired, tuckGone, tucks } from "./guntuck.js";
+import { tuckFrame, tuckFired, tuckGone, tuckRest, tucks } from "./guntuck.js";
 import { zombies } from "./zombies.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
@@ -1586,6 +1586,7 @@ function drawDucks(now = clockNow()) {
     ) {
       d.remove();
       duckEls.delete(d.dataset.pid);
+      tuckGone(d.dataset.pid); // (gone from the board: its gun's tuck goes too)
     }
   });
   /* the handgun's bullets and the thrown daggers, flying the way they were aimed */
@@ -1932,7 +1933,7 @@ function drawDucks(now = clockNow()) {
     if (!handed.has(id)) {
       h.remove();
       heldEls.delete(id);
-      tuckGone(id);
+      tuckRest(id); // (put away: down and still, but its last shot is kept)
     }
   armedView(arms, s, now); // (a weapon in my hand: the mouse is a crosshair over the board, its ticks out with my heat: heat.js)
   /* the shots fired since last frame: a flash and smoke at the barrel's end, its kick, my screen's shake (fx.js,
@@ -1941,6 +1942,7 @@ function drawDucks(now = clockNow()) {
     heldAll = fxl._held || new Map();
   for (const sh of fired) {
     const gun = sh.k === "pellet" ? "shotgun" : sh.k;
+    tuckFired(sh.by, now); // (a gun never tucks while firing, every shot counts, arrows too: guntuck.js)
     if (!MUZZLE[gun] || went.has(sh.by + "/" + sh.t)) continue;
     went.add(sh.by + "/" + sh.t);
     const hd = heldAll.get(sh.by),
@@ -1954,7 +1956,6 @@ function drawDucks(now = clockNow()) {
       fxMuzzle(a0.left, a0.top - size * 0.45, Math.atan2(sh.vy, sh.vx), gun);
     }
     kick(sh.by, gun, now, hs);
-    tuckFired(sh.by, now); // (a gun never tucks while firing: guntuck.js)
     heatUp(sh.by, gun); // (the LMG's barrel heats up as it keeps firing: barrelheat.js)
     if (sh.by === R.me) shake(MUZZLE[gun].shake * hs);
     vibrate(shooterBody(sh.by), VIB[gun]); // (the firing duck's drawing, in rhythm with the fire rate)
@@ -2434,7 +2435,7 @@ function tuckWorld(
     if (q === id || !qp || qp.x < 0 || isInvisible(s, q, now)) continue; // (an invisible duck never gives itself away)
     const b = bodyAt(q, qp, now);
     if (Math.abs(b.left - hx) < near && Math.abs(b.top - hy) < near)
-      B.push(b.left - hx, b.top - hy, r * bigOf(s, q), 0);
+      B.push(b.left - hx, b.top - hy, geo.size * 0.32 * bigOf(s, q), 0); // (its own size)
   }
   if (geo.hang && world && isHang(s)) {
     const W0 = WALL,
