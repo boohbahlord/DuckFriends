@@ -6,11 +6,13 @@
 # Sizes (the owner's, 10:55Z: "the size of the weapons have to be within that rough range ... no need to upscale lower
 # quality if it's good enough"): the game draws these at 64 pixels to a duck, an AK about 80 pixels long, mikkepixel's
 # own size. A pack whose AK is near that stays as drawn; one twice as big is halved by the standard pixel-art
-# downsample (each 2 x 2 block becomes its most common color, the blocks laid where they keep the colors' shares); one half as big is doubled by Scale2x (Andrea
-# Mazzoleni's, the emulators' pixel-art scaler, AdvMAME2x: no new colors, no judgment).
+# downsample (each 2 x 2 block becomes its most common color, the blocks laid where they keep the colors' shares); one
+# half as big is doubled by Scale2x (Andrea Mazzoleni's, the emulators' pixel-art scaler, AdvMAME2x: no new colors, no
+# judgment); one two thirds as big is made half again as big by his Scale3x and that downsample.
 #   python3 -I tools/gunpixels/frompacks.py GUNPACKS_FOLDER   → js/gunpixels.js
 # Credits: mikkepixel (itch.io), 30+ Unique Modern Guns; rezokfrostd1 (itch.io), Guns and Ammo Classics; deymoon
-# (deymoon.itch.io), Pixel Gun Pack.
+# (deymoon.itch.io), Pixel Gun Pack; Cayden Franklin (opengameart.org), Pixel Art 2D Weapons Pack, CC-BY 4.0; jh2assets
+# (jimhatama.itch.io), Modern weapons pack, CC-BY.
 import json, os, sys
 from collections import Counter
 from PIL import Image
@@ -18,11 +20,13 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../js/gunpixels.js")
 PISTOLS = {"glock", "beretta", "deagle", "m29", "revolver"}  # (the pistol slot's picture)
-# each pack: where its pictures are, and its size against ours (its AK's length: 80, 155, 44 px)
+# each pack: where its pictures are, and what brings it to our size (its AK's length: 80, 155, 44, 64, 58 px)
 PACKS = {
-    "mikkepixel": ("labelled/A-mikkepixel-30-modern-guns/Modern gun pack Asset pack Update 1/%s.png", 1),
-    "rezokfrostd1": ("labelled/B-rezok-guns-and-ammo-classics/RezokPixelGuns/%sFullRightFace.png", 0.5),
-    "deymoon": ("1-deymoon-pixel-gun-pack/Guns/%s.png", 2),
+    "mikkepixel": ("labelled/A-mikkepixel-30-modern-guns/Modern gun pack Asset pack Update 1/%s.png", "as drawn"),
+    "rezokfrostd1": ("labelled/B-rezok-guns-and-ammo-classics/RezokPixelGuns/%sFullRightFace.png", "halve"),
+    "deymoon": ("1-deymoon-pixel-gun-pack/Guns/%s.png", "double"),
+    "caydenfranklin": ("4-oga-pixel-art-2d-weapons-pack/%s.png", "as drawn"),
+    "jh2assets": ("3-jh2assets-modern-weapons-pack/normal size/%s.png", "half again"),
 }
 # our gun: its pack, and its picture there (as the pack names it)
 GUNS = {
@@ -45,6 +49,9 @@ GUNS = {
     "spas": ("mikkepixel", "Shotguns/SPAS Shotgun"),
     "sawedoff": ("mikkepixel", "Shotguns/Sawed off shotgun"),
     "glauncher": ("deymoon", "Others/Png/Granade Launcher"),
+    "garand": ("caydenfranklin", "M14%20Wood"),  # (the owner's pick of the lookalikes, Nov 29 11:07Z)
+    "m14": ("caydenfranklin", "M14"),
+    "lmg": ("jh2assets", "US_M249"),  # (the M249 SAW)
 }
 
 
@@ -101,12 +108,40 @@ def scale2x(im):
     return out
 
 
+def scale3x(im):
+    """Scale3x (AdvMAME3x): each pixel E becomes 9, its corners and sides taking a neighbor's color by the same rule
+    (A B C over D E F over G H I; the edges repeat)"""
+    px, W, H = im.load(), im.width, im.height
+    at = lambda x, y: px[min(max(x, 0), W - 1), min(max(y, 0), H - 1)]
+    out = Image.new("RGBA", (W * 3, H * 3))
+    for y in range(H):
+        for x in range(W):
+            A, B, C, D, E, F, G, H_, I = (at(x + i, y + j) for j in (-1, 0, 1) for i in (-1, 0, 1))
+            e = [E] * 9
+            if B != H_ and D != F:
+                e = [D if D == B else E,
+                     B if (D == B and E != C) or (B == F and E != A) else E,
+                     F if B == F else E,
+                     D if (D == B and E != G) or (D == H_ and E != A) else E,
+                     E,
+                     F if (B == F and E != I) or (H_ == F and E != C) else E,
+                     D if D == H_ else E,
+                     H_ if (D == H_ and E != I) or (H_ == F and E != G) else E,
+                     F if H_ == F else E]
+            for k, c in enumerate(e):
+                out.putpixel((3 * x + k % 3, 3 * y + k // 3), c)
+    return out
+
+
+SCALE = {"as drawn": lambda im: im, "halve": lambda im: halve(im), "double": lambda im: scale2x(im),
+         "half again": lambda im: halve(scale3x(im))}
+
+
 def sprite(pack, name):
     """a gun's picture, cut to its pixels, at our size"""
-    path, k = PACKS[pack]
+    path, how = PACKS[pack]
     im = Image.open(os.path.join(sys.argv[1], path % name)).convert("RGBA")
-    im = im.crop(im.getbbox())
-    im = halve(im) if k == 0.5 else scale2x(im) if k == 2 else im
+    im = SCALE[how](im.crop(im.getbbox()))
     return im.crop(im.getbbox())
 
 
@@ -132,7 +167,8 @@ if __name__ == "__main__":
     out = ["/* the guns a free pack has under their own names: its sprites, as drawn, at 64 pixels to a duck",
            "   (tools/gunpixels/frompacks.py writes this; never edited here). [rows, colors, pistol] each, one letter a",
            "   pixel ('.' none). Credits: mikkepixel (itch.io), 30+ Unique Modern Guns; rezokfrostd1 (itch.io), Guns and",
-           "   Ammo Classics; deymoon (deymoon.itch.io), Pixel Gun Pack */", "export const GUN_PIXELS = {"]
+           "   Ammo Classics; deymoon (deymoon.itch.io), Pixel Gun Pack; Cayden Franklin (opengameart.org), Pixel Art 2D",
+           "   Weapons Pack, CC-BY 4.0; jh2assets (jimhatama.itch.io), Modern weapons pack, CC-BY */", "export const GUN_PIXELS = {"]
     for key, (pack, name) in GUNS.items():
         rows, pal = rows_of(sprite(pack, name))
         out.append("  %s: [%s, %s, %s]," % (key, json.dumps(rows), json.dumps(pal), "true" if key in PISTOLS else "false"))

@@ -22,64 +22,12 @@ import {
 import { withLooks } from "./guns.js";
 import { faceTile } from "./faces.js";
 import { GUN_PIXELS } from "./gunpixels.js";
-/* the colors only the drawn guns have: two woods and their grain, olive, brass and a bright bead (the dark metals and
-   the steels are gunparts.js') */
+/* the colors only the drawn guns have: wood and its grain, brass and a bright bead (the dark metals and the steels are
+   gunparts.js') */
 const WOOD = "#8a4b2a",
-  AKWOOD = "#b0602a",
   GRAIN = "#5a3218",
-  OLIVE = "#5d6b3a",
-  OLIVE_D = "#4a5530",
   BRASS = "#e0a43a",
   BEAD = "#ffd23f";
-
-/* the submachine gun, an MP5 (the owner's, Nov 18 12:19Z: "rename it to MP5 and give it the look of an MP5"): slim and
-   black. The fixed polymer stock, the long thin receiver with the drum rear sight on top, the pistol grip and its
-   trigger guard, the magazine curving forward, the cocking tube over the tapered handguard with its handle sticking
-   up at the front, the short barrel with its three lugs, and the ring of the front sight */
-const SMG = `<svg viewBox="0 0 56 28">${part("M2.2 6.8L13.6 8.4V13.8L4.4 17.2Q1.4 18.2 1.4 15.2V8.2Q1.4 6.7 2.2 6.8Z", POLY, 1.15)}<path d="M1.6 8.6V15.4" stroke="#0e0e14" stroke-width="2"/>${shine("M4.2 8.8L12 9.8", 0.2)}
-${part("M17.2 11.2H22L20.8 19.8Q20.5 21 19.2 21H16.6Q15.3 21 15.6 19.6Z", POLY, 1.1)}<path d="M17.2 14H20.6M17 16H20.2M16.8 18H19.8" stroke="#fff" stroke-width=".55" opacity=".16"/>
-<path d="M22 11.6Q21.8 15.4 24.4 15.4H26" fill="none" stroke="${INK}" stroke-width="1.1"/><path d="M23.2 11.4L23.8 13.8" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>
-${part("M26.4 11.2H31.2Q31.8 17.6 35 24L31.2 25.8Q27.6 18.8 26.4 11.2Z", M0, 1.1)}${shine("M28.4 13.4Q29.2 18.6 31.6 23.2", 0.2, 0.7)}
-${box(34.8, 5.2, 12.4, 2.4, 1, M2, 0.95)}<path d="M44.2 5.4L46.6 2.6" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M44.2 5.4L46.6 2.6" stroke="${M2}" stroke-width="1" stroke-linecap="round"/>
-${part("M34.2 7.4H45.4L46.4 8.6V12.2L45.4 13.4H34.2Z", POLY, 1.1)}<path d="M36.6 8.8V12M38.8 8.8V12M41 8.8V12M43.2 8.8V12" stroke="#fff" stroke-width=".5" opacity=".14"/>
-${box(46, 8.8, 6.6, 2.4, 0.7, M2, 0.95)}${box(51.4, 8.2, 3.2, 3.6, 0.7, M1, 0.9)}<path d="M52.4 8.6V11.4M53.6 8.6V11.4" stroke="#0e0e14" stroke-width=".6"/>
-<path d="M48.6 8.8V5.8" stroke="${INK}" stroke-width="1.6"/><circle cx="48.6" cy="4.6" r="1.6" fill="none" stroke="${INK}" stroke-width="1.6"/><circle cx="48.6" cy="4.6" r="1.6" fill="none" stroke="${M2}" stroke-width=".6"/>
-${box(12.4, 5.8, 22.6, 5.6, 1.6, M1, 1.15)}${shine("M14.2 7.1H33", 0.26)}${part("M14.2 5.8V3.6Q14.2 2.6 15.4 2.6H17.4Q18.6 2.6 18.6 3.6V5.8", M0, 0.9)}<circle cx="16.4" cy="3.8" r=".6" fill="#14161c"/></svg>`;
-
-/* the UMP-45 (the owner's, Nov 17): a compact one in dark polymer, a short stock, a long slightly curved magazine, a rail on
-   top and a short barrel (placeholder art until Noah's) */
-const UMP = `<svg viewBox="0 0 52 28">${part("M2.4 7.4L14 8.4V12.6L5 14.8Q1.6 15.6 1.6 12.4V8.8Q1.6 7.3 2.4 7.4Z", POLY, 1.15)}
-${part("M15.4 12H19.6L18.4 19.8Q18.1 21 16.8 20.8H15Q13.8 20.5 14.2 19.4Z", POLY, 1.1)}
-<path d="M19.4 12.2Q19.2 16 21.4 16H23" fill="none" stroke="${INK}" stroke-width="1.1"/>
-${part("M25 12H30.4L32.4 24.6Q32.6 26.4 31 26.4H28.4Q27 26.4 26.8 25Z", M0, 1.1)}${shine("M27.2 14L28.6 24", 0.22, 0.7)}
-${box(36, 7.2, 10, 3.6, 0.9, M2, 1)}${box(45.4, 7.8, 4.4, 2.4, 0.7, M0, 0.9)}
-${box(11, 5.6, 26, 7, 1.8, POLY, 1.15)}${shine("M13 7H35", 0.26)}${box(14, 3.8, 18, 1.8, 0.5, M2, 0.8)}</svg>`;
-
-/* the AK-47: its orange-brown wood (the stock sloping down, the grip, the handguard over and under the barrel), the dark
-   receiver with its cover, the curved magazine sweeping forward, the gas tube, the tall front sight and the slanted
-   muzzle */
-const AK = `<svg viewBox="0 0 74 28">${part("M2.4 8L19.2 9.8V13.8L5.6 18.6Q1.4 19.8 1.4 16V9.4Q1.4 7.9 2.4 8Z", AKWOOD, 1.15)}<path d="M1.6 9.8V16.4" stroke="#2b1a10" stroke-width="2.2"/><path d="M6 12.4L17 11.6" stroke="${GRAIN}" stroke-width=".7" opacity=".6"/>${shine("M4.6 9.6L17.4 10.9", 0.3)}
-${part("M19.8 13H24.4L22.6 21.4Q22.2 22.6 20.8 22.4L18.6 22Q17.4 21.7 17.8 20.4Z", AKWOOD, 1.1)}
-<path d="M24.2 14Q24 17.6 26.4 17.6H28.4" fill="none" stroke="${INK}" stroke-width="1.1"/><path d="M25.6 13.8L26.2 16" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>
-${part("M28.6 13.8H34.8Q35.4 19.6 39.2 25.2L33.6 27.4Q29.6 21.6 28.6 13.8Z", M0, 1.1)}<path d="M30.6 17.6L35.6 16.8M31.4 20.6L36.8 19.4M32.6 23.4L38 21.8" stroke="${INK}" stroke-width=".6" opacity=".55"/>${shine("M30.4 15.4Q31.4 21.4 34.4 25.6", 0.2, 0.7)}
-${box(49, 9.8, 20, 2.4, 0.9, M2, 1)}${part("M68.4 9.2H72.6L72 13.2H68.4Z", M1, 1)}<path d="M70.4 9.6V12.8" stroke="#0e0e14" stroke-width=".7"/>
-${part("M56.6 9.8V5H58.4L59.4 9.8Z", M1, 0.95)}${box(49.6, 7.2, 7.6, 2, 0.8, M2, 0.9)}
-${box(38, 9.6, 12.4, 5, 1.8, AKWOOD, 1.1)}<path d="M40 12.4H48.4" stroke="${GRAIN}" stroke-width=".7" opacity=".6"/>${box(38.4, 6.8, 11.6, 2.8, 1.2, "#9a5224", 1)}
-${box(17.6, 8.2, 21, 6, 1.2, M1, 1.15)}${shine("M19.4 9.5H36.4", 0.26)}<path d="M21 11.8H30" stroke="${INK}" stroke-width=".9" opacity=".45"/>${box(34.6, 10.4, 3.4, 1.8, 0.6, M2, 0.8)}${part("M36.4 8.2V6.6H38.4V8.2", M1, 0.8)}</svg>`;
-
-/* the light machine gun: black. A polymer stock, the grip, the receiver with its feed cover, the olive ammo box under it
-   with the brass belt going up in, a carry handle, the barrel's shroud with its holes, the bipod folded under the
-   barrel, the flash hider and the front post */
-const LMG = `<svg viewBox="0 0 82 30">${part("M2.4 8.6L16.4 10V14.6L4.8 17.8Q1.4 18.8 1.4 15.6V10Q1.4 8.5 2.4 8.6Z", "#2f3340", 1.15)}<path d="M1.6 10V16" stroke="#0e0e14" stroke-width="2.2"/>${shine("M4.6 10.2L14.6 11.2", 0.22)}
-${part("M17.6 14.6H22L20.6 22Q20.2 23.2 18.8 23L16.8 22.6Q15.6 22.2 16 21Z", POLY, 1.1)}
-<path d="M22 15.4Q21.8 18.6 24 18.6" fill="none" stroke="${INK}" stroke-width="1.1"/>
-${[60.4, 62.6].map((y, k) => `<path d="M${61 + k} ${13.2 + k * 0.8}L73.4 ${14.6 + k * 0.4}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M${61 + k} ${13.2 + k * 0.8}L73.4 ${14.6 + k * 0.4}" stroke="${M0}" stroke-width="1" stroke-linecap="round"/>`).join("")}
-${box(58.4, 9.6, 18.6, 2.8, 0.9, M2, 1)}${box(76.2, 8.8, 4.8, 4.4, 0.8, M0, 1)}<path d="M78 9.6V12.4M79.6 9.6V12.4" stroke="#0e0e14" stroke-width=".7"/>${part("M73.6 9.6V6.6H75V9.6", M1, 0.9)}
-${box(38, 8.4, 21.4, 5.6, 1.2, M1, 1.1)}${[41.4, 45.2, 49, 52.8, 56.6].map((x) => `<circle cx="${x}" cy="11.2" r="1" fill="#14161c"/>`).join("")}${shine("M40 9.4H57.6", 0.22, 0.6)}
-<path d="M42 8.4V5Q42 3.4 43.6 3.4H49.4Q51 3.4 51 5V8.4" fill="none" stroke="${INK}" stroke-width="2.8"/><path d="M42 8.4V5Q42 3.4 43.6 3.4H49.4Q51 3.4 51 5V8.4" fill="none" stroke="${M0}" stroke-width="1.2"/>
-${[34.2, 35.8, 37.4].map((x, k) => `<rect x="${x - 0.7}" y="${11.6 + k * 0.6}" width="1.4" height="3.6" rx=".4" fill="${BRASS}" stroke="${INK}" stroke-width=".55" transform="rotate(${-20 + k * 6} ${x} ${13.4 + k * 0.6})"/>`).join("")}
-${box(23.6, 14.6, 11.6, 9.6, 1.4, OLIVE, 1.1)}${box(26.2, 17, 6.4, 2.4, 0.6, OLIVE_D, 0.8)}${shine("M25.4 15.8H33.4", 0.28, 0.7)}
-${box(15, 7.4, 24.4, 7.4, 1.4, M2, 1.15)}${part("M17 7.4L18 5.6H35L36.4 7.4", M1, 0.9)}${shine("M17 8.8H37.4", 0.28)}<path d="M18.6 11.6H30" stroke="${INK}" stroke-width=".8" opacity=".4"/></svg>`;
 
 /* the double barrel (the owner asked for it, Nov 16): a break-action shotgun. A wooden stock with a dip at the wrist, the silver action with its two
    hammers, the two barrels side by side (one over the other, seen from the side), a wooden forend under them, a brass
@@ -91,17 +39,6 @@ ${part("M22.6 8.6L20.8 5.2Q20.4 4.2 21.4 4.2L23.6 5.6L24.6 8.4Z", STEEL_D, 0.9)}
 ${box(32.4, 7, 41.4, 3.6, 1.4, M1, 1.05)}${box(32.4, 10.4, 41.4, 3.6, 1.4, M2, 1.05)}<path d="M33 10.6H73.4" stroke="#0e0e14" stroke-width=".9"/>${shine("M34.4 8.6H72", 0.35, 0.6)}<path d="M73.8 7.8V13.6" stroke="#0e0e14" stroke-width="1"/>
 ${part("M33 13.4H49.4Q50.6 13.4 50.2 14.8L49.6 16.4Q49.2 17.2 48 17.2H35Q33.4 17.2 33.2 15.8Z", "#a0612f", 1.05)}<path d="M36 15.2H47" stroke="${GRAIN}" stroke-width=".7" opacity=".6"/>
 <circle cx="72.4" cy="6.8" r="1.1" fill="${BRASS}" stroke="${INK}" stroke-width=".6"/></svg>`;
-
-/* the burst rifle (Nov 16, I wanted it based on the AUG): a bullpup (its magazine behind the grip), one smooth olive body that rounds off at the butt, a
-   big round scope sitting on it, the one long trigger guard that wraps the whole hand, a folding front grip, the
-   clear magazine showing its brass rounds, a short barrel with a flash hider */
-const BURST = `<svg viewBox="0 0 66 30">${part("M3.6 11.2Q6 9.8 12 10H31.4Q35.4 10 37.4 12.8L40.4 18.6H6Q1.6 18.6 1.6 15V13.6Q1.6 12 3.6 11.2Z", OLIVE, 1.2)}${shine("M5 12H31", 0.3, 0.9)}<path d="M3.4 16.8H37.6" stroke="${OLIVE_D}" stroke-width="1.2" opacity=".8"/>
-${part("M9.8 18.4H16L15.4 26Q15.2 27.2 14 27.2H11.6Q10.4 27.2 10.4 26Z", "#cfd8e6", 1.05)}<path d="M11 20H15" stroke="${INK}" stroke-width=".5" opacity=".5"/>${[21.4, 23.2, 25].map((y) => `<rect x="11.4" y="${y - 0.6}" width="3.4" height="1.2" rx=".4" fill="${BRASS}"/>`).join("")}
-${part("M22.8 18.4H27.6L26.2 25.8Q25.8 27 24.6 26.8L22.8 26.4Q21.6 26 22 24.8Z", POLY, 1.1)}
-<path d="M19.6 18.4Q18.2 28.6 26 28.4H33.6Q37.8 28.4 38.4 18.6" fill="none" stroke="${INK}" stroke-width="3"/><path d="M19.6 18.4Q18.2 28.6 26 28.4H33.6Q37.8 28.4 38.4 18.6" fill="none" stroke="${OLIVE}" stroke-width="1.4"/>
-${part("M40.2 14.6H44L43.2 22.6Q43 23.6 42 23.6H41.4Q40.4 23.6 40.4 22.6Z", POLY, 1)}
-${box(37, 11.4, 21, 3.6, 1, M2, 1)}${box(57.4, 10.6, 6.8, 5.2, 1, M0, 1)}<path d="M59.4 11.4V15M61.8 11.4V15" stroke="#0e0e14" stroke-width=".8"/>
-${part("M17.4 10.2L19.4 7.6H30.6L32.6 10.2Z", OLIVE_D, 1)}${box(14.4, 2.2, 21, 6, 3, POLY, 1.15)}${part("M35 3.2L38.4 2.2V9.2L35 8.2Z", M0, 0.9)}<ellipse cx="38" cy="5.7" rx=".9" ry="2.8" fill="#7fd0ff" opacity=".9"/><path d="M14.8 5.2H13.2" stroke="${INK}" stroke-width="2.4"/>${shine("M17 3.6H33", 0.4, 0.8)}</svg>`;
 
 /* the adrenaline shot: a syringe of red adrenaline with a yellow lightning band. The plunger and its thumb pad, the
    finger flange, the clear barrel with its marks, the needle with a drop at its tip */
@@ -227,32 +164,6 @@ const GLOCK = [
   },
   true,
 ];
-const BERETTA = [
-  [
-    "..KKKKKKKKKKKK.",
-    ".KWWWKKKKKKKWWK",
-    ".KSkSKBBBBBBKSK",
-    ".KsssssssssssSK",
-    ".KGGGsssssssKK.",
-    ".KGyGKkK.KKK...",
-    ".KGgGK.KKK.....",
-    ".KgGGK.........",
-    "KGGgK..........",
-    "KKKK...........",
-  ],
-  {
-    B: "#b8bdc6",
-    G: "#2a2d36",
-    K: PK,
-    S: "#3e4350",
-    W: "#646a7a",
-    g: "#3c404c",
-    k: "#14161c",
-    s: "#2e323c",
-    y: "#c9a24a",
-  },
-  true,
-];
 const SHIELD = [
   [
     "..KKKKKKKK.",
@@ -304,45 +215,14 @@ const PPK = [
    10:09Z); the rest keep their drawings until the new packs come */
 /** @type {Record<string, any>} */
 const DRAWN = {
-  smg: {
-    held: SMG,
-    icon: iconOf(SMG, 0.74, true),
-    w: 0.74,
-    tip: [54.6 / 56, 10 / 28, 28 / 56],
-  }, // (an MP5: a little shorter than the UMP-45, as the real ones are)
-  ump: {
-    held: UMP,
-    icon: iconOf(UMP, 0.78, true),
-    w: 0.78,
-    tip: [49.8 / 52, 9 / 28, 28 / 52],
-  }, // (a little shorter than the Tommy gun, as the real ones are)
-  ak: {
-    held: AK,
-    icon: iconOf(AK, 0.8, true),
-    w: 1,
-    tip: [72.6 / 74, 11.2 / 28, 28 / 74],
-  },
   glock: pixelGun(GLOCK, 32),
-  beretta: pixelGun(BERETTA, 32),
   shield: pixelGun(SHIELD, 32),
   ppk: pixelGun(PPK, 32),
-  lmg: {
-    held: LMG,
-    icon: iconOf(LMG, 0.8, true),
-    w: 1.2,
-    tip: [81 / 82, 11 / 30, 30 / 82],
-  },
   dbarrel: {
     held: DBARREL,
     icon: iconOf(DBARREL, 0.8, true),
     w: 1.15,
     tip: [73.8 / 76, 10.5 / 24, 24 / 76],
-  },
-  burst: {
-    held: BURST,
-    icon: iconOf(BURST, 0.8, true),
-    w: 0.85,
-    tip: [64.2 / 66, 13.2 / 30, 30 / 66],
   },
   shotgun: {
     held: SHOTGUN,
@@ -386,21 +266,9 @@ export const ROUNDS_ART = withLooks({
     w: 56,
     svg: `<svg viewBox="0 0 48 10"><path d="M2 5h30" stroke="#ffd84a" stroke-width="2" opacity=".6"/><path d="M27 2.6h12.6q6 .2 8.2 2.4q-2.2 2.2-8.2 2.4H27Z" fill="#c9a24a" stroke="#5a4310" stroke-width="1"/><path d="M33 2.8v4.4" stroke="#5a4310" stroke-width=".7" opacity=".6"/></svg>`,
   },
-  smg: {
-    w: 22,
-    svg: `<svg viewBox="0 0 20 8"><path d="M0 4h11" stroke="#ffd84a" stroke-width="1.8" opacity=".55"/><path d="M8 1.9h6.2q4 .3 5.4 2.1q-1.4 1.8-5.4 2.1H8Z" fill="#e0b04a" stroke="#6a4c12" stroke-width=".8"/></svg>`,
-  },
   tommy: {
     w: 26,
     svg: `<svg viewBox="0 0 24 9"><path d="M0 4.5h12" stroke="#ffd84a" stroke-width="2" opacity=".55"/><path d="M9 2.2h7q4.4.3 6.4 2.3q-2 2-6.4 2.3H9Z" fill="#d9a54a" stroke="#6a4c12" stroke-width=".9"/></svg>`,
-  },
-  ump: {
-    w: 24,
-    svg: `<svg viewBox="0 0 22 9"><path d="M0 4.5h11" stroke="#ffd84a" stroke-width="1.9" opacity=".55"/><path d="M8 2.1h6.6q4 .3 5.8 2.4q-1.8 2-5.8 2.3H8Z" fill="#e0b04a" stroke="#6a4c12" stroke-width=".9"/></svg>`,
-  },
-  ak: {
-    w: 30,
-    svg: `<svg viewBox="0 0 28 10"><path d="M2 5h16" stroke="#ffd84a" stroke-width="2" opacity=".6"/><path d="M14 2.7h7q5 .4 6.6 2.3q-1.6 1.9-6.6 2.3h-7Z" fill="#c98a3a" stroke="#5a3510" stroke-width="1"/></svg>`,
   },
   revolver: {
     w: 30,
@@ -409,14 +277,6 @@ export const ROUNDS_ART = withLooks({
   slug: {
     w: 30,
     svg: `<svg viewBox="0 0 26 14"><path d="M1 7h14" stroke="#ffd84a" stroke-width="3" opacity=".6"/><path d="M12 2.4h7.6a4.6 4.6 0 0 1 0 9.2H12Z" fill="#8d929e" stroke="#33384a" stroke-width="1"/><path d="M14 4h4.6" stroke="#fff" stroke-width=".9" opacity=".5"/></svg>`,
-  },
-  burst: {
-    w: 28,
-    svg: `<svg viewBox="0 0 26 10"><path d="M2 5h14" stroke="#ffd84a" stroke-width="2" opacity=".6"/><path d="M12 2.8h7q5 .4 6.4 2.2q-1.4 1.8-6.4 2.2h-7Z" fill="#d9a24a" stroke="#5a3510" stroke-width="1"/></svg>`,
-  },
-  lmg: {
-    w: 32,
-    svg: `<svg viewBox="0 0 30 10"><path d="M1 5h19" stroke="#ff6a3d" stroke-width="2.4" opacity=".75"/><path d="M16 2.7h6.6q5 .4 6.6 2.3q-1.6 1.9-6.6 2.3H16Z" fill="#c98a3a" stroke="#5a3510" stroke-width="1"/><path d="M25.4 3.3q2.6.6 3.6 1.7q-1 1.1-3.6 1.7Z" fill="#ff5a1a"/></svg>`,
   },
 });
 /* a shot drawn as a thin yellow line out to what it hit, flashing in and out (Sandbox's NPCs' guns: sbnpcart.js npcShot) */
@@ -583,8 +443,6 @@ GUNS.smoke = { held: SMOKE, icon: SMOKE, w: 0.3 };
 /* the newer guns with no sprite of their own yet: their nearest one's drawing, as on the live game (never a pack sprite
    of another gun: the owner's, Nov 29 10:09Z) */
 for (const [w, m] of Object.entries({
-  m14: "ak",
-  garand: "ak",
   skorpion: "glock",
   drifle: "dbarrel",
   saiga: "shotgun",
