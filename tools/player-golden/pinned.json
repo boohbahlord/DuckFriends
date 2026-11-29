@@ -106,7 +106,7 @@
  },
  "board-specials": {
   "frames": 720,
-  "digest": "6wq16p",
+  "digest": "1xi4y3o",
   "every": [
    "8baa2g",
    "15h3zhz",
@@ -116,10 +116,10 @@
    "r02z7i",
    "1ppyl7o",
    "1sxy6ie",
-   "oazm44",
-   "1dz2n4a",
-   "1cnvt9x",
-   "x9mhk0"
+   "1nqn7gi",
+   "sno318",
+   "19tbysw",
+   "2hqxzf"
   ],
   "seen": {
    "me": {
@@ -129,9 +129,8 @@
    "sent": {
     "move": 28,
     "tick": 60,
-    "use": 21,
-    "reload": 1,
-    "draw": 1
+    "use": 22,
+    "reload": 1
    }
   }
  },
@@ -549,20 +548,20 @@
  },
  "board-big-swing": {
   "frames": 720,
-  "digest": "g4ytvr",
+  "digest": "k6xng6",
   "every": [
    "1miz95h",
-   "16t9ckx",
-   "1txub0r",
-   "m1534c",
-   "1g1fhdk",
-   "1yekq2j",
-   "1ihqnt7",
-   "1xz8b9r",
-   "1fqu1df",
-   "1y2ug3s",
-   "1qkwkqt",
-   "13cn858"
+   "ajybnv",
+   "1h60jwr",
+   "12vrs6e",
+   "ydbk26",
+   "vr7yrj",
+   "138dnwt",
+   "1pf6d6z",
+   "1dnqc8n",
+   "o8za0s",
+   "mi18et",
+   "1fjypl8"
   ],
   "seen": {
    "me": {
@@ -572,7 +571,6 @@
    "sent": {
     "move": 24,
     "tick": 60,
-    "draw": 2,
     "use": 13,
     "reload": 1
    }

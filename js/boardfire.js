@@ -379,7 +379,7 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
       if (
         q &&
         near(q.x, q.y, n.z, inCabin(n.x, n.y) ? 1 : 0, n.at ? 1 : n.r) &&
-        hangHit(s, n.id, by, now, sp)
+        hangHit(s, n.id, by, now, sp, dr) // (a full charge: a sure crit on them too)
       ) {
         done.push("h:" + n.id);
         if (n.id === "justin") justinKilled(s, by, sp);

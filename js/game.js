@@ -3864,7 +3864,7 @@ function autoPress(e) {
   )
     return;
   autoDid = true;
-  if (drawHold(hand.held, true)) return; // (a grenade: cooked while held, gamehand.js)
+  if (cooks(hand.held) && drawHold(hand.held, true)) return; // (a grenade: cooked while held, gamehand.js; the left button never charges a melee or the bow)
   holdTrigger(() => {
     if (
       !R ||
