@@ -94,6 +94,7 @@ const muzzleOf = (rows) => {
 };
 /* a gun made into pixels from its photo (gunpixels.js): in the hand as long as its pixels on a duck of 32; in its slot,
    a pistol at the pistols' one size, a long gun turned and filling it */
+/** @param {any[]} px [rows, colors, pistol] */
 const pixelGun = ([rows, pal, pistol]) => {
   const svg = pixelsSVG(rows, pal);
   return {
@@ -105,6 +106,7 @@ const pixelGun = ([rows, pal, pistol]) => {
 };
 /* every gun: its picture in the hand, its icon, how wide it is in the hand (duck sizes), and its muzzle (tip). Every
    one with a photo is its photo made into pixels by math (the owner's, Nov 29 06:48Z) */
+/** @type {Record<string, any>} */
 export const GUNS = {
   ...Object.fromEntries(
     Object.entries(GUN_PIXELS).map(([w, px]) => [w, pixelGun(px)]),

@@ -36,4 +36,7 @@ const { fail } = require("./lib.cjs");
     if (rows.every((r) => r[0] === "."))
       fail(`${gun}: its far left column is empty`);
   }
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

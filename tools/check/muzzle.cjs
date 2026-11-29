@@ -58,4 +58,7 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
   for (const l of bad.slice(0, 8)) fail(l);
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

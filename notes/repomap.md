@@ -87,7 +87,7 @@ ground.js 55 what a duck walks
 gspreview.js 88 Game Settings: the pictures
 gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
-gunart.js 406 every weapon, drawn: one
+gunart.js 408 every weapon, drawn: one
 gunparts.js 15 the pieces every weapon's
 gunpixels.js 583 every gun with a
 guns.js 1046 every weapon's numbers: one

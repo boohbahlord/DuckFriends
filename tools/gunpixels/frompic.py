@@ -9,7 +9,7 @@
 # patches.json (tools/check/gunpixels.cjs fails if one is lost); never by hand in js/gunpixels.js.
 #   python3 -I tools/gunpixels/frompic.py REFS OUT   → js/gunpixels.js, and each gun's pixels and cut-out in OUT to look at
 #   (needs numpy, scipy, opencv-python-headless; REFS: the photos, in the project's files, never in the repo)
-import json, os, sys
+import json, os, sys, tempfile
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
@@ -199,7 +199,10 @@ def js(res):
 
 
 if __name__ == "__main__":
-    refs, outd = sys.argv[1], sys.argv[2]
+    refs, outd = (os.path.realpath(a) for a in sys.argv[1:3])
+    for d in (refs, outd):  # (only folders I work in: the project's files, the temp folder or this checkout)
+        if not d.startswith(tuple(os.path.realpath(r) + "/" for r in ("/mnt/project-files", tempfile.gettempdir(), os.getcwd()))):
+            sys.exit("frompic: %s isn't under the project's files, the temp folder or here" % d)
     keys = [k for k, v in GUNS.items() if v]
     os.makedirs(outd, exist_ok=True)
     res = {}
