@@ -79,3 +79,13 @@ export const linesOf = (id, kind) => [
   ...{ greet: GREET, hurt: HURT, leave: LEAVE }[kind],
   ...((OWN[id] || {})[kind] || []),
 ];
+/* every line a merchant can say, for tools/voices/build.py: the English ones everyone shares, and each one's own */
+export const ALL_LINES = {
+  all: [...GREET, ...HURT, ...LEAVE],
+  ...Object.fromEntries(
+    Object.entries(OWN).map(([id, o]) => [
+      id,
+      [...new Set([...o.greet, ...o.hurt, ...o.leave])],
+    ]),
+  ),
+};

@@ -25,7 +25,16 @@ const armOf = (k) => SHOT_ARM[k] || k;
    or "missed" over it as there. sh: a shot, from (sh.x0, sh.y0); it hits the nearest first, each zombie once (sh.zh),
    goes on past the ones it missed (sh.zp) and stops at the first it hits, or after pierceOf. take(n): a blast's damage
    from what near said. True when the shot stops here, or a swing or blast hit any */
-export function zombieHit(s, near, w, now, by, sh = null, take = null) {
+export function zombieHit(
+  s,
+  near,
+  w,
+  now,
+  by,
+  sh = null,
+  take = null,
+  dr = sh && sh.dr,
+) {
   const z = s.mz;
   if (!z || !z.zb || !sbOnBoard(s)) return false;
   const seen = sh ? [...(sh.zh || []), ...(sh.zp || [])] : [];
@@ -53,7 +62,7 @@ export function zombieHit(s, near, w, now, by, sh = null, take = null) {
   let hit = false;
   for (const o of got) {
     if (sh && (sh.zh || []).length >= most) break;
-    const t = take ? take(ns.get(o)) : zombieTakes(s, by, w, sh && sh.dr), // (a drawn arrow: its draw, bowdraw.js)
+    const t = take ? take(ns.get(o)) : zombieTakes(s, by, w, dr || 0), // (a drawn arrow's draw or a swing's charge, bowdraw.js)
       A = ARMS[w] || {},
       cut = sh && A.halve ? A.halve ** (sh.zh || []).length : 1; // (the slug: half to each one after, guns.js)
     if (t && t.dmg < ALL_HP && t.dmg * cut < (A.least || 0)) break;

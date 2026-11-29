@@ -7,19 +7,20 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   const { b, p, errs } = await fakedPage();
   const got = await p.evaluate(async () => {
     const D = await import("./js/director.js"),
-      R = await import("./js/l4ddrules.js");
+      R = await import("./js/l4ddrules.js"),
+      AM = await import("./js/ammo.js");
     const { l4Room } = await import("./tools/check/l4room.js"),
       room = await l4Room("D", (r) => R.kitOf(r.state, r.me));
     const s = JSON.parse(JSON.stringify(room.state)),
       me = room.me,
       out = {},
       kit = R.kitOf(s, me),
-      gun = kit.sl.find((w) => R.fullFor(s, me, w) && w !== "grenade");
+      gun = kit.sl.find((w) => AM.fullAmmo(w) && w !== "grenade");
     s.hang.l4pt = { ...(s.hang.l4pt || {}), [me]: 99999 };
     out.n = D.ducks(s).length;
     const mine = () => D.ducks(s).find((d) => d.id === me);
     out.full = mine();
-    const f = R.fullFor(s, me, gun),
+    const f = AM.fullAmmo(gun),
       q = Math.floor((f[0] + f[1]) / 4);
     s.hang.l4a = {
       ...s.hang.l4a,

@@ -9,6 +9,8 @@
      shot taken wobbles it fast for a moment.
    Everything here is per duck and costs a few sums a frame. */
 import { MUZZLE, heavyOff } from "./fx.js";
+import { withLooks } from "./guns.js";
+import { chargeShake } from "./bowdraw.js";
 
 const DEG = Math.PI / 180;
 const S = new Map(); // duck id -> its motion
@@ -106,7 +108,7 @@ export function jitter(on, unit) {
    vibration in your duck"): none for the bow, pistol, dagger, melee, grenades, grenade launcher and laser; the SMG very
    faint, then the AK, then the LMG and the sniper (the revolver, the burst rifle and the shotguns weren't
    named: set between them). Every player sees it on every duck that fires */
-export const VIB = {
+export const VIB = withLooks({
   smg: 0.5,
   tommy: 0.5,
   ump: 0.5,
@@ -117,7 +119,7 @@ export const VIB = {
   sniper: 1.5,
   shotgun: 1.7,
   slug: 1.7,
-};
+});
 /* shakes a drawing once sideways by px (the translate property: its own jumps and squash keep their transform); twice when
    it also goes down (the owner's, "once more as it dies"). Works on a duck, Justin or a zombie */
 export function vibrate(el, px, twice = false) {
@@ -210,7 +212,11 @@ export function shakeBoard(board, now) {
 function shakeNow(now) {
   const dt = shook ? Math.min(0.1, (now - shook) / 1000) : 0;
   shook = now;
-  trauma = Math.max(held ? ADREN_TRAUMA : 0, trauma - dt * 2.4);
+  trauma = Math.max(
+    held ? ADREN_TRAUMA : 0,
+    heavyOff() ? 0 : chargeShake(), // (a swing I'm charging: a little, more as it fills, bowdraw.js)
+    trauma - dt * 2.4,
+  );
   let x = 0,
     y = 0;
   if (trauma > 0.005) {

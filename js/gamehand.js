@@ -52,7 +52,7 @@ import {
 } from "./hotpick.js";
 import { ammoBar, stackBars, noReload, drawBar } from "./meters.js";
 
-import { isL4dd, downArmed, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
+import { isL4dd, downArm, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
 import { GRENADE, slotOfPick, kitKeys } from "./kitslots.js";
 
 import { ARMS, BOARD_WEAPONS, THROWS, AUTO } from "./guns.js";
@@ -70,7 +70,7 @@ import { profile } from "./store.js";
 import { sfx, hush, OTHERS } from "./sound.js";
 
 import { now as clockNow } from "./clock.js";
-import { draws, cooks, drawMost, myDraw, myDrawShare } from "./bowdraw.js";
+import { holds, cooks, drawMost, myDraw, myDrawShare } from "./bowdraw.js";
 
 import { isQuack, CLUE_GRACE, tileAt } from "./quackrules.js";
 
@@ -121,9 +121,8 @@ export function toggleSight() {
   }
   sendMove(true);
 }
-/* down with the down pistol (Dead Ducks Arcade) */
-export const downGunNow = () =>
-  !!R && isL4dd(R.state) && downArmed(R.state, R.me);
+/* down, with what a downed duck uses (Dead Ducks Arcade, l4ddrules.js downArm) */
+export const downNow = () => !!R && isL4dd(R.state) && !!downArm(R.state, R.me);
 /* the effects kept on for my duck (in the room's state), and the jumps and the weapon kept on here */
 export function keptNow() {
   const out = new Set(
@@ -146,9 +145,13 @@ export function slidTap(i) {
     fire(id); // (a weapon picked: a tap on it uses it)
   else useKey(i, false);
 }
-/* phones: the weapon in the slider's middle, which the attack button uses (or null) */
+/* phones: the weapon in the slider's middle, which the attack button uses: nothing in hand, the wing (guns.js); null
+   when what's in hand doesn't attack */
 export function padWeapon() {
-  if (downGunNow()) return "handgun"; // (down: the down pistol, whatever the slider shows)
+  return padArm() || (heldNow() ? null : "wing");
+}
+function padArm() {
+  if (downNow()) return downArm(R.state, R.me); // (down: what it uses, whatever the slider shows)
   const id = bar && bar.current && bar.current();
   if (id && R && isL4dd(R.state)) {
     if (id === "grenade") return id;
@@ -217,9 +220,9 @@ const DRAW_END = [
 ];
 /** @param {string} w @param {boolean | "right"} [mouse] */
 export function drawHold(w, mouse = false) {
-  if (!draws(w) || !R || !onBoardPhase() || drawing) return !!drawing;
+  if (!holds(w) || !R || !onBoardPhase() || drawing) return !!drawing;
   const d = (drawing = { w, tm: 0, btn: mouse === "right" ? 2 : 0 });
-  myDraw(clockNow(), drawMost(w));
+  myDraw(clockNow(), drawMost(w), w);
   R.send({ t: "draw", w });
   if (cooks(w))
     d.tm = setTimeout(() => drawing === d && drawLet(false), drawMost(w)); // (a grenade held to its fuse's end went off in my hand: the host's, l4ddrules.js)
@@ -239,9 +242,10 @@ export function drawLet(shoot = true) {
   drawing = null;
   if (d) clearTimeout(d.tm);
   myDraw(null);
-  if (d && shoot && heldNow() === d.w) fire(d.w);
+  if (d && shoot && (heldNow() || "wing") === d.w) fire(d.w); // (the wing: nothing in hand)
 }
-/* phones: the attack stick pushed (on) or let go: the bow draws and shoots instead of firing again and again */
+/* phones: the attack stick pushed (on) or let go: the bow draws and shoots, a swinging melee charges and swings,
+   instead of firing again and again */
 export const padDraw = (on) =>
   on ? drawHold(padWeapon()) : (drawLet(), false);
 /* the items on my keys still waiting to work again: [ends (room clock), how long it waits, now] for each key, or null */
@@ -367,7 +371,7 @@ export function heardReloads(s) {
     seen = {};
   if (isL4dd(s)) {
     const k = kitOf(s, R.me);
-    if (k && k.rl > now && k.rw) seen[k.rw === "dg" ? "handgun" : k.rw] = k.rl; // (the down pistol's: the pistol's sound)
+    if (k && k.rl > now && k.rw) seen[k.rw] = k.rl;
   } else
     for (const [key, m] of Object.entries(s.mag || {}))
       if (m && m.r > now && (key === R.me || key.startsWith(R.me + " ")))

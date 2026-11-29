@@ -18,6 +18,7 @@
    camera and works out how it stands and falls; this file only hands it the keys, the stick and the taps, and puts its
    one context button where the Vote button goes. */
 import { meterOn } from "./flymeter.js";
+import { speak } from "./voices.js";
 import {
   bbMarks,
   celebrate,
@@ -78,7 +79,7 @@ import {
   canReloadNow,
   cool,
   dots,
-  downGunNow,
+  downNow,
   fire,
   graceLeft,
   graceLeftMs,
@@ -217,6 +218,7 @@ import { bbMatch, roundName } from "./bbrules.js";
 import { mountWorld } from "./hangout/world.js";
 
 import { W as HW, H as HH, floorH } from "./hangout/layout.js";
+import { aimTarget, aimLine } from "./aimsnap.js";
 
 import { zOf, fallHurt } from "./heights.js";
 
@@ -255,14 +257,11 @@ import {
   colorsOf,
   momentHTML,
   confettiRain,
-  heldHTML,
   heldPicHTML,
   warmHands,
   heldBoxHTML,
   daggerHTML,
   DUCKLING,
-  dualPistolHTML,
-  DUAL,
 } from "./specials.js";
 
 import { mountHotbar } from "./hotbar.js";
@@ -291,7 +290,7 @@ import {
   dodging,
   L4,
   l4Hp,
-  downArmed,
+  downArm,
   l4Dying,
   l4Down,
   l4Cool,
@@ -304,9 +303,9 @@ import {
   isWild,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
-import { draws, cooks } from "./bowdraw.js";
+import { cooks, charges, drawOf } from "./bowdraw.js";
 
-import { AUTO, armOfShot } from "./guns.js";
+import { armOfShot } from "./guns.js";
 import { armedView, heatShake } from "./heat.js";
 
 import { watching, watchNext } from "./spectate.js";
@@ -419,7 +418,7 @@ import { mountMap, mapKey } from "./maps.js";
 
 import { mountTouch, stick } from "./touch.js";
 
-import { walkIntent, easeWalk } from "./playerinput.js";
+import { walkIntent } from "./playerinput.js";
 
 import { jumpCfg, jumpZ, landsAt, jumpDodges, jumpSend } from "./jump.js";
 
@@ -463,10 +462,7 @@ import { sbWalkOf } from "./sbspawn.js";
 
 import { hpOf, hpBarOf } from "./hpmath.js";
 
-import { angelic, angelGlow } from "./powerart.js";
-
 // (after l4ddart.js: Noah's note on an old import cycle)
-import { angelOf } from "./l4ddangel.js";
 
 import { pwCodes, goreFree, woundLook } from "./wounds.js";
 
@@ -583,6 +579,7 @@ let thrown = 0; // how far the last hit threw my duck (world px), till it lands:
 export let shovedAt = 0,
   putAt = 0; // the handgun or dagger kept out (Shift and its key), and where the mouse is on the screen
 export let shows = {}; // a handgun just fired, shown turned toward its aim for a moment: by player id
+export const wingAt = {}; // a duck's wing just swiped (nothing in hand): when, by player id
 let scene = null; // the map: its world fills the page behind the game
 /* the place the screen was made for: Duck Cabin's games or not, and the map in its form */
 const placeKey = (s) =>
@@ -604,6 +601,7 @@ export let recorded = ""; // the last round counted in my all-time stats
 export const setRecorded = (v) => {
   recorded = v;
 };
+let jVoiced = false; // (Justin's voice fetched: the Justin option's)
 let lastLog = -1,
   bubbles = {}, // chat bubbles over the ducks: { [player]: { text, until, n, at (when it came) } }
   npcDownAt = {}; // (an NPC: when I first saw it down, to cut what it was saying)
@@ -863,6 +861,10 @@ function drawDucks(now = clockNow()) {
   trackWalk();
   drawMeters(s, board, layer, now);
   const jp = !hang && justinShown(s) ? justinAt(s.justin, now) : null; // (the Justin option: he walks the board, never a player)
+  if (jp && !jVoiced) {
+    jVoiced = true;
+    loadSounds("justin"); // (his voice, as he comes on)
+  }
   /* a duck the hammer shoved or a grenade threw (pos.kb): drawn sliding back from where it stood, over a little hop (a
      grenade's: higher, longer, at once) */
   const kbT = (id) => {
@@ -1014,6 +1016,11 @@ function drawDucks(now = clockNow()) {
           : s.players[id] && !g && s.pw
             ? pwCodes(s, id, now)
             : "", // (its wounds: wounds.js; Justin on the board's by his hits, boardjustin.js justinHit)
+      wing = drawOf(s, id, "wing")
+        ? "up"
+        : now - (wingAt[id] ?? -Infinity) < ARM_SWING.wing
+          ? "swipe"
+          : null, // (my wing with nothing in hand: raised while it charges, swung down as it swipes; Noah's poses, duck.js)
       sig = JSON.stringify([
         look,
         p.name,
@@ -1023,6 +1030,7 @@ function drawDucks(now = clockNow()) {
         hidesLooks(s),
         wc,
         noGoreOf(s),
+        wing,
       ]); // a new look shows at once, mid-game too (Duncelation: a dunce's hat)
     if (dead && d._dead === false && !g && !wq) {
       sfx.hit();
@@ -1045,6 +1053,7 @@ function drawDucks(now = clockNow()) {
         title: p.name,
         dead,
         ...woundLook(noGoreOf(s) ? goreFree(wc) : wc), // (Gore off: only a hat knocked off shows)
+        wing,
         grow: true,
       });
       const F = picFrame(look); // (a thin or sparse cut-out picture, drawn bigger: its box is wider than the duck's)
@@ -1447,8 +1456,8 @@ function drawDucks(now = clockNow()) {
       shows[id].what; // (a dagger or a grenade thrown without keeping it out: only the one in the air)
     const w =
       (isL4dd(s)
-        ? downArmed(s, id)
-          ? "handgun" // (down: the down pistol, the owner's, Nov 17 11:07Z)
+        ? downArm(s, id)
+          ? downArm(s, id) !== "wing" && downArm(s, id) // (down: what it uses, l4ddrules.js; the wing is never held out)
           : l4Hp(s, id) > 0 &&
             !l4Swims(s, id) && // (Downpour: swimming, it's put away)
             inHand(mine ? heldNow() : pos.w, s, id)
@@ -1513,7 +1522,7 @@ function drawDucks(now = clockNow()) {
       d.classList.toggle("saying", saying);
     }
     if (saying && d._sayAt !== tr + lift + say.n + Math.floor(now / 250))
-      if (sayPlace(d, at, z, size))
+      if (sayPlace(d, at, z, size, hang))
         d._sayAt = tr + lift + say.n + Math.floor(now / 250); // (inside the board, under what sits on it: saybubble.js)
     /* free roam: a see-through bubble in the color of the column the duck stands on (its vote) */
     const bub =
@@ -1723,32 +1732,26 @@ function drawDucks(now = clockNow()) {
     handed.add(id);
     let h = heldEls.get(id);
     if (h && !heldOn(h, fxl)) h = null;
-    const holy = isL4dd(s) && angelOf(s, id, w), // (Dead Ducks Arcade's Angelic weapons: l4ddangel.js)
-      lz = w === "laser" && isL4dd(s) ? laserLook(s, id) : null, // (the Laser Rifle: its barrel as hot as it is now, laserfx.js)
+    const lz = w === "laser" && isL4dd(s) ? laserLook(s, id) : null, // (the Laser Rifle: its barrel as hot as it is now, laserfx.js)
       hk =
         w +
         (w === "hammer" && duck && duck.wrench ? "-w" : "") +
-        (holy ? "-a" : "") +
         (lz ? lz.key : ""), // (the hammer, or the wrench in its place)
       ds = size * bigOf(s, id), // (a bigger Justin holds it farther out)
       hs = ds * (w === "hammer" && id === JUSTIN_ID ? 1.35 : 1); // (Justin's hammer is bigger)
     if (!h || h._k !== hk || h._hs !== hs) {
       if (h) h.remove();
-      const dual = holy && w === "handgun", // (the Angelic pistol: two of them)
-        art = lz
-          ? laserArt(lz)
-          : w === "chair" && isL4dd(s)
-            ? GOLD_CHAIR // (Quacky Zombies' chair: golden)
-            : holy
-              ? heldHTML(w, duck) // (Angelic: its glow is drawn into the drawing, angelic())
-              : heldPicHTML(w, duck, hs),
-        pic = dual ? angelic(dualPistolHTML(duck)) : holy ? angelic(art) : art;
+      const pic = lz
+        ? laserArt(lz)
+        : w === "chair" && isL4dd(s)
+          ? GOLD_CHAIR // (Quacky Zombies' chair: golden)
+          : heldPicHTML(w, duck, hs);
       /* every gun as long in the hand as its gunart.js w (--gw, css .held i): one number for each, so no new gun is
          left at a knife's size. The Laser Rifle getting hot: the whole gun glows (laserfx.js laserGlow) */
       const [gc, gs] = lz ? laserGlow(lz) : ["", ""];
       h = el(
         heldBoxHTML(w, duck, hs, {
-          cls: `${holy ? " angelic" : ""}${dual ? " dual" : ""}${gc}`,
+          cls: gc,
           attrs: ` data-pid="${esc(id)}"`,
           style: gs,
           art: pic,
@@ -1764,7 +1767,6 @@ function drawDucks(now = clockNow()) {
         if (e.target === h) h.style.animation = "none";
       });
       heldEls.set(id, h);
-      if (holy) angelGlow(h); // (its glow as thin as every other Angelic weapon's: powerart.js)
     }
     /* a gun being reloaded dips and bobs in its duck's hands (Dead Ducks Arcade: its reload runs in its kit; Justin out
        in Downpour too) */
@@ -1826,21 +1828,6 @@ function drawDucks(now = clockNow()) {
       rot,
     ];
     h._aim = [c.left, c.top, mine ? ang + sa : ang]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim)
-    if (h.classList.contains("dual")) {
-      /* the Angelic pistols: each one's muzzle on the board, for its own laser sight and its own flash (specials.js
-         DUAL; the picture's middle is the drawing's middle) */
-      const k = (ds * DUAL.w) / DUAL.box[0],
-        at = ([px, py]) => {
-          const a = reach + (px - DUAL.box[0] / 2) * k,
-            b = (py - DUAL.box[1] / 2) * k * (left ? -1 : 1);
-          return [
-            hx + Math.cos(rot) * a - Math.sin(rot) * b,
-            hy + Math.sin(rot) * a + Math.cos(rot) * b,
-            rot,
-          ];
-        };
-      h._ends = [at(DUAL.near), at(DUAL.far)];
-    } else h._ends = null;
     if (TIPS[w]) {
       // where its barrel ends on the board, so its lines come out of there and nowhere else (the l4line fx)
       const [tip, box] = TIPS[w],
@@ -1908,14 +1895,7 @@ function drawDucks(now = clockNow()) {
     went.add(sh.by + "/" + sh.t);
     const hd = heldAll.get(sh.by),
       hs = heatShake(s, sh.by, armOfShot(gun), now), // (a hot gun kicks and shakes up to 30% more: heat.js)
-      e =
-        hd &&
-        heldOn(hd, fxl) &&
-        (hd._ends
-          ? hd._ends[
-              sh.al !== undefined ? +sh.al : (hd._alt = (hd._alt || 0) ^ 1)
-            ]
-          : hd._end); // (the Angelic pistols take turns: the rules say which one fired, sh.al)
+      e = hd && heldOn(hd, fxl) && hd._end;
     if (e) fxMuzzle(e[0], e[1], e[2], gun);
     else {
       const a0 = hang
@@ -1937,8 +1917,7 @@ function drawDucks(now = clockNow()) {
       const hd = heldAll.get(id),
         e = hd && heldOn(hd, fxl) && hd._end,
         end = e && laserEnd(id);
-      if (end)
-        for (const m of hd._ends || [e]) lz.push([m[0], m[1], end[0], end[1]]); // (the Angelic pistols: two sights, meeting where it aims, the owner's Nov 17)
+      if (end) lz.push([e[0], e[1], end[0], end[1]]);
     }
   /* the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: on through where it aims
      (my mouse) to the board's edge */
@@ -2318,7 +2297,7 @@ function toBoard(dx, dy) {
 /* the middle of my duck on the screen (where a weapon turns around), and where it aims: at the mouse on a computer,
    else the way it faces */
 /* an explosion shakes my screen too (the owner's, Nov 17 11:07Z: "alongside explosions (small explosions less so)"):
-   a grenade's 0.6 close by, a smaller one (the Angelic pistol's) less, a bigger one more; less the
+   a grenade's 0.6 close by, a smaller one (the grenade launcher's) less, a bigger one more; less the
    farther from my duck, none past about 14 ducks */
 export function boomShake(at, wide) {
   const p = R && me && R.state.pos[R.me];
@@ -2366,34 +2345,42 @@ function trackWalk() {
    cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "the laser sight and flashlight sway together, with the laser
    sight changing where bullets first land ... swaying gets worse with sprinting"; gamedefaults.js SWAY), Dead Ducks
    Arcade's. Radians now, clockwise; it grows and dies away with my walk */
-let aimSway = { a: 0, t: 0 };
+const aimSway = { a: 0, t: 0 };
 function swayNow() {
   if (!R || !isL4dd(R.state)) return 0;
   const t = performance.now(),
     want = moving ? (sprinting ? SWAY.sprint : SWAY.walk) : 0,
     k = Math.min(1, (t - (aimSway.t || t)) / 1000 / SWAY.ease);
-  aimSway = { a: aimSway.a + (want - aimSway.a) * k, t };
+  aimSway.a += (want - aimSway.a) * k;
+  aimSway.t = t;
   return ((aimSway.a * Math.PI) / 180) * Math.sin((2 * Math.PI * t) / SWAY.ms);
 }
-function swayed([x, y]) {
+/* the way (x, y) on the screen, swayed, on the board: turned on the screen first, so my gun (drawn turned by the same
+   sway) and my shots agree */
+function swayed(x, y) {
   const r = swayNow(),
     c = Math.cos(r),
     s = Math.sin(r);
-  return [x * c - y * s, x * s + y * c];
+  return toBoard(x * c - y * s, x * s + y * c);
 }
 export function myAim() {
   const face = turned() ? 1 : (me && me.face) || 1;
   if (!geo || !me) return [face, 0];
-  const at = (a) => (a ? swayed(a) : [face, 0]);
-  if (keyAim) return at(toBoard(keyAim[0], keyAim[1])); // (the arrow keys moved last)
-  if (phoneAim() && walkScr) return at(toBoard(walkScr[0], walkScr[1])); // (a phone: the way I walk)
+  const at = (x, y) => swayed(x, y) || [face, 0];
+  if (keyAim) return at(keyAim[0], keyAim[1]); // (the arrow keys moved last)
+  if (phoneAim() && walkScr) return at(walkScr[0], walkScr[1]); // (a phone: the way I walk)
   if (!mouse) return toBoard(face, 0) || [face, 0];
   const board = origin($(".board", S));
   if (!board) return [face, 0];
   const r = board.getBoundingClientRect(),
-    c = bodyAt(R.me, me),
+    t =
+      isL4dd(R.state) &&
+      world &&
+      aimTarget(R.state, world.place, mouse.x - r.left, mouse.y - r.top); // (on a zombie: from my feet to its, at any height, aimsnap.js)
+  if (t) return at(...aimLine(world.place, me, t));
+  const c = bodyAt(R.me, me),
     up = isL4dd(R.state) && world ? world.lift(R.me, me) : 0; // (Quacky Zombies, up in the air (a jump): it aims from where it stands, as its shot flies along the ground from its feet, so it goes where I point; the owner's, Nov 15)
-  return at(toBoard(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up));
+  return at(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up);
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 export function sendMove(force) {
@@ -2519,16 +2506,16 @@ export function step(dt, now) {
     countJump();
     sendMove(true);
   }
-  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
-    want = easeWalk(asked, dt), // (it speeds up and slows down: playerinput.js)
-    hx = want.x,
-    vy = want.y; // on screen: right, down
+  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks; it starts and stops at once, no easing: the owner's, Nov 28 20:56Z and 21:32Z)
+    hx = asked.x,
+    vy = asked.y; // on screen: right, down
   if (asked.x || asked.y) target = null;
-  sprinting = want.sprint || !!(target && target.sprint);
+  sprinting = asked.sprint || !!(target && target.sprint);
   sprinting = sprintStep(
     sprinting && !!(hx || vy || target),
     dt,
     grStam(s, R.me),
+    sprinting,
   ); // (sprint till the bar is empty, then a walk till it's full again: stamina.js, every mode; Sandbox: a group's Regen stamina)
   let ax, ay; // in board terms
   if (turned()) {
@@ -2709,12 +2696,11 @@ export function step(dt, now) {
 /* Hangout: the keys, the stick or a tap say which way; the world walks my duck (walls, steps, edges, falls) */
 function hangStep(dt, now) {
   if (!world || !geo) return;
-  const asked = walkIntent(keys, arrowsAim()), // (the arrows aim: WASD walks)
-    want = easeWalk(asked, dt); // (it speeds up and slows down: playerinput.js)
-  let ax = want.x,
-    ay = want.y;
+  const asked = walkIntent(keys, arrowsAim()); // (the arrows aim: WASD walks; no easing)
+  let ax = asked.x,
+    ay = asked.y;
   if (asked.x || asked.y) target = null;
-  sprinting = want.sprint || !!(target && target.sprint);
+  sprinting = asked.sprint || !!(target && target.sprint);
   if (target) {
     // a click or a tap: there, or held up by something
     const a = world.aim(me, target);
@@ -2729,7 +2715,12 @@ function hangStep(dt, now) {
     }
   }
   if (!canWalk()) ax = ay = 0;
-  sprinting = sprintStep(sprinting && !!(ax || ay), dt, grStam(R.state, R.me)); // (sprint till the bar is empty, then a walk till it's full again: stamina.js, every mode, Dead Ducks Arcade's too; Sandbox: a group's Regen stamina)
+  sprinting = sprintStep(
+    sprinting && !!(ax || ay),
+    dt,
+    grStam(R.state, R.me),
+    sprinting,
+  ); // (sprint till the bar is empty, then a walk till it's full again: stamina.js, every mode, Dead Ducks Arcade's too; Sandbox: a group's Regen stamina)
   const kx = ax;
   const ev = world.step(me, ax, ay, sprinting, dt, now);
   moving = ev.moved;
@@ -2868,7 +2859,10 @@ function paintNow(force) {
     main.innerHTML = viewHTML(s);
     const vin = $(".vd-in", main);
     if (vin && !touchOnly()) vin.focus(); // (The Date writes the topic at once; on a phone the keyboard waits for a tap)
-    if (isHang(s) && inWorld(s)) loadSounds("cabin"); // (Duck Cabin's own: its lamps, lever, cards …)
+    if (isHang(s) && inWorld(s)) {
+      loadSounds("cabin"); // (Duck Cabin's own: its lamps, lever, cards …)
+      loadSounds("justin"); // (his voice: voices.js)
+    }
     if (isHang(s) && inWorld(s))
       world = mountWorld($(".hang-board", main), {
         room: () => R,
@@ -3074,6 +3068,7 @@ function paintNow(force) {
           n: m.n,
           at: clockNow(),
         };
+        if (m.from === "b-justin") speak("justin", m.text); // (Dead Ducks Arcade's Justin: his voice, voices.js)
       }
     for (const m of s.log)
       if (
@@ -3082,13 +3077,15 @@ function paintNow(force) {
         s.options.mode !== "hang" &&
         !isMuted(s, JUSTIN_ID, "bubble") &&
         !isMuted(s, JUSTIN_ID, "text")
-      )
+      ) {
         bubbles[m.npc] = {
           text:
             m.text.length > 90 ? m.text.slice(0, 90).trimEnd() + "…" : m.text,
           until: clockNow() + 5500,
           n: m.n,
         };
+        speak("justin", m.text);
+      }
     // (the Justin option: his lines over him)
     lastLog = s.logN || 0;
   }
@@ -3509,11 +3506,16 @@ function keydown(e) {
   if (e.code === "KeyV" && !e.repeat && onBoardPhase()) {
     e.preventDefault();
     if (heldNow())
-      drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it)
-    else if (hand.lastKey >= 0) useKey(hand.lastKey, false);
-    else if (bar) bar.show();
+      drawHold(heldNow()) || fire(heldNow()); // (the bow: V held draws it; a swinging melee charges)
+    else if (
+      hand.lastKey >= 0 &&
+      !isL4dd(R.state) &&
+      keysOf(playDuck())[hand.lastKey]
+    )
+      useKey(hand.lastKey, false); // (an empty slot picked last: my wing, below)
+    else drawHold("wing") || fire("wing"); // (nothing in hand: my wing, guns.js; held, it charges)
     return;
-  } // V: the weapon in hand, or else the one I used last
+  } // V: the weapon in hand, or else the one I used last, or my wing
   if (e.code === "KeyQ" && isQuack(R.state)) {
     e.preventDefault();
     peek(true);
@@ -3860,9 +3862,9 @@ function holdTrigger(shoot) {
   };
   go();
 }
-/* the full-auto guns kept out (outside Quacky Zombies): fires while the left button is down; the bow draws while held
-   (gamehand.js drawHold) */
-const repeats = (w) => AUTO.includes(w);
+/* a weapon kept out (outside Quacky Zombies): used again and again while the left button is down, each as soon as it
+   can, every weapon (the owner's, Nov 28 23:20Z); a grenade is cooked while held instead (gamehand.js drawHold) */
+const repeats = (w) => !!w && !cooks(w);
 let autoDid = false;
 function autoPress(e) {
   if (
@@ -3874,7 +3876,7 @@ function autoPress(e) {
   )
     return;
   autoDid = true;
-  if (drawHold(hand.held, true)) return; // (a grenade: cooked while held, gamehand.js)
+  if (cooks(hand.held) && drawHold(hand.held, true)) return; // (a grenade: cooked while held, gamehand.js; the left button never charges a melee or the bow)
   holdTrigger(() => {
     if (
       !R ||
@@ -3887,33 +3889,34 @@ function autoPress(e) {
     return Math.max(60, coolFor(hand.held) / grCool(R.state, R.me)); // (Sandbox: a group's Cooldown speed)
   });
 }
-/* Quacky Zombies: the left button down uses the weapon in hand, again as soon as it can while held (a grenade: cooked
-   while held; the bow: one arrow a click, at once) */
+/* Quacky Zombies: the left button down uses the weapon in hand, again as soon as it can while held, every weapon (a
+   grenade: cooked while held) */
 function l4Press(e) {
   if (!R || !isL4dd(R.state) || e.pointerType !== "mouse" || e.button !== 0)
     return;
   const w = heldNow();
   if (!onBoardPhase() || !aimHere(e)) return;
-  if (meterOn()) return void (w && fire(w)); // (a Flyer holds me: one strike on its meter a click, flymeter.js)
+  if (meterOn()) return void fire(w || "wing"); // (nothing in hand: my wing. A Flyer holds me: one strike on its meter a click, flymeter.js)
   if (cooks(w) && drawHold(w, true)) return; // (gamehand.js)
-  if (draws(w)) return void fire(w);
   holdTrigger(() => {
     if (!R || !isL4dd(R.state) || meterOn()) return 0; // (a Flyer took hold while I held the button: one strike a click from now)
-    const w = heldNow();
-    if (w) fire(w);
+    const w = heldNow() || "wing"; // (nothing in hand: my wing, guns.js)
+    fire(w);
     return Math.max(60, l4Cool(R.state, R.me, w));
   });
 }
 /* the bow, every mode: the right button held draws it, let go it shoots (the director plan, Nov 28; gamehand.js
-   drawHold); over the board its menu never opens while one is in hand */
-const bowIn = () =>
-  R && draws(heldNow()) && !cooks(heldNow()) ? heldNow() : "";
+   drawHold); a swinging melee (my wing with nothing in hand) charges the same way (bowdraw.js charges); over the board
+   its menu never opens while one is in hand */
+const bowIn = () => {
+  const w = R ? heldNow() || "wing" : "";
+  return charges(w) ? w : "";
+};
 function drawPress(e) {
   if (e.button !== 2 || e.pointerType !== "mouse" || !onBoardPhase()) return;
   const w = bowIn();
   if (!w || !aimHere(e)) return;
-  e.preventDefault();
-  drawHold(w, "right");
+  drawHold(w, "right"); // (no preventDefault here: it held back the mouse's moves till the button was up, so the aim stuck while charging; the menu is noMenu's)
 }
 const noMenu = (e) => {
   if (bowIn() && aimHere(e)) e.preventDefault();
@@ -3978,6 +3981,7 @@ register("game", {
     handReset();
     kept.clear();
     shows = {};
+    for (const k in wingAt) delete wingAt[k];
     setMouse(null);
     removeEventListener("mousemove", aimAt);
     removeEventListener("wheel", onWheel);
@@ -4017,6 +4021,7 @@ register("game", {
           ? HINTS.replace("<kbd>Enter</kbd> End turn", "<kbd>E</kbd> Use") +
             KEEP_HINT
           : HINTS + KEEP_HINT,
+      { notes: !isL4dd(R.state) }, // (no Notes in Dead Ducks Arcade)
     );
     mbarOff = mountMusicBar(S);
     insetsOff = watchInsets(S);
@@ -4111,10 +4116,10 @@ register("game", {
         onBoardPhase() &&
         !windowOpen() &&
         !!me &&
-        (downGunNow() ||
+        (downNow() ||
           (!(R.state.players[R.me] || {}).dead &&
             !(isL4dd(R.state) && !(l4Hp(R.state, R.me) > 0)))),
-      noJump: downGunNow, // (down: only the attack stick, for the down pistol)
+      noJump: downNow, // (down: only the attack stick, for what it uses)
       weapon: padWeapon,
       aim: (dx, dy) => {
         setKeyAim(dx == null ? null : [dx, dy]);

@@ -9,8 +9,9 @@
    speed (Speed: 10% faster) and has 7 seconds of sprint (a thin blue bar under my name). The rules are the host's
    (l4ddrules.js); the weapons bar is l4ddbar.js. */
 import { flyMeter } from "./flymeter.js";
+import { speak } from "./voices.js";
 import { holdGame, offView } from "./gameready.js";
-import { clawMark, warmClaw, leanBack } from "./claw.js";
+import { clawMark, warmClaw, leanBack, wingPose } from "./claw.js";
 import { JPOOL, poolHTML, warmPool } from "./bloodpool.js";
 import { isInvisible } from "./invisible.js";
 import { invOn } from "./sbgod.js";
@@ -94,8 +95,7 @@ import {
   l4Cool,
   zombieLook,
   magIn,
-  fullFor,
-  downArmed,
+  downArm,
   wilds,
   pierceOf,
   shotArm,
@@ -106,7 +106,6 @@ import {
   nearestMerchant,
   merchantKey,
   slotFor,
-  upOffer,
   stockPrice,
   MERCH,
   ZHATS,
@@ -117,6 +116,7 @@ import {
 import { SLOT_KINDS } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
 import { kindOf, ARMS, loadTo } from "./guns.js";
+import { fullAmmo } from "./ammo.js";
 import { fenceZ, zombiesOf } from "./zombies.js";
 import { zSortY } from "./zombieroofs.js";
 import { hOk, hLock, zOf, nearH } from "./heights.js";
@@ -143,11 +143,9 @@ import { powerOn, powerNext, PW, gasFull, pumpZone } from "./l4ddpower.js";
 import {
   angelMount,
   angelUnmount,
-  angelSee,
   angelDraw,
   angelTarget,
   angelLabel,
-  angelTap,
 } from "./l4ddangelui.js";
 import { DROP_ICONS } from "./l4dddrops.js";
 import { popHP } from "./hpmeter.js";
@@ -158,8 +156,8 @@ import { pixelOn, gridPx, raster, rasterReady } from "./pixel.js";
 import { olAdd, olAway, olRoofed, olPic, DROP_OL } from "./outlines.js";
 import { belowBody } from "./below.js";
 import { ducksOn, kept, windowOpen, esc } from "./ui.js";
-import { angelOf, ANGEL } from "./l4ddangel.js";
-import { angelic, jerrySVG } from "./powerart.js"; // (after l4ddart.js, as game.js imports it)
+import { ANGEL, atMachine } from "./l4ddangel.js";
+import { jerrySVG } from "./powerart.js"; // (after l4ddart.js, as game.js imports it)
 import { hashText } from "./pxdom.js";
 import {
   zombieURL,
@@ -181,8 +179,8 @@ const DARK_ON = 0.5, // … and with the power on: the lights are on, still nigh
 const CONE = { far: 560, half: (27 * Math.PI) / 180 }; // the flashlight: how far, and half its width
 const GLOW = 80; // world px: the faint light round every duck
 const FIRE_LIGHT = { r: 110, k: 0.5 }; // the light round a zombie or a duck on fire
-/* the screen's edges darker, in a circle: clear out to `clear` of the way from the middle to a corner, as much darker
-   as `k` at `mid` of the way, and all black from `black` of the way out to the corners, far off in the night (the
+/* the screen's edges darker, in the screen's shape: clear out to `clear` of the way from the middle to an edge, as much
+   darker as `k` at `mid` of the way, and all black from `black` of the way out to every edge, far off in the night (the
    owner's, Nov 28 01:57Z, and 03:28Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7: "the distance in the night
    for line of sight eventually becomes completely black when it is far away enough"); the flashlights and the lights
    still cut through it */
@@ -631,10 +629,11 @@ function relook(o, l) {
 /* its picture with the wounds it has now, made only when they changed and it's on a screen */
 function wounds(o, l, i) {
   const want = o.ng ? goreFree(o.want) : o.want; // (Gore off: none of them shows. o.ng, the setting as seeZombies last saw it: draw() asks too, and before, it left the setting out, so with Gore off a zombie on the screen got its gore back every frame and lost it again every update, a new picture each time)
-  if (o.hits === want) return;
+  if (o.hits === want && o.wp === o.pose) return;
   o.hits = want;
-  o.dk = want && pixelOn() ? zombieDK(l, i, want) : null; // (wounded: the gore layer, goreCanvas)
-  o.url = o.dk ? "" : zombieURL(l, i, o.hits);
+  o.wp = o.pose; // (its wing lifted in a swing, or null: draw)
+  o.dk = (want || o.pose) && pixelOn() ? zombieDK(l, i, want, o.pose) : null; // (wounded, or its wing lifted: the gore layer, goreCanvas)
+  o.url = o.dk ? "" : zombieURL(l, i, o.hits, o.pose);
   o.uk = "";
   o.pxk = "";
   if (!o.dk) plainImg(o);
@@ -649,7 +648,7 @@ function goreCanvas(o, w, h) {
   const g = gridPx(),
     cw = Math.max(1, Math.round(w / g)),
     ch = Math.max(1, Math.round(h / g)),
-    k = o.hits + "@" + cw + "x" + ch;
+    k = o.hits + (o.wp || "") + "@" + cw + "x" + ch;
   if (o.pxk === k) return;
   o.pxk = k;
   import("./duckparts.js")
@@ -658,7 +657,7 @@ function goreCanvas(o, w, h) {
       if (o.pxk !== k) return;
       if (!c) {
         o.dk = null;
-        o.url = zombieURL(o.l, o.i, o.hits);
+        o.url = zombieURL(o.l, o.i, o.hits, o.wp);
         o.pxk = "";
         plainImg(o);
         return;
@@ -1044,6 +1043,21 @@ function seePool(s, ctx) {
    top middle (the owner's, Nov 16), under the points (and under the Ready button between rounds). While Instant Kill is
    on, a soft blood-crimson glow breathes over the board; while Sale is, the Butler breathes gold */
 let killEl = null;
+/* one quick see-through white blink over my screen when my duck goes down, and again when it's back up (by a teammate,
+   a medkit or Safe Keeping), just enough to tell me it happened (the owner's, Nov 28 23:55Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt275CyPvxuEo6FRt8BvpLGy). meNow: 1 down, 2 up, 0 neither (a ghost, or not playing) */
+let blinkEl = null,
+  meWas = 0;
+function blinkMe(s, me) {
+  const p = P4(s, me),
+    st = !p || p.gh ? 0 : p.dn ? 1 : 2;
+  if (meWas && st && st !== meWas && blinkEl)
+    blinkEl.animate([{ opacity: 0.3 }, { opacity: 0 }], {
+      duration: 380,
+      easing: "ease-out",
+    });
+  meWas = st;
+}
 function seeOn(s) {
   if (!onEl) return;
   const now = clockNow(),
@@ -1644,26 +1658,25 @@ function paint(now, ctx) {
   const dk = powerOn(s) ? (Wd.inside ? DARK_ON_IN : DARK_ON) : DARK;
   g.fillStyle = `rgba(3,4,10,${dk})`;
   g.fillRect(0, 0, w, h);
-  const vr = Math.hypot(w, h) / 2,
-    vg = g.createRadialGradient(
-      w / 2,
-      h / 2,
-      vr * VIGNETTE.clear,
-      w / 2,
-      h / 2,
-      vr,
+  if (dk) {
+    /* the screen's shape: as far out to each edge as to the others, so every edge goes all the way black, not only the
+       corners (the owner's, Nov 28 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk: "the screen does not get
+       darker on the outside of the screen, all the way fading to black, unless the flashlight is in its direction") */
+    const vg = g.createRadialGradient(0, 0, VIGNETTE.clear, 0, 0, 1);
+    vg.addColorStop(0, "rgba(3,4,10,0)");
+    vg.addColorStop(
+      (VIGNETTE.mid - VIGNETTE.clear) / (1 - VIGNETTE.clear),
+      `rgba(3,4,10,${VIGNETTE.k})`,
     );
-  vg.addColorStop(0, "rgba(3,4,10,0)");
-  vg.addColorStop(
-    (VIGNETTE.mid - VIGNETTE.clear) / (1 - VIGNETTE.clear),
-    `rgba(3,4,10,${(VIGNETTE.k * dk) / DARK})`,
-  ); // (as dark as the night is: none in a lit room)
-  vg.addColorStop(
-    (VIGNETTE.black - VIGNETTE.clear) / (1 - VIGNETTE.clear),
-    `rgba(3,4,10,${dk / DARK})`,
-  ); // (far off: black, at night)
-  g.fillStyle = vg;
-  g.fillRect(0, 0, w, h); // (the edges, in a circle)
+    vg.addColorStop(
+      (VIGNETTE.black - VIGNETTE.clear) / (1 - VIGNETTE.clear),
+      "rgba(3,4,10,1)",
+    ); // (far off: black. None in a lit room: dk 0)
+    g.setTransform(w / 2, 0, 0, h / 2, w / 2, h / 2);
+    g.fillStyle = vg;
+    g.fillRect(-1, -1, 2, 2);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
   g.globalCompositeOperation = "destination-out";
   const st = stamp();
   for (const [x, y, r, k] of holes) {
@@ -2053,6 +2066,7 @@ function drawMerchant(ctx, t, m) {
   if (say && say.n !== butler.sayN) {
     butler.sayN = say.n;
     butler.say.textContent = say.text;
+    if (now - say.t < 2000 && !dead) speak(m.id, say.text, { x: m.x, y: m.y }); // (his babble: voices.js)
   }
   const on = !!say && !dead && now < say.t + MERCH.SAY;
   if (butler.el.classList.contains("saying") !== on)
@@ -2389,9 +2403,9 @@ function coolBar(tag, s, me) {
   let left = 0,
     all = 1;
   if (m) {
-    if (m.rl > now && m.rw && (ARMS[m.rw] || m.rw === "dg")) {
+    if (m.rl > now && m.rw && ARMS[m.rw]) {
       left = m.rl - now;
-      all = m.rt || reloadOf(s, me, m.rw === "dg" ? "handgun" : m.rw); // (the down pistol's: the pistol's)
+      all = m.rt || reloadOf(s, me, m.rw);
     }
     for (const [w, t] of Object.entries(m.u || {})) {
       const k = kindOf(w);
@@ -2429,12 +2443,8 @@ export function l4Ammo(s, me, w) {
   const m = kitOf(s, me),
     now = clockNow();
   if (!m) return null;
-  if (downArmed(s, me)) w = "dg"; // (down: the down pistol)
+  w = downArm(s, me) || w; // (down: what it uses, l4ddrules.js)
   const rl = !!w && m.rw === w && m.rl > now;
-  if (w === "dg")
-    return m.dg === undefined
-      ? null
-      : { f: rl ? 0 : m.dg / ARMS.handgun.mag, rl, dry: false }; // (its bullets never run out)
   if (w === "grenade")
     return { f: m.g / ARMS.grenade.most, rl: false, dry: m.g <= 0 };
   if (!w || !ARMS[w] || kindOf(w) !== "ranged") return null;
@@ -2450,7 +2460,7 @@ export function l4Ammo(s, me, w) {
       dry: !rl && c[0] <= 0 && c[1] <= 0,
       nr: !rl && c[1] <= 0 && c[0] < mag, // (no ammo left to reload it with)
     };
-  const all = (fullFor(s, me, w) || [0])[0];
+  const all = (fullAmmo(w) || [0])[0];
   return all > 1 ? { f: c[0] / all, rl: false, dry: c[0] <= 0 } : null; // (the bow: its arrows left)
 }
 let dryW = "";
@@ -2492,7 +2502,7 @@ function peek(tag, s, me) {
     tag.append(el);
   }
   const one = (x, i) =>
-    x ? [x, `k-${SLOT_KINDS[i]} ${tintOf(x, angelOf(s, me, x))}`.trim()] : null; // (each in its own color: l4ddrules.js tintOf)
+    x ? [x, `k-${SLOT_KINDS[i]} ${tintOf(x)}`.trim()] : null; // (each in its own color: l4ddrules.js tintOf)
   const list = [
     ...m.sl.map(one), // (then the grenades, as on the bar: kitslots.js)
     m.g > 0 ? ["grenade", "k-grenade"] : null,
@@ -2506,7 +2516,7 @@ function peek(tag, s, me) {
   track.replaceChildren(
     ...list.map(([x, cls]) =>
       kept(
-        `<span class="sp-slot ${cls}"><i>${angelOf(s, me, x) ? angelic(weaponIcon(x, (s.players[me] || {}).duck)) : weaponIcon(x, (s.players[me] || {}).duck)}</i></span>`,
+        `<span class="sp-slot ${cls}"><i>${weaponIcon(x, (s.players[me] || {}).duck)}</i></span>`,
       ),
     ),
   ); // (each slot made once and kept: ui.js kept)
@@ -2536,6 +2546,7 @@ const say = (text) => gameMsg(text); // (what can't be done, and why: a game mes
 /* ---------- the merchant's shop: a page over the board, as the guestbook's ---------- */
 function shopFill(s, ctx) {
   if (shop.crate) return crateFill(s, ctx);
+  if (shop.angel) return machineFill(s, ctx);
   const me = ctx.me,
     up = upOf(s, me),
     pts = ptsOf(s, me),
@@ -2552,7 +2563,6 @@ function shopFill(s, ctx) {
       kit && kit.g,
       m && [m.v, m.id, m.roll],
       stock,
-      upOffer(s, me, m),
       gasFull(s),
     ]);
   if (sig === shop.sig) return;
@@ -2569,20 +2579,7 @@ function shopFill(s, ctx) {
         ? merchantSVG(m.who, m.roll, { size: 40, title: shopName(s, m) })
         : "";
   }
-  /* the one upgrade he offers me this visit (the owner's, Nov 18 14:20Z: "they only sell one per visit") */
-  const offer = SHOP.filter((it) => it.id === upOffer(s, me, m));
-  shop.list.innerHTML = offer.length
-    ? offer
-        .map((it) => {
-          const n = up[it.id] || 0,
-            max = n >= it.most,
-            price = priceFor(s, me, it.id, n),
-            was =
-              price < priceOf(it.id, n) ? `<s>${priceOf(it.id, n)}</s> ` : ""; // (a Sale: the old price struck through)
-          return `<li class="l4-up"><i class="l4-up-ic">${UP_ICONS[it.id]}</i><span class="l4-up-t"><b>${it.name}</b><small>${it.what}</small></span><span class="l4-up-lv" aria-label="${isFinite(it.most) ? `${n} of ${it.most}` : `bought ${n}`}">${isFinite(it.most) ? Array.from({ length: it.most }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("") : `x${n}`}</span><button type="button" class="btn small ${max ? "" : "yellow"} l4-up-buy" data-buy="${it.id}"${max || pts < price ? " disabled" : ""}>${max ? "Max" : was + price}</button></li>`;
-        })
-        .join("")
-    : '<li class="l4-up l4-sold">No upgrade for you this visit</li>';
+  shop.list.innerHTML = ""; // (no upgrades: the Angel machine's, machineFill)
   /* what he has this visit (the rules' merchantStock): Buy (its price), Owned when I have it (an item of mine that's used
      up can be bought full again); a Sale strikes the old price through */
   shop.guns.innerHTML = stock.length
@@ -2602,6 +2599,28 @@ function shopFill(s, ctx) {
     const full = gasFull(s);
     shop.guns.innerHTML += `<li class="l4-up l4-buyw"><i class="l4-up-ic"><span class="l4orb c-orange"><i>${jerrySVG(25)}</i></span></i><span class="l4-up-t"><b>Gas</b><small>25% of a jerry can</small></span><button type="button" class="btn small ${full ? "" : "yellow"} l4-up-buy" data-buy="gas"${full || pts < PW.PUMP ? " disabled" : ""}>${full ? "Full" : PW.PUMP}</button></li>`;
   }
+}
+/* the Angel machine's page (the owner's, Nov 28 21:12Z): every upgrade, listed the way a merchant lists his stock, each
+   bought by holding it (l4ddangel.js) */
+function machineFill(s, ctx) {
+  const me = ctx.me,
+    up = upOf(s, me),
+    pts = ptsOf(s, me),
+    sig = JSON.stringify(["angel", up, pts, s.hang.l4sale, saleOn(s)]);
+  if (sig === shop.sig) return;
+  shop.sig = sig;
+  shop.who = "";
+  shop.title.textContent = "Angel Machine";
+  shop.me.innerHTML = "";
+  shop.pts.textContent = pts;
+  shop.guns.innerHTML = "";
+  shop.list.innerHTML = SHOP.map((it) => {
+    const n = up[it.id] || 0,
+      max = n >= it.most,
+      price = priceFor(s, me, it.id, n),
+      was = price < priceOf(it.id, n) ? `<s>${priceOf(it.id, n)}</s> ` : ""; // (a Sale: the old price struck through)
+    return `<li class="l4-up"><i class="l4-up-ic">${UP_ICONS[it.id]}</i><span class="l4-up-t"><b>${it.name}</b><small>${it.what}</small></span><span class="l4-up-lv" aria-label="${`${n} of ${it.most}`}">${Array.from({ length: it.most }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("")}</span><button type="button" class="btn small ${max ? "" : "yellow"} l4-up-buy" data-buy="${it.id}"${max || pts < price ? " disabled" : ""}>${max ? "Max" : was + price}</button></li>`;
+  }).join("");
 }
 /* the supply crate opened (the rules' crateTake): its things on the merchant's page, each taken by holding it */
 function crateFill(s, ctx) {
@@ -2672,10 +2691,12 @@ function pickTab(el, name) {
   for (const p of el.querySelectorAll("[data-pane]"))
     p.hidden = p.dataset.pane !== name;
 }
-function openShop(ctx, crate = false) {
+function openShop(ctx, crate = false, angel = false) {
   if (!shop || shop.open) return;
   shop.open = true;
   shop.crate = crate; // (the supply crate's things, not a merchant's: crateFill)
+  shop.angel = angel; // (the Angel machine's upgrades: machineFill)
+  shop.el.querySelector(".l4-shop-h").hidden = angel;
   shop.el.querySelector('[data-tab="buy"]').textContent = crate
     ? "Crate"
     : "Shop";
@@ -2683,7 +2704,7 @@ function openShop(ctx, crate = false) {
     ? "Inside"
     : "Weapons";
   shop.pts.parentElement.hidden = crate;
-  if (crate) pickTab(shop.el, "buy"); // (a crate opens on its things, whatever tab was last picked)
+  if (crate || angel) pickTab(shop.el, "buy"); // (a crate or the Angel machine opens on its things, whatever tab was last picked)
   ctx.world.board.classList.add("l4-shopping");
   shop.sig = "";
   shop.el.hidden = false;
@@ -2749,15 +2770,20 @@ function shopEl(ctx) {
           el.querySelector(`[data-buy="${w}"]`)
         );
         holdStop(el, true);
-        if (!ok || ok.disabled || (!shop.crate && shop.mk !== mk)) return; // (another merchant's page now: the hold ends, nothing bought)
+        if (
+          !ok ||
+          ok.disabled ||
+          (!shop.crate && !shop.angel && shop.mk !== mk)
+        )
+          return; // (another merchant's page now: the hold ends, nothing bought)
         sfx.holdClick(); // (full: a click, as the Vote button's)
         ctx.send({
           t: "hang",
           k: "l4",
-          do: shop.crate ? "crate" : "buy",
+          do: shop.crate ? "crate" : shop.angel ? "angel" : "buy",
           what: w,
           hand: heldFn(),
-          ...(shop.crate ? {} : { mk }), // (the merchant whose page it is, l4ddrules.js buy)
+          ...(shop.crate || shop.angel ? {} : { mk }), // (the merchant whose page it is, l4ddrules.js buy)
         }); // (a gun takes the place of the ranged one in hand, as the fireplace's)
       }, BUY_HOLD),
     };
@@ -2796,6 +2822,7 @@ function shopEl(ctx) {
     el,
     open: false,
     crate: false,
+    angel: false,
     sig: "",
     pts: el.querySelector(".l4-shop-pts b"),
     list: el.querySelector(".l4-shop-ups"),
@@ -2872,7 +2899,11 @@ function tap(t, ctx) {
     if (gasFull(s)) return say("The jerry cans are full");
     if (ptsOf(s, me) < PW.PUMP) return say("Not enough points");
     ctx.send({ t: "hang", k: "l4", do: "pump" });
-  } else if (t.kind === "angel") angelTap(ctx, heldFn(), say);
+  } else if (t.kind === "angel") {
+    if (shop.open) return closeShop();
+    if (!powerOn(s)) return say("It needs power");
+    openShop(ctx, false, true);
+  }
 }
 /* E at the generator: held PW_HOLD ms, its switch; let go before, a tap; and whether I'm at it (its tip, once each
    time I come up to it) */
@@ -2914,7 +2945,7 @@ function holdLabel(t, s, ctx, now) {
   if (t.kind === "sk") return "Get up (Safe Keeping)";
   if (t.kind === "power") return pwLabel(s);
   if (t.kind === "pump") return pumpLabel(s);
-  if (t.kind === "angel") return angelLabel(s, ctx.me, heldFn());
+  if (t.kind === "angel") return angelLabel(s, !!(shop && shop.open));
   if (t.kind === "rev") {
     const rv = (P4(s, t.on) || {}).rv;
     if (rv && rv.by === ctx.me)
@@ -2992,7 +3023,20 @@ activity({
     killEl.className = "l4-killglow";
     killEl.hidden = true;
     killEl.setAttribute("aria-hidden", "true");
-    ctx.world.board.append(hud, over, ptsEl, endEl, onEl, gotEl, killEl);
+    blinkEl = document.createElement("div");
+    blinkEl.className = "l4-blink";
+    blinkEl.setAttribute("aria-hidden", "true");
+    meWas = 0;
+    ctx.world.board.append(
+      hud,
+      over,
+      ptsEl,
+      endEl,
+      onEl,
+      gotEl,
+      killEl,
+      blinkEl,
+    );
     mapMount(ctx.world.board);
     rainMount(ctx.world.board); // (Downpour's rain: l4ddrain.js)
     pwMount(ctx, layer);
@@ -3061,6 +3105,7 @@ activity({
       onEl,
       gotEl,
       killEl,
+      blinkEl,
       vitEl,
       ...[...MDRAWN.values()].map((o) => o.butler && o.butler.el),
       egg && egg.el,
@@ -3071,7 +3116,7 @@ activity({
       e?.remove();
     sqEl = poolEl = null;
     cv = g = hud = endEl = over = layer = fxl = null;
-    ptsEl = onEl = gotEl = killEl = butler = shop = null;
+    ptsEl = onEl = gotEl = killEl = blinkEl = butler = shop = null;
     vitEl = null;
     bellReset();
     vitShown = "";
@@ -3084,7 +3129,6 @@ activity({
     seeBoards(s);
     seeDrops(s);
     pwSee(s, ctx);
-    angelSee(s);
     ctx.world.board.classList.toggle("blackout", !powerOn(s)); // (the balcony's bulbs and the stage's lights: off till the power's on)
     seeOn(s);
     restSquares(s, ctx);
@@ -3123,9 +3167,11 @@ activity({
         (!up(ctx.state(), ctx.me) ||
           (shop.crate
             ? !crateNear(ctx.state(), ctx, x, y, AWAY)
-            : !ctx.world.inside ||
-              !mm ||
-              Math.hypot(mm.x - x, mm.y - y) > AWAY))
+            : shop.angel
+              ? !atMachine(x, y) || !powerOn(ctx.state())
+              : !ctx.world.inside ||
+                !mm ||
+                Math.hypot(mm.x - x, mm.y - y) > AWAY))
       )
         closeShop(); // (walked off, down, or he ran: it closes)
       if (holding) {
@@ -3202,6 +3248,10 @@ activity({
         sbOl && o.st !== 3
           ? sbOlColor(st0, { k: "zombie", sp: o.sp }, o.x / W, o.y / H, z, W, H)
           : "";
+      o.pose =
+        o.l && o.l[8] === Z_BREED.giant && o.st !== 3
+          ? wingPose(o.a, o.wu, st0)
+          : null; // (the Giant swings with its wing: claw.js)
       if (o.st !== 3 || !hide) {
         wounds(o, o.l, o.i); // (its wounds, and its picture made into pixels wherever it is: ready before it comes into sight)
         pxPic(o, o.img, o.bw * sc, o.bh * sc);
@@ -3285,6 +3335,7 @@ activity({
         );
       }
     mapDraw(t, ctx, ctx.state(), Z.values(), (id) => up(ctx.state(), id)); // (the minimap: l4ddmap.js)
+    blinkMe(ctx.state(), ctx.me);
     if (dp()) {
       const who = [];
       for (const id of ctx.state().seat) {
