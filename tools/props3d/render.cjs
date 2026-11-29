@@ -78,4 +78,5 @@ const ORIGIN = "https://props3d.invalid"; // (never fetched: every request is an
     console.log(name, JSON.stringify({ ...box, n }));
   }
   await b.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
 })();
