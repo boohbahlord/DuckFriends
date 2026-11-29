@@ -3269,7 +3269,7 @@ export function l4Use(s, a, now) {
         at: now,
       },
     };
-    if (!spare) m.am.bandage = [0, 0];
+    // (one of its stack used: the use above took it, up to 4 held)
   } else if (what === "adrenaline")
     s.hang.l4ad = { ...(s.hang.l4ad || {}), [id]: now + A.ms };
   else if (what === "zebra") cakeOut(s, id, p, dx, dy, now);

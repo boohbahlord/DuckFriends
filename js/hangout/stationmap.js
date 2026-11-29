@@ -1151,11 +1151,10 @@ function forest(put) {
       if (toFallen(x, y) < 160) continue;
       const open = inOpen(x, y);
       if (
-        open &&
-        (CLEAR.some((r) => inR(x, y, r)) ||
-          [...CARS, ...PUMPS].some((r) =>
-            inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
-          ))
+        (open && CLEAR.some((r) => inR(x, y, r))) ||
+        [...CARS, ...PUMPS].some((r) =>
+          inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
+        ) // (no trunk by a car, even one past the line)
       )
         continue;
       const zone = !open ? "out" : toLine(x, y) < NEAR ? "near" : "far";

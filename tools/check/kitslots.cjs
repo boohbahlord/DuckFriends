@@ -7,7 +7,7 @@
       primary slot, then the primary in hand, then the first; an item the first empty item slot;
    3. key 7 puts the grenades in hand, key 5 an item, key 3 a primary;
    4. every weapon and item in the kit has its own picture in its slot (the owner's, Nov 29 01:49Z: the bandage had none);
-   5. the PPK is the pistol I start with (the owner's, Nov 29 01:49Z), and bandages stack to 4, one a pickup.
+   5. the PPK is the pistol I start with (the owner's, Nov 29 01:49Z), and bandages stack to 4, one a pickup, and a use takes one.
    Run: node tools/check/run.mjs kitslots */
 const { chromium } = require("playwright");
 const { url, fail, noErrors } = require("./lib.cjs");
@@ -94,13 +94,21 @@ const { url, fail, noErrors } = require("./lib.cjs");
     for (let i = 0; i < 5; i++)
       band.push(R.give(r.state, r.me, "bandage", "knife"));
     const bn = r.state.hang.l4a[r.me].am.bandage;
+    const p4 = r.state.hang.l4p;
+    r.state.hang.l4p = { ...p4, [r.me]: { ...p4[r.me], hp: 1 } };
+    r.send({ t: "use", what: "bandage", ax: 1, ay: 0, face: 1 });
+    const bUsed = r.state.hang.l4a[r.me].am.bandage; // (one used: three left)
     const h = r.state.hang;
     h.l4a = { ...h.l4a, [r.me]: { ...h.l4a[r.me], g: 4 } }; // (none at the start since Nov 28: bought from the merchant)
-    return { sl, now: [...R.slotsOf(r.state, r.me)], band, bn };
+    return { sl, now: [...R.slotsOf(r.state, r.me)], band, bn, bUsed };
   });
   if (!same(kit.sl, ["knife", "ppk", "", "", "", ""]))
     fail("my kit at the start: " + JSON.stringify(kit.sl));
-  if (!same(kit.band, [true, true, true, true, false]) || kit.bn[0] !== 4)
+  if (
+    !same(kit.band, [true, true, true, true, false]) ||
+    kit.bn[0] !== 4 ||
+    kit.bUsed[0] !== 3
+  )
     fail("bandages, five taken: " + JSON.stringify(kit));
   if (!same(kit.now, ["knife", "revolver", "ak", "", "medkit", "bandage"]))
     fail(
