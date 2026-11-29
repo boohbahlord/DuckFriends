@@ -3981,6 +3981,7 @@ register("game", {
   leave() {
     letGo(); // (a held trigger never fires on into the next screen)
     drawLet(false); // (nor a drawn bow)
+    nvGlass(null, false); // (night vision ends with the game)
     if (off) off();
     off = null;
     weaponsOff();

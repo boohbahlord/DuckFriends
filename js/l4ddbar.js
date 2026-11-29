@@ -228,7 +228,7 @@ export function l4Slider(api) {
     const k = kit();
     if (!k) return [];
     if (downArm(k.s, k.me)) return [downArm(k.s, k.me)]; // (down: only what it uses)
-    return kitKeys(k.sl);
+    return kitKeys(k.sl, throwOf(k.m)); // (the throwable I hold, its name and picture)
   };
   const kindAt = (i) =>
     i === GRENADE

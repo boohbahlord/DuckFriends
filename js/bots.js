@@ -917,7 +917,7 @@ const nadeOk = (b, crowd, m, d, now) =>
   crowd >= 4 &&
   m.g > 0 &&
   d > b.nadeMin &&
-  now - ((m.u || {}).grenade || 0) > b.nadeGap;
+  now - ((m.u || {})[throwOf(m)] || 0) > b.nadeGap; // (the throwable it holds: a Molotov's or a smoke's own clock)
 /* the nearest downed teammate: down, not dead for good; with zs, only one with no zombie within KEEP of it */
 function downMate(s, id, x, y, zs) {
   const l4p = s.hang.l4p || {};

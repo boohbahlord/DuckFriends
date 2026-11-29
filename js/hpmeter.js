@@ -155,7 +155,7 @@ export function mountMeter() {
     if (back && now >= backEnd) back = null;
     if (!hurt && !back && !moving && !(come > hp)) return;
     moving = !!(hurt || back || come > hp);
-    [...blocks.children].forEach((b, i) => {
+    Array.prototype.forEach.call(blocks.children, (b, i) => {
       let ol = 0,
         ow = 0,
         oa = 0;

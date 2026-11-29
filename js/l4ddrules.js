@@ -273,6 +273,7 @@ export const hasLeft = (s, id, w) =>
 export const buysAgain = (s, id, w) =>
   slotsOf(s, id).includes(w) &&
   kindOf(w) === "special" &&
+  !!ARMS[w].all && // (one that never runs out, like the night vision, isn't sold again)
   (((kitOf(s, id) || {}).am || {})[w] || [0])[0] < (ARMS[w].most || 1);
 const hasSafe = (s, id) => hasLeft(s, id, "safekeep");
 /* Safe Keeping used (it got duck id up, or kept its stuff when it died): gone from its slot, the slot free again (the
@@ -931,8 +932,12 @@ function nvSet(s, id, on) {
   else delete nv[id];
   s.hang.l4nv = nv;
 }
-export const nvLook = (s, id, look) =>
-  look && look.face && nvOn(s, id) ? { ...look, face: null } : look;
+const NV_LOOK = new WeakMap(); // (each look without its face item, made once, not every frame)
+export function nvLook(s, id, look) {
+  if (!(look && look.face && nvOn(s, id))) return look;
+  if (!NV_LOOK.has(look)) NV_LOOK.set(look, { ...look, face: null });
+  return NV_LOOK.get(look);
+}
 /* the throwable in the grenades' slot (the owner's, Nov 29 03:24Z: "We can make the Molotov or the smoke take the
    place of the grenade"): kit.gt, a grenade unless it says; kit.g how many, up to ARMS.grenade.most, one a buy */
 export const throwOf = (m) => (m && m.gt) || "grenade";
@@ -1453,6 +1458,7 @@ function setUp(s, now) {
   s.hang.l4nv = null;
   s.hang.l4sm = []; // (the last game's smoke gone)
   s.hang.l4adl = null;
+  s.hang.l4ad = null; // (nor an adrenaline shot held far off in the last game's rest)
   s.hang.zp = [];
   s.hang.zs = {};
   s.hang.zl = {};
@@ -1738,7 +1744,8 @@ function buyUp(s, id, what) {
   const price = priceFor(s, id, what, n);
   if (ptsOf(s, id) < price) return false;
   addPts(s, id, -price);
-  if (saleOn(s) && price < priceOf(what, n)) {
+  if (saleOn(s) && price < fives(priceOf(what, n) * priceUp(s), 1)) {
+    // (under the full price as it is now, prices up with the points: half off, used)
     const sale = s.hang.l4sale,
       used = sale.used || {};
     s.hang.l4sale = {
@@ -3445,7 +3452,9 @@ function healWith(s, to, what, now) {
 export function healComing(s, id, now) {
   const p = P4(s, id);
   if (!p) return 0;
-  for (const m of Object.values(s.hang.l4a || {}))
+  const l4a = s.hang.l4a || {};
+  for (const k in l4a) {
+    const m = l4a[k]; // (every frame: no list made of them)
     if (
       m.mk &&
       m.mk.to === id &&
@@ -3456,6 +3465,7 @@ export function healComing(s, id, now) {
       const u = Math.min(1, 1 - (m.rl - now) / (m.rt || ARMS[m.rw].takes));
       return p.hp + (healGoal(s, id, m.rw, p) - p.hp) * u;
     }
+  }
   return 0;
 }
 /* an item at work (kit rw: its id, rl: when it's done, rt: how long, mk = { to, at: where I stood, sp: God mode's, not
@@ -3639,7 +3649,10 @@ export function l4Use(s, a, now) {
       const g = what !== "glauncher",
         T = g ? NADE.T : (A.far / A.speed) * 1000, // (its range, guns.js far, in that time)
         to =
-          g && Array.isArray(a.to) && a.to.every(Number.isFinite)
+          g &&
+          Array.isArray(a.to) &&
+          a.to.length === 2 &&
+          a.to.every(Number.isFinite)
             ? [a.to[0] * W, a.to[1] * H]
             : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
         far = to ? Math.hypot(...to) : A.far,
@@ -5219,6 +5232,7 @@ export function l4Loot(s, id, w, inf, mods = null) {
       ...s.hang.l4a,
       [id]: {
         ...k,
+        gt: "grenade", // (grenades, even after a Molotov or a smoke sat there)
         g: mods && mods.n ? Math.min(99, mods.n) : ARMS.grenade.most,
       },
     }; // (grenades: How many you get, or a full belt)
