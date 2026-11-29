@@ -93,7 +93,7 @@ const { chromium } = require("playwright");
     tommy: [0.35, "medium"],
     ump: [0.34, "medium"],
     ak: [0.32, "medium"],
-    revolver: [0.5, "heavy"],
+    revolver: [0.51, "heavy"], // (it fires faster, Nov 29: its rate counts)
     glauncher: [0.45, "heavy"],
     lmg: [0.15, "small"],
     dbarrel: [0.5, "heavy"],
