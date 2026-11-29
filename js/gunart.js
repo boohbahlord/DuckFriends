@@ -297,6 +297,7 @@ const DEAGLE = pixelsSVG(
 );
 const M29 = pixelsSVG(
   [
+    "..F................F.",
     "..F................FF",
     "...WWWWWWWWWWWWWWWWWA",
     "...BBFCCCFBBBBBBBBBBA",
@@ -322,20 +323,19 @@ const M29 = pixelsSVG(
     G: "#3e4b65", // (shape ink: the color beside it, darker)
   },
 );
-/* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, the vent rib
-   (as low as the real one's, checked on a photo), the full underlug, a 3 px cylinder with one groove and the wooden grip with its gold medallion */
+/* the revolver, a Colt Python with its 4 in barrel (the owner's, Nov 28 21:32Z, via Adam): Noah's pixels, redrawn on
+   Joseph's photo at its real size (Nov 29): nothing over the top but the vent rib flat on the barrel, the full
+   underlug, the cylinder with one groove and the wooden grip with its gold medallion */
 const PYTHON = pixelsSVG(
   [
-    "..E............E.",
-    "...WWWWWWWWWWWWW.",
-    "...SSECCCESSSSSS.",
-    "...SSAkkkASSSSSS.",
-    "...wSABBBB.......",
-    ".DwwSAs.B........",
-    ".DwyDFFF.........",
+    "....EWWWWWWWEWEWE",
+    "....SCCCCSSSSSSSS",
+    "..ASSkkkkSsssssss",
+    ".AwSCCCCS........",
+    ".DwyA.F..........",
+    "DwwD.F...........",
     "DwwD.............",
     "DwwD.............",
-    ".................",
   ],
   {
     C: "#d4d8de",
@@ -346,7 +346,6 @@ const PYTHON = pixelsSVG(
     w: "#6e4426",
     y: "#c9a24a",
     A: "#858990", // (shape ink: the color beside it, darker)
-    B: "#4c515a", // (shape ink: the color beside it, darker)
     D: "#4f311b", // (shape ink: the color beside it, darker)
     E: "#abaeb0", // (shape ink: the color beside it, darker)
     F: "#6b7078", // (shape ink: the color beside it, darker)
