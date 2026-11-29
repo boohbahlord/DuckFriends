@@ -65,6 +65,9 @@ export const FACES = [
 export const ZFACES = [{ id: "swat", name: "SWAT helmet" }];
 export const faceById = (id) =>
   FACES.find((f) => f.id === id) || ZFACES.find((f) => f.id === id) || null;
+/* the face items that stay on under night vision: they don't touch the eye (the owner's, Nov 29 05:11Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtXZ5YsHfMxp1TpxaMFbVxTj: only what "conflicts with the actual eye component" comes off) */
+export const OFF_EYE = new Set(["clown", "clownpaint"]);
 /* the face items the beak can't show through (the owner's, Nov 18 14:10Z: "wearing the cardboad box, the pumpkin head,
    the paper bag, the motorcyle helmet, the gas mask, and the armored helmet will HIDE the beak (like it makes it no
    beak not under the selection but makes the beak invisible"): the duck keeps its beak pick, it just doesn't show

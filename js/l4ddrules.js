@@ -33,6 +33,7 @@
      l4b  { id: { o, at } }: who is boarding up which opening, since when (one more board each BOARD_MS)
      l4f  { id: 1 }: flashlights switched off (key 0; nothing else happens, it's only a choice)
      l4k  [{ by, w, dx, dy, t, hit }]: melee weapons mid-swing (each hurts a zombie once, only for its swing's ms) */
+import { OFF_EYE } from "./faces.js";
 import {
   GATE_BREEDS,
   waiting,
@@ -934,7 +935,8 @@ function nvSet(s, id, on) {
 }
 const NV_LOOK = new WeakMap(); // (each look without its face item, made once, not every frame)
 export function nvLook(s, id, look) {
-  if (!(look && look.face && nvOn(s, id))) return look;
+  if (!(look && look.face && !OFF_EYE.has(look.face.id) && nvOn(s, id)))
+    return look; // (the clown nose and paint stay: not on the eye)
   if (!NV_LOOK.has(look)) NV_LOOK.set(look, { ...look, face: null });
   return NV_LOOK.get(look);
 }

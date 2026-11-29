@@ -56,7 +56,7 @@ dunce.js 139 Duncelation: what the screen shows
 duncerules.js 387 the rules of Duncelation
 euclid.js 351 Euclid's Squares
 eyes.js 187 eyes
-faces.js 283 face items
+faces.js 286 face items
 feet.js 70 footsteps in every mode
 flamer.js 49 the flamethrower
 flowfield.js 173 the zombies' flow field, worked
@@ -121,7 +121,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5321 the rules of Quacky Zombies
+l4ddrules.js 5323 the rules of Quacky Zombies
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number

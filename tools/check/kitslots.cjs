@@ -169,8 +169,9 @@ const { url, fail, noErrors } = require("./lib.cjs");
     const glass = !!document.querySelector(".nv-glass:not([hidden])"),
       face = R.nvLook(r.state, r.me, {
         face: { id: "vr" },
-        hat: { id: "helmet" },
+        hat: { id: "jester" },
       }),
+      nose = R.nvLook(r.state, r.me, { face: { id: "clown" } }),
       off = use(),
       again = use();
     R.give(r.state, r.me, "painkiller", "nightvision"); // (one in hand: it takes its place)
@@ -178,6 +179,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
       on,
       glass,
       face,
+      nose: !!nose.face,
       off,
       again,
       replaced: R.nvOn(r.state, r.me),
@@ -186,7 +188,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
   });
   if (!nv.on || !nv.glass || nv.off || !nv.again)
     fail("night vision on and off: " + JSON.stringify(nv));
-  if (nv.face.face || !nv.face.hat)
+  if (nv.face.face || !nv.face.hat || !nv.nose)
     fail("night vision's face item: " + JSON.stringify(nv.face));
   if (nv.replaced)
     fail("night vision replaced, still on: " + JSON.stringify(nv.sl));
