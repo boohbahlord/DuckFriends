@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+  <body style="margin: 0; background: #0000">
+    <script type="importmap">
+      { "imports": { "three": "/three/three.module.js" } }
+    </script>
+    <script type="module">
+      /* night-vision goggles on a duck (the owner's, Nov 29 03:24Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6BMvHey7gn5MyuM8Fzxvxr):
+         built in 3D in the duck's own 120 × 120 space (hats.js: its head a ball at (76, 40), 23 across; eyes.js: its eye
+         at (83, 34)), small on its eyes: a short tube over each, held by a strap round the head just over them. Seen straight from the side, as the duck and its hats are: an orthographic camera, x
+         right, y down as the duck's space. The head is there only to hide the strap's far side (its depth, no color).
+         Faces take their colors by which way they face (the top light, the side mid, the ends dark); the lenses' rings
+         are green: the goggles show only while night vision is on, and green is its color. ?s= pixels a unit */
+      import * as THREE from "three";
+      THREE.ColorManagement.enabled = false;
+      const S = +(new URLSearchParams(location.search).get("s") || 4);
+      // the duck's space (x right, y down) → three's (x right, y up, z toward the camera: the duck's near side)
+      const V = (x, y, z = 0) => new THREE.Vector3(x, -y, z);
+      const faced = (top, side, end) =>
+        new THREE.ShaderMaterial({
+          uniforms: { top: { value: new THREE.Color(top) }, side: { value: new THREE.Color(side) }, end: { value: new THREE.Color(end) } },
+          vertexShader:
+            "varying vec3 n; void main(){ n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.0); }",
+          fragmentShader:
+            "uniform vec3 top, side, end; varying vec3 n; void main(){ gl_FragColor = vec4(abs(n.x) > 0.8 ? end : (n.y > 0.5 ? top : side), 1.0); }",
+        });
+      const BODY = faced("#7c8292", "#535968", "#3e4350"),
+        LENS = faced("#7cff9a", "#3fcf6a", "#7cff9a"); // (green: night vision on)
+      const scene = new THREE.Scene(),
+        HEAD = { x: 76, y: 40, r: 23 },
+        EYE = { x: 83, y: 34 };
+      // the head: only its depth, so what's behind it is hidden
+      {
+        const h = new THREE.Mesh(new THREE.SphereGeometry(HEAD.r, 48, 32), new THREE.MeshBasicMaterial({ colorWrite: false }));
+        h.position.copy(V(HEAD.x, HEAD.y));
+        scene.add(h);
+      }
+      /* the tubes: one in front of each eye, 9 long and 6.4 across, from just off the eye forward. A duck's eyes are on
+         the sides of its head, so each tube sits on its side, at the eye's depth there (z: the ball's surface) */
+      const TUBE = { r: 3.2, len: 9 },
+        ZE = Math.sqrt(HEAD.r ** 2 - (EYE.x - HEAD.x) ** 2 - (EYE.y - HEAD.y) ** 2);
+      for (const z of [ZE, -ZE]) {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(TUBE.r, TUBE.r * 1.1, TUBE.len, 20), BODY);
+        t.rotation.z = -Math.PI / 2; // (its axis along x: pointing forward)
+        t.position.copy(V(EYE.x - 4 + TUBE.len / 2, EYE.y, z)); // (over the eye: it looks through it)
+        scene.add(t);
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(TUBE.r * 1.05, TUBE.r * 1.05, 1.4, 20), LENS); // (its front ring: the lens's glow round it)
+        lens.rotation.z = -Math.PI / 2;
+        lens.position.copy(V(EYE.x - 4 + TUBE.len + 0.7, EYE.y, z));
+        scene.add(lens);
+      }
+      // on each tube's back half its housing, up against the strap
+      for (const z of [ZE, -ZE]) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(5, 2, 3), BODY);
+        b.position.copy(V(EYE.x - 1, EYE.y - TUBE.r - 0.6, z));
+        scene.add(b);
+      }
+      // the strap round the head, just over the eyes
+      {
+        const up = HEAD.y - (EYE.y - TUBE.r - 2.2),
+          rr = Math.sqrt(HEAD.r ** 2 - up ** 2) + 0.6, // (the ball's width that far up, and the strap's thickness)
+          st = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, 2.2, 48, 1, true), faced("#535968", "#3e4350", "#3e4350"));
+        st.material.side = THREE.DoubleSide;
+        st.position.copy(V(HEAD.x, HEAD.y - up));
+        scene.add(st);
+      }
+      const cam = new THREE.OrthographicCamera(0, 120, 0, -120, -500, 500);
+      cam.position.set(0, 0, 100);
+      cam.lookAt(0, 0, 0);
+      const R = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
+      R.setSize(120 * S, 120 * S);
+      R.setClearColor(0, 0);
+      R.outputColorSpace = THREE.LinearSRGBColorSpace;
+      document.body.append(R.domElement);
+      R.render(scene, cam);
+      window.done = true;
+    </script>
+  </body>
+</html>

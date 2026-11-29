@@ -1,0 +1,237 @@
+# ---------- new guns as pixels, from their real measurements (the owner's, Nov 29: "asset creation based on the math")
+# Each gun is a list of its parts at their real size in inches, side on, pointing right: x from the butt, y down from
+# the top of the barrel's line. Nothing is judged by eye but where a part starts and ends, from the gun's own numbers
+# (its length, its barrel's, its magazine's). Made into pixels at one scale for every gun of a kind: a long gun at the
+# AK-47's (34.6 in long, 32 pixels: the hand size the rifles already have), a pistol-slot gun at the pistols' (0.6 in a
+# pixel, as Noah's pistols, Nov 28). A pixel is a part's if most of it is the part's; a part thinner than a pixel is
+# still one pixel thick (a barrel, a rail), so nothing small vanishes. Each part's top row is its light, as the guns'
+# shine; one pixel of ink round the outside (and round holes), as the pistols'.
+#   python3 tools/gunpixels/guns.py [out-folder]   → rows.json (each gun's rows and colors) and a picture of each
+import json, math, os, sys
+from PIL import Image
+
+RIFLE, PISTOL = 34.6 / 32, 0.6
+INK = "#16181f"
+MAT = {  # (base, light): the pistols' colors (gunart.js, Noah's, Nov 28) and the guns' wood, steel and brass
+    "poly": ("#30343d", "#4a4f5c"),
+    "dark": ("#363a44", "#535968"),
+    "metal": ("#535968", "#7c8292"),
+    "black": ("#2a2d36", "#4a4f5c"),
+    "wood": ("#8a4b2a", "#b0602a"),
+    "steel": ("#a4a8b4", "#c9ccd4"),
+    "smoke": ("#56707e", "#7f97a5"),
+    "brass": ("#c9a24a", "#e0a43a"),
+}
+R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+GUNS = {
+    # M4 Carbine: 33 in (stock out), 14.5 in barrel, 30-round magazine
+    "m4": (RIFLE, [
+        ("poly", [(0, 0.2), (6.5, 0.4), (6.5, 2.6), (0, 3.4)]),  # (the stock)
+        ("black", R(5, 0.5, 9.5, 1.5)),  # (its buffer tube)
+        ("poly", [(12.4, 2.2), (14.2, 2.2), (13.5, 6.0), (11.6, 5.8)]),  # (the grip)
+        ("poly", [(15.4, 2.2), (18.2, 2.2), (19.4, 8.8), (16.6, 9.2)]),  # (the magazine)
+        ("dark", R(9, 0.6, 18.6, 2.6)),  # (the lower receiver)
+        ("dark", R(9, -1.0, 18.6, 0.8)),  # (the upper)
+        ("black", R(9, -1.6, 18.6, -1.0)),  # (its flat top rail)
+        ("poly", R(18.6, -0.9, 25.5, 1.3)),  # (the handguard)
+        ("black", [(25.2, -0.5), (25.8, -2.6), (26.6, -2.6), (27, -0.5)]),  # (the front sight)
+        ("black", R(25.5, -0.3, 31.6, 0.3)),  # (the barrel)
+        ("black", R(31.6, -0.45, 33, 0.45)),  # (the flash hider)
+    ]),
+    # M14: 44.3 in, 22 in barrel, 20-round magazine, a wooden stock
+    "m14": (RIFLE, [
+        ("wood", [(0, -0.3), (12, 0.4), (15, 0.4), (15, 1.4), (13, 3.6), (11.6, 3.4), (11.2, 2.4), (0, 4.8)]),  # (the butt and the wrist)
+        ("wood", [(15, 0.2), (32, 0.2), (32, 1.4), (15, 2.2)]),  # (the forend)
+        ("black", R(14.5, -1.2, 25, 0.6)),  # (the receiver)
+        ("metal", [(15, 2.0), (18.4, 2.0), (18.4, 2.8), (15, 2.8)]),  # (the trigger guard)
+        ("black", [(20.5, 1.2), (24, 1.2), (24.6, 6.0), (21.2, 6.0)]),  # (the magazine)
+        ("black", R(23, -2.0, 24.4, -1.2)),  # (the rear sight)
+        ("wood", R(25, -0.9, 31, 0.2)),  # (the handguard over the barrel)
+        ("metal", R(31, 0.3, 36.5, 1.0)),  # (the gas cylinder)
+        ("black", R(25, -0.3, 41.5, 0.3)),  # (the barrel)
+        ("black", R(41.5, -0.45, 44.3, 0.45)),  # (the flash suppressor)
+        ("black", R(43.2, -1.6, 43.8, -0.4)),  # (the front sight)
+    ]),
+    # M1 Garand: 43.6 in, 24 in barrel, its 8 rounds inside, a wooden stock, the gas cylinder at the muzzle
+    "garand": (RIFLE, [
+        ("wood", [(0, -0.3), (12.4, 0.4), (14.2, 0.4), (14.2, 1.4), (12.6, 3.6), (11.2, 3.4), (10.8, 2.4), (0, 4.8)]),  # (the butt and the wrist)
+        ("wood", [(14.2, 0.2), (34, 0.2), (34, 1.3), (22.5, 1.6), (14.2, 2.1)]),  # (the stock under the action, the forend)
+        ("metal", R(14.2, 1.9, 18, 2.7)),  # (the trigger guard)
+        ("black", R(14, -1.1, 22.4, 0.5)),  # (the receiver)
+        ("black", [(19.2, -2.2), (21.2, -2.2), (21.2, -1.1), (19.2, -1.1)]),  # (the rear sight)
+        ("wood", R(22.4, -0.9, 33.6, 0.2)),  # (the handguard over the barrel)
+        ("black", R(22.4, -0.3, 43.6, 0.3)),  # (the barrel)
+        ("metal", R(38, 0.3, 42.6, 1.2)),  # (the gas cylinder)
+        ("black", R(42.8, -1.5, 43.4, -0.3)),  # (the front sight)
+    ]),
+    # FN FAL: 43 in, 21 in barrel, 20-round magazine, the carry handle
+    "fal": (RIFLE, [
+        ("poly", [(0, 0.0), (10, 0.4), (10, 2.0), (2.4, 4.6), (0, 4.6)]),  # (the stock)
+        ("poly", [(13.4, 1.3), (15.2, 1.3), (14.5, 5.2), (12.6, 5.0)]),  # (the grip)
+        ("black", [(17.2, 1.3), (20.4, 1.3), (20.9, 6.6), (17.8, 6.8)]),  # (the magazine)
+        ("dark", R(10, -1.6, 22, 1.4)),  # (the receiver)
+        ("metal", [(18, -2.7), (23, -2.7), (23, -2.2), (18, -2.2)]),  # (the carry handle)
+        ("poly", R(22, -1.1, 30, 1.2)),  # (the handguard)
+        ("black", R(30, -0.3, 39, 0.3)),  # (the barrel)
+        ("black", R(36.4, -2.2, 37.2, -0.3)),  # (the front sight)
+        ("black", R(39, -0.5, 43, 0.5)),  # (the flash hider)
+    ]),
+    # BAR (M1918A2): 47.8 in, 24 in barrel, 20-round magazine, the bipod folded under
+    "bar": (RIFLE, [
+        ("wood", [(0, -0.3), (13, 0.2), (13, 2.0), (3, 4.4), (0, 4.8)]),  # (the stock)
+        ("wood", [(13.6, 1.6), (15.8, 1.6), (15.2, 4.6), (13.2, 4.4)]),  # (the grip)
+        ("black", R(13, -1.6, 26, 1.7)),  # (the receiver)
+        ("metal", R(15.8, 1.6, 18.4, 2.4)),  # (the trigger guard)
+        ("black", R(19.6, 1.7, 23.6, 5.2)),  # (the magazine)
+        ("black", R(23, -2.4, 25, -1.6)),  # (the rear sight)
+        ("wood", R(26, -0.8, 33, 1.5)),  # (the forend)
+        ("metal", R(33, 0.4, 38.5, 1.1)),  # (the gas cylinder)
+        ("black", R(26, -0.35, 44.4, 0.35)),  # (the barrel)
+        ("metal", R(36, 1.1, 44, 1.6)),  # (the bipod's legs, folded)
+        ("black", R(44.4, -0.6, 47.8, 0.6)),  # (the flash hider)
+        ("black", R(43.6, -1.6, 44.2, -0.35)),  # (the front sight)
+    ]),
+    # a double rifle (a .470 Nitro Express): 42 in, 24 in barrels side by side (one seen), a rib, a short forend
+    "drifle": (RIFLE, [
+        ("wood", [(0, 0.0), (13.4, 0.8), (14.4, 0.8), (14.4, 2.0), (12.6, 3.2), (11.6, 2.6), (0, 4.6)]),  # (the stock)
+        ("steel", [(14.4, -0.7), (18, -0.7), (18, 1.9), (14.4, 2.1)]),  # (the action)
+        ("metal", R(14.8, 2.0, 17, 2.7)),  # (the trigger guard)
+        ("black", R(18, -0.6, 42, 0.0)),  # (the barrel)
+        ("dark", R(18, 0.0, 42, 0.6)),  # (the other, under it as seen)
+        ("metal", R(18, -0.9, 42, -0.6)),  # (the rib)
+        ("wood", [(18, 0.6), (25.4, 0.6), (26.2, 1.2), (25.4, 1.7), (18, 1.7)]),  # (the forend)
+        ("black", R(21, -1.3, 22, -0.9)),  # (the express sight)
+        ("brass", R(41.4, -1.2, 42, -0.9)),  # (the bead)
+    ]),
+    # SPAS-12: 41 in (its stock out), 21.5 in barrel, its tube magazine, the perforated heat shield
+    "spas": (RIFLE, [
+        ("metal", [(0, -0.4), (10.4, -0.4), (10.4, 0.7), (1.1, 0.7)]),  # (the folding stock's top)
+        ("metal", [(0, -0.4), (1.1, -0.4), (1.9, 4.0), (0.8, 4.0)]),  # (its butt)
+        ("metal", [(1.2, 2.8), (10.4, 0.9), (10.4, 2.0), (1.4, 4.0)]),  # (its strut)
+        ("poly", [(11.4, 1.6), (13.2, 1.6), (12.7, 5.4), (10.8, 5.2)]),  # (the grip)
+        ("dark", R(10, -1.0, 19.5, 1.7)),  # (the receiver)
+        ("metal", R(13.2, 1.6, 15.6, 2.4)),  # (the trigger guard)
+        ("black", R(19.5, 0.5, 33, 1.5)),  # (the magazine tube)
+        ("black", R(19.5, -0.5, 41, 0.4)),  # (the barrel)
+        ("dark", R(19.5, -0.95, 31.5, 0.4)),  # (the heat shield)
+        ("poly", R(20.5, 0.3, 27.5, 2.0)),  # (the pump)
+        ("black", R(39.6, -1.3, 40.4, -0.5)),  # (the front sight)
+    ]),
+    # P90: 19.9 in, a bullpup, its magazine lying along the top, the thumbhole, the loop of the trigger guard in front
+    "p90": (RIFLE, [
+        ("poly", [(0, -1.0), (16.4, -1.0), (17.4, 0.0), (17.4, 1.2), (16.6, 4.8), (1.4, 4.8), (0, 3.6)]),  # (the body)
+        ("hole", R(9.4, 1.4, 12.6, 3.8)),  # (the thumbhole)
+        ("hole", R(13.6, 1.2, 15.8, 3.8)),  # (the loop of the trigger guard)
+        ("smoke", R(1.2, -2.3, 15.6, -1.0)),  # (the magazine, see-through)
+        ("brass", R(2.2, -1.9, 14.8, -1.6)),  # (its rounds)
+        ("black", R(9, -3.4, 13.4, -2.3)),  # (the sight)
+        ("black", R(17.4, 0.1, 19.9, 0.7)),  # (the barrel)
+    ]),
+    # MP7: 16.7 in (its stock in), 7.1 in barrel, its magazine in the grip, the folding foregrip
+    "mp7": (RIFLE, [
+        ("black", R(0, -1.2, 0.9, 2.0)),  # (the stock's pad)
+        ("metal", R(0.9, -0.2, 2.4, 0.4)),  # (its rods, pushed in)
+        ("poly", R(2.2, -1.4, 13, 1.3)),  # (the body)
+        ("black", R(3, -1.9, 12.4, -1.4)),  # (the rail)
+        ("poly", [(6.4, 1.3), (8.8, 1.3), (8.3, 7.0), (6, 7.0)]),  # (the grip and its magazine)
+        ("black", R(5.9, 6.4, 8.4, 7.2)),  # (the magazine's floor)
+        ("metal", R(8.8, 1.3, 10.6, 2.0)),  # (the trigger guard)
+        ("poly", R(11, 1.3, 12.4, 4.4)),  # (the foregrip, down)
+        ("black", R(13, -0.2, 16.7, 0.5)),  # (the barrel)
+    ]),
+    # Skorpion vz. 61: 10.6 in (its wire stock folded over the top), 4.5 in barrel, a curved 20-round magazine
+    "skorpion": (PISTOL, [
+        ("steel", R(0.4, -1.3, 9.2, -0.85)),  # (the folded stock)
+        ("black", R(0.3, -0.8, 8.4, 0.9)),  # (the receiver)
+        ("wood", [(1.6, 0.9), (3.4, 0.9), (3.0, 4.0), (1.2, 3.9)]),  # (the grip)
+        ("metal", R(3.4, 0.9, 5.0, 1.5)),  # (the trigger guard)
+        ("black", [(5.2, 0.9), (6.7, 0.9), (7.4, 4.4), (5.8, 4.6)]),  # (the magazine, curving forward)
+        ("black", R(8.4, -0.15, 10.6, 0.35)),  # (the barrel)
+        ("black", R(9.9, -0.9, 10.4, -0.15)),  # (the front sight)
+    ]),
+}
+
+
+def inside(px, py, poly):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def make(name):
+    s, parts = GUNS[name]
+    xs = [p[0] for _, q in parts for p in q]
+    ys = [p[1] for _, q in parts for p in q]
+    x0, y0 = min(xs), min(ys)
+    W, H = math.ceil((max(xs) - x0) / s) + 2, math.ceil((max(ys) - y0) / s) + 2
+    grid = [[None] * W for _ in range(H)]
+    N = 6  # (each pixel looked at in N × N spots)
+    for mat, q in parts:
+        q = [((x - x0) / s + 1, (y - y0) / s + 1) for x, y in q]
+        qx, qy = [p[0] for p in q], [p[1] for p in q]
+        thin_y, thin_x = max(qy) - min(qy) < 1.2, max(qx) - min(qx) < 1.2
+        for j in range(max(0, int(min(qy)) - 1), min(H, int(max(qy)) + 2)):
+            for i in range(max(0, int(min(qx)) - 1), min(W, int(max(qx)) + 2)):
+                n = sum(inside(i + (a + 0.5) / N, j + (b + 0.5) / N, q) for a in range(N) for b in range(N))
+                cov = n / N / N
+                # (a part thinner than a pixel: the pixel row or column its middle is in)
+                if thin_y and not thin_x:
+                    ok = int((min(qy) + max(qy)) / 2) == j and cov > 0 or cov >= 0.5
+                elif thin_x and not thin_y:
+                    ok = int((min(qx) + max(qx)) / 2) == i and cov > 0 or cov >= 0.5
+                else:
+                    ok = cov >= 0.5 or (thin_x and thin_y and cov > 0.2)
+                if ok:
+                    grid[j][i] = mat
+    pal, rows = {"K": INK}, []
+    letters = {}
+    for j in range(H):
+        row = ""
+        for i in range(W):
+            m = grid[j][i]
+            near = lambda want: any(0 <= j + dj < H and 0 <= i + di < W and want(grid[j + dj][i + di]) for dj, di in ((0, 1), (0, -1), (1, 0), (-1, 0)))
+            if m == "hole":  # (a hole stays open; the gun round it is inked)
+                row += "."
+                continue
+            if m and near(lambda q: q == "hole"):
+                c = INK
+            elif m:
+                top = j == 0 or grid[j - 1][i] != m
+                tall = j + 1 < H and grid[j + 1][i] == m
+                c = MAT[m][1] if top and tall else MAT[m][0]
+            elif near(lambda q: q and q != "hole"):
+                c = INK
+            else:
+                row += "."
+                continue
+            if c not in letters:
+                letters[c] = "K" if c == INK else "ABCDEFGHIJLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"[len(letters) - ("K" in letters.values() and 1 or 0)]
+            row += letters[c]
+        rows.append(row)
+    # (no empty rows or columns round it)
+    while rows and set(rows[0]) == {"."}: rows.pop(0)
+    while rows and set(rows[-1]) == {"."}: rows.pop()
+    while all(r[0] == "." for r in rows): rows = [r[1:] for r in rows]
+    while all(r[-1] == "." for r in rows): rows = [r[:-1] for r in rows]
+    return rows, {v: k for k, v in letters.items()}
+
+
+if __name__ == "__main__":
+    out = sys.argv[1] if len(sys.argv) > 1 else "."
+    os.makedirs(out, exist_ok=True)
+    allg = {}
+    for name in GUNS:
+        rows, pal = make(name)
+        allg[name] = {"rows": rows, "colors": pal}
+        im = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch != ".":
+                    h = pal[ch]
+                    im.putpixel((i, j), (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255))
+        im.save(os.path.join(out, name + ".png"))
+        print(name, len(rows[0]), "x", len(rows))
+    json.dump(allg, open(os.path.join(out, "rows.json"), "w"), indent=1)
