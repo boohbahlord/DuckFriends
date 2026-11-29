@@ -594,7 +594,20 @@ export const BANDAGE = pixelsSVG(
 GUNS.painkiller = { held: MEDKIT, icon: MEDKIT, w: 0.5 };
 const MOLOTOV = GRENADE(["#5d8a3a", "#a4a8b4", "#c9a24a"], false);
 GUNS.molotov = { held: MOLOTOV, icon: MOLOTOV, w: 0.3 };
+const SMOKE = GRENADE(["#8a8f99", "#c9ccd2", "#5b5f66"], false); // (the grenade's drawing in greys until Noah draws it)
+GUNS.smoke = { held: SMOKE, icon: SMOKE, w: 0.3 };
 GUNS.m14 = GUNS.ak; // (the AK-47's drawing until Noah draws the M14)
+/* the Nov 29 guns: their nearest one's drawing until Noah draws each */
+for (const [w, m] of Object.entries({
+  skorpion: "glock",
+  p90: "smg",
+  mp7: "smg",
+  garand: "ak",
+  fal: "ak",
+  bar: "lmg",
+  drifle: "dbarrel",
+}))
+  GUNS[w] = GUNS[m];
 GUNS.spas = { held: SHOTGUN, icon: iconOf(SHOTGUN, 0.8, true), w: 0.95 }; // (the pump's drawing until Noah draws the SPAS-12)
 GUNS.bandage = { held: BANDAGE, icon: BANDAGE, w: 0.34 }; // (its own picture in its slot too: the owner's, Nov 29 01:49Z)
 

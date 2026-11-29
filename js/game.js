@@ -301,6 +301,7 @@ import {
   weaponName,
   wildCrying,
   isWild,
+  GIVES,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
@@ -3912,14 +3913,20 @@ const bowIn = () => {
   const w = R ? heldNow() || "wing" : "";
   return charges(w) ? w : "";
 };
+/* … and an item in hand (l4ddrules.js GIVES) is used on the teammate I aim at (the owner's, Nov 29 03:07Z) */
+const giveIn = () => {
+  const w = R && isL4dd(R.state) ? heldNow() : "";
+  return w && GIVES.includes(w) ? w : "";
+};
 function drawPress(e) {
   if (e.button !== 2 || e.pointerType !== "mouse" || !onBoardPhase()) return;
+  if (giveIn() && aimHere(e)) return void fire(giveIn(), false, true);
   const w = bowIn();
   if (!w || !aimHere(e)) return;
   drawHold(w, "right"); // (no preventDefault here: it held back the mouse's moves till the button was up, so the aim stuck while charging; the menu is noMenu's)
 }
 const noMenu = (e) => {
-  if (bowIn() && aimHere(e)) e.preventDefault();
+  if ((bowIn() || giveIn()) && aimHere(e)) e.preventDefault();
 };
 register("game", {
   guard: () => !!activeRoom(),

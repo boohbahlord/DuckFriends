@@ -56,6 +56,15 @@ const SAY = {
   ump: "Hold to fire. 2 damage a bullet, 7 a second.",
   ak: "Hold to fire. Harder hits.",
   m14: "Semi-auto. Slower than the AK-47, its .308 rounds hit harder.",
+  p90: "Hold to fire. Very fast, light 5.7mm bullets, a 50-round magazine.",
+  mp7: "Hold to fire. The fastest, lightest bullets, 40 a magazine.",
+  skorpion:
+    "A pistol that fires as long as you hold. Very fast, weak .32 bullets.",
+  garand:
+    "Semi-auto, 8 hard-hitting .30-06 rounds. It reloads only when it's empty.",
+  fal: "Hold to fire. Slower than the AK-47, its .308 rounds hit harder.",
+  bar: "Hold to fire. Heavy .30-06 rounds, 20 a magazine.",
+  drifle: "Two huge .577 shots. Each goes through 3 zombies in a line.",
   lmg: "Hold to fire. A huge magazine.",
   dbarrel:
     "Two slugs. Each goes through zombie after zombie: 6 damage to the first, then 1 or 1.5 less to each one after.",
@@ -71,6 +80,8 @@ const SAY = {
   bandage: "Gives back half the HP you've lost, at least 1. You can hold four.",
   painkiller:
     "Full HP at once, but what it gave fades again: 1 HP every 15 seconds of a round.",
+  smoke:
+    "Thrown. It breaks into a cloud of smoke: zombies inside it stop attacking, and no zombie can see or find you in it. Your friends still can.",
   molotov:
     "Thrown. It breaks where it lands and sets every zombie near it on fire, and the ground burns a while.",
   safekeep:

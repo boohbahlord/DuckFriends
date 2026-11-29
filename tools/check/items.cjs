@@ -1,9 +1,13 @@
-/* I want the owner's Nov 29 items checked (cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg; l4ddrules.js l4Use,
-   painFade, molotov; zombies.js mapClaw; director.js): Painkillers fill a duck's HP at once, and what they gave fades
+/* I want the owner's Nov 29 items checked (cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg and
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT; l4ddrules.js l4Use, painFade, adClock, medkitTick, molotov,
+   smokeOut; zombies.js mapClaw, inSmoke; director.js): Painkillers fill a duck's HP at once, and what they gave fades
    one HP every ARMS.painkiller.fade ms, not in a rest; in a rest a zombie's swipe does DIRECTOR.REST_CLAW of its
    damage; a Molotov breaks where it lands and lights the zombies there and the ground; the director gives a duck
    DIRECTOR.Z zombies a round times its share (health times the square root of its firepower, kept to DIRECTOR.SHARE),
-   and no spike while a duck is weak. Run: node tools/check/run.mjs painkiller */
+   and no spike while a duck is weak; in a smoke grenade's cloud no zombie swipes at me; the right button uses a bandage
+   on the teammate I aim at; a medkit heals after ARMS.medkit.takes standing still, and a step puts it away unused; an
+   adrenaline shot's clock stops in a rest; the M1 Garand reloads only when empty; the P90 and MP7 hit under the 9mm MP5, fast,
+   through nothing; the double rifle's shots go through; the FAL is slower than the AK-47 and hits harder. Run: node tools/check/run.mjs items */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
   const { b, p, errs } = await fakedPage();
@@ -138,6 +142,99 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     out.boom = (s().fx || []).some(
       (f) => f.kind === "boom" && f.t >= window.__now - 3000,
     ); // (no grenade's blast)
+    /* a smoke grenade: it breaks where it lands into a cloud; in one, the zombie beside me never swipes */
+    s().hang.l4gf = [];
+    s().hang.l4fire = {};
+    keep.clear();
+    Z.store(s(), [], false);
+    give("smoke");
+    room.send({ t: "use", what: "smoke", ax: 1, ay: 0, face: 1 });
+    tick(1500);
+    const cl = (s().hang.l4sm || [])[0];
+    out.cloud = !!cl && Math.abs(cl[0] - (ox + ARMS.smoke.far)) < 60;
+    const hide = (on) => {
+      s().hang.l4sm = on && cl ? [[ox, oy, window.__now + 60000, cl[3]]] : [];
+      s().hang.l4p = { ...s().hang.l4p, [me]: { hp: most, at: 0 } };
+      keep.add(z.i);
+      Z.store(s(), [{ ...z }], false);
+      for (let k = 0; k < 40 && hp() >= most; k++) tick(100);
+      return most - hp();
+    };
+    out.smoke = [hide(true), hide(false)];
+    s().hang.l4sm = [];
+    keep.clear();
+    Z.store(s(), [], false);
+    /* the right button: a bandage used on the teammate I aim at, not on me */
+    const mate = s().seat.find((q) => q !== me && s().players[q]);
+    s().pos[mate] = {
+      ...s().pos[mate],
+      x: (ox + 60) / LY.W,
+      y: oy / LY.H,
+      z: 0,
+    };
+    s().hang.l4p = {
+      ...s().hang.l4p,
+      [me]: { hp: 1, at: 0 },
+      [mate]: { hp: 1, at: 0 },
+    };
+    give("bandage", 2);
+    room.send({ t: "use", what: "bandage", ax: 1, ay: 0, face: 1, give: 1 });
+    out.gave = [R.l4Hp(s(), mate), hp()];
+    /* the medkit: ARMS.medkit.takes standing still; a step and it's put away, not used up */
+    s().hang.l4p = { ...s().hang.l4p, [me]: { hp: 1, at: 0 } };
+    give("medkit");
+    room.send({ t: "use", what: "medkit", ax: 1, ay: 0, face: 1 });
+    const mk0 = hp();
+    tick(ARMS.medkit.takes - 300);
+    const mk1 = hp();
+    tick(500);
+    out.medkit = [mk0, mk1, hp(), (R.kitOf(s(), me).am.medkit || [0])[0]];
+    s().hang.l4p = { ...s().hang.l4p, [me]: { hp: 1, at: 0 } };
+    give("medkit");
+    room.send({ t: "use", what: "medkit", ax: 1, ay: 0, face: 1 });
+    tick(1000);
+    s().pos[me] = { ...s().pos[me], x: (ox + 40) / LY.W };
+    tick(ARMS.medkit.takes);
+    out.moved = [hp(), (R.kitOf(s(), me).am.medkit || [0])[0]];
+    s().pos[me] = { ...s().pos[me], x: ox / LY.W };
+    /* an adrenaline shot's clock stops in a rest */
+    give("adrenaline");
+    room.send({ t: "use", what: "adrenaline", ax: 1, ay: 0, face: 1 });
+    const fast = () => ((s().hang.l4ad || {})[me] || 0) > window.__now;
+    tick(ARMS.adrenaline.ms / 2);
+    s().hang.l4 = { ...s().hang.l4, wait: { r: 99, v: {} } };
+    tick(ARMS.adrenaline.ms);
+    const inRest2 = fast();
+    s().hang.l4 = { ...s().hang.l4, wait: null };
+    tick(ARMS.adrenaline.ms / 2 - 500);
+    const still = fast();
+    tick(1000);
+    out.ad = [inRest2, still, fast()];
+    /* the M1 Garand reloads only when its clip is empty */
+    const gk = R.kitOf(s(), me);
+    s().hang.l4a = {
+      ...s().hang.l4a,
+      [me]: {
+        ...gk,
+        sl: [gk.sl[0], "garand", ...gk.sl.slice(2)],
+        am: { ...gk.am, garand: [3, 40] },
+        rl: 0,
+        rw: "",
+      },
+    };
+    s().pos[me] = { ...s().pos[me], w: "garand" };
+    out.garand = [R.l4Reload(s(), { id: me, w: "garand" }, window.__now)];
+    s().hang.l4a[me] = {
+      ...R.kitOf(s(), me),
+      am: { ...R.kitOf(s(), me).am, garand: [0, 40] },
+    };
+    out.garand.push(R.l4Reload(s(), { id: me, w: "garand" }, window.__now));
+    out.guns = Object.fromEntries(
+      ["smg", "p90", "mp7", "drifle", "garand", "ak", "fal"].map((w) => [
+        w,
+        { dmg: ARMS[w].dmg, pierce: ARMS[w].pierce || 0, cool: ARMS[w].cool },
+      ]),
+    );
     /* the director: one duck's share */
     const st = JSON.parse(JSON.stringify(s())),
       mine = () => D.ducks(st).find((d) => d.id === me);
@@ -167,7 +264,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   });
   await b.close();
   noErrors(errs);
-  const bad = (m) => fail("painkiller: " + m + " " + JSON.stringify(got));
+  if (process.env.SHOW) console.log(JSON.stringify(got));
+  const bad = (m) => fail("items: " + m + " " + JSON.stringify(got));
   const D = got.D;
   if (got.full[0] !== got.full[1] || got.spent !== 0)
     bad("Painkillers: full HP at once, one used");
@@ -182,6 +280,35 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("in a rest, a swipe does REST_CLAW of its damage");
   if (!got.flew || !got.lit || !got.ground || got.boom)
     bad("a Molotov breaks, lights the zombie and the ground, no blast");
+  if (!got.cloud || got.smoke[0] !== 0 || !(got.smoke[1] > 0))
+    bad("a smoke grenade's cloud: no swipe at a duck in it");
+  if (!(got.gave[0] > 1) || got.gave[1] !== 1)
+    bad("the right button: a bandage on the teammate I aim at");
+  if (
+    got.medkit[0] !== 1 ||
+    got.medkit[1] !== 1 ||
+    got.medkit[2] !== 3 ||
+    got.medkit[3] !== 0
+  )
+    bad("a medkit heals once its time is up, and it's used");
+  if (got.moved[0] !== 1 || got.moved[1] !== 1)
+    bad("a step while the medkit works: put away, not used");
+  if (!got.ad[0] || !got.ad[1] || got.ad[2])
+    bad("an adrenaline shot's clock stops in a rest");
+  if (got.garand[0] || !got.garand[1])
+    bad("the M1 Garand reloads only when it's empty");
+  const g = got.guns;
+  if (
+    !(g.p90.dmg[1] < g.smg.dmg[1]) ||
+    !(g.mp7.dmg[1] < g.smg.dmg[1]) ||
+    g.p90.pierce ||
+    g.mp7.pierce ||
+    !(g.p90.cool < 80)
+  )
+    bad("the P90 and the MP7: under 9mm, fast, nothing through");
+  if (!(g.drifle.pierce > 1)) bad("the double rifle's shots go through");
+  if (!(g.fal.cool > g.ak.cool) || !(g.fal.dmg[1] > g.ak.dmg[1]))
+    bad("the FAL: slower than the AK-47, harder hits");
   if (Math.abs(got.ppk - Math.max(D.SHARE[0], 1)) > 0.01)
     bad("full health and a full PPK: share 1");
   if (got.none !== D.SHARE[0]) bad("no guns: the floor");

@@ -356,7 +356,7 @@ const START = kitSlots(["knife", "ppk"]); // (the PPK, the weakest pistol, to st
 export const SLOT_ODDS = { special: 0.05, item: 0.2 };
 export const SLOT_BAGS = {
   special: ["flamer", "laser"], // (no chain gun: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
-  item: ["medkit", "painkiller", "zebra", "adrenaline", "molotov"], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z)
+  item: ["medkit", "painkiller", "zebra", "adrenaline", "molotov", "smoke"], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z)
 };
 export const WEAPON_BAGS = {
   melee: ["axe", "sword", "hammer"],
@@ -368,9 +368,9 @@ export const WEAPON_BAGS = {
     ...["handgun", "glock", "beretta", "shield", "ppk"].flatMap((w) => [w, w]),
     ...["revolver", "deagle", "m29"],
   ],
-  smg: ["tommy", "ump", "smg"],
-  rifle: ["ak", "burst", "m14"],
-  heavy: ["sniper", "glauncher", "lmg"],
+  smg: ["tommy", "ump", "smg", "p90", "mp7"],
+  rifle: ["ak", "burst", "m14", "garand", "fal"],
+  heavy: ["sniper", "glauncher", "lmg", "bar", "drifle"],
 };
 const BAGS = { odds: SLOT_ODDS, slot: SLOT_BAGS, weapon: WEAPON_BAGS };
 export const weaponName = (w) => GUN_NAMES[w] || w;
@@ -401,6 +401,7 @@ const TINTS = {
   medkit: "green",
   painkiller: "plain",
   molotov: "green",
+  smoke: "green",
   bandage: "plain",
   axe: "green",
   sword: "green",
@@ -416,6 +417,13 @@ const TINTS = {
   ak: "blue",
   burst: "blue",
   m14: "blue",
+  p90: "blue",
+  mp7: "blue",
+  garand: "blue",
+  fal: "blue",
+  bar: "purple",
+  drifle: "purple",
+  skorpion: "green",
   glauncher: "blue",
   lmg: "blue",
   safekeep: "purple",
@@ -439,6 +447,13 @@ const BULLETS = new Set([
   "lmg",
   "dbarrel",
   "burst",
+  "m14",
+  "p90",
+  "mp7",
+  "garand",
+  "fal",
+  "bar",
+  "drifle",
 ]);
 const PTS = {
   START: 50,
@@ -1028,6 +1043,34 @@ function painFade(s, p, now) {
     hp: hundredths(p.hp - k),
     pk: n > 0 && p.hp - k > 0.1 ? { n, t: t + k * ARMS.painkiller.fade } : null,
   };
+}
+/* the adrenaline shots' clocks (s.hang.l4ad: id: when it wears off) stop in a rest (the owner's, Nov 29 03:07Z): each
+   one going is held far off while the rest lasts (s.hang.l4adl: id: what it had left), and given back what it had left
+   when the rest ends */
+const AD_HELD = 1e9;
+function adClock(s, now) {
+  const ad = s.hang.l4ad || {},
+    held = s.hang.l4adl || {};
+  if (resting(s, now)) {
+    const go = Object.keys(ad).filter((id) => ad[id] > now && !(id in held));
+    if (!go.length) return;
+    s.hang.l4adl = {
+      ...held,
+      ...Object.fromEntries(go.map((id) => [id, ad[id] - now])),
+    };
+    s.hang.l4ad = {
+      ...ad,
+      ...Object.fromEntries(go.map((id) => [id, now + AD_HELD])),
+    };
+  } else if (s.hang.l4adl) {
+    s.hang.l4ad = {
+      ...ad,
+      ...Object.fromEntries(
+        Object.entries(held).map(([id, ms]) => [id, now + ms]),
+      ),
+    };
+    s.hang.l4adl = null;
+  }
 }
 /* everyone up again, full: a new game, or a ghost back at the next round (where it stands now, or at a start spot) */
 function bringBack(s, id, now, k, fresh) {
@@ -3259,7 +3302,7 @@ const aimDir = (a) => {
 };
 /* a reload that's done: the magazine fills from the rest */
 function finishReload(m, now, inf) {
-  if (!m.rl || now < m.rl) return false;
+  if (!m.rl || now < m.rl || m.rw === "medkit") return false; // (a medkit's time: medkitTick)
   const w = m.rw,
     c = m.am && m.am[w];
   if (c && magIn(m, w))
@@ -3272,6 +3315,7 @@ function finishReload(m, now, inf) {
 function startReload(s, id, m, w, now) {
   const c = m.am[w];
   if (!magIn(m, w) || !c || m.rl) return false;
+  if (ARMS[w].clip && c[0] > 0) return false; // (the M1 Garand's en bloc clip: it reloads only when it's empty)
   if (m.lm && m.lm[w] && m.lm[w].r === 0) return false; // (Sandbox's loot: Reload off, sbloot.js)
   const to = reloadTo(w, c, magIn(m, w), infAmmo(s)); // (a full one: one more in the chamber, faster: guns.js)
   if (!to) return false;
@@ -3334,6 +3378,71 @@ function flyHit(s, id, fm, now) {
   store(s, zs, true);
   return true;
 }
+/* the items a duck can use on a teammate too (the right button at one, the owner's, Nov 29 03:07Z), never a gun */
+export const GIVES = ["medkit", "bandage", "painkiller", "adrenaline"];
+/* who my right button gives to (a.give): the nearest teammate standing within L4.REACH, toward my aim (60° either way) */
+function giveTo(s, id, a) {
+  const me = toPx(s.pos[id]),
+    [ax, ay] = aimDir(a),
+    u = Math.hypot(ax, ay) || 1;
+  let best = null,
+    bd = Infinity;
+  for (const q of players(s)) {
+    if (q === id || !standing(s, q)) continue;
+    const [dx, dy] = minus(toPx(s.pos[q]), me),
+      d = Math.hypot(dx, dy);
+    if (d > L4.REACH || d >= bd || (dx * ax + dy * ay) / u < d * 0.5) continue;
+    best = q;
+    bd = d;
+  }
+  return best;
+}
+/* an item at work on duck to: a medkit's full HP (once its time is up: medkitTick), a bandage's half of what's lost, the
+   painkillers' full HP that fades again (painFade), an adrenaline shot's speed */
+function healWith(s, to, what, now) {
+  const A = ARMS[what],
+    p4 = s.hang.l4p || {},
+    p = p4[to];
+  if (what === "adrenaline")
+    return void (s.hang.l4ad = { ...(s.hang.l4ad || {}), [to]: now + A.ms });
+  if (!p) return;
+  const most = maxHp(s, to),
+    hp =
+      what === "bandage"
+        ? hpHeal(p.hp, Math.max(A.least, (most - p.hp) * A.heal), most) // (one of its stack used: the use took it, up to 4 held)
+        : most,
+    pk =
+      what === "painkiller"
+        ? { n: hundredths((p.pk ? p.pk.n : 0) + most - p.hp), t: now }
+        : what === "medkit"
+          ? null // (real HP, full: nothing left of a painkiller to fade)
+          : p.pk;
+  s.hang.l4p = { ...p4, [to]: { ...p, hp, at: now, pk } };
+}
+/* a medkit at work (kit rw "medkit", mk = { to, at: where I stood, sp: God mode's, not used up }): when its
+   ARMS.medkit.takes is up it heals, and it's used up (it stays in its slot, empty, the owner's, Nov 18 12:19Z); a step
+   off where I started, or me or the one it heals down, and it's put away, not used */
+function medkitTick(s, now) {
+  const am = s.hang.l4a || {};
+  for (const id of Object.keys(am)) {
+    const m = am[id];
+    if (m.rw !== "medkit" || !m.mk) continue;
+    const p = s.pos[id],
+      off =
+        !p ||
+        Math.hypot((p.x - m.mk.at[0]) * W, (p.y - m.mk.at[1]) * H) > 4 ||
+        !standing(s, id) ||
+        !standing(s, m.mk.to);
+    if (!off && now < m.rl) continue;
+    const k = { ...m, rl: 0, rw: "" };
+    delete k.mk;
+    if (!off) {
+      healWith(s, m.mk.to, "medkit", now);
+      if (!m.mk.sp) k.am = { ...k.am, medkit: [0, 0] };
+    }
+    s.hang.l4a = { ...s.hang.l4a, [id]: k };
+  }
+}
 export function l4Use(s, a, now) {
   const id = a.id,
     what = String(a.what || ""),
@@ -3366,9 +3475,11 @@ export function l4Use(s, a, now) {
   const c = m.am[what];
   if (kind === "grenade" ? m.g <= 0 : c && (c[0] <= 0 || m.rw === what))
     return false; // (empty, or reloading)
+  const to = a.give ? GIVES.includes(what) && giveTo(s, id, a) : id;
+  if (!to) return false; // (no teammate there to give it to)
   if (
     (what === "medkit" || what === "bandage" || what === "painkiller") &&
-    (P4(s, id) || {}).hp >= maxHp(s, id)
+    (P4(s, to) || {}).hp >= maxHp(s, to)
   )
     return false; // (nothing to heal)
   if (heldBack(s, what, () => laserHeat(s, id, now).over)) return false; // (one zebra cake in the room at a time; the Laser Rifle overheated)
@@ -3432,40 +3543,12 @@ export function l4Use(s, a, now) {
     m.du = worn.du;
     m.sl = worn.sl; // (its first hits' wear, and a break: wearDown wrote them into the kit, and m is written over it below. It wasn't kept, so a knife sat at 25%: the owner's, Nov 28 21:10Z)
   } else if (what === "medkit") {
-    const p4 = s.hang.l4p || {};
-    s.hang.l4p = {
-      ...p4,
-      [id]: { ...p4[id], hp: maxHp(s, id), at: now, pk: null },
-    }; // (real HP, full: nothing left of a painkiller to fade)
-    if (!spare) m.am.medkit = [0, 0]; // (used up: it stays in its slot, empty, the owner's, Nov 18 12:19Z)
-  } else if (what === "bandage") {
-    const p4 = s.hang.l4p || {},
-      hp = p4[id].hp,
-      most = maxHp(s, id);
-    s.hang.l4p = {
-      ...p4,
-      [id]: {
-        ...p4[id],
-        hp: hpHeal(hp, Math.max(A.least, (most - hp) * A.heal), most),
-        at: now,
-      },
-    };
-    // (one of its stack used: the use above took it, up to 4 held)
-  } else if (what === "painkiller") {
-    const p4 = s.hang.l4p || {},
-      most = maxHp(s, id),
-      had = p4[id].pk ? p4[id].pk.n : 0;
-    s.hang.l4p = {
-      ...p4,
-      [id]: {
-        ...p4[id],
-        hp: most,
-        at: now,
-        pk: { n: hundredths(had + most - p4[id].hp), t: now },
-      },
-    }; // (full at once; what it gave fades again: painFade)
-  } else if (what === "adrenaline")
-    s.hang.l4ad = { ...(s.hang.l4ad || {}), [id]: now + A.ms };
+    m.am.medkit = c; // (not used up till it's done: medkitTick)
+    m.rt = ARMS.medkit.takes;
+    m.rl = now + m.rt;
+    m.rw = "medkit";
+    m.mk = { to, at: [p.x, p.y], sp: spare ? 1 : 0 };
+  } else if (GIVES.includes(what)) healWith(s, to, what, now);
   else if (what === "zebra") cakeOut(s, id, p, dx, dy, now);
   else if (what === "laser") laser(s, id, m, px, py, dx, dy, hz, now);
   else if (what === "flamer") flame(s, id, m, px, py, dx, dy, hz, now);
@@ -3486,7 +3569,7 @@ export function l4Use(s, a, now) {
       hin: inCabin(px, py) ? 1 : 0,
       ...more,
     });
-    if (what === "grenade" || what === "glauncher" || what === "molotov") {
+    if (what === "grenade" || what === "glauncher" || A.breaks) {
       const g = what !== "glauncher",
         T = g ? NADE.T : (A.far / A.speed) * 1000; // (its range, guns.js far, in that time)
       s.shots = [
@@ -3498,7 +3581,7 @@ export function l4Use(s, a, now) {
             A.far,
             T,
             g ? NADE.PEAK : NADE.LPEAK,
-            what === "molotov"
+            A.breaks
               ? now + T // (it breaks where it lands)
               : now +
                   (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
@@ -4522,6 +4605,7 @@ export function l4Shots(s, now) {
       wallAt: (x, y, z) => walled(x, y, z - 20), // (walled takes a shot's feet, its bullet 20 over them; a grenade is where it is)
       floor: (x, y, z) => blastZ(x, y, z),
       boom: (sh, at) => {
+        if (sh.w === "smoke") return void smokeOut(s, at.x, at.y, now);
         if (sh.w === "molotov")
           return void molotov(
             s,
@@ -4559,6 +4643,19 @@ export function l4Shots(s, now) {
    between (layout.js slabBetween; the owner's, Nov 17 20:02Z, "IT IS PHYISCALLY RETARDED"), so one on a roof never gets
    anything inside or under it, and one inside never gets anything up on it */
 const blastZ = (x, y, hz) => (dp() ? floorH(x, y, hz) : heightAt(x, y));
+/* a smoke grenade broken at (x, y): its cloud (s.hang.l4sm: [[x, y, until, r]], world px; zombies.js inSmoke) */
+function smokeOut(s, x, y, now) {
+  const A = ARMS.smoke;
+  s.hang.l4sm = [
+    ...(s.hang.l4sm || []).filter((c) => c[2] > now),
+    [
+      Math.round(x),
+      Math.round(y),
+      now + A.lasts,
+      Math.round(REACH * A.wide * DUCK),
+    ],
+  ];
+}
 /* a Molotov broken at (x, y), its floor at z: every zombie within ARMS.molotov.wide times a grenade's blast (blast.js
    reach: nothing solid between) catches fire as in the flamethrower's (catchFire), and the ground there burns as the
    flamethrower's patches do, lighting what walks in and spreading the same way (flameTick) */
@@ -4819,6 +4916,10 @@ function l4Tick(s, now) {
     }
   }
   s.hang.l4p = p4;
+  adClock(s, now);
+  medkitTick(s, now);
+  if ((s.hang.l4sm || []).some((c) => c[2] <= now))
+    s.hang.l4sm = s.hang.l4sm.filter((c) => c[2] > now); // (the smoke that cleared)
   const am = s.hang.l4a || {};
   for (const id of Object.keys(am))
     if (am[id].rl && now >= am[id].rl) {
