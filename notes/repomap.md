@@ -312,7 +312,7 @@ poker.js 1172 poker at the blackjack table
 pool.js 9 down the hill: the water
 power.js 501 the power box, the blackout,
 pxw-cabin.js 433 made by tools/pixel-world.cjs:
-pxw-downpour.js 342 made by tools/pixel-world.cjs:
+pxw-downpour.js 350 made by tools/pixel-world.cjs:
 pxworld.js 85 Duck Cabin's and Downpour's art
 registry.js 106 Hangout's two registries: what each
 rubberducks.js 183 the little rubber ducks in
@@ -329,7 +329,7 @@ stage.js 134 the stage: half an oval
 stationart.js 54 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared pieces
 stationcars.js 523 Downpour's drawings: the cars, the
-stationmap.js 1484 Dead Ducks Arcade's second map:
+stationmap.js 1493 Dead Ducks Arcade's second map:
 stationparts.js 511 Downpour's drawings: the gas station's
 stationroof.js 340 Downpour's drawings: the roofs, their
 stationtrees.js 592 Downpour's drawings: the swamp's trees

@@ -405,8 +405,9 @@ export const PALLETS = [
   y1: y + PALLET.d,
   layers,
 }));
-/* a car turned on the grass west of the chapel, its windows smashed in (the owner's, Nov 29 03:07Z,
-   cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT: "stunning results"; not every car damaged): drawn from 3D,
+/* cars turned on the grass either side of the chapel (the owner's, Nov 29 03:07Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT: "stunning results"; not every car damaged: the west one's windows
+   smashed in; and 03:47Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtGnhse382PEcTWyG5rjyvty: something east of it too): drawn from 3D,
    carSVG's own numbers seen by our camera (tools/props3d; its pictures tools/pixel-src/props), turned deg degrees (its
    front from east toward south), its middle at (x, y). pic: its picture's box from its middle [u0, v0, w, h], cut into
    that many strips TURN_STRIP wide, as render.cjs prints them. Its top is a car's, walked in its own frame (vehicles.js
@@ -418,6 +419,14 @@ export const TURNED = [
     y: 4300,
     deg: 30,
     look: "car30smashed",
+    pic: [-235, -296, 470, 484],
+    strips: 8,
+  },
+  {
+    x: 3360,
+    y: 3900,
+    deg: 150,
+    look: "car150",
     pic: [-235, -296, 470, 484],
     strips: 8,
   },

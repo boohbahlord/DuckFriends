@@ -22,6 +22,7 @@ const HERE = __dirname,
 const LOOKS = [
   ["car30", 30, "565d77,353636", ""],
   ["car30smashed", 30, "565d77,353636", "both"],
+  ["car150", 150, "28638f,143b64", ""],
 ];
 
 /* the page and the one three.js file it loads, handed to the browser straight from disk (no server: nothing else is
