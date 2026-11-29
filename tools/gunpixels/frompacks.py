@@ -165,11 +165,19 @@ def rows_of(im):
 
 if __name__ == "__main__":
     out = ["/* the guns a free pack has under their own names: its sprites, as drawn, at 64 pixels to a duck",
-           "   (tools/gunpixels/frompacks.py writes this; never edited here). [rows, colors, pistol] each, one letter a",
-           "   pixel ('.' none). Credits: mikkepixel (itch.io), 30+ Unique Modern Guns; rezokfrostd1 (itch.io), Guns and",
-           "   Ammo Classics; deymoon (deymoon.itch.io), Pixel Gun Pack; Cayden Franklin (opengameart.org), Pixel Art 2D",
-           "   Weapons Pack, CC-BY 4.0; jh2assets (jimhatama.itch.io), Modern weapons pack, CC-BY */", "export const GUN_PIXELS = {"]
+           "   (tools/gunpixels/frompacks.py writes this; never edited here). Each its picture, one letter a pixel ('.' none),",
+           "   and the letters' colors, read into [rows, colors, pistol]. Credits: mikkepixel (itch.io), 30+ Unique Modern",
+           "   Guns; rezokfrostd1 (itch.io), Guns and Ammo Classics; deymoon (deymoon.itch.io), Pixel Gun Pack; Cayden",
+           "   Franklin (opengameart.org), Pixel Art 2D Weapons Pack, CC-BY 4.0; jh2assets (jimhatama.itch.io), Modern",
+           "   weapons pack, CC-BY */",
+           "const gun = (pic, colors, pistol = false) => [",
+           '  pic.trim().split("\\n"),',
+           "  Object.fromEntries(colors.split(\" \").map((c) => [c[0], c.slice(1)])),",
+           "  pistol,",
+           "];",
+           "export const GUN_PIXELS = {"]
     for key, (pack, name) in GUNS.items():
         rows, pal = rows_of(sprite(pack, name))
-        out.append("  %s: [%s, %s, %s]," % (key, json.dumps(rows), json.dumps(pal), "true" if key in PISTOLS else "false"))
+        out.append("  %s: gun(\n    `\n%s\n`,\n    \"%s\",%s\n  )," % (key, "\n".join(rows), " ".join(k + v for k, v in pal.items()),
+                                                                 "\n    true," if key in PISTOLS else ""))
     open(OUT, "w").write("\n".join(out + ["};", ""]))
