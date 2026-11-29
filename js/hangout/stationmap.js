@@ -380,6 +380,31 @@ export const CARS = [
   [2850, 2790],
   [1650, 3110],
 ].map(([x, y]) => ({ x0: x, y0: y, x1: x + 420, y1: y + 200 }));
+/* the props made of boxes (the owner's, Nov 29 02:44Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt3TKvX4EFteFGToFNW8quDT): a dumpster
+   against the gas station's front wall, left of its windows, and three stacks of pallets by its west wall, 2, 3 and 4
+   high, the same pallet each time. A height in their pictures is their height (stationparts.js dumpsterSVG,
+   palletsSVG): their tops are floors at it (boxDeck), the dumpster's lid sloping `slope` down to its front. A duck jumps
+   onto the low stacks and drops onto the rest; zombies climb up their sides */
+export const DUMPSTER = {
+  x0: 1480,
+  y0: 1775,
+  x1: 1670,
+  y1: 1885,
+  h: 96,
+  slope: 14,
+};
+const PALLET = { w: 120, d: 100, ph: 12 };
+export const PALLETS = [
+  [655, 880, 2],
+  [775, 850, 3],
+  [895, 820, 4],
+].map(([x, y, layers]) => ({
+  x0: x,
+  y0: y,
+  x1: x + PALLET.w,
+  y1: y + PALLET.d,
+  layers,
+}));
 export const PUMPS = [
   { x0: 1700, y0: 2180, x1: 2000, y1: 2260 },
   { x0: 2600, y0: 2180, x1: 2900, y1: 2260 },
@@ -650,6 +675,21 @@ function planBuild(b) {
     },
   );
   for (const p of PUMPS) solid("pump", p, 140);
+  /* the props made of boxes: solid up to their lowest top, and over it their tops are floors (boxDeck below), as a car's */
+  const boxed = (kind, r, h, low, o) =>
+    solid(kind, r, h, {
+      top: groundAt((r.x0 + r.x1) / 2, r.y1 - 1) + low,
+      pass: true,
+      climb: true,
+      ...o,
+    });
+  boxed("dumpster", DUMPSTER, DUMPSTER.h, DUMPSTER.h - DUMPSTER.slope, {
+    slope: DUMPSTER.slope,
+  });
+  for (const p of PALLETS)
+    boxed("pallets", p, p.layers * PALLET.ph, p.layers * PALLET.ph, {
+      layers: p.layers,
+    });
   solid(
     "generator",
     { x0: GEN.x0, y0: GEN.y0 + 20, x1: GEN.x1 - 60, y1: GEN.y1 - 20 },
@@ -1145,7 +1185,7 @@ function forest(put) {
       if (
         open &&
         (CLEAR.some((r) => inR(x, y, r)) ||
-          [...CARS, ...PUMPS].some((r) =>
+          [...CARS, ...PUMPS, DUMPSTER, ...PALLETS].some((r) =>
             inR(x, y, [r.x0 - 120, r.y0 - 120, r.x1 + 120, r.y1 + 120]),
           ))
       )
@@ -1164,7 +1204,7 @@ function forest(put) {
    number here is turned to K of itself: the exported places and sizes in place (so whatever holds one of them, a prop's
    hole or building, sees the new one), and each prop's place, size, height and options as build() hands it on. The
    strength of a light (k) and its flicker stay. The cabin's own things keep their size, only their place moves */
-const KEEP = new Set(["k", "flick", "out", "big", "car"]),
+const KEEP = new Set(["k", "flick", "out", "big", "car", "layers"]),
   OWN_SIZE = new Set(["priest", "l4angel", "l4power", "toilet", "sink"]),
   done = new Set();
 function scaled(o) {
@@ -1212,6 +1252,7 @@ for (const o of [
 ])
   scaled(o);
 for (const o of [PRIEST, ANGEL, START, CARS, PUMPS, CANOPY, FALLEN]) scaled(o);
+for (const o of [DUMPSTER, PALLETS]) scaled(o);
 for (const o of [BODY_AT, SOLDIER, FLARE, TROOPER]) scaled(o);
 for (const o of [PART_SPOTS, PUMP_E, LINE_SPOTS]) scaled(o);
 GS_W *= K;
@@ -1228,6 +1269,11 @@ FLOOD.depth = FLOOD.top - FLOOD.floor;
    the canopy over the pumps. key: the depth its top is drawn at (a duck on it is drawn just in front of it); bldg: the
    building it covers (a duck on it is outside, the building under it out of sight) */
 const OVER = 30 * K;
+/** @typedef {{ kind: string, x0: number, y0: number, x1: number, y1: number, h: number, key: number, holes: any[],
+    bldg: number, hAt?: (x: number, y: number) => number, inside?: (x: number, y: number) => boolean, solid?: boolean,
+    hop?: boolean, thin?: boolean, roof?: { x0: number, y0: number, x1: number, y1: number }, hood?: boolean,
+    car?: number }} Deck (what a duck stands on: hop, a zombie hops up onto it, zombies.js) */
+/** @type {Deck[]} */
 export const DECKS = [
   ...[STATION, CHAPEL].map((B, i) => ({
     kind: "roof",
@@ -1279,6 +1325,33 @@ DECKS.push(
     bldg: 0,
     thin: true, // (slats with gaps: seen through, layout.js seeLine)
   }, // (the plank: a slope from the car's roof up to the canopy)
+);
+/* a prop's top made of boxes (DUMPSTER, PALLETS): a floor over its box at its drawn height, the dumpster's lid sloping
+   down to its front edge; solid all the way down, its sides climbed (zombieroofs.js wallUnder: climb), a hop up as a
+   car's (hop) */
+const boxDeck = (kind, r, h, slope = 0) => {
+  const z = groundAt((r.x0 + r.x1) / 2, r.y1 - 1),
+    hAt = (x, y) =>
+      z + h - slope * Math.min(1, Math.max(0, (y - r.y0) / (r.y1 - r.y0)));
+  return {
+    kind,
+    x0: r.x0,
+    y0: r.y0,
+    x1: r.x1,
+    y1: r.y1,
+    h: z + h,
+    hAt,
+    key: r.y1,
+    holes: [],
+    bldg: 0,
+    solid: true,
+    hop: true,
+    roof: { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }, // (where a zombie jumps from: zombieroofs.js leapOf)
+  };
+};
+DECKS.push(
+  boxDeck("dumpster", DUMPSTER, DUMPSTER.h, DUMPSTER.slope),
+  ...PALLETS.map((p) => boxDeck("pallets", p, p.layers * PALLET.ph * K)),
 );
 /* the fallen tree's top: a floor over its blocks, each at its own top, so a duck lands on it and walks its length (the
    ground is the only floor under a top that isn't a deck: layout.js floorH), solid all the way down as a car's

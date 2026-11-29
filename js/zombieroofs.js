@@ -281,8 +281,10 @@ export function climbSpot(dk, [x, y]) {
 function wallUnder(dk, x, y) {
   const e = edgeOf(x, y, dk),
     walls = PROPS.filter(
-      (p) => (p.kind === "wall" || p.kind === "car") && p.z + p.h >= dk.h - 1,
-    ), // (a car's side is its own wall: its top, vehicles.js carDeck)
+      (p) =>
+        (p.kind === "wall" || p.kind === "car" || p.climb) &&
+        p.z + p.h >= dk.h - 1,
+    ), // (a car's side is its own wall: its top, vehicles.js carDeck; so is a prop's made of boxes: climb, stationmap.js)
     drawn = (px, py) =>
       walls.some(
         (p) => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.d,

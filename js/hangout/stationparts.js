@@ -17,6 +17,7 @@ import {
   uid,
   wrap,
 } from "./stationbase.js";
+import { PINE, PINE_DK, BEAM, BEAM_DK } from "./plank.js";
 
 /* an east-west wall: its cut top (t deep) and its face (wallH tall), w long; glass: [a, b] spans of shop windows (x
    from its west end). seamless: laid over the ends of the pieces either side (a hole's piece) */
@@ -449,4 +450,62 @@ export function fenceCornerSVG({ d = 12, h = 200 } = {}) {
   s += F`<rect x="0" y="0" width="${W}" height="${cap}" fill="#a7adb4"/><rect x="0" y="${cap - 4}" width="${W}" height="4" fill="#80868e"/>`;
   s += F`<rect x="1" y="1" width="${W - 2}" height="${foot - 1}" fill="none" ${ln(2.4)}/>`;
   return wrap(W, h + d, s);
+}
+
+/* ---------- props made only of boxes (the owner's, Nov 29 02:24Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtH9WDz1yPEppZua9wVqeJ8K:
+   "whatever gives the most foolproof solution for assets") ----------
+   Each is a list of boxes at their real sizes, drawn by box3 back to front and bottom to top. box3 is our camera: a
+   box's top, and its south face lifted straight up the picture by its height. No side faces, no vanishing point, nothing
+   guessed: the numbers make the picture. A world px is about a centimetre across (a car is 420 long), a little less up
+   (its roof 110). */
+/* a dumpster, w × d, its lid h up at the back and `slope` lower at the front: a green steel bin on four small wheels, a
+   black lid in two halves, the fork pockets on its face, mud up its foot. A lid sloping down toward us is, to our camera,
+   a plain rectangle d + slope tall: its back edge h up, its front edge h - slope up (stationmap.js boxDeck, the same
+   numbers) */
+export function dumpsterSVG({ w = 190, d = 110, h = 96, slope = 14 } = {}) {
+  const H = h,
+    f = h - slope, // (the lid's front edge)
+    fy = (z) => d - 4 - z + H; // (a height on its face, as a y in the picture)
+  let s = "";
+  for (const x of [10, w - 24])
+    s += box3(H, x, d - 16, 14, 10, 0, 8, "#353636", "#111417"); // (the front wheels)
+  s += box3(H, 4, 4, w - 8, d - 8, 6, f - 6, "#1f6d20", "#3d813f");
+  for (const z of [f * 0.3, f * 0.62]) s += R(4, fy(z), w - 8, 4, "#1f6d20"); // (the ribs pressed into the steel)
+  s += dirt(4, fy(6), w - 8, f - 12);
+  for (const x of [22, w - 62])
+    s += box3(H, x, d - 4, 40, 6, f * 0.4, f * 0.4 + 14, "#353636", "#111417"); // (the fork pockets)
+  for (const x of [0, w / 2])
+    s +=
+      R(x, H - h, w / 2, d + slope, "#565d77", ln(2.4)) +
+      R(x, d - f + H, w / 2, 6, "#353636", ln(2.4));
+  s += shine(0, H - h + 2, w, "#fff", 0.18);
+  return wrap(w, d + H, s);
+}
+/* a stack of n wooden pallets, w × d each, ph tall: under each one's deck boards, three rows of three blocks on three
+   bottom boards, the same pine as the plank's */
+export function palletsSVG({ w = 120, d = 100, ph = 12, n = 4 } = {}) {
+  const H = ph * n;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const z = i * ph;
+    for (const y of [0, d / 2 - 6, d - 12])
+      s += box3(H, 0, y, w, 12, z, z + 2, BEAM, BEAM_DK, 1.6);
+    for (const y of [0, d / 2 - 6, d - 12])
+      for (const x of [0, w / 2 - 7, w - 14])
+        s += box3(H, x, y, 14, 12, z + 2, z + 8, BEAM, BEAM_DK, 1.6);
+    for (let k = 0; k < 5; k++)
+      s += box3(
+        H,
+        0,
+        (k * (d - 14)) / 4,
+        w,
+        14,
+        z + 8,
+        z + ph,
+        PINE,
+        PINE_DK,
+        1.6,
+      );
+  }
+  return wrap(w, d + H, s);
 }

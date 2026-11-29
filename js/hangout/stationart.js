@@ -21,6 +21,8 @@ export {
   gsWallY,
   pumpSVG,
   shelfSVG,
+  dumpsterSVG,
+  palletsSVG,
 } from "./stationparts.js";
 export {
   BELL_ANGLES,

@@ -270,7 +270,7 @@ weaponuse.js 199 using a weapon: one module
 who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
-zombieroofs.js 332 the zombies' walk over Downpour's
+zombieroofs.js 334 the zombies' walk over Downpour's
 zombies.js 1880 the zombies: one module for
 
 ## js/hangout/
@@ -312,30 +312,30 @@ poker.js 1172 poker at the blackjack table
 pool.js 9 down the hill: the water
 power.js 501 the power box, the blackout,
 pxw-cabin.js 433 made by tools/pixel-world.cjs:
-pxw-downpour.js 333 made by tools/pixel-world.cjs:
+pxw-downpour.js 334 made by tools/pixel-world.cjs:
 pxworld.js 85 Duck Cabin's and Downpour's art
 registry.js 106 Hangout's two registries: what each
 rubberducks.js 183 the little rubber ducks in
 rules.js 88 Hangout's rules: s.hang and the
 seats.js 440 the couches, the campfire's logs,
 shadowduck.js 254 the shadow duck
-shapes.js 940 Duck Cabin's props, drawn: art.js's
+shapes.js 948 Duck Cabin's props, drawn: art.js's
 shapesbase.js 54 Duck Cabin's props, drawn: the
 shapesground.js 423 Duck Cabin's props, drawn: the
 shapeswalls.js 317 Duck Cabin's props, drawn: walls,
 soccer.js 508 soccer: one ball on the
 sounds.js 17 Duck Cabin's sounds
 stage.js 134 the stage: half an oval
-stationart.js 52 Downpour's things: the drawings
+stationart.js 54 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared pieces
 stationcars.js 523 Downpour's drawings: the cars, the
-stationmap.js 1320 Dead Ducks Arcade's second map:
-stationparts.js 452 Downpour's drawings: the gas station's
+stationmap.js 1393 Dead Ducks Arcade's second map:
+stationparts.js 511 Downpour's drawings: the gas station's
 stationroof.js 340 Downpour's drawings: the roofs, their
 stationtrees.js 592 Downpour's drawings: the swamp's trees
 trampoline.js 142 the trampoline
 tv.js 117 the TV: seven channels, the
-vehicles.js 116 what a duck stands on
+vehicles.js 117 what a duck stands on
 water.js 442 the pool: ducks in the
 world.js 1777 Hangout on the screen: the
 

@@ -5,7 +5,7 @@
    numbers */
 import { O, F, ln, wrap } from "./stationart.js";
 
-const PINE = "#d9b27a", // (the slats' tops)
+export const PINE = "#d9b27a", // (the slats' tops)
   PINE_DK = "#b08550", // (their edges and the grain)
   BEAM = "#8a6234", // (the runners under them)
   BEAM_DK = "#5f4122";
