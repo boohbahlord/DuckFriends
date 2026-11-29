@@ -566,7 +566,7 @@ export function playFx(f) {
       kind = "laser",
       hd = fxl._held && fxl._held.get(f.by),
       gun = heldOn(hd, fxl) && hd.dataset.w === kind ? hd : null,
-      [x0, y0, aim] = (gun && gun._tip) || [
+      [x0, y0, aim] = (gun && gun._end) || [
         a.left,
         a.top - up,
         Math.atan2(b.top - a.top, b.left - a.left),

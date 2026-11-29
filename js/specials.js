@@ -28,7 +28,6 @@ import {
   BANDAGE,
   PAN,
   PISTOL,
-  SHOTGUN,
   SWORD,
   WRENCH,
   ZEBRA,
@@ -283,7 +282,7 @@ export const SPECIALS = [
     id: "shotgun",
     name: nameOf("shotgun", "board"),
     kind: "item",
-    icon: iconOf(SHOTGUN, 0.82),
+    icon: GUNS.shotgun.icon,
     tip: "A blast of pellets in a cone toward your mouse: every duck one hits plays dead. Then a pump before the next. Shift and its key keeps it out: left click shoots. (Off when the host turns off the silly commands.)",
   },
   {
@@ -810,7 +809,6 @@ export function warmHands(s, size) {
    that picked the wrench (its ⚙ under Customize → Specials: duck.wrench) */
 const WRENCH_COLORS = ["#a8322a", "#a4a8ad", "#7a4a2e"]; // (the BioShock wrench keeps its own colors)
 export function heldHTML(id, duck) {
-  if (id === "shotgun") return SHOTGUN;
   if (id === "bow") return BOW;
   if (id === "medkit") return MEDKIT;
   if (id === "bandage") return BANDAGE;

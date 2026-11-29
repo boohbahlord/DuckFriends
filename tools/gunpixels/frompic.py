@@ -2,11 +2,13 @@
 # every gun"; his rule since 03:07Z: no pixel placed by eye)
 # A gun: its photo (in the project's refs folder, never in the repo: shape only), the box it sits in, how it's cut out of
 # its background, and its real length. The cut-out is shrunk to the real length at the guns' one scale (a pistol 0.6 in
-# a pixel, a long gun 34.6/32 in, as guns.py). A pixel is the gun's if the gun covers at least THR of it. Its color is
+# a pixel, a long gun 34.6/32 in: the AK-47 32 pixels, a duck's height). A pixel is the gun's if the gun covers at least THR of it. Its color is
 # the photo's own color there, put on the game's tones: metal by brightness in fixed steps, wood on the gun's own brown
 # (from its photo, so the woods differ), each part's top row is its light.
-# A fix the owner asks for goes in its gun's data (its box, its cut, its threshold), never in the pixels.
-#   python3 -I tools/gunpixels/frompic.py REFS OUT [gun ...]   → OUT/rows.json and pictures (needs numpy, scipy, opencv)
+# A fix the owner asks for goes in its gun's data (its box, its cut), or, for a pixel the math can't get, in
+# patches.json (tools/check/gunpixels.cjs fails if one is lost); never by hand in js/gunpixels.js.
+#   python3 -I tools/gunpixels/frompic.py REFS OUT   → js/gunpixels.js, and each gun's pixels and cut-out in OUT to look at
+#   (needs numpy, scipy, opencv-python-headless; REFS: the photos, in the project's files, never in the repo)
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -15,13 +17,24 @@ from scipy import ndimage as nd
 PISTOL, RIFLE = 0.6, 34.6 / 32
 METAL = ["#22252c", "#30343d", "#4a4f5c", "#6c727e", "#a4a8b4"]  # (the guns' metal, dark to light)
 METAL_AT = [45, 75, 115, 165]  # (the photo's brightness where each tone starts)
+HERE = os.path.dirname(os.path.abspath(__file__))
+PATCHES = json.load(open(os.path.join(HERE, "patches.json")))  # (gun: [[x, y, color or null], ...]: tools/check/gunpixels.cjs keeps them)
 THR = 0.35  # (a pixel is the gun's if the gun covers this much of it: low, so thin parts like barrels survive)
 # gun: (photo, its real length in inches, scale, how: {box (fractions), turn (degrees), flip, cut: "bg"|"grab"|"dark", ...})
 GUNS = {
-    "glock": None,  # (no photo yet)
-    "beretta": None,
-    "shield": None,
-    "m29": None,
+    "glock": ("glock-17-theairguncentre.jpg", 7.95, PISTOL, {"cut": "bg"}),
+    "beretta": ("beretta-92-academy.jpg", 8.5, PISTOL, {"cut": "bg"}),
+    "shield": ("mp-shield-sportsmansoutdoorsuperstore.jpg", 6.1, PISTOL, {"cut": "bg"}),
+    "m29": ("sw-model-29-midwayusa.jpg", 11.875, PISTOL, {"cut": "bg"}),
+    "handgun": None,  # (the M1911 is drawn in its duck's own colors, gunart.js PISTOL: its photo, m1911-collectorsfirearms.jpg, waits on the owner)
+    "sniper": ("barrett-m82-meditours.jpg", 57, RIFLE, {"cut": "grab", "turn": -10, "rect": (0.03, 0.2, 0.98, 0.56), "not": [(0.62, 0.4, 0.78, 0.56)], "gray": 45}),
+    "smg": ("mp5-armsunlimited.jpg", 26.8, RIFLE, {"cut": "bg"}),
+    "tommy": ("thompson-alamy.jpg", 32, RIFLE, {"cut": "grab", "turn": -14, "rect": (0.08, 0.25, 0.9, 0.62), "not": [(0.62, 0.39, 0.92, 0.55)]}),
+    "ump": ("ump-45-guncritic.jpg", 27.2, RIFLE, {"cut": "bg"}),
+    "lmg": ("m249-saw-fnamerica.jpg", 40.75, RIFLE, {"cut": "grab", "rect": (0, 0.08, 1, 0.64), "not": [(0.72, 0.53, 0.82, 0.64)]}),
+    "burst": ("steyr-aug-midwayusa.jpg", 28, RIFLE, {"cut": "bg"}),  # (the Steyr AUG)
+    "glauncher": ("m79-cgtrader.jpg", 28.78, RIFLE, {"cut": "bg"}),  # (an M79)
+    "flamer": None,  # (no clean side-on photo of the M2's gun alone yet: its drawing stays)
     "deagle": ("desert-eagle-sportsmansoutdoorsuperstore-2.jpg", 10.75, PISTOL, {"cut": "bg"}),
     "revolver": ("colt-python-ammoland.jpg", 9.75, PISTOL, {"cut": "bg"}),
     "ppk": ("walther-ppk-turbosquid.jpg", 6.1, PISTOL, {"cut": "bg", "t": 4}),
@@ -29,7 +42,8 @@ GUNS = {
     "p90": ("p90-armsunlimited.jpg", 19.9, RIFLE, {"cut": "bg"}),
     "mp7": ("mp7-militaryfactory.jpg", 16.7, RIFLE, {"cut": "bg"}),
     "m4": ("m4-armsunlimited.jpg", 29.75, RIFLE, {"cut": "bg"}),
-    "shotgun": (  # (the game's pump shotgun is the SPAS-12, from its Left 4 Dead 2 picture)
+    "shotgun": ("remington-870-sportsmansoutdoorsuperstore.jpg", 37.25, RIFLE, {"cut": "bg"}),  # (the pump: a Remington 870)
+    "spas": (  # (from its Left 4 Dead 2 picture, the owner's, Nov 29 06:37Z)
         "spas-12-l4d2-storage.jpg", 31, RIFLE, {"cut": "grab", "rect": (0.01, 0.2, 0.99, 0.82)}),
     "fal": ("fn-fal-oldarmsofidaho.jpg", 43, RIFLE, {"cut": "grab", "turn": 8, "rect": (0, 0.18, 0.99, 0.68), "gray": 40}),
     "m14": ("m14-armyhistory.jpg", 44.3, RIFLE, {"cut": "bg"}),
@@ -37,6 +51,8 @@ GUNS = {
     "bar": ("bar-m1918-sketchfab.jpg", 47.8, RIFLE, {"cut": "grab", "turn": -4, "rect": (0, 0.27, 0.99, 0.71), "not": [(0.58, 0.62, 1, 0.71)]}),
     "drifle": ("double-rifle-revivaler.jpg", 44, RIFLE, {"cut": "grab", "turn": -20, "rect": (0.05, 0.33, 0.99, 0.64), "not": [(0.52, 0.46, 1, 0.64), (0.22, 0.56, 0.52, 0.64), (0.4, 0.33, 1, 0.375)]}),
     "ak": ("ak-47-wallpapersafari.jpg", 34.6, RIFLE, {"cut": "bg"}),
+    "saiga": ("saiga-12-airsoftgi.jpg", 33, RIFLE, {"cut": "bg"}),  # (the short-barreled one in its photo, stock out)
+    "sawedoff": ("sawed-off-rifleshooter.jpg", 36.5, RIFLE, {"cut": "grab", "rect": (0.02, 0.3, 0.99, 0.75)}),
     "dbarrel": ("double-barrel-invaluable.jpg", 45, RIFLE, {"cut": "grab", "rect": (0.0, 0.0, 1.0, 0.5)}),
 }
 
@@ -142,7 +158,7 @@ def make(refs, key, thr=THR):
             p = rows[j][i]
             if p and (j == 0 or not rows[j - 1][i] or rows[j - 1][i][0] != p[0]):
                 p[1] += 1
-    out, pal = [], {}
+    out, pal = [], {}  # (pal: color → letter, turned round at the end)
     for row in rows:
         line = ""
         for p in row:
@@ -159,25 +175,44 @@ def make(refs, key, thr=THR):
         out.pop(0)
     while out and set(out[-1]) == {"."}:
         out.pop()
-    return out, {v: k for k, v in pal.items()}, m
+    while all(r[-1] == "." for r in out):  # (its right edge is its muzzle: game.js puts the shot's flash there)
+        out = [r[:-1] for r in out]
+    while all(r[0] == "." for r in out):
+        out = [r[1:] for r in out]
+    pal = {v: k for k, v in pal.items()}
+    for x, y, c in PATCHES.get(key, []):  # (the owner's fixes, on top of the math)
+        if c and c not in pal.values():
+            pal["ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"[len(pal)]] = c
+        ch = next((k for k, v in pal.items() if v == c), ".")
+        out[y] = out[y][:x] + ch + out[y][x + 1 :]
+    return out, pal, m
+
+
+def js(res):
+    """the game's module of them: every gun with a photo, its rows, colors, and whether it's a pistol (its slot picture)"""
+    lines = ["/* every gun with a photo, made into pixels by math (tools/gunpixels/frompic.py, the owner's, Nov 29 06:48Z):",
+             "   never edited here; a fix goes in the script's data (a cut, or tools/gunpixels/patches.json) and the script is",
+             "   run again. [rows, colors, pistol] each, one letter a pixel ('.' none) */", "export const GUN_PIXELS = {"]
+    for key, (rows, pal) in res.items():
+        lines.append("  %s: [%s, %s, %s]," % (key, json.dumps(rows), json.dumps(pal), "true" if GUNS[key][2] == PISTOL else "false"))
+    return "\n".join(lines + ["};", ""])
 
 
 if __name__ == "__main__":
     refs, outd = sys.argv[1], sys.argv[2]
-    keys = sys.argv[3:] or [k for k, v in GUNS.items() if v]
+    keys = [k for k, v in GUNS.items() if v]
     os.makedirs(outd, exist_ok=True)
     res = {}
     for key in keys:
-        for thr in (THR,):
-            rows, pal, m = make(refs, key, thr)
-            res[key] = {"rows": rows, "colors": pal}
-            im = Image.new("RGBA", (len(rows[0]), len(rows)))
-            for j, r in enumerate(rows):
-                for i, ch in enumerate(r):
-                    if ch != ".":
-                        h = pal[ch]
-                        im.putpixel((i, j), (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255))
-            im.save(os.path.join(outd, "%s-%s.png" % (key, thr)))
+        rows, pal, m = make(refs, key)
+        res[key] = (rows, pal)
+        im = Image.new("RGBA", (len(rows[0]), len(rows)))
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch != ".":
+                    h = pal[ch]
+                    im.putpixel((i, j), (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255))
+        im.save(os.path.join(outd, "%s-%s.png" % (key, THR)))
         Image.fromarray((m * 255).astype(np.uint8)).save(os.path.join(outd, key + "-mask.png"))
         print(key, len(rows[0]), "x", len(rows))
-    json.dump(res, open(os.path.join(outd, "rows.json"), "w"), indent=1)
+    open(os.path.join(HERE, "../../js/gunpixels.js"), "w").write(js(res))
