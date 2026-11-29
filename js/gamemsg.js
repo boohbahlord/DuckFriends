@@ -65,7 +65,7 @@ function watch() {
   if ((seen = h)) ro.observe(h);
 }
 /* a line: html in it, kind its look ("chat": the chat's float, "game": a game message); returns it */
-export function floatLine(html, kind) {
+function floatLine(html, kind) {
   place();
   const p = el(`<p class="gmsg ${kind}"></p>`);
   p.innerHTML = html;

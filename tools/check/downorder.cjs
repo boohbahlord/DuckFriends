@@ -89,4 +89,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("the knife hits, and breaks");
   if (!got.wing.ok || got.wing.hp !== 4.5) bad("the wing swipes for 0.5");
   if (got.up) bad("still down all along");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

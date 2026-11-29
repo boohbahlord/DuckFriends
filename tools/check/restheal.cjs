@@ -62,4 +62,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.hp[1] !== got.most) bad("a full duck stays at its most");
   if (!got.downed || !got.still || got.hp[2] !== 0.5)
     bad("a downed duck (still down as the rest starts) gets none");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

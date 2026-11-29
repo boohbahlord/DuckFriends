@@ -13,4 +13,7 @@ const { chromium } = require("playwright");
   });
   process.stdout.write(JSON.stringify(got));
   await b.close();
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

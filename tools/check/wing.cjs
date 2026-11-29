@@ -105,4 +105,7 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
   if (got.farHp !== 3) bad("past a claw's reach it misses");
   if (!got.kitSame) bad("it never wears and is never in a slot");
   if (!got.board) bad("the board swings it too");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

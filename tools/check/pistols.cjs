@@ -134,4 +134,7 @@ const WANT = {
     if (n(w) !== 2) bad(w + " twice in the bag");
   for (const w of ["revolver", "deagle", "m29"])
     if (n(w) !== 1) bad(w + " once in the bag");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
