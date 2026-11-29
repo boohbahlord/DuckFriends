@@ -7,7 +7,8 @@
       primary slot, then the primary in hand, then the first; an item the first empty item slot;
    3. key 7 puts the grenades in hand, key 5 an item, key 3 a primary;
    4. every weapon and item in the kit has its own picture in its slot (the owner's, Nov 29 01:49Z: the bandage had none);
-   5. the PPK is the pistol I start with (the owner's, Nov 29 01:49Z), and bandages stack to 4, one a pickup, and a use takes one.
+   5. the PPK is the pistol I start with (the owner's, Nov 29 01:49Z), and bandages stack to 4, one a pickup, and a use takes one;
+   6. an empty slot says its name; 7. night vision (both below).
    Run: node tools/check/run.mjs kitslots */
 const { chromium } = require("playwright");
 const { url, fail, noErrors } = require("./lib.cjs");
@@ -97,17 +98,19 @@ const { url, fail, noErrors } = require("./lib.cjs");
     const p4 = r.state.hang.l4p;
     r.state.hang.l4p = { ...p4, [r.me]: { ...p4[r.me], hp: 1 } };
     r.send({ t: "use", what: "bandage", ax: 1, ay: 0, face: 1 });
-    const bUsed = r.state.hang.l4a[r.me].am.bandage; // (one used: three left)
+    const bUsed = r.state.hang.l4a[r.me].am.bandage, // (one at work: 3 s, then three left, items.cjs)
+      bAt = r.state.hang.l4a[r.me].rw;
     const h = r.state.hang;
     h.l4a = { ...h.l4a, [r.me]: { ...h.l4a[r.me], g: 4 } }; // (none at the start since Nov 28: bought from the merchant)
-    return { sl, now: [...R.slotsOf(r.state, r.me)], band, bn, bUsed };
+    return { sl, now: [...R.slotsOf(r.state, r.me)], band, bn, bUsed, bAt };
   });
   if (!same(kit.sl, ["knife", "ppk", "", "", "", ""]))
     fail("my kit at the start: " + JSON.stringify(kit.sl));
   if (
     !same(kit.band, [true, true, true, true, false]) ||
     kit.bn[0] !== 4 ||
-    kit.bUsed[0] !== 3
+    kit.bUsed[0] !== 4 ||
+    kit.bAt !== "bandage"
   )
     fail("bandages, five taken: " + JSON.stringify(kit));
   if (!same(kit.now, ["knife", "revolver", "ak", "", "medkit", "bandage"]))
@@ -134,6 +137,59 @@ const { url, fail, noErrors } = require("./lib.cjs");
   ];
   if (!same(picks, ["ak", "grenade", "revolver", "medkit"]))
     fail("keys 3, 7, 2, 5 put in hand: " + picks);
+  /* 6. an empty slot picked on a computer says its name (the owner's, Nov 29 03:24Z) */
+  await p.keyboard.press("Digit4");
+  await p.waitForTimeout(300);
+  const said = await p.evaluate(() =>
+    document.body.innerText.includes("Primary 2"),
+  );
+  if (!said) fail("an empty slot's name: no Primary 2 said");
+  /* 7. night vision (the owner's, Nov 29 03:24Z, 03:41Z): a use turns it on, another off, it's never used up; while on my
+     screen has its glass and my face item is off; replaced, it's off */
+  const nv = await p.evaluate(async () => {
+    const r = window._r,
+      R = await import("./js/l4ddrules.js"),
+      h = r.state.hang,
+      k = h.l4a[r.me];
+    h.l4a = {
+      ...h.l4a,
+      [r.me]: { ...k, sl: k.sl.map((w, i) => (i === 5 ? "nightvision" : w)) },
+    };
+    const use = () => {
+      const u = r.state.hang.l4a[r.me].u || {};
+      r.state.hang.l4a[r.me] = {
+        ...r.state.hang.l4a[r.me],
+        u: { ...u, nightvision: 0 },
+      };
+      r.send({ t: "use", what: "nightvision", ax: 1, ay: 0, face: 1 });
+      return R.nvOn(r.state, r.me);
+    };
+    const on = use();
+    await new Promise((f) => setTimeout(f, 300));
+    const glass = !!document.querySelector(".nv-glass:not([hidden])"),
+      face = R.nvLook(r.state, r.me, {
+        face: { id: "vr" },
+        hat: { id: "helmet" },
+      }),
+      off = use(),
+      again = use();
+    R.give(r.state, r.me, "painkiller", "nightvision"); // (one in hand: it takes its place)
+    return {
+      on,
+      glass,
+      face,
+      off,
+      again,
+      replaced: R.nvOn(r.state, r.me),
+      sl: R.slotsOf(r.state, r.me),
+    };
+  });
+  if (!nv.on || !nv.glass || nv.off || !nv.again)
+    fail("night vision on and off: " + JSON.stringify(nv));
+  if (nv.face.face || !nv.face.hat)
+    fail("night vision's face item: " + JSON.stringify(nv.face));
+  if (nv.replaced)
+    fail("night vision replaced, still on: " + JSON.stringify(nv.sl));
   await b.close();
   noErrors(errs);
 })();

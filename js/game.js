@@ -249,6 +249,7 @@ import {
 import { mountPlayers, trackIdle, lobbyVote, kickItems } from "./players.js";
 
 import { chatNote, isMuted, said } from "./chat.js";
+import { nvGlass } from "./nightvision.js";
 
 import {
   specialById,
@@ -302,6 +303,9 @@ import {
   wildCrying,
   isWild,
   GIVES,
+  healComing,
+  nvLook,
+  nvOn,
 } from "./l4ddrules.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
@@ -700,7 +704,13 @@ function drawMeters(s, board, layer, now) {
   const hv = R.me && hpOf(s, R.me, now);
   if (hv) {
     const [sp, tired] = sprintLeft(); // (every mode's sprint (gamedefaults.js), stamina.js)
-    meter.set(hv[0], hv[1], sp, tired);
+    meter.set(
+      hv[0],
+      hv[1],
+      sp,
+      tired,
+      isL4dd(s) ? healComing(s, R.me, now) : 0,
+    ); // (an item at work on me: its HP coming, see-through)
     meter.bars(board && board.querySelector(".gduck.mine .gduck-name")); // (the cooldown and the ammo under it too)
     if (board && meter.edge.parentNode !== board) board.append(meter.edge); // (the red corners: the board's, not the window's)
   } else meter.hide();
@@ -861,6 +871,7 @@ function drawDucks(now = clockNow()) {
     olMe = olAt ? olAway(olAt.x, olAt.y, olAt.z).f : null; // (my floor)
   trackWalk();
   drawMeters(s, board, layer, now);
+  nvGlass(board, isL4dd(s) && nvOn(s, R.me)); // (my night vision: nightvision.js)
   const jp = !hang && justinShown(s) ? justinAt(s.justin, now) : null; // (the Justin option: he walks the board, never a player)
   if (jp && !jVoiced) {
     jVoiced = true;
@@ -1008,7 +1019,7 @@ function drawDucks(now = clockNow()) {
         isL4dd(s) && own && wildCrying(s, id, now)
           ? { ...own, eyes: "tears" }
           : own, // (Justin out there, hurt: the tears eyes for 10 s, l4ddrules.js CRY)
-      worn = dnHat(s, id, now) ? dunceDuck(cried) : cried,
+      worn = nvLook(s, id, dnHat(s, id, now) ? dunceDuck(cried) : cried), // (night vision on: its face item off)
       look = vc ? tinted(worn, vc) : worn, // (Vote colors: the tile's color under the duck)
       role = lawRole(s, id),
       wc =
@@ -2382,6 +2393,29 @@ export function myAim() {
   const c = bodyAt(R.me, me),
     up = isL4dd(R.state) && world ? world.lift(R.me, me) : 0; // (Quacky Zombies, up in the air (a jump): it aims from where it stands, as its shot flies along the ground from its feet, so it goes where I point; the owner's, Nov 15)
   return at(mouse.x - r.left - c.left, mouse.y - r.top - c.top - up);
+}
+/* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade): the mouse's spot on the ground, in shares
+   of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only on where your mouse is placed"); null without a
+   mouse aim (a phone, the arrow keys: their throw goes its full way) */
+export function myThrow() {
+  if (!geo || !me || !mouse || keyAim || phoneAim() || !world) return null;
+  if (!isL4dd(R.state)) return null;
+  const board = origin($(".board", S));
+  if (!board) return null;
+  const r = board.getBoundingClientRect(),
+    f = world.place({ x: me.x, y: me.y }, me.z || 0),
+    [xx, xy, yx, yy] = axes(),
+    det = xx * yy - yx * xy,
+    w = swayNow(),
+    x = mouse.x - r.left - f.left,
+    y = mouse.y - r.top - f.top,
+    dx = x * Math.cos(w) - y * Math.sin(w), // (the screen's sway, as myAim's)
+    dy = x * Math.sin(w) + y * Math.cos(w);
+  if (!det) return null;
+  return [
+    +((yy * dx - yx * dy) / det).toFixed(4),
+    +((-xy * dx + xx * dy) / det).toFixed(4),
+  ];
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 export function sendMove(force) {

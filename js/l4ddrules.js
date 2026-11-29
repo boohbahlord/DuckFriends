@@ -356,20 +356,29 @@ const START = kitSlots(["knife", "ppk"]); // (the PPK, the weakest pistol, to st
 export const SLOT_ODDS = { special: 0.05, item: 0.2 };
 export const SLOT_BAGS = {
   special: ["flamer", "laser"], // (no chain gun: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
-  item: ["medkit", "painkiller", "zebra", "adrenaline", "molotov", "smoke"], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z)
+  item: [
+    "medkit",
+    "painkiller",
+    "zebra",
+    "adrenaline",
+    "grenade",
+    "molotov",
+    "smoke",
+    "nightvision",
+  ], // (one big item bag: no bandage, no Safe Keeping, each a merchant's slot of its own: the owner's, Nov 29 02:44Z; the throwables in it too, no grenades of their own, 03:24Z)
 };
 export const WEAPON_BAGS = {
   melee: ["axe", "sword", "hammer"],
   weak: ["dagger", "knife", "pan", "bow"],
-  shotgun: ["shotgun", "spas", "dbarrel"],
+  shotgun: ["shotgun", "spas", "saiga", "dbarrel"],
   /* one pistol bag (the owner's, Nov 28 20:15Z: the smaller calibers more common): the small calibers twice each,
      the magnums once */
   pistol: [
     ...["handgun", "glock", "beretta", "shield", "ppk"].flatMap((w) => [w, w]),
-    ...["revolver", "deagle", "m29"],
+    ...["revolver", "deagle", "m29", "skorpion", "sawedoff"],
   ],
   smg: ["tommy", "ump", "smg", "p90", "mp7"],
-  rifle: ["ak", "burst", "m14", "garand", "fal"],
+  rifle: ["ak", "burst", "m14", "garand", "fal", "m4"],
   heavy: ["sniper", "glauncher", "lmg", "bar", "drifle"],
 };
 const BAGS = { odds: SLOT_ODDS, slot: SLOT_BAGS, weapon: WEAPON_BAGS };
@@ -402,6 +411,7 @@ const TINTS = {
   painkiller: "plain",
   molotov: "green",
   smoke: "green",
+  nightvision: "green",
   bandage: "plain",
   axe: "green",
   sword: "green",
@@ -424,6 +434,9 @@ const TINTS = {
   bar: "purple",
   drifle: "purple",
   skorpion: "green",
+  sawedoff: "green",
+  saiga: "blue",
+  m4: "blue",
   glauncher: "blue",
   lmg: "blue",
   safekeep: "purple",
@@ -454,9 +467,11 @@ const BULLETS = new Set([
   "fal",
   "bar",
   "drifle",
+  "m4",
+  "sawedoff",
 ]);
 const PTS = {
-  START: 50,
+  START: 500, // (the owner's, Nov 29 03:24Z: 500 points in round 1)
   HIT: 5,
   HEAD: 25,
   BOARD: 5,
@@ -517,7 +532,7 @@ export const reviveMs = (s, by) => (upOf(s, by).qr ? L4.QUICK : L4.REVIVE);
    It lasts 45 s (DROP.FOR, the owner's, Nov 16; it was the rest of the round) */
 export const saleOn = (s) => !!(s && s.hang && s.hang.l4sale); // (for DROP.FOR: dropTick ends it)
 export const priceFor = (s, id, what, n) => {
-  const full = priceOf(what, n);
+  const full = fives(priceOf(what, n) * priceUp(s), 1);
   if (!saleOn(s)) return full;
   const used = (s.hang.l4sale.used || {})[id] || {};
   return used[what] ? full : fives(full / 2, 1); // (half, in fives)
@@ -905,6 +920,22 @@ const lmOf = (s, id, w) => {
   return Object.keys(lm).length ? lm : null;
 };
 export const slotsOf = (s, id) => (kitOf(s, id) || {}).sl || START;
+/* night vision (s.hang.l4nv: id: true while it's on): on only while it's still in a slot; while on, the duck's face
+   item (a helmet, a mask, glasses) is off, its hat stays (the owner's, Nov 29 03:24Z) */
+export const nvOn = (s, id) =>
+  !!(s && s.hang && s.hang.l4nv && s.hang.l4nv[id]) &&
+  slotsOf(s, id).includes("nightvision");
+function nvSet(s, id, on) {
+  const nv = { ...(s.hang.l4nv || {}) };
+  if (on) nv[id] = true;
+  else delete nv[id];
+  s.hang.l4nv = nv;
+}
+export const nvLook = (s, id, look) =>
+  look && look.face && nvOn(s, id) ? { ...look, face: null } : look;
+/* the throwable in the grenades' slot (the owner's, Nov 29 03:24Z: "We can make the Molotov or the smoke take the
+   place of the grenade"): kit.gt, a grenade unless it says; kit.g how many, up to ARMS.grenade.most, one a buy */
+export const throwOf = (m) => (m && m.gt) || "grenade";
 /* is w one of this duck's weapons? (what it can hold out and use; the grenades are always there) */
 export const l4Holds = (s, id, w) =>
   !!w &&
@@ -984,6 +1015,35 @@ function addPts(s, id, n) {
   n = fives(n); // (never anything but fives, whatever adds them: the owner's, Nov 17 19:11Z)
   if (!n || !id || !s.players[id]) return;
   s.hang.l4pt = { ...(s.hang.l4pt || {}), [id]: ptsOf(s, id) + n };
+  if (n > 0) earned(s, n);
+}
+/* the team: every player's duck, not Justin's or Ethan's */
+const teamOf = (s) =>
+  players(s).filter((id) => !isWild(s, id) && !isHelper(s, id)).length || 1;
+/* n of a zombie's points for duck id (its hits, its crits, its kill, the Nuke's), times teamOf^DIRECTOR.TEAM (the
+   owner's, Nov 29 03:45Z): in fives, what's under 5 kept for the next (s.hang.l4pc: id: what's kept), so none is lost */
+export function zPts(s, id, n) {
+  if (!id || !s.players[id] || isWild(s, id) || !(n > 0)) return;
+  const c = s.hang.l4pc || {},
+    t = fives(n) * Math.pow(teamOf(s), DIRECTOR.TEAM) + (c[id] || 0), // (in fives first, as one duck's always were)
+    give = 5 * Math.floor(t / 5 + 1e-9);
+  s.hang.l4pc = { ...c, [id]: +(t - give).toFixed(3) };
+  if (give) addPts(s, id, give);
+}
+/* the prices (the owner's, Nov 28 23:20Z, for the director's update): every merchant's and the Angel machine's, times
+   1 + the team's points earned a duck over DIRECTOR.PRICE_D. Earned, never what's held or spent, and the most it ever
+   reached is kept (a duck joining never brings it down), so prices only rise; nothing says why. s.hang.l4ern = { n:
+   points earned this game, k: the most the prices were times } */
+export const priceUp = (s) =>
+  (s && s.hang && s.hang.l4ern && s.hang.l4ern.k) || 1;
+function earned(s, n) {
+  const e = s.hang.l4ern || { n: 0, k: 1 },
+    t = e.n + n,
+    team = teamOf(s);
+  s.hang.l4ern = {
+    n: t,
+    k: Math.max(e.k, +(1 + t / team / DIRECTOR.PRICE_D).toFixed(4)),
+  };
 }
 
 /* ---------- a game, a round ---------- */
@@ -1052,7 +1112,9 @@ function adClock(s, now) {
   const ad = s.hang.l4ad || {},
     held = s.hang.l4adl || {};
   if (resting(s, now)) {
-    const go = Object.keys(ad).filter((id) => ad[id] > now && !(id in held));
+    const go = Object.keys(ad).filter(
+      (id) => ad[id] > now && ad[id] < now + AD_HELD / 2,
+    ); // (one going and not held yet, or one given again in the rest: what it has now is held)
     if (!go.length) return;
     s.hang.l4adl = {
       ...held,
@@ -1084,8 +1146,8 @@ function bringBack(s, id, now, k, fresh) {
     s.hang.l4a = { ...(s.hang.l4a || {}), [id]: freshKit(s) };
     s.hang.l4pt = {
       ...(s.hang.l4pt || {}),
-      [id]: PTS.START + ((s.hang.l4 && s.hang.l4.bonus) || 0),
-    }; // (a starting round's bonus points: a duck joining later gets them too)
+      [id]: PTS.START,
+    };
     s.hang.l4u = { ...(s.hang.l4u || {}), [id]: {} };
   } // (a ghost back at the next round keeps its weapons, its points and what it bought; its max HP went when it went down)
   if (s.players[id]) delete s.players[id].dead;
@@ -1298,7 +1360,7 @@ function nukeTick(s, zs, now, ids) {
   const each =
     (hp * PTS.HIT + crits * PTS.NUKE_CRIT) *
     ((s.hang.l4on || {}).double ? 2 : 1);
-  for (const id of ids) addPts(s, id, each); // (every duck gets the points for all of it: the owner's, Nov 4)
+  for (const id of ids) zPts(s, id, each); // (every duck gets the points for all of it: the owner's, Nov 4)
 }
 /* Downpour: the trooper's body in the gas station (stationmap.js TROOPER) is gone from round 12 on, its pool of blood
    left where it lay, but only once nobody can see it: whoever is in the gas station or near it would, so it waits for
@@ -1386,6 +1448,11 @@ function maxAmmo(s) {
 function setUp(s, now) {
   helperOut(s); // (a new game: Justin and Ethan go)
   s.hang.l4 = { r: 1, next: 1, over: null, g: now }; // (g: when this game began, for the stats)
+  s.hang.l4ern = null; // (a new game: the prices as they began, priceUp)
+  s.hang.l4pc = {};
+  s.hang.l4nv = null;
+  s.hang.l4sm = []; // (the last game's smoke gone)
+  s.hang.l4adl = null;
   s.hang.zp = [];
   s.hang.zs = {};
   s.hang.zl = {};
@@ -1421,46 +1488,11 @@ function setUp(s, now) {
     n: 0,
     dq: [],
     wait: { r: 1, v: {} },
-    sr: START_ROUNDS.includes(+s.options.l4start) ? +s.options.l4start : 1,
-    bonus: 0,
-    sv: null,
-    srNo: {},
-    srDone: 0,
-  }; // (round 0: no zombies until enough ducks are ready)
-  giveBonus(s, s.hang.l4.sr);
+  }; // (round 0: no zombies until enough ducks are ready; then round 1, never another starting round: the owner's, Nov 29 03:24Z)
   merchantSetUp(s);
   restCome(s, now); // (round zero's rest)
 }
-/* the starting round (the owner's, Nov 16): every game begins in round 0 and goes on to round `sr` (the "Start on round"
-   setting: 1, 5, 9, 13 or 21) once everyone is ready; a starting round past 1 gives every duck bonus points, in round 0
-   at once (L.bonus: what they were given, so changing the starting round gives or takes back only the difference) */
-export const START_ROUNDS = [1, 5, 9, 13, 21];
-export const START_PTS = { 1: 0, 5: 750, 9: 1750, 13: 2500, 21: 5000 };
-export const startOf = (s) => (s && s.hang && s.hang.l4 && s.hang.l4.sr) || 1;
-function giveBonus(s, sr) {
-  const L = s.hang.l4,
-    want = START_PTS[sr] || 0,
-    d = want - (L.bonus || 0);
-  if (d) {
-    const pt = { ...(s.hang.l4pt || {}) };
-    for (const id of players(s)) pt[id] = Math.max(0, (pt[id] || 0) + d);
-    s.hang.l4pt = pt;
-  }
-  s.hang.l4 = { ...L, bonus: want };
-}
 export const GO_MS = 3000; // ms of "Round N" after the vote, before its zombies come
-const SR_VOTE_MS = 30000; // ms a "Start at round N" vote stays up
-/* the starting-round vote: who may start one (not after a No, only in round 0, none up), and what it needs */
-const srOpen = (s) => {
-  const L = s.hang && s.hang.l4;
-  return !!L && L.r === 0 && !L.over && !!L.wait;
-};
-export const srVote = (s) => {
-  const L = s.hang && s.hang.l4;
-  return (srOpen(s) && L.sv) || null;
-};
-export const srCan = (s, id) =>
-  srOpen(s) && !srVote(s) && !s.hang.l4.srDone && !(s.hang.l4.srNo || {})[id];
 /* who End turn waits on: Justin and Ethan never count toward a turn */
 const voters = (s) => players(s).filter((id) => !isHelper(s, id));
 export const waitNeed = (s) =>
@@ -1473,14 +1505,9 @@ function waitTick(s, now) {
   const L = s.hang.l4,
     w = L.wait;
   if (!w || isSb(s)) return false; // (Sandbox: the rest never ends, so no zombies ever come: sandboxrules.js)
-  const v = L.sv;
-  if (v && L.r === 0 && now >= v.until) {
-    s.hang.l4 = { ...L, sv: null }; // (a vote that ran out: nothing changes)
-    return true;
-  }
   if (waitVotes(s) < waitNeed(s)) return false;
   merchantGo(s, now); // (the zombies are coming: he runs)
-  newRound(s, L.r === 0 ? L.sr || 1 : w.r, now, GO_MS);
+  newRound(s, w.r, now, GO_MS);
   return true;
 }
 rule("l4", {
@@ -1555,21 +1582,6 @@ rule("l4", {
 });
 
 /* ---------- what a duck does: E (revive, board up), key 0 (the flashlight), Play again ---------- */
-/* a starting-round vote passes with the room's share of Yes (like End turn), and falls when that can't happen any more */
-function srCheck(s) {
-  const L = s.hang.l4,
-    sv = L.sv;
-  if (!sv) return;
-  const ids = voters(s),
-    yes = ids.filter((id) => sv.v[id] === 1).length,
-    no = ids.filter((id) => sv.v[id] === 0).length,
-    need = waitNeed(s);
-  if (yes >= need) {
-    s.hang.l4 = { ...L, sv: null, sr: sv.n, srDone: 1 }; // (passed: the button goes, the text stays)
-    giveBonus(s, sv.n);
-    s.options.l4start = sv.n; // (its stats and the setting follow)
-  } else if (ids.length - no < need) s.hang.l4 = { ...L, sv: null };
-}
 /* the zombie game starts over (Play again, or Sandbox's "Start over" when everyone's out: rules.js); in Sandbox every
    life comes back, and every duck stands at a start spot of the Sandbox's */
 export function l4Again(s, now) {
@@ -1610,30 +1622,6 @@ function l4Act(s, a, now) {
     waitTick(s, now);
     return true;
   } // (End turn, or Ready in round 0; ghosts and downed ducks may press it too)
-  if (a.do === "sr") {
-    // Change starting round: a vote "Start at round N", the asker's Yes in it
-    const n = +a.n;
-    if (!START_ROUNDS.includes(n) || !srCan(s, id) || isSb(s)) return false;
-    s.hang.l4 = {
-      ...L,
-      sv: { n, by: id, v: { [id]: 1 }, until: now + SR_VOTE_MS },
-    };
-    srCheck(s);
-    return true;
-  }
-  if (a.do === "srv") {
-    const sv = srVote(s);
-    if (!sv || (sv.v || {})[id] !== undefined || !voters(s).includes(id))
-      return false;
-    const no = a.on === false;
-    s.hang.l4 = {
-      ...L,
-      sv: { ...sv, v: { ...sv.v, [id]: no ? 0 : 1 } },
-      ...(no ? { srNo: { ...(L.srNo || {}), [id]: 1 } } : {}), // (a No: this duck can't start another one)
-    };
-    srCheck(s);
-    return true;
-  }
   if (a.do === "sk") {
     const p4 = s.hang.l4p || {},
       p = p4[id];
@@ -1995,8 +1983,15 @@ export function slotFor(s, id, w, hand0) {
   );
 }
 export function give(s, id, w, hand0) {
-  const kit = kitOf(s, id),
-    k = slotFor(s, id, w, hand0);
+  const kit = kitOf(s, id);
+  if (kit && kindOf(w) === "grenade") {
+    const same = throwOf(kit) === w,
+      g = same ? kit.g || 0 : 0;
+    if (g >= ARMS.grenade.most) return false;
+    s.hang.l4a = { ...s.hang.l4a, [id]: { ...kit, gt: w, g: g + 1 } };
+    return true;
+  } // (a throwable: one more of mine, or it takes the place of the other kind)
+  const k = slotFor(s, id, w, hand0);
   if (k < 0) return false;
   const old = kit.sl[k],
     am = { ...kit.am },
@@ -2009,13 +2004,14 @@ export function give(s, id, w, hand0) {
   delete lm[old];
   delete lm[w]; // (it comes plain: a loot orb's numbers are set after, l4Loot)
   if (fullAmmo(w)) am[w] = had ? [had + 1, 0] : fullAmmo(w);
-  if (isSb(s) && s.sb && s.sb.it) {
-    const g = sbItemMods(s, w); // (Sandbox: G's ammo for every copy of it, plan Loot 5)
+  if (!had && isSb(s) && s.sb && s.sb.it) {
+    const g = sbItemMods(s, w); // (Sandbox: G's ammo for every copy of it, plan Loot 5; one more of a stack stays one more)
     if (g.ammo != null || g.ammoP != null || g.inf != null || g.n != null)
       am[w] = ammoFor(w, g, g.inf) || am[w];
   }
   const sl = [...kit.sl];
   sl[k] = w;
+  if (old === "nightvision") nvSet(s, id, false); // (replaced: it's off, the owner's, Nov 29 03:24Z)
   s.hang.l4a = {
     ...s.hang.l4a,
     [id]: {
@@ -2057,12 +2053,11 @@ export function give(s, id, w, hand0) {
    three line bags, near: { id: 1 } the ducks he greeted standing by him, route: [legs], p: the leg he's on, t: since
    when, tk: his last step } */
 export const MERCH = {
-  NADE: 0.25, // (an item's chance to be grenades instead: the owner's, Nov 23 00:32Z, "sometimes sell grenades in place of items")
-  NADE_EACH: 150, // (a grenade a buy, up to ARMS.grenade.most: the owner's, Nov 28 03:28Z, "they buy 1 grenade at a time with a maximum of 4"; Adam's 150)
   MISS: 0.05, // (each rest he didn't come adds this to the next rest's chance: the owner's, Nov 23 00:32Z "a 5% increased chance to show up for every time he doesn't show up")
   COME: 0.5, // (each rest's chance, round zero's too: the owner's, Nov 18 15:35Z "they come in at the rest phase, and it's a 50% chance that they do. It's not guaranteed")
   BOW: 250,
   PRICES: TIER_PRICES,
+  NADE_EACH: 150, // (a grenade a buy, up to ARMS.grenade.most: the owner's, Nov 28 03:28Z, "they buy 1 grenade at a time with a maximum of 4"; Adam's 150)
   /* his slots (merchantStock, the owner's, Nov 29 02:32Z): WEAPONS weapon slots; the common slot's own bag; Safe
      Keeping's chance, one player and more ("3% chance when it's only single player", "2% chance when there's more than
      one player", 02:00Z) */
@@ -2136,14 +2131,22 @@ const setMh = (s, o) => {
   s.hidden = { ...(s.hidden || {}), l4mh: { ...mh(s), ...o } };
 };
 export const merchantPrice = (w) =>
-  w === "bow" ? MERCH.BOW : MERCH.PRICES[TINTS[w] || "plain"];
+  w === "bow"
+    ? MERCH.BOW
+    : w === "grenade"
+      ? MERCH.NADE_EACH
+      : MERCH.PRICES[TINTS[w] || "plain"];
 /* what he asks for it now (a Sale halves it, in fives) */
 /* grenades: one a buy, none once I have them all */
 const lackOf = (w, kit) =>
-  w === "grenade" ? +(((kit && kit.g) || 0) < ARMS.grenade.most) : 1;
+  kindOf(w) === "grenade" && throwOf(kit) === w
+    ? +(((kit && kit.g) || 0) < ARMS.grenade.most)
+    : 1;
 /* what a buy costs me (w and kit: nothing to buy when my grenades are full) */
-export const stockPrice = (s, p, w, kit) =>
-  (saleOn(s) ? fives(p / 2, 1) : p) * (w ? lackOf(w, kit) : 1);
+export const stockPrice = (s, p, w, kit) => {
+  const q = fives(p * priceUp(s), 1); // (risen with the points earned: priceUp)
+  return (saleOn(s) ? fives(q / 2, 1) : q) * (w ? lackOf(w, kit) : 1);
+};
 /* a new game: every merchant alive again, his bags new */
 function merchantSetUp(s) {
   s.hang.l4m = null;
@@ -2180,8 +2183,8 @@ const howMany = () =>
   Math.random() < MERCH.MORE_OF ? (Math.random() < MERCH.MORE_OF ? 3 : 2) : 1;
 /* his stock for a visit, a slot each (the owner's, Nov 29 02:32Z and 02:44Z): two weapons (one roll for the specials
    first, SLOT_ODDS.special: on a hit it's the first weapon; then bagRoll), one common from its own bag, bandages (a
-   common that's a bandage adds to them), the item as before (grenades MERCH.NADE of the time, else one from the item bag
-   SLOT_ODDS.item of the time, howMany of it), and Safe Keeping only when it rolls (MERCH.SAFE). The weapons, the common
+   common that's a bandage adds to them), the item (one from the item bag SLOT_ODDS.item of the time, howMany of it; a
+   throwable 2 to 4 for each player), and Safe Keeping only when it rolls (MERCH.SAFE). The weapons, the common
    and the bandages: 1 each, and 1 more for each player past the first. [weapon, price, how many] */
 function merchantStock(s) {
   const n =
@@ -2201,11 +2204,17 @@ function merchantStock(s) {
   [w, bags.c] = fromBag(bags.c, MERCH.COMMON, has);
   if (w !== "bandage") add(w, n);
   add("bandage", w === "bandage" ? 2 * n : n);
-  if (Math.random() < MERCH.NADE)
-    add("grenade", ARMS.grenade.most, MERCH.NADE_EACH); // (enough for a full belt, one a buy)
-  else if (Math.random() < SLOT_ODDS.item) {
+  if (Math.random() < SLOT_ODDS.item) {
     [w, bags.i] = fromBag(bags.i, SLOT_BAGS.item, has);
-    add(w, howMany());
+    if (kindOf(w) === "grenade")
+      add(
+        w,
+        players(s)
+          .filter((id) => !isWild(s, id))
+          .reduce((t) => t + rint(2, 4), 0) || rint(2, 4),
+      );
+    // (a throwable: 2 to 4 for each player, each its own roll, one a buy: the owner's, Nov 29 03:32Z)
+    else add(w, howMany());
   }
   if (Math.random() < MERCH.SAFE[n > 1 ? 1 : 0]) add("safekeep", 1);
   setMh(s, { bags });
@@ -2797,7 +2806,8 @@ export function merchantHurt(s, by, n, now, w = "", how = "") {
         ? Math.max(0, m.hp - n)
         : Math.max(Math.min(1, m.hp), m.hp - n * MERCH.ZHIT), // (a zombie's: never his last HP, MERCH.ZHIT; his criminals', all of it)
     had = m.w || "";
-  if (by && s.players[by]) setMh(s, { mad: { g: m.g || m.v, by } }); // (a player hurt one of them: they all turn on him, merchantTick)
+  if (by && s.players[by])
+    setMh(s, { mad: [...(mh(s).mad || []), { g: m.g || m.v, by }] }); // (a player hurt one of them: they all turn on him, merchantTick; one blast can hurt two groups)
   if (!hp && m.g) {
     s.hang.l4m = { ...m, st: "dead", hp: 0, stock: [], say: null };
     return true; // (a criminal: no body, nothing dropped, and it costs nothing: the owner's, Nov 29 02:32Z)
@@ -3025,15 +3035,16 @@ export function merchantTick(s, now) {
   /* a player hurt a merchant or one of his criminals (merchantHurt's mad): the merchant and every criminal of his turn
      on that player, the way one he hurt does (running, firing back as they go). They never hurt each other: each fires
      only at his foe or a zombie (merchantFire) */
-  const mad = mh(s).mad;
-  if (mad) {
+  const mads = mh(s).mad;
+  if (mads) {
     setMh(s, { mad: null });
-    eachMerchant(s, () => {
-      const o = merchantOf(s);
-      if (!o || o.st === "dead" || (o.v !== mad.g && o.g !== mad.g)) return;
-      s.hang.l4m = { ...o, foe: mad.by };
-      if (o.st !== "out" && o.st !== "fight") merchantRun(s, now);
-    });
+    for (const mad of [].concat(mads))
+      eachMerchant(s, () => {
+        const o = merchantOf(s);
+        if (!o || o.st === "dead" || (o.v !== mad.g && o.g !== mad.g)) return;
+        s.hang.l4m = { ...o, foe: mad.by };
+        if (o.st !== "out" && o.st !== "fight") merchantRun(s, now);
+      });
   }
   tidyMerchants(s);
 }
@@ -3270,12 +3281,7 @@ function merchantBuy(s, id, w, mx, my, hand, now) {
   if (i < 0 || !kit) return false;
   const price = stockPrice(s, m.stock[i][1], w, kit);
   if (price <= 0 || ptsOf(s, id) < price) return false;
-  if (w === "grenade") {
-    s.hang.l4a = {
-      ...s.hang.l4a,
-      [id]: { ...kit, g: Math.min(ARMS.grenade.most, (kit.g || 0) + 1) },
-    };
-  } else if (!give(s, id, w, hand)) return false; // (a gun of mine: no ammo from him; an item of mine: buysAgain)
+  if (!give(s, id, w, hand)) return false; // (a gun of mine: no ammo from him; an item of mine: buysAgain; a throwable: one more, give)
   addPts(s, id, -price);
   soldSays(
     s,
@@ -3302,7 +3308,7 @@ const aimDir = (a) => {
 };
 /* a reload that's done: the magazine fills from the rest */
 function finishReload(m, now, inf) {
-  if (!m.rl || now < m.rl || m.rw === "medkit") return false; // (a medkit's time: medkitTick)
+  if (!m.rl || now < m.rl || (ARMS[m.rw] && ARMS[m.rw].takes)) return false; // (an item's time: useTick)
   const w = m.rw,
     c = m.am && m.am[w];
   if (c && magIn(m, w))
@@ -3319,9 +3325,16 @@ function startReload(s, id, m, w, now) {
   if (m.lm && m.lm[w] && m.lm[w].r === 0) return false; // (Sandbox's loot: Reload off, sbloot.js)
   const to = reloadTo(w, c, magIn(m, w), infAmmo(s)); // (a full one: one more in the chamber, faster: guns.js)
   if (!to) return false;
-  m.rt = reloadOf(s, id, w, c) * to[1];
-  if (to[1] < 1) m.rf = to[0];
-  else delete m.rf;
+  if (ARMS[w].shell) {
+    /* one shell at a time (the owner's, Nov 29 03:24Z: "1 reload animation per 1. And you see the number going up per
+       1"): each its own wait, the next one after it (the beat, below), till it's full or I shoot or switch */
+    m.rt = reloadOf(s, id, w, [magIn(m, w) - 1, 1]) * to[1];
+    m.rf = c[0] + 1;
+  } else {
+    m.rt = reloadOf(s, id, w, c) * to[1];
+    if (to[1] < 1) m.rf = to[0];
+    else delete m.rf;
+  }
   m.rl = now + m.rt;
   m.rw = w;
   return true;
@@ -3397,48 +3410,87 @@ function giveTo(s, id, a) {
   }
   return best;
 }
-/* an item at work on duck to: a medkit's full HP (once its time is up: medkitTick), a bandage's half of what's lost, the
-   painkillers' full HP that fades again (painFade), an adrenaline shot's speed */
+/* the HP item `what` brings duck `to` to from p (its l4p): a medkit's full HP, a bandage's half of what's lost (at least
+   ARMS.bandage.least), the painkillers' full HP, an adrenaline shot's ARMS.adrenaline.temp of what's lost */
+function healGoal(s, to, what, p) {
+  const A = ARMS[what],
+    most = maxHp(s, to);
+  return what === "bandage"
+    ? hpHeal(p.hp, Math.max(A.least, (most - p.hp) * A.heal), most)
+    : what === "adrenaline"
+      ? hundredths(p.hp + (most - p.hp) * A.temp)
+      : most;
+}
+/* an item at work on duck to: its HP (healGoal; the painkillers' and the adrenaline shot's fade again: painFade), an
+   adrenaline shot's speed */
 function healWith(s, to, what, now) {
   const A = ARMS[what],
     p4 = s.hang.l4p || {},
     p = p4[to];
   if (what === "adrenaline")
-    return void (s.hang.l4ad = { ...(s.hang.l4ad || {}), [to]: now + A.ms });
+    s.hang.l4ad = { ...(s.hang.l4ad || {}), [to]: now + A.ms };
   if (!p) return;
-  const most = maxHp(s, to),
-    hp =
-      what === "bandage"
-        ? hpHeal(p.hp, Math.max(A.least, (most - p.hp) * A.heal), most) // (one of its stack used: the use took it, up to 4 held)
-        : most,
+  const hp = healGoal(s, to, what, p),
     pk =
-      what === "painkiller"
-        ? { n: hundredths((p.pk ? p.pk.n : 0) + most - p.hp), t: now }
+      what === "painkiller" || what === "adrenaline"
+        ? { n: hundredths((p.pk ? p.pk.n : 0) + hp - p.hp), t: now }
         : what === "medkit"
           ? null // (real HP, full: nothing left of a painkiller to fade)
           : p.pk;
+  if (hp === p.hp && pk === p.pk) return;
   s.hang.l4p = { ...p4, [to]: { ...p, hp, at: now, pk } };
 }
-/* a medkit at work (kit rw "medkit", mk = { to, at: where I stood, sp: God mode's, not used up }): when its
-   ARMS.medkit.takes is up it heals, and it's used up (it stays in its slot, empty, the owner's, Nov 18 12:19Z); a step
-   off where I started, or me or the one it heals down, and it's put away, not used */
-function medkitTick(s, now) {
+/* the HP coming to duck id from an item at work on it (useTick), as far as it's got: what my meter shows see-through
+   until it's done (hpmeter.js), 0 for none */
+export function healComing(s, id, now) {
+  const p = P4(s, id);
+  if (!p) return 0;
+  for (const m of Object.values(s.hang.l4a || {}))
+    if (
+      m.mk &&
+      m.mk.to === id &&
+      m.rl > now &&
+      ARMS[m.rw] &&
+      ARMS[m.rw].takes
+    ) {
+      const u = Math.min(1, 1 - (m.rl - now) / (m.rt || ARMS[m.rw].takes));
+      return p.hp + (healGoal(s, id, m.rw, p) - p.hp) * u;
+    }
+  return 0;
+}
+/* an item at work (kit rw: its id, rl: when it's done, rt: how long, mk = { to, at: where I stood, sp: God mode's, not
+   used up }): when ARMS[rw].takes is up it heals (healWith), and one is used (a medkit stays in its slot, empty, the
+   owner's, Nov 18 12:19Z). Switching away, me or the one it heals down, a step off where I started (one that takes me
+   standing still: still) or the teammate out of reach, and it's put away, not used */
+function useTick(s, now) {
   const am = s.hang.l4a || {};
   for (const id of Object.keys(am)) {
-    const m = am[id];
-    if (m.rw !== "medkit" || !m.mk) continue;
+    const m = am[id],
+      w = m.rw,
+      A = ARMS[w];
+    if (!m.mk || !A || !A.takes) continue;
     const p = s.pos[id],
+      q = s.pos[m.mk.to],
+      mine = m.mk.to === id,
       off =
         !p ||
-        Math.hypot((p.x - m.mk.at[0]) * W, (p.y - m.mk.at[1]) * H) > 4 ||
+        p.w !== w ||
+        (!m.mk.sp && !((m.am[w] || [0])[0] > 0)) || // (used up meanwhile: a revive took it)
         !standing(s, id) ||
-        !standing(s, m.mk.to);
+        !standing(s, m.mk.to) ||
+        (mine
+          ? !!A.still &&
+            Math.hypot((p.x - m.mk.at[0]) * W, (p.y - m.mk.at[1]) * H) > 4
+          : !q ||
+            Math.hypot((p.x - q.x) * W, (p.y - q.y) * H) > L4.REACH * 1.5);
     if (!off && now < m.rl) continue;
     const k = { ...m, rl: 0, rw: "" };
     delete k.mk;
     if (!off) {
-      healWith(s, m.mk.to, "medkit", now);
-      if (!m.mk.sp) k.am = { ...k.am, medkit: [0, 0] };
+      healWith(s, m.mk.to, w, now);
+      const c = m.am[w] || [1, 0];
+      if (!m.mk.sp) k.am = { ...k.am, [w]: [Math.max(0, c[0] - 1), c[1]] };
+      if (k.lm && k.lm[w] && k.lm[w].b) emptyBreaks(s, id, k, w); // (Sandbox: one that breaks when empty)
     }
     s.hang.l4a = { ...s.hang.l4a, [id]: k };
   }
@@ -3459,6 +3511,7 @@ export function l4Use(s, a, now) {
     return flyHit(s, id, a.fm, now); // (a Flyer holds me (zombies.js flyerStep's z.j): my click strikes it on the meter, whatever's in hand)
   if (!down && kind !== "grenade" && what !== "wing" && !m0.sl.includes(what))
     return false; // (the wing: every duck has its own, never in a slot, guns.js)
+  if (!down && kind === "grenade" && what !== throwOf(m0)) return false; // (the throwable in the grenades' slot only)
   if ((kind === "melee" || kind === "ranged") && swims(s, id)) return false; // (swimming: put away)
   if (what === "safekeep") return false; // (never by hand: it works by itself)
   const m = { ...m0, u: { ...m0.u }, am: { ...m0.am } };
@@ -3473,8 +3526,20 @@ export function l4Use(s, a, now) {
   )
     return false; // (weaponuse.js: full auto's shots may come a little bunched over the network)
   const c = m.am[what];
-  if (kind === "grenade" ? m.g <= 0 : c && (c[0] <= 0 || m.rw === what))
-    return false; // (empty, or reloading)
+  if (
+    kind === "grenade"
+      ? m.g <= 0
+      : c && (c[0] <= 0 || (m.rw === what && !A.shell))
+  )
+    return false; // (empty, or reloading; one loading shell by shell shoots what's in it, and stops loading)
+  if (A.nv) {
+    nvSet(s, id, !nvOn(s, id));
+    s.hang.l4a = {
+      ...s.hang.l4a,
+      [id]: { ...m0, u: { ...m0.u, [what]: now } },
+    };
+    return true;
+  } // (night vision: on, or off)
   const to = a.give ? GIVES.includes(what) && giveTo(s, id, a) : id;
   if (!to) return false; // (no teammate there to give it to)
   if (
@@ -3484,9 +3549,10 @@ export function l4Use(s, a, now) {
     return false; // (nothing to heal)
   if (heldBack(s, what, () => laserHeat(s, id, now).over)) return false; // (one zebra cake in the room at a time; the Laser Rifle overheated)
   m.u[what] = now;
-  if (m.rw && m.rw !== what) {
+  if (m.rw && (m.rw !== what || A.shell)) {
     m.rl = 0;
     m.rw = ""; // (something else used before the reload was done: it's lost, the owner's, Nov 16)
+    delete m.mk; // (an item at work: put away, not used, useTick)
   }
   const [dx, dy] = spreadAim(s, id, what, aimDir(a), now), // (a gun fired fast: off its aim, as wide as its heat)
     face = dx < 0 ? -1 : 1,
@@ -3542,11 +3608,11 @@ export function l4Use(s, a, now) {
     const worn = kitOf(s, id);
     m.du = worn.du;
     m.sl = worn.sl; // (its first hits' wear, and a break: wearDown wrote them into the kit, and m is written over it below. It wasn't kept, so a knife sat at 25%: the owner's, Nov 28 21:10Z)
-  } else if (what === "medkit") {
-    m.am.medkit = c; // (not used up till it's done: medkitTick)
-    m.rt = ARMS.medkit.takes;
+  } else if (A.takes) {
+    m.am[what] = c; // (not used up till it's done: useTick)
+    m.rt = A.takes;
     m.rl = now + m.rt;
-    m.rw = "medkit";
+    m.rw = what;
     m.mk = { to, at: [p.x, p.y], sp: spare ? 1 : 0 };
   } else if (GIVES.includes(what)) healWith(s, to, what, now);
   else if (what === "zebra") cakeOut(s, id, p, dx, dy, now);
@@ -3571,14 +3637,20 @@ export function l4Use(s, a, now) {
     });
     if (what === "grenade" || what === "glauncher" || A.breaks) {
       const g = what !== "glauncher",
-        T = g ? NADE.T : (A.far / A.speed) * 1000; // (its range, guns.js far, in that time)
+        T = g ? NADE.T : (A.far / A.speed) * 1000, // (its range, guns.js far, in that time)
+        to =
+          g && Array.isArray(a.to) && a.to.every(Number.isFinite)
+            ? [a.to[0] * W, a.to[1] * H]
+            : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
+        far = to ? Math.hypot(...to) : A.far,
+        [tx, ty] = to && far > 1 ? [to[0] / far, to[1] / far] : [dx, dy];
       s.shots = [
         ...(s.shots || []),
         shot(shotKind(what), 0, 0, 0, {
           ...nadeThrow(
-            dx,
-            dy,
-            A.far,
+            tx,
+            ty,
+            far,
             T,
             g ? NADE.PEAK : NADE.LPEAK,
             A.breaks
@@ -3710,7 +3782,7 @@ function strike(
       y: Math.round(z.y),
       ...(head ? {} : { m: 1 }),
     }); // (every crit shows a small CRIT; m: only the mark, it didn't kill: Adam, Nov 21 18:31Z)
-  addPts(s, by, (head ? PTS.HEAD : PTS.HIT * took) * (on.double ? 2 : 1));
+  zPts(s, by, (head ? PTS.HEAD : PTS.HIT * took) * (on.double ? 2 : 1));
   if (z.hp <= 0 && by && s.players[by]) {
     /* the zombies each duck killed this game (the overall stats' Zombies killed: l4dd.js record) */
     s.hang.l4kz = {
@@ -4111,7 +4183,13 @@ export function hurtDuck(s, p4, id, now, w = "", dmg = 1) {
   const hp = safe ? p.hp : hpHurt(p.hp, dmg); // (dmg: 1, or a Sandbox spawn's damage box; in hundredths, and up while above 0: hpmath.js)
   if (w && !safe) pwHit(s, id, w, now, hp <= 0);
   if (hp > 0) {
-    p4[id] = { ...p, hp, at: now };
+    const pk = p.pk && hundredths(p.pk.n - Math.min(p.pk.n, p.hp - hp)); // (a hit takes the painkillers' HP first, as in L4D2)
+    p4[id] = {
+      ...p,
+      hp,
+      at: now,
+      ...(p.pk ? { pk: pk > 0 ? { ...p.pk, n: pk } : null } : {}),
+    };
     return false;
   }
   if (isWild(s, id)) {
@@ -4524,7 +4602,7 @@ export function l4Shots(s, now) {
         endY = y;
         break;
       }
-      if (w === "dbarrel") {
+      if (A.halve) {
         /* the slug double barrel's slug: through the zombies in its way, each once, half as much to each one after
            (sh.d: the next one's), at most ARMS.dbarrel.pierce (the owner's, Nov 23 00:32Z). A crit doubles
            that one's. One it kills blows to pieces (no bullet knocks back: the owner's, Nov 21 17:48Z) */
@@ -4917,14 +4995,17 @@ function l4Tick(s, now) {
   }
   s.hang.l4p = p4;
   adClock(s, now);
-  medkitTick(s, now);
+  useTick(s, now);
   if ((s.hang.l4sm || []).some((c) => c[2] <= now))
     s.hang.l4sm = s.hang.l4sm.filter((c) => c[2] > now); // (the smoke that cleared)
   const am = s.hang.l4a || {};
   for (const id of Object.keys(am))
     if (am[id].rl && now >= am[id].rl) {
-      const m = { ...am[id] };
+      const m = { ...am[id] },
+        w = m.rw;
       finishReload(m, now, infAmmo(s));
+      if (ARMS[w] && ARMS[w].shell && m.am[w] && m.am[w][0] < magIn(m, w))
+        startReload(s, id, m, w, now); // (a shell in: the next one, till it's full)
       s.hang.l4a = { ...s.hang.l4a, [id]: m };
     } else if (
       am[id].rl &&

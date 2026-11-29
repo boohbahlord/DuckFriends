@@ -52,6 +52,17 @@ export const kitKeys = (sl) => [
   ...SLOT_KINDS.map((k, i) => sl[i] || null),
   "grenade",
 ];
+/* a pick's name, for an empty slot's note on a computer (hotpick.js): Melee, Secondary, Primary 1, Item 2, Throwables */
+export const slotName = (i) =>
+  i === GRENADE
+    ? "Throwables"
+    : SLOT_KINDS[i] === "melee"
+      ? "Melee"
+      : i === SECONDARY
+        ? "Secondary"
+        : PRIMARY.includes(i)
+          ? `Primary ${PRIMARY.indexOf(i) + 1}`
+          : `Item ${ITEM_SLOTS.indexOf(i) + 1}`;
 /* the kit's guns and items (computer players: bots.js) */
 export const gunsIn = (sl) => GUN_SLOTS.map((i) => sl[i]).filter(Boolean);
 export const itemsIn = (sl) => ITEM_SLOTS.map((i) => sl[i]).filter(Boolean);

@@ -93,7 +93,6 @@ import {
   TOILET,
   waitNeed,
   waitVotes,
-  startOf,
   kitOf,
   openingById,
   reloadOf,
@@ -117,6 +116,7 @@ import {
   ZOUTFITS,
   Z_BREED,
   standing,
+  throwOf,
 } from "./l4ddrules.js";
 import { SLOT_KINDS } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
@@ -1269,14 +1269,14 @@ function seeHud(s, ctx) {
   /* between rounds: End turn (Ready before round 1), with how many pressed it and how many it takes */
   const w = !L.over && !isSb(s) && L.wait, // (Sandbox: round 0 for good, with no Ready to press)
     mine = !!(w && w.v[ctx.me]),
-    es = w ? [L.r, mine, waitVotes(s), waitNeed(s), startOf(s)].join() : "";
+    es = w ? [L.r, mine, waitVotes(s), waitNeed(s)].join() : "";
   if (es !== endSig) {
     endSig = es;
     endEl.hidden = !w;
     ctx.world.board.classList.toggle("l4-waiting", !!w);
     if (w) {
       const word = L.r === 0 ? "Ready" : "End turn",
-        next = L.r === 0 ? startOf(s) : w.r;
+        next = w.r;
       endEl.innerHTML = `<button type="button" class="btn ${mine ? "purple" : "yellow"}" aria-pressed="${mine}">${word}${mine ? " ✓" : ""} <span class="l4-end-n">${waitVotes(s)}/${waitNeed(s)}</span></button><span class="l4-end-say">${mine ? `Round ${next} starts when ${waitNeed(s)} ${waitNeed(s) === 1 ? "duck is" : "ducks are"} ${L.r === 0 ? "ready" : "done"}` : L.r === 0 ? `Ready for round ${next}?` : `Round ${L.r} cleared`}</span>`;
     }
   }
@@ -2449,8 +2449,8 @@ export function l4Ammo(s, me, w) {
   if (!m) return null;
   w = downArm(s, me) || w; // (down: what it uses, l4ddrules.js)
   const rl = !!w && m.rw === w && m.rl > now;
-  if (w === "grenade")
-    return { f: m.g / ARMS.grenade.most, rl: false, dry: m.g <= 0 };
+  if (kindOf(w) === "grenade")
+    return { f: m.g / ARMS.grenade.most, rl: false, dry: m.g <= 0 }; // (the throwables' slot)
   if (!w || !ARMS[w] || kindOf(w) !== "ranged") return null;
   const c = (m.am || {})[w];
   if (!c) return null;
@@ -2473,7 +2473,7 @@ function ammoBars(tag, s, me) {
   const w = heldFn() || "",
     a = l4Ammo(s, me, w),
     dry = a && a.dry ? w : "";
-  if (dry && dry !== dryW && w !== "grenade") noReload();
+  if (dry && dry !== dryW && kindOf(w) !== "grenade") noReload();
   dryW = dry;
   ammoBar(tag, a);
   drawBar(tag, myDrawShare(clockNow()), w === "grenade"); // (the bow drawn, a grenade cooking: bowdraw.js)
@@ -2509,7 +2509,7 @@ function peek(tag, s, me) {
     x ? [x, `k-${SLOT_KINDS[i]} ${tintOf(x)}`.trim()] : null; // (each in its own color: l4ddrules.js tintOf)
   const list = [
     ...m.sl.map(one), // (then the grenades, as on the bar: kitslots.js)
-    m.g > 0 ? ["grenade", "k-grenade"] : null,
+    m.g > 0 ? [throwOf(m), "k-grenade"] : null,
   ].filter(Boolean);
   const to = Math.max(
       0,

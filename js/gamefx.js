@@ -164,6 +164,7 @@ function sbZoneLooks(s, spot, ground, size, half) {
 const idSeed = (id) =>
   [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 let flamesAt = 0;
+const NO_SMOKE = []; // (no new array each frame)
 export function flames(s, now, hang, size, fxl, heldAll) {
   const dt = Math.min(0.05, flamesAt ? (now - flamesAt) / 1000 : 0),
     l4 = isL4dd(s),
@@ -212,7 +213,7 @@ export function flames(s, now, hang, size, fxl, heldAll) {
   if (isSb(s)) sbZoneLooks(s, spot, ground, size, half);
   fxGround(ground);
   /* the smoke grenades' clouds (l4ddrules.js smokeOut), thinning out in their last 2 s */
-  for (const c of (l4 && s.hang.l4sm) || []) {
+  for (const c of (l4 && s.hang.l4sm) || NO_SMOKE) {
     const left = c[2] - now;
     if (left <= 0) continue;
     const a = spot(c[0] / HW, c[1] / HH, 0),

@@ -11,6 +11,7 @@ import {
   keys,
   me,
   myAim,
+  myThrow,
   sendMove,
   world,
 } from "./game.js";
@@ -52,10 +53,17 @@ import {
 } from "./hotpick.js";
 import { ammoBar, stackBars, noReload, drawBar } from "./meters.js";
 
-import { isL4dd, downArm, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
+import {
+  isL4dd,
+  downArm,
+  slotsOf,
+  l4Cool,
+  kitOf,
+  throwOf,
+} from "./l4ddrules.js";
 import { GRENADE, slotOfPick, kitKeys } from "./kitslots.js";
 
-import { ARMS, BOARD_WEAPONS, THROWS, AUTO } from "./guns.js";
+import { ARMS, BOARD_WEAPONS, THROWS, AUTO, kindOf } from "./guns.js";
 
 import { sprintLeft, safeKeepLine } from "./l4dd.js";
 
@@ -154,7 +162,7 @@ function padArm() {
   if (downNow()) return downArm(R.state, R.me); // (down: what it uses, whatever the slider shows)
   const id = bar && bar.current && bar.current();
   if (id && R && isL4dd(R.state)) {
-    if (id === "grenade") return id;
+    if (id === "grenade" || kindOf(id) === "grenade") return heldNow(); // (the throwables' slot: what's in it)
     return ARMS[id] && ARMS[id].kind !== "special" && id === heldNow()
       ? id
       : null; // (the flashlight and the medkit don't attack: a tap on the slider uses them)
@@ -195,7 +203,11 @@ export function fire(id, rel = false, give = false) {
     );
     return;
   }
-  const [ax, ay] = myAim();
+  const [ax, ay] = myAim(),
+    to =
+      ARMS[id] && (ARMS[id].kind === "grenade" || ARMS[id].breaks)
+        ? myThrow()
+        : null; // (a throw: where my mouse is)
   R.send({
     t: "use",
     what: id,
@@ -205,6 +217,7 @@ export function fire(id, rel = false, give = false) {
     ...(meterOn() ? { fm: meterStrike() } : null), // (a Flyer holds me: a strike on its meter, flymeter.js)
     ...(rel ? { rel: 1 } : null),
     ...(give ? { give: 1 } : null),
+    ...(to ? { to } : null),
   });
   if (bar) setTimeout(() => bar && bar.refresh(), 60); // (the handgun's dots, a cooldown's bar)
 }

@@ -58,6 +58,10 @@ const SAY = {
   m14: "Semi-auto. Slower than the AK-47, its .308 rounds hit harder.",
   p90: "Hold to fire. Very fast, light 5.7mm bullets, a 50-round magazine.",
   mp7: "Hold to fire. The fastest, lightest bullets, 40 a magazine.",
+  sawedoff:
+    "A short double barrel for the pistol slot. Two slugs, each through zombie after zombie.",
+  saiga: "Semi-auto 12 gauge from a 10-round box. The box is slow to change.",
+  m4: "Hold to fire. Fast 5.56 rounds, a short barrel.",
   skorpion:
     "A pistol that fires as long as you hold. Very fast, weak .32 bullets.",
   garand:
@@ -80,6 +84,8 @@ const SAY = {
   bandage: "Gives back half the HP you've lost, at least 1. You can hold four.",
   painkiller:
     "Full HP at once, but what it gave fades again: 1 HP every 15 seconds of a round.",
+  nightvision:
+    "Use it to turn it on or off. While it's on you see in green, and it never runs out.",
   smoke:
     "Thrown. It breaks into a cloud of smoke: zombies inside it stop attacking, and no zombie can see or find you in it. Your friends still can.",
   molotov:
@@ -88,7 +94,8 @@ const SAY = {
     "A halo, used once. When you go down it gets you up: E while down, or by itself when nobody else is standing, and 6 seconds nothing hurts you after. If you die instead, you come back with your upgrades.",
   zebra:
     "Thrown. Every zombie goes for it and bites it until it's gone. Justin's favorite.",
-  adrenaline: "You walk at the game's usual speed for 20 seconds.",
+  adrenaline:
+    "You walk at the game's usual speed for 30 seconds, and a quarter of the HP you've lost comes back for a while, fading as Painkillers' does.",
   grenade:
     "Hold to pull the pin, let go to throw: it goes off 3.5 seconds after the pin. Kills every zombie in its blast.",
   kill: "Every hit kills, for 45 seconds.",

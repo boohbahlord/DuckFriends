@@ -129,7 +129,7 @@ const WANT = {
     bad("the M1911: 280 rounds, green");
   if (got.revolver !== 276) bad("the revolver: 46 cylinders, 276");
   const n = (w) => got.bag.filter((x) => x === w).length;
-  if (got.bag.length !== 13) bad("the pistol bag has 13 spots");
+  if (got.bag.length !== 15) bad("the pistol bag has 15 spots"); // (the Skorpion and the Sawed-off, Nov 29)
   for (const w of ["handgun", "glock", "beretta", "shield", "ppk"])
     if (n(w) !== 2) bad(w + " twice in the bag");
   for (const w of ["revolver", "deagle", "m29"])
