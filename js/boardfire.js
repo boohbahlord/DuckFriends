@@ -25,7 +25,14 @@ import {
   nadeAt,
   FLAT,
 } from "./weaponuse.js";
-import { meleePush, blastPush, pushOn, pushAlong, sizeOf } from "./push.js";
+import {
+  meleePush,
+  blastPush,
+  pushOn,
+  pushAlong,
+  sizeOf,
+  walkPush,
+} from "./push.js";
 
 import { jumpDodges } from "./jump.js";
 
@@ -231,12 +238,22 @@ export function shovePx(s, id, ux, uy, px, now, side, more) {
 }
 export function shove(s, id, ux, uy, px, now, side, more = {}) {
   const far = pushOn(s, "duck", id, px) / DUCK, // (in duck lengths, over its weight: a bigger duck is moved less far, push.js)
-    p = s.pos[id],
+    [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
+  slide(
+    s,
+    id,
+    ux * far * rx,
+    uy * far * ry,
+    now,
+    side,
+    more,
+    Math.ceil(far * 3),
+  );
+}
+/* duck id moved by (vx, vy), shares of the board or map, in n steps, as far as it goes (pushAlong) */
+function slide(s, id, vx, vy, now, side, more, n) {
+  const p = s.pos[id],
     hang = isHang(s),
-    [rx, ry] = hang ? [0.006, 0.012] : boardDuck(s),
-    vx = ux * far * rx,
-    vy = uy * far * ry,
-    n = Math.ceil(far * 3),
     [x, y] = pushAlong(
       [p.x, p.y],
       n,
@@ -262,6 +279,31 @@ export function shove(s, id, ux, uy, px, now, side, more = {}) {
       ...more,
     },
   };
+}
+/* duck by walked into duck id and pushed it back (dx, dy), shares (its move's pu: game.js pushOut), as its own screen
+   found by push.js walkPush. The host asks walkPush too, so only a duck stronger than the other's weight ever pushes,
+   and only one right by it (near: duck lengths for each of their Sizes), a short way (most: shares): then it slides
+   there on its feet (f), every screen and its own (game.js pos.kb) */
+const WALK_PUSH = { near: 3, most: 0.03, ms: 150 };
+export function walkShove(s, by, pu, now) {
+  if (!Array.isArray(pu) || typeof pu[0] !== "string") return;
+  const [id, dx, dy] = pu,
+    p = s.pos[id],
+    q = s.pos[by];
+  if (id === by || !p || !q || p.x < 0 || p.j || !s.players[id]) return;
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+  const d = Math.hypot(dx, dy),
+    [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
+  if (
+    !d ||
+    Math.hypot((p.x - q.x) / rx, (p.y - q.y) / ry) >
+      WALK_PUSH.near * (sizeOf(s, id) + sizeOf(s, by))
+  )
+    return;
+  if (!(walkPush(s, by, id, now) > 0)) return;
+  const k = Math.min(1, WALK_PUSH.most / d),
+    side = isHang(s) ? (inCabin(...toPx(p)) ? 1 : 0) : 0;
+  slide(s, id, dx * k, dy * k, now, side, { l: 0, ms: WALK_PUSH.ms, f: 1 }, 4);
 }
 /* the knife's stab and the hammer's swing, from duck `by` toward its aim: every duck on the ground in reach plays dead
    (the knife: the nearest one right in front; the hammer: all of them in a third of a circle, shoved back). Distances

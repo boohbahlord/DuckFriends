@@ -22,7 +22,7 @@ import { duckRoom } from "../duck.js";
 import { esc } from "../ui.js";
 import { isInvisible } from "../invisible.js";
 import { low } from "../gfx.js";
-import { walkOf, meets } from "../push.js";
+import { walkOf, meets, walkPush } from "../push.js";
 import {
   pixelOn,
   gridPx,
@@ -1083,8 +1083,10 @@ export function mountWorld(board, api) {
     }
   }
 
-  /* ---------- other ducks in the way (where our heights overlap, on the same side of the walls) ---------- */
-  function crowd(x, y, me, now) {
+  /* ---------- other ducks in the way (where our heights overlap, on the same side of the walls) ----------
+     skip: a duck left out (the one my duck is pushing); crowdBy: the duck most in the way (null: an activity's) */
+  let crowdBy = null;
+  function crowd(x, y, me, now, skip) {
     const r = R(),
       s = r.state;
     if (me.j || me.vz != null) return 0;
@@ -1092,9 +1094,11 @@ export function mountWorld(board, api) {
     const ka = duckRoom((s.players[r.me] || {}).duck),
       here = L.whereIn(x, y, me.z);
     let d = 0;
+    crowdBy = null;
     for (const id of s.seat) {
       const p = s.pos[id];
-      if (id === r.me || !p || (p.j && now < api.landsAt(p))) continue;
+      if (id === r.me || id === skip || !p || (p.j && now < api.landsAt(p)))
+        continue;
       if (isInvisible(s, id, now)) continue;
       if (acts().some((a) => a.passable && a.passable(id, ctx))) continue; // (an activity's dead: walked over, Quacky Zombies)
       const ox = p.x * L.W,
@@ -1103,11 +1107,14 @@ export function mountWorld(board, api) {
       if (!meets(s, r.me, me.z, id, p.z || 0)) continue; // (heights apart: one passes over the other)
       const kb = duckRoom((s.players[id] || {}).duck),
         dx = (x - ox) / (28 * (ka.x + kb.x)),
-        dy = (y - oy) / (12.8 * (ka.y + kb.y));
-      d = Math.max(d, 1 - (dx * dx + dy * dy));
+        dy = (y - oy) / (12.8 * (ka.y + kb.y)),
+        e = 1 - (dx * dx + dy * dy);
+      if (e > d) [d, crowdBy] = [e, id];
     }
-    for (const a of acts())
-      if (a.crowd) d = Math.max(d, a.crowd(x, y, me, ctx)); // (an activity's own walkers: Quacky Zombies' zombies)
+    for (const a of acts()) {
+      const e = a.crowd ? a.crowd(x, y, me, ctx) : 0; // (an activity's own walkers: Quacky Zombies' zombies)
+      if (e > d) [d, crowdBy] = [e, null];
+    }
     return d;
   }
   /* the floor under my duck at (x, y): the ground, or a roof it is on or over (Downpour: layout.js floorH). zTop: the
@@ -1634,12 +1641,39 @@ export function mountWorld(board, api) {
         for (let i = 0; i < n; i++) {
           const up = me.j || me.vz != null ? AIR_UP : L.STEP,
             here = crowd(x, y, me, now);
-          const ok = (tx, ty) => {
+          const ok = (tx, ty, skip) => {
             if (!L.standable(tx, ty, me.z, up, [x, y])) return false;
             for (const a of acts())
               if (a.blocked && a.blocked(tx, ty, me.z, ctx, x, y)) return false; // (a mode's own edges: Quacky Zombies' boarded doors)
-            const c = crowd(tx, ty, me, now);
+            const c = crowd(tx, ty, me, now, skip);
             return !(c > 0 && c > here - 1e-6);
+          };
+          /* walked into a duck lighter than my push: it goes back that share of my step (push.js walkPush), and my
+             duck with it, where it has room to go; ev.push says how far (shares of the map), for the host */
+          const pushed = () => {
+            crowd(x + sx, y + sy, me, now);
+            const id = crowdBy,
+              s = ctx.state(),
+              p = id != null && s.pos[id],
+              k = p ? walkPush(s, ctx.me, id, now) : 0,
+              [px, py] = [sx * k, sy * k];
+            if (
+              !k ||
+              !L.standable(p.x * L.W + px, p.y * L.H + py, p.z || 0, L.STEP, [
+                p.x * L.W,
+                p.y * L.H,
+              ]) ||
+              !ok(x + px, y + py, id)
+            )
+              return false;
+            const e =
+              ev.push && ev.push.id === id ? ev.push : { id, x: 0, y: 0 };
+            e.x += px / L.W;
+            e.y += py / L.H;
+            ev.push = e;
+            x += px;
+            y += py;
+            return true;
           };
           if (ok(x + sx, y + sy)) {
             x += sx;
@@ -1650,7 +1684,7 @@ export function mountWorld(board, api) {
           } else if (sy && ok(x, y + sy)) {
             y += sy;
             ev.q = ev.q || dirOf(sx, 0);
-          } else {
+          } else if (!pushed()) {
             ev.q = ev.q || dirOf(sx, sy);
             break;
           }

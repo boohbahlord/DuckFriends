@@ -197,7 +197,7 @@ import {
   counselBounds,
 } from "./rules.js";
 
-import { walkOf } from "./push.js";
+import { walkOf, strengthOf, walkPush } from "./push.js";
 
 import { isSudo } from "./roomrules.js";
 
@@ -920,9 +920,9 @@ function drawDucks(now = clockNow()) {
         );
   const liftOf = (id, pos) =>
     (hang ? world.lift(id, pos) : jumpZ(pos, now) * size) +
-    (kbT(id)
+    (kbT(id) && !kbT(id)[0].f
       ? 4 * (kbT(id)[0].h || KB_HOP) * kbT(id)[1] * (1 - kbT(id)[1]) * size
-      : 0) +
+      : 0) + // (f: walked back, on its feet: boardfire.js walkShove)
     podLift(s, id, now) * size +
     (seated(s, id) ? SEAT_LIFT * size : 0); // how high over its ground a duck is drawn (Duncelation: the dunce on its podium; Valentine's Duck Date: on its chair)
   if (s.phase === "bracket") panTree(posOf(R.me));
@@ -2376,6 +2376,7 @@ const TW = {
     unit: 0,
     left: false,
     held: false,
+    str: 1,
     bodies: [],
     swipes: [],
     wall: null,
@@ -2424,6 +2425,7 @@ function tuckWorld(
   o.unit = ds;
   o.left = left;
   o.held = held;
+  o.str = s ? strengthOf(s, id, now) : 1;
   o.wall = null;
   B.length = 0;
   S.length = 0;
@@ -2582,6 +2584,15 @@ export function myThrow() {
   ];
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
+/* how far my duck has walked another duck back since my last update (push.js walkPush): { id, x, y } in shares of the
+   map, sent with it (pu) for the host to move that duck (boardfire.js walkShove) */
+let pushOut = null;
+const pushedBy = (e) => {
+  if (!e) return;
+  if (!pushOut || pushOut.id !== e.id) pushOut = { id: e.id, x: 0, y: 0 };
+  pushOut.x += e.x;
+  pushOut.y += e.y;
+};
 export function sendMove(force) {
   if (!me) return;
   const now = performance.now(),
@@ -2626,7 +2637,11 @@ export function sendMove(force) {
     sp: sprinting && moving,
     ...(w ? { w, ax: aim[0], ay: aim[1] } : {}),
     ...hz,
+    ...(pushOut
+      ? { pu: [pushOut.id, +pushOut.x.toFixed(5), +pushOut.y.toFixed(5)] }
+      : {}),
   });
+  pushOut = null;
 }
 /* would my duck at (x, y) push into another duck on the ground? (both in the air or either in the air: no) A bigger or
    fatter duck takes more room, a small or skinny one less. */
@@ -2634,8 +2649,8 @@ function bumps(x, y, now) {
   return crowd(x, y, now).b;
 }
 /* how far into other ducks my duck at (x, y) would be: d is 0 when clear, up to 1 when right on top of one */
-function crowd(x, y, now) {
-  const out = { d: 0, b: null };
+function crowd(x, y, now, skip) {
+  const out = { d: 0, b: null, id: null };
   if (!geo || jumpZ(me, now) > 0) return out; // in the air: over everyone
   if (isInvisible(R.state, R.me, now)) return out; // (invisible: through everyone, and they through me)
   const s = R.state,
@@ -2644,7 +2659,7 @@ function crowd(x, y, now) {
     ry = geo.size * 0.2,
     ka = duckRoom((s.players[R.me] || {}).duck);
   for (const id of s.seat) {
-    if (id === R.me || !s.pos[id] || s.pos[id].x < 0) continue;
+    if (id === R.me || id === skip || !s.pos[id] || s.pos[id].x < 0) continue;
     const o = s.pos[id];
     if (jumpZ(o, now) > 0 || (s.players[id] || {}).dead) continue; // (in the air, or lying knocked down: walked over)
     if (isInvisible(s, id, now)) continue;
@@ -2656,6 +2671,7 @@ function crowd(x, y, now) {
     if (d > out.d) {
       out.d = d;
       out.b = b;
+      out.id = id;
     }
   }
   return out;
@@ -2854,8 +2870,8 @@ export function step(dt, now) {
   // frame takes a long step that can be blocked a step away from a duck, so a blocked step tries again shorter (down
   // to an eighth) before it gives up: my duck walks right up to the other one, as it does at a smooth frame rate
   const here = crowd(me.x, me.y, now).d,
-    into = (x, y) => {
-      const d = crowd(x, y, now).d;
+    into = (x, y, skip) => {
+      const d = crowd(x, y, now, skip).d;
       return d > 0 && d > here - 1e-6;
     };
   if (into(nx, ny)) {
@@ -2876,6 +2892,14 @@ export function step(dt, now) {
               ? [x0, ty, scr(Math.sign(ax), 0)]
               : null; // (a step along one way only, when it goes that way at all)
       if (to) break;
+    }
+    /* straight into a duck lighter than my push: it goes back that share of my step, and mine with it (push.js
+       walkPush; the host moves it: pushOut) */
+    const id = to ? null : crowd(nx, ny, now).id,
+      k = id != null ? walkPush(R.state, R.me, id, now) : 0;
+    if (!to && k && !into(x0 + dx * k, y0 + dy * k, id)) {
+      to = [x0 + dx * k, y0 + dy * k, ""];
+      pushedBy({ id, x: dx * k, y: dy * k });
     }
     if (to) {
       [nx, ny] = to;
@@ -2922,6 +2946,7 @@ function hangStep(dt, now) {
   ); // (sprint till the bar is empty, then a walk till it's full again: stamina.js, every mode, Dead Ducks Arcade's too; Sandbox: a group's Regen stamina)
   const kx = ax;
   const ev = world.step(me, ax, ay, sprinting, dt, now);
+  pushedBy(ev.push);
   moving = ev.moved;
   for (let i = 0; i < ev.land; i++) countJump();
   if (ev.q) squash = { q: ev.q, t: now };
