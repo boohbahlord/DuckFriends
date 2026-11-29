@@ -9,6 +9,18 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v293",
+    version: 293,
+    date: "Nov 29, 2026",
+    title: "Guns that bump into things",
+    news: [
+      "For everyone: your gun tips up when its barrel would poke into a wall or a zombie, and comes back down once there's room. Heavier guns come down slower. It never tips up while you're firing or holding the trigger, and you can still shoot while it's up. Ducks and swings bump it aside.",
+      "For everyone: every gun now has a weight class, so the newer guns kick, push and tip up by their weight like the rest.",
+      "For Dead Ducks Arcade: adrenaline makes you stronger: your melee hits knock zombies back further, and your guns kick less.",
+      "For Dead Ducks Arcade: on a computer, the grenade launcher's round goes to your mouse and bursts there, or sooner if it hits something.",
+    ],
+  },
+  {
     id: "v292",
     version: 292,
     date: "Nov 29, 2026",

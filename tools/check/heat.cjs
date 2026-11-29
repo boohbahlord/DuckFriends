@@ -90,7 +90,7 @@ const { chromium } = require("playwright");
     grenade: [0, "none"],
     sniper: [0.71, "a lot"],
     smg: [0.32, "medium"],
-    tommy: [0.25, "small"], // (a rifle's weight now, Nov 29 20:04Z: heavier, less kick)
+    tommy: [0.35, "medium"], // (a submachine gun, medium weight: the owner, Nov 29 23:08Z)
     ump: [0.34, "medium"],
     ak: [0.32, "medium"],
     revolver: [0.51, "heavy"], // (it fires faster, Nov 29: its rate counts)
