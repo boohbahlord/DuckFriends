@@ -11,6 +11,7 @@ import {
   keys,
   me,
   myAim,
+  tuckAim,
   myThrow,
   sendMove,
   world,
@@ -203,7 +204,7 @@ export function fire(id, rel = false, give = false) {
     );
     return;
   }
-  const [ax, ay] = myAim(),
+  const [ax, ay] = tuckAim(...myAim()), // (my gun raised or knocked aside: the shot goes where it points, guntuck.js)
     to =
       ARMS[id] && (ARMS[id].kind === "grenade" || ARMS[id].breaks)
         ? myThrow()

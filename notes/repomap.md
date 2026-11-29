@@ -68,13 +68,13 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4539 the game screen
+game.js 4624 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
 gamedefaults.js 314 the game's own numbers,
 gamefx.js 716 the board's specials and
-gamehand.js 552 the hand: the number-key
+gamehand.js 553 the hand: the number-key
 gamemsg.js 110 lines by the chat
 gameplace.js 480 where things are put
 gameready.js 47 
@@ -88,10 +88,11 @@ ground.js 55 what a duck walks
 gspreview.js 88 Game Settings: the pictures
 gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
-gunart.js 519 every weapon, drawn: one
+gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
 guns.js 1030 every weapon's numbers: one
+guntuck.js 106 the gun tuck
 hats.js 1003 hats
 heat.js 96 a gun's heat: the
 heights.js 97 a shot's height, Doom's

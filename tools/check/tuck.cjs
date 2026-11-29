@@ -1,0 +1,101 @@
+/* I want the gun tuck checked (guntuck.js; the owner's, Nov 29 11:16Z to 19:14Z):
+   1. a wall at the barrel while firing: it stays down; a second after the last shot it goes up; the trigger held, with
+      gaps between shots, counts as firing;
+   2. up, it can fire and stays up while the wall's there; the wall gone, it comes down at once;
+   3. dead weight: the LMG comes down slower than the pistol;
+   4. a duck at the barrel only knocks it aside, away from its side, and it springs back; a zombie there raises it;
+   5. a melee weapon never tucks; a wall in a doorway (one side) turns it toward the open side.
+   Run: node tools/check/run.mjs tuck */
+const C = require("./lib.cjs");
+const { chromium } = require("playwright");
+(async () => {
+  const b = await chromium.launch(),
+    p = await b.newPage(),
+    errs = [];
+  p.on("pageerror", (e) => errs.push(String(e)));
+  await p.goto(C.url);
+  await p.waitForTimeout(1000);
+  const got = await p.evaluate(async () => {
+    const T = await import("./js/guntuck.js");
+    const out = {};
+    const run = (id, w, ms, o, from = 0) => {
+      let r = [0, 0];
+      for (let t = from; t <= from + ms; t += 16)
+        r = T.tuckFrame(id, w, {
+          now: t,
+          ang: 0,
+          len: 60,
+          unit: 50,
+          left: false,
+          bodies: [],
+          wall: null,
+          ...(typeof o === "function" ? o(t) : o),
+        });
+      return r;
+    };
+    const wallAt = (x) => () => x > 50; // (a wall 50 px out, the barrel 60 long)
+    /* 1 */
+    T.tuckFired("a", 0);
+    out.firing = run("a", "m4", 900, { wall: wallAt })[1];
+    out.later = run("a", "m4", 800, { wall: wallAt }, 916)[1];
+    out.held = run("b", "m4", 3000, { wall: wallAt, held: true })[1];
+    /* 2 */
+    T.tuckFired("a", 1800);
+    out.firesUp = run("a", "m4", 300, { wall: wallAt }, 1732)[1];
+    out.cleared = run("a", "m4", 600, {}, 2048)[1];
+    /* 3 */
+    const downIn = (id, w) => {
+      run(id, w, 2000, { wall: wallAt }, 0);
+      for (let t = 2016; t < 5000; t += 16)
+        if (
+          T.tuckFrame(id, w, {
+            now: t,
+            ang: 0,
+            len: 60,
+            unit: 50,
+            bodies: [],
+          })[1] === 0
+        )
+          return t - 2016;
+      return 1e9;
+    };
+    out.pistolDown = downIn("p", "glock");
+    out.lmgDown = downIn("l", "lmg");
+    /* 4: a duck just under the barrel's line (screen y down: on its right) */
+    const duck = { bodies: [[40, 10, 16]], held: true }; // (firing: knocked, not tucked)
+    out.knock = run("k", "m4", 150, duck)[0];
+    out.back = run("k", "m4", 1500, {}, 166)[0];
+    out.duckOnly = run("k2", "m4", 2000, { bodies: [[40, 10, 16]] })[1];
+    out.zombie = run("z", "m4", 2000, { bodies: [[40, 10, 16, 1]] })[1];
+    /* 5 */
+    out.melee = run("m", "knife", 3000, { wall: wallAt })[0];
+    out.door = run("d", "m4", 200, {
+      held: true,
+      wall: (x, y) => x > 40 && y < 2, // (the frame up the screen from it, at its line)
+    })[0];
+    return out;
+  });
+  console.log(JSON.stringify(got));
+  if (got.firing !== 0) C.fail("tucked while firing: " + got.firing);
+  if (got.later !== 1) C.fail("not tucked a second after firing: " + got.later);
+  if (got.held !== 0) C.fail("tucked with the trigger held: " + got.held);
+  if (got.firesUp !== 1)
+    C.fail("came down when fired while up: " + got.firesUp);
+  if (got.cleared !== 0) C.fail("didn't come down with room: " + got.cleared);
+  if (!(got.lmgDown > got.pistolDown * 1.5))
+    C.fail(
+      "the LMG isn't slower down: " + got.lmgDown + " vs " + got.pistolDown,
+    );
+  if (!(got.knock < -0.02 && got.knock > -0.7))
+    C.fail("a duck at the barrel didn't knock it up and away: " + got.knock);
+  if (!(Math.abs(got.back) < 0.01)) C.fail("didn't spring back: " + got.back);
+  if (got.duckOnly !== 0)
+    C.fail("a duck at the barrel raised it: " + got.duckOnly);
+  if (got.zombie !== 1)
+    C.fail("a zombie at the barrel didn't raise it: " + got.zombie);
+  if (got.melee !== 0) C.fail("a knife tucked: " + got.melee);
+  if (!(got.door > 0.02))
+    C.fail("not turned toward the open side in a doorway: " + got.door);
+  C.noErrors(errs);
+  await b.close();
+})();

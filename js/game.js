@@ -132,6 +132,7 @@ import {
   GRENADE,
   GRENADE_PIN,
   muzzleAt,
+  tipReach,
   ROUNDS_ART,
 } from "./gunart.js";
 
@@ -304,7 +305,10 @@ import {
   healComing,
   nvLook,
   nvOn,
+  walled,
 } from "./l4ddrules.js";
+import { tuckFrame, tuckFired, tuckGone, tucks } from "./guntuck.js";
+import { zombies } from "./zombies.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
 
@@ -1747,6 +1751,7 @@ function drawDucks(now = clockNow()) {
   const handed = new Set(),
     heldEls = fxl._held || (fxl._held = new Map()),
     lowLayer = hang && ducksLayer(board);
+  myTuck = 0;
   for (const [id, w, pos, duck, mine] of arms) {
     const c = bodyAt(id, pos, now),
       sh = shows[id] && now < shows[id].until ? shows[id] : null;
@@ -1856,10 +1861,26 @@ function drawDucks(now = clockNow()) {
       [kr, kb] = kickOf(id, now, ds, left),
       [jr, jx, jy] = jitter(adren(s, id, now), ds);
     const sa = mine ? swayNow() : sw, // (mine: my aim's own sway, so the gun points where my shots go: myAim)
-      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr,
       hx = c.left + sx + jx,
       hy = c.top + sy + jy,
-      reach = (w === "hammer" ? hs : ds) * out - kb;
+      reach = (w === "hammer" ? hs : ds) * out - kb,
+      [tk] = tuckFrame(
+        id,
+        w,
+        tucks(w)
+          ? {
+              now,
+              ang: ang + sa,
+              len: tipReach(w, reach, ds),
+              unit: ds,
+              left,
+              held: mine && !!trigger,
+              ...tuckWorld(s, id, pos, hx, hy, ds, now),
+            }
+          : { now },
+      ), // (against a wall, a zombie or a duck: raised, or knocked aside; guntuck.js)
+      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr + tk;
+    if (mine) myTuck = tk;
     const turnTr = `rotate(${rot.toFixed(3)}rad) translateX(${reach.toFixed(1)}px) scaleY(${left ? -1 : 1})`;
     /* where its barrel ends on the board (gunart.js muzzleAt): a shot's flash and smoke come out of there (fx.js), its
        barrel's glow (barrelheat.js), its bullets, the laser sight and the Laser Rifle's beam */
@@ -1907,6 +1928,7 @@ function drawDucks(now = clockNow()) {
     if (!handed.has(id)) {
       h.remove();
       heldEls.delete(id);
+      tuckGone(id);
     }
   armedView(arms, s, now); // (a weapon in my hand: the mouse is a crosshair over the board, its ticks out with my heat: heat.js)
   /* the shots fired since last frame: a flash and smoke at the barrel's end, its kick, my screen's shake (fx.js,
@@ -1928,6 +1950,7 @@ function drawDucks(now = clockNow()) {
       fxMuzzle(a0.left, a0.top - size * 0.45, Math.atan2(sh.vy, sh.vx), gun);
     }
     kick(sh.by, gun, now, hs);
+    tuckFired(sh.by, now); // (a gun never tucks while firing: guntuck.js)
     heatUp(sh.by, gun); // (the LMG's barrel heats up as it keeps firing: barrelheat.js)
     if (sh.by === R.me) shake(MUZZLE[gun].shake * hs);
     vibrate(shooterBody(sh.by), VIB[gun]); // (the firing duck's drawing, in rhythm with the fire rate)
@@ -2335,6 +2358,68 @@ export function boomShake(at, wide) {
     far = Math.hypot(at.left - c.left, at.top - c.top) / geo.size,
     near = Math.max(0, Math.min(1, (14 - far) / 10));
   if (near > 0) shake(0.6 * Math.min(1.4, wide) * wide * near);
+}
+/* what a gun in duck id's hand at (hx, hy) on the screen can knock into (guntuck.js), around its hand: the other ducks
+   and the zombies near it as [x, y, r]; the walls (wall(x, y)); the swings just made near it ([x, y, how hard]) */
+let myTuck = 0; // (my gun's tuck and knock now, rad: my shot goes that way, tuckAim)
+let zSeen = { s: null, now: 0, list: [] }; // (the zombies this frame)
+function tuckWorld(s, id, pos, hx, hy, ds, now) {
+  const bodies = [],
+    near = ds * 3,
+    r = ds * 0.32;
+  for (const q of s.seat) {
+    const qp = q === R.me && me ? me : s.pos[q];
+    if (q === id || !qp || qp.x < 0) continue;
+    const b = bodyAt(q, qp, now);
+    if (Math.abs(b.left - hx) < near && Math.abs(b.top - hy) < near)
+      bodies.push([b.left - hx, b.top - hy, r * bigOf(s, q)]);
+  }
+  let wall = null;
+  if (geo.hang && world && isHang(s)) {
+    const [xx, xy, yx, yy] = axes(),
+      det = xx * yy - yx * xy,
+      wx = pos.x * HW,
+      wy = pos.y * HH,
+      z = zOf(pos),
+      foot = hy + ds * 0.45; // (the barrel over the ground: its spot is at the duck's feet's height)
+    if (zSeen.s !== s || zSeen.now !== now)
+      zSeen = { s, now, list: s.hang.zp ? zombies(s) : [] }; // (made once a frame, for every duck's gun)
+    for (const zb of zSeen.list)
+      if (Math.abs(zb.x - wx) < 160 && Math.abs(zb.y - wy) < 160) {
+        const a = world.place({ x: zb.x / HW, y: zb.y / HH }, 0);
+        bodies.push([a.left - hx, a.top - ds * 0.45 - hy, r, 1]);
+      }
+    const c0 = world.place({ x: pos.x, y: pos.y }, 0); // (its feet on flat ground, as axes())
+    if (det)
+      wall = (x, y) => {
+        const dx = hx + x - c0.left,
+          dy = foot + y - c0.top;
+        return walled(
+          wx + ((yy * dx - yx * dy) / det) * HW,
+          wy + ((-xy * dx + xx * dy) / det) * HH,
+          z,
+        );
+      };
+  }
+  const swipes = [];
+  for (const k of (geo.hang ? s.hang && s.hang.l4k : s.atk) || [])
+    if (k.by !== id && now - k.t < 150 && s.pos[k.by]) {
+      const b = bodyAt(k.by, s.pos[k.by], now);
+      if (Math.hypot(b.left - hx, b.top - hy) < ds * 1.5)
+        swipes.push([b.left - hx, b.top - hy, 1]);
+    }
+  return { bodies, wall, swipes };
+}
+/* my aim [ax, ay] on the board, turned the way my gun is turned now (raised, or knocked aside): a shot goes where the
+   gun points (the owner's, Nov 29 19:14Z: it can fire while it's up) */
+export function tuckAim(ax, ay) {
+  if (!myTuck || !geo) return [ax, ay];
+  const [sx, sy] = toScreen(ax, ay),
+    c = Math.cos(myTuck),
+    n = Math.sin(myTuck),
+    b = toBoard(sx * c - sy * n, sx * n + sy * c),
+    k = Math.hypot(ax, ay) / (b ? Math.hypot(...b) : 1);
+  return b ? [+(b[0] * k).toFixed(3), +(b[1] * k).toFixed(3)] : [ax, ay];
 }
 function bodyAt(id, pos, now = clockNow()) {
   const lane = R.state.seat.filter(
