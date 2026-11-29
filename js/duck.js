@@ -256,26 +256,31 @@ export function duckSVG(look = DUCK_DEFAULT, o = {}) {
     /* a shell (Customize's tiles with the pixel look on): only its first tag, which says all the sheets need (data-dk),
        so a page of tiles has no hidden shapes to read and style. Its shapes are drawn only when it must be read or shown
        as a drawing after all (duckWhole). Never a moving rainbow (pxdom.js shows its steps from the drawing) */
-    return o.shell &&
-      top.includes(" data-dk=") &&
-      !/gradientTransform="[^"]*translate\(/.test(s)
-      ? top + ' data-shell=""></svg>'
-      : s;
+    if (
+      !o.shell ||
+      !top.includes(" data-dk=") ||
+      /gradientTransform="[^"]*translate\(/.test(s)
+    )
+      return s;
+    const key = String(++shellN);
+    SHELLS.set(key, [look, { ...o, shell: false }]);
+    if (SHELLS.size > SHELL_MOST) SHELLS.delete(SHELLS.keys().next().value); // (the oldest: a page's tiles are far fewer)
+    return top + ` data-shell="${key}"></svg>`;
   } finally {
     rbFlat(was);
   }
 }
-/* a shell's shapes (duckSVG's shell), drawn from what its first tag says; it's no longer one the sheets make (pxdom.js) */
+/* a shell's shapes (duckSVG's shell), drawn again from what it was drawn with, kept here by its key (never from the
+   page's own attributes: text read back from the page never goes into markup); it's no longer one the sheets make
+   (pxdom.js) */
+const SHELLS = new Map(),
+  SHELL_MOST = 4000;
+let shellN = 0;
 export function duckWhole(svg) {
   if (!svg.hasAttribute("data-shell")) return;
-  const d = JSON.parse(svg.getAttribute("data-dk")),
-    s = duckSVG(d.L, {
-      shadow: d.shadow,
-      dead: d.dead,
-      gone: d.gone,
-      skin: d.sk,
-      wing: d.wp,
-    });
+  const kept = SHELLS.get(svg.getAttribute("data-shell"));
+  if (!kept) return; // (long gone: it stays a shell, its sheets still show it)
+  const s = duckSVG(...kept);
   svg.removeAttribute("data-shell");
   svg.removeAttribute("data-dk");
   svg.innerHTML = s.slice(s.indexOf(">") + 1, s.lastIndexOf("</svg>"));
@@ -592,7 +597,7 @@ ${F.beak}${F.eyes}${F.face}${F.eyesZap}${F.hatFront}${k !== 1 ? "</g>" : ""}${ex
   /* its wing lifted (wing: POSES): out of the body's clip and over its edge, outlined as the body is. The light stays
      at the top left (the owner's, Nov 28 20:20Z): raised, only its top edge is lit, almost no shadow; swung down, its
      top edge lit and its bottom edge dark, its middle not. A sleeve, or a style's own wing, is turned with it */
-  const pose = lift && POSES[lift] ? lift : null,
+  const pose = lift === "up" ? "up" : lift === "swipe" ? "swipe" : null, // (a literal, never the text it came in as: it may come from a data-dk attribute)
     px = 3.75; // (a pixel of the biggest sheet, in duck units)
   const lifted = !pose
     ? ""

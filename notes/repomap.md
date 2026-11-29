@@ -48,7 +48,7 @@ datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
 director.js 75 the director: how Dead Ducks
 dock.js 75 the docks: where Notes and
-duck.js 840 the rubber duck avatar
+duck.js 845 the rubber duck avatar
 duckparts.js 599 the ducks made from pixel
 ducksheets.js 2 made by tools/duck-parts.cjs:
 duel.js 120 the cloud duel: two ducks

@@ -39,7 +39,7 @@ import { noteOf } from "./l4ddcatalog.js";
 import { charges } from "./bowdraw.js";
 
 /* what a slot says under it: the magazine and the rest, or how many are left (tools/check/wear.cjs reads it) */
-export const count = (w, m) => {
+const count = (w, m) => {
   if (!m) return "";
   if (w === "grenade") return String(m.g);
   const c = (m.am || {})[w];

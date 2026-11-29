@@ -3883,7 +3883,7 @@ export function downArm(s, id) {
   if (c && c[0] + c[1] > 0) return sec;
   return mel && kindOf(mel) === "melee" ? mel : "wing";
 }
-export const downArmed = (s, id) => !!downArm(s, id);
+const downArmed = (s, id) => !!downArm(s, id);
 /* a downed duck up again at once: by a medkit (full HP, and the max HP it bought back) or by its own Safe Keeping (spent;
    INV ms of nothing hurting it; it lost nothing) */
 function getUp(s, id, now, full, safe) {
