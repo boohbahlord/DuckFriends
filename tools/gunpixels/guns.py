@@ -5,13 +5,12 @@
 # AK-47's (34.6 in long, 32 pixels: the hand size the rifles already have), a pistol-slot gun at the pistols' (0.6 in a
 # pixel, as Noah's pistols, Nov 28). A pixel is a part's if most of it is the part's; a part thinner than a pixel is
 # still one pixel thick (a barrel, a rail), so nothing small vanishes. Each part's top row is its light, as the guns'
-# shine; one pixel of ink round the outside (and round holes), as the pistols'.
+# shine, its bottom row its own color darker; no ink round it, as none of the guns in the hand has (the owner's, Nov 29).
 #   python3 tools/gunpixels/guns.py [out-folder]   → rows.json (each gun's rows and colors) and a picture of each
 import json, math, os, sys
 from PIL import Image
 
 RIFLE, PISTOL = 34.6 / 32, 0.6
-INK = "#16181f"
 MAT = {  # (base, light): the pistols' colors (gunart.js, Noah's, Nov 28) and the guns' wood, steel and brass
     "poly": ("#30343d", "#4a4f5c"),
     "dark": ("#363a44", "#535968"),
@@ -21,7 +20,11 @@ MAT = {  # (base, light): the pistols' colors (gunart.js, Noah's, Nov 28) and th
     "steel": ("#a4a8b4", "#c9ccd4"),
     "smoke": ("#56707e", "#7f97a5"),
     "brass": ("#c9a24a", "#e0a43a"),
+    "vent": ("#7c8292", "#7c8292"),  # (a heat shield: holes every other pixel)
+    "ribs": ("#30343d", "#4a4f5c"),  # (a pump's grooves: every other pixel)
 }
+SHADE = 0.72  # (a part's bottom row: its own color, darker. No ink round a gun: none of the guns in the hand has one)
+dark = lambda h: "#%02x%02x%02x" % tuple(round(int(h[k : k + 2], 16) * SHADE) for k in (1, 3, 5))
 R = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 GUNS = {
     # M4 Carbine: 33 in (stock out), 14.5 in barrel, 30-round magazine
@@ -105,27 +108,31 @@ GUNS = {
     ]),
     # SPAS-12: 41 in (its stock out), 21.5 in barrel, its tube magazine, the perforated heat shield
     "spas": (RIFLE, [
-        ("metal", [(0, -0.4), (10.4, -0.4), (10.4, 0.7), (1.1, 0.7)]),  # (the folding stock's top)
-        ("metal", [(0, -0.4), (1.1, -0.4), (1.9, 4.0), (0.8, 4.0)]),  # (its butt)
-        ("metal", [(1.2, 2.8), (10.4, 0.9), (10.4, 2.0), (1.4, 4.0)]),  # (its strut)
-        ("poly", [(11.4, 1.6), (13.2, 1.6), (12.7, 5.4), (10.8, 5.2)]),  # (the grip)
-        ("dark", R(10, -1.0, 19.5, 1.7)),  # (the receiver)
-        ("metal", R(13.2, 1.6, 15.6, 2.4)),  # (the trigger guard)
-        ("black", R(19.5, 0.5, 33, 1.5)),  # (the magazine tube)
-        ("black", R(19.5, -0.5, 41, 0.4)),  # (the barrel)
-        ("dark", R(19.5, -0.95, 31.5, 0.4)),  # (the heat shield)
-        ("poly", R(20.5, 0.3, 27.5, 2.0)),  # (the pump)
-        ("black", R(39.6, -1.3, 40.4, -0.5)),  # (the front sight)
+        ("metal", [(0, -1.4), (10.6, -1.4), (10.6, -0.4), (1.2, -0.4)]),  # (the folding stock's top arm, out)
+        ("metal", [(0, -1.4), (1.3, -1.4), (1.9, 4.6), (0.6, 4.6)]),  # (its butt plate)
+        ("metal", [(0.6, 4.6), (3.4, 4.0), (3.4, 4.8), (1.0, 5.6), (0.2, 5.3)]),  # (the hook under the butt)
+        ("metal", [(1.4, 3.6), (11.2, 1.2), (11.2, 2.0), (1.6, 4.4)]),  # (its lower strut)
+        ("poly", [(11.4, 1.6), (13.6, 1.6), (12.8, 6.4), (10.6, 6.2)]),  # (the pistol grip)
+        ("dark", R(10.4, -1.4, 20, 1.8)),  # (the receiver)
+        ("metal", R(13.6, 1.8, 16, 2.6)),  # (the trigger guard)
+        ("vent", R(20, -1.3, 32.5, -0.3)),  # (the heat shield over the barrel, its holes)
+        ("black", R(20, -0.3, 41, 0.5)),  # (the barrel)
+        ("black", R(20, 0.6, 35.5, 1.5)),  # (the magazine tube)
+        ("metal", R(35.5, 0.5, 36.6, 1.6)),  # (its cap)
+        ("ribs", [(21, 0.5), (29.5, 0.5), (30, 2.0), (29.5, 3.6), (21, 3.6), (20.5, 2.0)]),  # (the pump, its grooves)
+        ("black", R(40, -1.4, 40.7, -0.3)),  # (the front sight)
     ]),
-    # P90: 19.9 in, a bullpup, its magazine lying along the top, the thumbhole, the loop of the trigger guard in front
+    # P90: 19.9 in, 8.3 in tall, a bullpup: the see-through magazine along the top, the sight over it, the big thumbhole
+    # behind the grip, the loop for the front hand ahead of it, the muzzle out of the sloped front
     "p90": (RIFLE, [
-        ("poly", [(0, -1.0), (16.4, -1.0), (17.4, 0.0), (17.4, 1.2), (16.6, 4.8), (1.4, 4.8), (0, 3.6)]),  # (the body)
-        ("hole", R(9.4, 1.4, 12.6, 3.8)),  # (the thumbhole)
-        ("hole", R(13.6, 1.2, 15.8, 3.8)),  # (the loop of the trigger guard)
-        ("smoke", R(1.2, -2.3, 15.6, -1.0)),  # (the magazine, see-through)
-        ("brass", R(2.2, -1.9, 14.8, -1.6)),  # (its rounds)
-        ("black", R(9, -3.4, 13.4, -2.3)),  # (the sight)
-        ("black", R(17.4, 0.1, 19.9, 0.7)),  # (the barrel)
+        ("poly", [(0, 0.3), (16.6, 0.3), (17.6, 1.4), (17.4, 2.6), (16.4, 6.6), (15.6, 7.2), (2.4, 7.2), (0.7, 6.5), (0, 5.0)]),  # (the body)
+        ("hole", [(5.0, 3.0), (8.4, 3.0), (8.8, 3.6), (8.4, 5.6), (5.6, 5.6), (5.0, 4.8)]),  # (the thumbhole)
+        ("hole", [(10.8, 3.0), (15.0, 3.0), (14.4, 6.0), (11.0, 6.0)]),  # (the front hand's loop)
+        ("smoke", R(1.0, -1.1, 15.6, 0.3)),  # (the magazine, see-through)
+        ("brass", R(1.8, -0.7, 15.0, -0.3)),  # (its rounds)
+        ("poly", [(8.6, -2.6), (13.6, -2.6), (14.4, -1.1), (8.0, -1.1)]),  # (the sight)
+        ("smoke", R(12.8, -2.2, 13.6, -1.5)),  # (its glass)
+        ("black", R(17.4, 1.3, 19.9, 2.1)),  # (the barrel)
     ]),
     # MP7: 16.7 in (its stock in), 7.1 in barrel, its magazine in the grip, the folding foregrip
     "mp7": (RIFLE, [
@@ -186,29 +193,23 @@ def make(name):
                     ok = cov >= 0.5 or (thin_x and thin_y and cov > 0.2)
                 if ok:
                     grid[j][i] = mat
-    pal, rows = {"K": INK}, []
-    letters = {}
+    rows, letters = [], {}
     for j in range(H):
         row = ""
         for i in range(W):
             m = grid[j][i]
-            near = lambda want: any(0 <= j + dj < H and 0 <= i + di < W and want(grid[j + dj][i + di]) for dj, di in ((0, 1), (0, -1), (1, 0), (-1, 0)))
-            if m == "hole":  # (a hole stays open; the gun round it is inked)
+            if not m or m == "hole":  # (a hole stays open)
                 row += "."
                 continue
-            if m and near(lambda q: q == "hole"):
-                c = INK
-            elif m:
-                top = j == 0 or grid[j - 1][i] != m
-                tall = j + 1 < H and grid[j + 1][i] == m
-                c = MAT[m][1] if top and tall else MAT[m][0]
-            elif near(lambda q: q and q != "hole"):
-                c = INK
-            else:
-                row += "."
-                continue
+            top = j == 0 or grid[j - 1][i] != m
+            bottom = j + 1 == H or grid[j + 1][i] != m
+            c = MAT[m][1] if top and not bottom else dark(MAT[m][0]) if bottom and not top else MAT[m][0]
+            if m == "vent" and i % 2:  # (a hole: the dark behind it)
+                c = "#2a2d36"
+            elif m == "ribs" and i % 2:
+                c = dark(MAT[m][0])
             if c not in letters:
-                letters[c] = "K" if c == INK else "ABCDEFGHIJLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"[len(letters) - ("K" in letters.values() and 1 or 0)]
+                letters[c] = "ABCDEFGHIJLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"[len(letters)]
             row += letters[c]
         rows.append(row)
     # (no empty rows or columns round it)

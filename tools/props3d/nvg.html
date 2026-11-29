@@ -1,13 +1,17 @@
 <!doctype html>
-<html>
-  <body style="margin: 0; background: #0000">
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Night-vision goggles, from 3D</title>
+  </head>
+  <body style="margin: 0; background: transparent">
     <script type="importmap">
       { "imports": { "three": "/three/three.module.js" } }
     </script>
     <script type="module">
       /* night-vision goggles on a duck (the owner's, Nov 29 03:24Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6BMvHey7gn5MyuM8Fzxvxr):
          built in 3D in the duck's own 120 × 120 space (hats.js: its head a ball at (76, 40), 23 across; eyes.js: its eye
-         at (83, 34)), small on its eyes: a short tube over each, held by a strap round the head just over them. Seen straight from the side, as the duck and its hats are: an orthographic camera, x
+         at (83, 34)), binocular goggles on a head mount (below). Seen straight from the side, as the duck and its hats are: an orthographic camera, x
          right, y down as the duck's space. The head is there only to hide the strap's far side (its depth, no color).
          Faces take their colors by which way they face (the top light, the side mid, the ends dark); the lenses' rings
          are green: the goggles show only while night vision is on, and green is its color. ?s= pixels a unit */
@@ -35,34 +39,59 @@
         h.position.copy(V(HEAD.x, HEAD.y));
         scene.add(h);
       }
-      /* the tubes: one in front of each eye, 9 long and 6.4 across, from just off the eye forward. A duck's eyes are on
-         the sides of its head, so each tube sits on its side, at the eye's depth there (z: the ball's surface) */
-      const TUBE = { r: 3.2, len: 9 },
-        ZE = Math.sqrt(HEAD.r ** 2 - (EYE.x - HEAD.x) ** 2 - (EYE.y - HEAD.y) ** 2);
+      /* binocular night-vision goggles as soldiers wear them (a PVS-15's look): two thick tubes, one before each eye,
+         joined over the top by their housing, held out on a mount arm from a plate on the forehead, and a harness
+         strap over the crown and round the head. Big enough to read at the duck's 32 pixels: each tube 15 across (4
+         of the game's pixels) and 17 long */
+      const TUBE = { r: 7.5, len: 17 },
+        ZE = 9, // (half the space between the tubes)
+        X0 = EYE.x + 2; // (the tubes' back, before the eye)
+      const add = (geo, mat, x, y, z = 0, rz = 0) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.rotation.z = rz;
+        m.position.copy(V(x, y, z));
+        scene.add(m);
+        return m;
+      };
+      /* the binocular, turned a little toward us (YAW) as the duck's face is, so both its lenses show: its two tubes, the
+         objectives' wider rings, the lenses glowing green, the housing joining them over the top and its knob */
+      const YAW = 0.5,
+        bino = new THREE.Group();
+      bino.position.copy(V(X0, EYE.y, 0));
+      bino.rotation.y = -YAW;
+      scene.add(bino);
+      const put = (geo, mat, x, y, z = 0, rz = 0) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.rotation.z = rz;
+        m.position.set(x, -y, z);
+        bino.add(m);
+      };
       for (const z of [ZE, -ZE]) {
-        const t = new THREE.Mesh(new THREE.CylinderGeometry(TUBE.r, TUBE.r * 1.1, TUBE.len, 20), BODY);
-        t.rotation.z = -Math.PI / 2; // (its axis along x: pointing forward)
-        t.position.copy(V(EYE.x - 4 + TUBE.len / 2, EYE.y, z)); // (over the eye: it looks through it)
-        scene.add(t);
-        const lens = new THREE.Mesh(new THREE.CylinderGeometry(TUBE.r * 1.05, TUBE.r * 1.05, 1.4, 20), LENS); // (its front ring: the lens's glow round it)
-        lens.rotation.z = -Math.PI / 2;
-        lens.position.copy(V(EYE.x - 4 + TUBE.len + 0.7, EYE.y, z));
-        scene.add(lens);
+        put(new THREE.CylinderGeometry(TUBE.r * 0.9, TUBE.r * 0.9, TUBE.len, 24), BODY, TUBE.len / 2, 0, z, -Math.PI / 2);
+        put(new THREE.CylinderGeometry(TUBE.r * 1.1, TUBE.r * 1.1, 5, 24), BODY, TUBE.len - 2.5, 0, z, -Math.PI / 2);
+        put(new THREE.CylinderGeometry(TUBE.r * 0.8, TUBE.r * 0.8, 1, 24), LENS, TUBE.len + 0.3, 0, z, -Math.PI / 2);
       }
-      // on each tube's back half its housing, up against the strap
-      for (const z of [ZE, -ZE]) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(5, 2, 3), BODY);
-        b.position.copy(V(EYE.x - 1, EYE.y - TUBE.r - 0.6, z));
-        scene.add(b);
-      }
-      // the strap round the head, just over the eyes
+      put(new THREE.BoxGeometry(9, 5, 2 * ZE), BODY, 6, -TUBE.r + 1);
+      put(new THREE.BoxGeometry(4, 3, 5), BODY, 7, -TUBE.r - 2.5);
+      // the mount arm up to the plate on the forehead
+      const PLATE = { x: HEAD.x + 13, y: HEAD.y - 19 };
       {
-        const up = HEAD.y - (EYE.y - TUBE.r - 2.2),
-          rr = Math.sqrt(HEAD.r ** 2 - up ** 2) + 0.6, // (the ball's width that far up, and the strap's thickness)
-          st = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, 2.2, 48, 1, true), faced("#535968", "#3e4350", "#3e4350"));
+        const ax = X0 + 4,
+          ay = EYE.y - TUBE.r - 3,
+          dx = PLATE.x - ax,
+          dy = PLATE.y - ay,
+          len = Math.hypot(dx, dy);
+        add(new THREE.BoxGeometry(3.5, len, 6), BODY, (ax + PLATE.x) / 2, (ay + PLATE.y) / 2, 0, Math.atan2(dx, -dy));
+      }
+      add(new THREE.BoxGeometry(8, 5, 10), BODY, PLATE.x, PLATE.y, 0, -0.6);
+      // the harness: a strap over the crown, front to back, and one round the head at the plate's height
+      const STRAP = faced("#535968", "#3e4350", "#3e4350");
+      add(new THREE.TorusGeometry(HEAD.r + 0.6, 1.4, 8, 48, Math.PI * 0.75), STRAP, HEAD.x, HEAD.y, 0, Math.PI * 0.32);
+      {
+        const up = HEAD.y - PLATE.y + 2,
+          rr = Math.sqrt(HEAD.r ** 2 - up ** 2) + 0.6;
+        const st = add(new THREE.CylinderGeometry(rr, rr, 3, 48, 1, true), STRAP, HEAD.x, HEAD.y - up);
         st.material.side = THREE.DoubleSide;
-        st.position.copy(V(HEAD.x, HEAD.y - up));
-        scene.add(st);
       }
       const cam = new THREE.OrthographicCamera(0, 120, 0, -120, -500, 500);
       cam.position.set(0, 0, 100);
