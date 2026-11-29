@@ -1,4 +1,4 @@
-/* I want every gun's picture to be its sprite from Jestan's pack, as he drew it (tools/gunpixels/fromsheet.py, the
+/* I want every gun's picture to be a sprite from Jestan's or deymoon's pack, as drawn (tools/gunpixels/frompacks.py, the
    owner's, Nov 29 10:00Z). This fails if a gun's picture doesn't end at its muzzle (game.js puts the shot's flash at the
    picture's far right: an empty column there would put it in the air); or if a straight part leans (the owner's, Nov 29
    08:35Z: "if we were to make a barrel, it would never be diagonalized"): a thin run, 3 pixels tall at most, followed
