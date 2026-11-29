@@ -918,7 +918,7 @@ export const l4Live = (s) =>
     : [];
 /* a smoke grenade's clouds (s.hang.l4sm: [[x, y, until, r]], world px; the owner's, Nov 29 03:07Z): a zombie in one
    swipes at nobody, and no zombie, specials too, sees or finds a duck in one (moveZombies leaves it out of pls) */
-export const inSmoke = (s, x, y, now) =>
+const inSmoke = (s, x, y, now) =>
   ((s.hang && s.hang.l4sm) || []).some(
     (c) => c[2] > now && Math.hypot(x - c[0], y - c[1]) <= c[3],
   );

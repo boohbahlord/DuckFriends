@@ -342,7 +342,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     out.rich = mine().share;
     st.hang.l4p[me] = { hp: R.maxHp(st, me) * 0.2, at: 0 };
     out.weak = mine().share;
-    out.z = [D.perDuck(1), D.perDuck(2), D.perDuck(99)];
+    const none = { seat: [], players: {}, pos: {}, hang: {} }; // (no duck to read: one duck's)
+    out.z = [1, 2, 99].map((r) => D.zombiesFor(none, r));
     out.spike = D.spikeOk(st);
     out.D = DIRECTOR;
     window.__fake = false;

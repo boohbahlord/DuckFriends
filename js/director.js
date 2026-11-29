@@ -61,7 +61,7 @@ function duckState(s, id) {
 const PPK_DPS = dpsOf("ppk");
 /* the zombies in round r (DIRECTOR.Z): one duck's times players^DIRECTOR.TEAM, times the ducks' shares' average; with
    no duck to read, one duck's */
-export const perDuck = (r) =>
+const perDuck = (r) =>
   Math.min(DIRECTOR.Z.MOST, DIRECTOR.Z.FIRST + DIRECTOR.Z.STEP * (r - 1));
 export function zombiesFor(s, r) {
   const ds = ducks(s);

@@ -390,7 +390,7 @@ const CRIM = {
     { id: "glasses", c1: "#1c1c28" },
   ],
 };
-export const CRIMINAL = {
+const CRIMINAL = {
   id: "crim",
   name: "Criminal",
   looks: Array.from({ length: 28 }, (_, n) => {
