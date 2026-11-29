@@ -142,6 +142,17 @@ SOUNDS = {
         kbps=48,
         credit=("Kenney, Music Jingles", "https://kenney.nl/assets/music-jingles"),
     ),
+    # a duck back up (revived by a friend, a medkit or Safe Keeping: l4ddsfx.js): the same pack's 8-bit jingle rising, four
+    # notes up (the game over's falling ones turned round), as soft as the game over (Nov 28)
+    "revive": dict(
+        layers=[("gh:revive/jingles_NES03.ogg", 0, 0.62, 0, 1, 1300)],
+        lp=1600,
+        pre="acompressor=threshold=0.12:ratio=6:attack=1:release=120:knee=4",
+        fin=0.02,
+        room=False,
+        kbps=48,
+        credit=("Kenney, Music Jingles", "https://kenney.nl/assets/music-jingles"),
+    ),
     # the supply crate's helicopter (l4ddrules.js crateCome): a real rotor, its steady middle laid end to end for 8 s,
     # coming in over 6 s to its loudest right over the crate as it drops (it lands DIRECTOR.CRATE.HEAR, 6 s, in: I want
     # its loudest point there, Nov 28; change both together), then gone over the last 2 s
@@ -1800,7 +1811,9 @@ def main(srcs, kenney, sf2, *only):
             "All of them are real recordings, free to use in a game: CC0 1.0 (public domain) unless said otherwise.\n"
             "Each was cut, darkened and made smaller by `tools/sfx/build.py` (the recordings themselves aren't in\n"
             "the repo). The lobby countdown and the new round are played on the GeneralUser GS SoundFont's recorded\n"
-            "instruments (its license: LICENSES.md).\n\n| Sound | From | License |\n|---|---|---|\n"
+            "instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are spoken by eSpeak NG\n"
+            "(https://github.com/espeak-ng/espeak-ng, GPL-3.0: only the sound it made is here, none of its code), made by\n"
+            "`tools/voices/build.py`.\n\n| Sound | From | License |\n|---|---|---|\n"
         )
         for name, d in SOUNDS.items():
             c = d["credit"]

@@ -83,6 +83,8 @@ function fresh() {
 export function l4Reset() {
   st = fresh();
   loadSounds("l4dd"); // (its own sounds, fetched as the mode starts)
+  loadSounds("merchants"); // (the merchants' voices, and Justin's, who can come out here: voices.js)
+  loadSounds("justin");
 }
 
 /* the state's news: boards up and down, a sale, a new round, the zombies' new spots */
@@ -204,6 +206,19 @@ export function l4Hear(s, ctx) {
       st.clr = L.r;
     }
   }
+  /* a duck back up: revived by a friend, a medkit or its Safe Keeping (down, then up with HP: the rules' l4p), a rising
+     jingle where it stands, mine full (the owner's, Nov 28: a sound "that matches the act of being revived") */
+  const p4 = h.l4p || {},
+    downs = new Set();
+  for (const id of s.seat || []) {
+    const p = p4[id];
+    if (p && p.dn) downs.add(id);
+    else if (st.downs && st.downs.has(id) && p && p.hp > 0 && !p.gh) {
+      const a = id !== ctx.me && ctx.world.at(id);
+      play("revive", a ? { x: a.x, y: a.y } : {});
+    }
+  }
+  st.downs = downs;
   st.first = false;
   /* the zombies: how fast each is going, from its last two spots */
   const seen = new Set(),

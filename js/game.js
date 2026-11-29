@@ -18,6 +18,7 @@
    camera and works out how it stands and falls; this file only hands it the keys, the stick and the taps, and puts its
    one context button where the Vote button goes. */
 import { meterOn } from "./flymeter.js";
+import { speak } from "./voices.js";
 import {
   bbMarks,
   celebrate,
@@ -605,6 +606,7 @@ export let recorded = ""; // the last round counted in my all-time stats
 export const setRecorded = (v) => {
   recorded = v;
 };
+let jVoiced = false; // (Justin's voice fetched: the Justin option's)
 let lastLog = -1,
   bubbles = {}, // chat bubbles over the ducks: { [player]: { text, until, n, at (when it came) } }
   npcDownAt = {}; // (an NPC: when I first saw it down, to cut what it was saying)
@@ -864,6 +866,10 @@ function drawDucks(now = clockNow()) {
   trackWalk();
   drawMeters(s, board, layer, now);
   const jp = !hang && justinShown(s) ? justinAt(s.justin, now) : null; // (the Justin option: he walks the board, never a player)
+  if (jp && !jVoiced) {
+    jVoiced = true;
+    loadSounds("justin"); // (his voice, as he comes on)
+  }
   /* a duck the hammer shoved or a grenade threw (pos.kb): drawn sliding back from where it stood, over a little hop (a
      grenade's: higher, longer, at once) */
   const kbT = (id) => {
@@ -2872,7 +2878,10 @@ function paintNow(force) {
     main.innerHTML = viewHTML(s);
     const vin = $(".vd-in", main);
     if (vin && !touchOnly()) vin.focus(); // (The Date writes the topic at once; on a phone the keyboard waits for a tap)
-    if (isHang(s) && inWorld(s)) loadSounds("cabin"); // (Duck Cabin's own: its lamps, lever, cards …)
+    if (isHang(s) && inWorld(s)) {
+      loadSounds("cabin"); // (Duck Cabin's own: its lamps, lever, cards …)
+      loadSounds("justin"); // (his voice: voices.js)
+    }
     if (isHang(s) && inWorld(s))
       world = mountWorld($(".hang-board", main), {
         room: () => R,
@@ -3078,6 +3087,7 @@ function paintNow(force) {
           n: m.n,
           at: clockNow(),
         };
+        if (m.from === "b-justin") speak("justin", m.text); // (Dead Ducks Arcade's Justin: his voice, voices.js)
       }
     for (const m of s.log)
       if (
@@ -3086,13 +3096,15 @@ function paintNow(force) {
         s.options.mode !== "hang" &&
         !isMuted(s, JUSTIN_ID, "bubble") &&
         !isMuted(s, JUSTIN_ID, "text")
-      )
+      ) {
         bubbles[m.npc] = {
           text:
             m.text.length > 90 ? m.text.slice(0, 90).trimEnd() + "…" : m.text,
           until: clockNow() + 5500,
           n: m.n,
         };
+        speak("justin", m.text);
+      }
     // (the Justin option: his lines over him)
     lastLog = s.logN || 0;
   }

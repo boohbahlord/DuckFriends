@@ -67,7 +67,7 @@ front.js 150 the front page
 fx.js 1198 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 233 how a held weapon and
-game.js 4479 the game screen
+game.js 4491 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 582 the board: each mode's board
@@ -108,7 +108,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 56 the walk-around hotbar: which key
-l4dd.js 3504 Quacky Zombies on every screen
+l4dd.js 3506 Quacky Zombies on every screen
 l4ddangel.js 147 Dead Ducks Arcade's Angel machine
 l4ddangelui.js 204 Dead Ducks Arcade's Angel machine
 l4ddart.js 608 Quacky Zombies' pictures
@@ -122,7 +122,7 @@ l4ddpower.js 323 Dead Ducks Arcade's power box
 l4ddpowerui.js 282 Dead Ducks Arcade's power box
 l4ddrain.js 326 Downpour's rain
 l4ddrules.js 5000 the rules of Quacky Zombies
-l4ddsfx.js 516 Dead Ducks Arcade's sounds
+l4ddsfx.js 531 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
 laserart.js 95 the laser gun, drawn
@@ -138,7 +138,7 @@ looks.js 136 the room's duck-look settings
 looksrules.js 60 the duck-look settings' rules
 main.js 163 the start: settings on the
 maps.js 1119 maps: the world behind the
-merchantlines.js 81 what the merchants say
+merchantlines.js 91 what the merchants say
 merchants.js 375 the merchants
 meters.js 143 the thin bars under my
 modes.js 368 the game modes
@@ -232,10 +232,10 @@ seriatrun.js 1671 Seriat: files that do things
 seriattheme.js 63 Seriat's and the command line's
 seriatwin.js 556 Sandbox: the Seriat window
 settings.js 298 Settings
-sfxlist.js 158 the sound files
+sfxlist.js 159 the sound files
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
-sound.js 893 the game's sounds: real recordings,
+sound.js 909 the game's sounds: real recordings,
 specials.js 851 Specials
 spectate.js 98 Sandbox: watching the others once
 splash.js 71 the start screen: your duck
@@ -261,6 +261,8 @@ updates.js 3793 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
 vellum.js 28 The King's Festival
+voicelist.js 343 the NPCs' voices
+voices.js 30 the NPCs' voices
 vote.js 265 Vote Mode & Map: the
 voterules.js 323 the lobby's vote for the
 walkgrid.js 83 the walking grid: which 40-px
@@ -287,7 +289,7 @@ bricks.js 482 loose bricks, drawn as pixels
 cabinend.js 135 End Cabin / Exit Cabin
 cats.js 662 Duck Cabin's cats: Annabelle, Bubbles,
 chalk.js 627 the chalk floor: draw on
-characters.js 592 Duck Cabin's characters on the
+characters.js 594 Duck Cabin's characters on the
 death.js 99 how long a knocked-down duck
 doors.js 32 the doors: they swing open
 dpflood.js 89 Downpour's flood over its bed
@@ -296,7 +298,7 @@ falls.js 118 falling a long way
 fireflies.js 174 fireflies
 flicker.js 93 now and then a light
 ghosts.js 111 Duck Cabin's ghosts
-justin.js 925 Justin: a yellow duck in
+justin.js 939 Justin: a yellow duck in
 lamp.js 71 the lamps: the example activity
 layout.js 1102 Duck Cabin: the world of
 layoutbase.js 78 Duck Cabin: the world's numbers

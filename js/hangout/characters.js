@@ -9,6 +9,7 @@
    it gets Justin (it fades). */
 import { BULLET, ZEBRA } from "../gunart.js";
 import { clawMark } from "../claw.js";
+import { speak } from "../voices.js";
 import { rule, activity } from "./registry.js";
 import { npcTick, npcAct, npcHit, npcAt, BRAINS } from "./npc.js";
 import { inCabin, sortY, W, H } from "./layout.js";
@@ -486,6 +487,7 @@ activity({
             setTimeout(() => pl.stop(), 3200);
           } else if (t.startsWith("Hss")) play("hiss", { x: o.x, y: o.y });
           else if (MEOWS.test(t)) play("meow", { x: o.x, y: o.y });
+          else speak(id, t, { x: o.x, y: o.y }); // (Justin's voice: voices.js)
         }
       }
       o.el.classList.toggle(
