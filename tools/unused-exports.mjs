@@ -6,7 +6,7 @@
    - `import * as X` and `import("./x.js")` (a dynamic import) count the whole file as used, and such files are listed
      apart, with the exports that nothing names, because the code may still pick them by property;
    - the files a page or a tool loads (index.html, tools/*.html, tools/*.mjs, the service worker) count as importers. */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -90,7 +90,9 @@ const resolveSpec = (from, spec) => {
   /* "/js/x.js" is the site's root (the tools' pages import that way), "./x.js" is next to the file */
   if (spec.startsWith("/")) return join(root, spec.split("?")[0]);
   if (!spec.startsWith(".")) return null;
-  return resolve(dirname(from), spec.split("?")[0]);
+  const near = resolve(dirname(from), spec.split("?")[0]);
+  /* the checks (tools/check) import inside the served page, so their "./js/x.js" is the site's root, not their folder */
+  return existsSync(near) ? near : resolve(root, spec.split("?")[0]);
 };
 const imported = new Map(); // file -> Set of names imported by name
 const whole = new Set(); // files used whole (namespace or dynamic import)

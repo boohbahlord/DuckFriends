@@ -1,6 +1,6 @@
 /* I want the gun tuck checked (guntuck.js; the owner's, Nov 29 11:16Z to 19:14Z):
    1. a wall at the barrel while firing: it stays down; a second after the last shot it goes up; the trigger held, with
-      gaps between shots, counts as firing;
+      gaps between shots, counts as firing; a shot counts from when it was fired, never from when it reached my screen;
    2. up, it can fire and stays up while the wall's there; the wall gone, it comes down at once;
    3. dead weight: the LMG comes down slower than the pistol;
    4. a duck at the barrel only knocks it aside, away from its side, and it springs back; a zombie there raises it;
@@ -43,6 +43,14 @@ const { chromium } = require("playwright");
     T.tuckFired("a", 1800);
     out.firesUp = run("a", "m4", 300, { wall: wallAt }, 1732)[1];
     out.cleared = run("a", "m4", 600, {}, 2048)[1];
+    /* 1b: a shot that reached my screen late counts from when it was fired, and an older one never undoes it */
+    run("late", "m4", 0, {}, 0);
+    T.tuckFired("late", 600);
+    T.tuckFired("late", 200); // (an older shot, seen after)
+    out.lateAt = [
+      run("late", "m4", 1300, { wall: wallAt }, 16)[1], // (to 1316: under a second since 600, though past one since 200)
+      run("late", "m4", 800, { wall: wallAt }, 1332)[1], // (on to 2132: a second since 600 is long past)
+    ];
     /* 3 */
     const downIn = (id, w) => {
       run(id, w, 2000, { wall: wallAt }, 0);
@@ -84,6 +92,8 @@ const { chromium } = require("playwright");
   if (got.firing !== 0) C.fail("tucked while firing: " + got.firing);
   if (got.later !== 1) C.fail("not tucked a second after firing: " + got.later);
   if (got.held !== 0) C.fail("tucked with the trigger held: " + got.held);
+  if (got.lateAt.join() !== "0,1")
+    C.fail("a late shot doesn't count from its own time: " + got.lateAt);
   if (got.firesUp !== 1)
     C.fail("came down when fired while up: " + got.firesUp);
   if (got.cleared !== 0) C.fail("didn't come down with room: " + got.cleared);

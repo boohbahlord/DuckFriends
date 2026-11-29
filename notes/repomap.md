@@ -92,7 +92,7 @@ gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
 guns.js 1034 every weapon's numbers: one
-guntuck.js 123 the gun tuck
+guntuck.js 124 the gun tuck
 hats.js 1003 hats
 heat.js 101 a gun's heat: the
 heights.js 97 a shot's height, Doom's

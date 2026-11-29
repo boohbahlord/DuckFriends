@@ -1942,7 +1942,7 @@ function drawDucks(now = clockNow()) {
     heldAll = fxl._held || new Map();
   for (const sh of fired) {
     const gun = sh.k === "pellet" ? "shotgun" : sh.k;
-    tuckFired(sh.by, now); // (a gun never tucks while firing, every shot counts, arrows too: guntuck.js)
+    tuckFired(sh.by, sh.t); // (a gun never tucks while firing, every shot counts, arrows too: guntuck.js)
     if (!MUZZLE[gun] || went.has(sh.by + "/" + sh.t)) continue;
     went.add(sh.by + "/" + sh.t);
     const hd = heldAll.get(sh.by),

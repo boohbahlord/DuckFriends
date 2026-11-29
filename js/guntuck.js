@@ -30,11 +30,12 @@ const G = new Map(); // duck id -> { u: 0 … 1 tucked, n: knocked aside (rad), 
 /* only guns tuck: a melee weapon swings, an item is no barrel */
 export const tucks = (w) => !!ARMS[w] && ARMS[w].kind === "ranged";
 
-/* duck id fired (a shot of its came in), or its trigger is held now */
-export function tuckFired(id, now) {
+/* duck id fired at `at` (a shot of its came in: the shot's own time, so its second counts from the shot, however late
+   it reached my screen; a later one never goes back to an earlier) */
+export function tuckFired(id, at) {
   const g = G.get(id);
-  if (g) g.f = now;
-  else G.set(id, { u: 0, n: 0, v: 0, f: now, t: now });
+  if (g) g.f = Math.max(g.f, at);
+  else G.set(id, { u: 0, n: 0, v: 0, f: at, t: at });
 }
 
 /* does a barrel from (0, 0) at angle a, len px long, touch anything? B: the bodies around the hand, flat, 4 numbers
