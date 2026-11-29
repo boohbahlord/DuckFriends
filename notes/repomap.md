@@ -88,8 +88,8 @@ gspreview.js 88 Game Settings: the pictures
 gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
 gunart.js 417 every weapon, drawn: one
-gunparts.js 24 the pieces every weapon's
-gunpixels.js 509 every gun with a
+gunparts.js 19 the pieces every weapon's
+gunpixels.js 573 every gun's picture:
 guns.js 1046 every weapon's numbers: one
 hats.js 1003 hats
 heat.js 96 a gun's heat: the
