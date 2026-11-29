@@ -15,6 +15,16 @@ export const CREDITS = [
     "",
   ],
   [
+    "Weapon sprites",
+    "Cayden Franklin (opengameart.org), Pixel Art 2D Weapons Pack",
+    "CC BY 4.0",
+  ],
+  [
+    "Weapon sprites",
+    "jh2assets (jimhatama.itch.io), Modern weapons pack",
+    "CC BY",
+  ],
+  [
     "Supply helicopter sound",
     "Lorenzo Sutton, helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX",
     "CC BY-SA 3.0",
