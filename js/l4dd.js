@@ -1337,11 +1337,10 @@ function stamp() {
   return (STAMP = c);
 }
 /* where duck id points its flashlight, on the floor: [dx, dy] (to the right when it doesn't say) */
-function aimOf(s, id, ctx, given = null) {
+function aimOf(s, id, ctx) {
   const pos = s.pos[id],
     aim =
-      given ||
-      (id === ctx.me ? ctx.duck() && ctx.duck().aim : pos && [pos.ax, pos.ay]);
+      id === ctx.me ? ctx.duck() && ctx.duck().aim : pos && [pos.ax, pos.ay];
   let dx = aim && aim[0] !== undefined ? aim[0] * W : 0,
     dy = aim && aim[1] !== undefined ? aim[1] * H : 0;
   if (Math.hypot(dx, dy) < 1e-6) [dx, dy] = [1, 0];
@@ -1368,10 +1367,11 @@ function inBeam(x, y, inside) {
   }
   return false;
 }
-/* a gun's laser sight (owner, Nov 16): where it ends on the screen, [x, y] css px, at the end of duck id's flashlight
-   along aim, the way its gun points (game.js gunAim; a wall stops it, as it stops the light); null when that duck's
-   light is off, it's down or a ghost */
-export function laserEnd(id, aim) {
+/* a gun's laser sight (owner, Nov 16): where it ends on the screen, [x, y] css px, from its muzzle at from (screen)
+   straight along its barrel at angle ang (screen, rad), stopped by a wall as the light is or at the end of duck id's
+   flashlight; null when that duck's light is off, it's down or a ghost. Its spot on the floor is found back from the
+   screen, but its end is always on that straight line (the owner's, Nov 30 07:25Z: "fixed in path out from it") */
+export function laserEnd(id, from, ang) {
   const ctx = CTX,
     s = ctx && ctx.state();
   if (!s || !s.hang || !s.pos[id] || !up(s, id) || (s.hang.l4f || {})[id])
@@ -1379,11 +1379,26 @@ export function laserEnd(id, aim) {
   const Wd = ctx.world,
     a = Wd.at(id);
   if (!a || !seenFrom(a.x, a.y, Wd.inside, a.z)) return null;
-  const [dx, dy] = aimOf(s, id, ctx, aim),
-    l = Math.hypot(dx, dy),
-    d = rayTo(a.x, a.y, dx / l, dy / l, CONE.far),
-    e = Wd.toScreen(a.x + (dx / l) * d, a.y + (dy / l) * d, a.z + 26);
-  return [e.left, e.top];
+  const z = a.z + 26,
+    o = Wd.toScreen(a.x, a.y, z),
+    X = Wd.toScreen(a.x + 1, a.y, z),
+    Y = Wd.toScreen(a.x, a.y + 1, z),
+    [xx, xy, yx, yy] = [
+      X.left - o.left,
+      X.top - o.top,
+      Y.left - o.left,
+      Y.top - o.top,
+    ],
+    det = xx * yy - yx * xy;
+  if (!det) return null;
+  const back = (u, v) => [(yy * u - yx * v) / det, (-xy * u + xx * v) / det], // (a screen step, on the floor)
+    sx = Math.cos(ang),
+    sy = Math.sin(ang),
+    [mx, my] = back(from[0] - o.left, from[1] - o.top),
+    [wx, wy] = back(sx, sy),
+    l = Math.hypot(wx, wy),
+    d = rayTo(a.x + mx, a.y + my, wx / l, wy / l, CONE.far) / l; // (on the screen)
+  return [from[0] + sx * d, from[1] + sy * d];
 }
 /* other ducks' names show only while a flashlight (anyone's but their own) reaches them (the owner's, Nov 16; the CSS
    puts them small over the head, and always shows them on a phone, which has no flashlight). beams: [id, x, y, angle,

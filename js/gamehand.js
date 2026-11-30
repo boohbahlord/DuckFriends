@@ -205,7 +205,7 @@ export function fire(id, rel = false, give = false) {
     );
     return;
   }
-  const [ax, ay] = tucks(id) ? gunAim() : myAim(), // (a gun: the shot goes where it points, swayed, raised or knocked aside, guntuck.js; anything else, where I aim)
+  const [ax, ay] = tucks(id) ? gunAim() : myAim(), // (a gun: the shot goes where it points, swayed, turned aside at a wall, guntuck.js; anything else, where I aim)
     to =
       ARMS[id] &&
       (ARMS[id].kind === "grenade" || ARMS[id].breaks || id === "glauncher")

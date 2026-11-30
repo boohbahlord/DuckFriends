@@ -126,6 +126,7 @@ export function fxOrigin(x, y) {
 export function fxLasers(list) {
   lasers = list;
 }
+export const fxLasersNow = () => lasers; // (what the laser check reads: tools/check/laserline.cjs)
 
 /* ---------- making particles ---------- */
 /* far off my screen: more than two ducks past its edge (the owner's, Nov 18 14:20Z: "draw a little bit off the screen
