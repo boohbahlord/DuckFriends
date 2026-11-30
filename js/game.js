@@ -2588,14 +2588,15 @@ const STILL_MS = 600; // ms between my duck's updates on a Poor connection while
 /* how far my duck has walked another duck back since my last update (push.js walkPush): { id, x, y } in shares of the
    map, sent with it (pu) for the host to move that duck (boardfire.js walkShove) */
 let pushOut = null;
-const pushedBy = (e) => {
+const hangWas = { x: 0, y: 0 }; // (Hangout: where my duck stood before this frame's step)
+const pushedBy = (e, at) => {
   if (!e) return;
-  if (pushOut && pushOut.id !== e.id) sendMove(true); // (another duck: the first one's push goes now)
+  if (pushOut && pushOut.id !== e.id) sendMove(true, at); // (another duck: the first one's push goes now, from where my duck stood when it ended, so the host sees the walk behind each push)
   if (!pushOut) pushOut = { id: e.id, x: 0, y: 0 };
   pushOut.x += e.x;
   pushOut.y += e.y;
 };
-export function sendMove(force) {
+export function sendMove(force, at = me) {
   if (!me) return;
   const now = performance.now(),
     q = clockNow() - squash.t < 170 ? squash.q : "";
@@ -2606,8 +2607,8 @@ export function sendMove(force) {
       ? { z: Math.round(me.z || 0), b: Math.round(me.b || 0) }
       : null; // Hangout: how high its feet are, where its jump began
   const msg = [
-    me.x.toFixed(4),
-    me.y.toFixed(4),
+    at.x.toFixed(4),
+    at.y.toFixed(4),
     me.j,
     q,
     sprinting && moving,
@@ -2620,7 +2621,7 @@ export function sendMove(force) {
     still =
       net > 1 &&
       !me.j &&
-      lastSent.startsWith(`${me.x.toFixed(4)},${me.y.toFixed(4)},`); // (Poor connection, my duck standing where it was last sent, on the ground: only its aim or what's in hand changed)
+      lastSent.startsWith(`${at.x.toFixed(4)},${at.y.toFixed(4)},`); // (Poor connection, my duck standing where it was last sent, on the ground: only its aim or what's in hand changed)
   if (
     !force &&
     (now - lastSend < (still ? STILL_MS : [60, 90, 140, 220][net + 1]) ||
@@ -2631,8 +2632,8 @@ export function sendMove(force) {
   lastSent = msg;
   R.send({
     t: "move",
-    x: me.x,
-    y: me.y,
+    x: at.x,
+    y: at.y,
     j: me.j || 0,
     ...jumpSend(me),
     q,
@@ -2950,8 +2951,10 @@ function hangStep(dt, now) {
     sprinting,
   ); // (sprint till the bar is empty, then a walk till it's full again: stamina.js, every mode, Dead Ducks Arcade's too; Sandbox: a group's Regen stamina)
   const kx = ax;
+  hangWas.x = me.x;
+  hangWas.y = me.y;
   const ev = world.step(me, ax, ay, sprinting, dt, now);
-  pushedBy(ev.push);
+  pushedBy(ev.push, hangWas);
   moving = ev.moved;
   for (let i = 0; i < ev.land; i++) countJump();
   if (ev.q) squash = { q: ev.q, t: now };

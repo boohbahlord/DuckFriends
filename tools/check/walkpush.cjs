@@ -7,7 +7,8 @@
       it; into one its own size it stops, as before;
    3. on Who's the Lord?'s board the same;
    4. the host moves the pushed duck that far on its feet (kb f), so its own screen takes it; a push sent by a duck
-      too light for it, from far away, with no walk of its own or away from it moves nothing.
+      too light for it, from far away, with no walk of its own or away from it moves nothing;
+   5. pushing one duck, then another the next step, then stopping moves both.
    Run: node tools/check/run.mjs walkpush */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
@@ -218,6 +219,62 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
     fail(
       "a push too light, too far, with no walk or away from it moved it: " +
         JSON.stringify(walk.host),
+    );
+  /* 5: my duck pushes one duck, then another the next step, then stops: the host moves both (the first push goes
+     from where my duck stood before the second step, so the second has a walk of its own behind it) */
+  const two = await p.evaluate(async ([x0, y0]) => {
+    const G = await import("./js/game.js"),
+      L = await import("./js/hangout/layout.js"),
+      { now } = await import("./js/clock.js"),
+      r = window._r,
+      s = r.state;
+    s.players[r.me].duck = { ...s.players[r.me].duck, scale: 110 };
+    for (const id of ["zz", "yy"]) {
+      s.players[id] = { id, name: id, duck: { scale: 100 } };
+      if (!s.seat.includes(id)) s.seat.push(id);
+    }
+    delete s.pos.yy;
+    /* where a step east first pushes zz, then where a step north first pushes yy */
+    const touch = (id, from, ax, ay) => {
+      const me = { x: from[0], y: from[1], z: 0, b: 0, j: 0, vz: null };
+      for (let n = 0; n < 200; n++) {
+        const was = [me.x, me.y],
+          ev = G.world.step(me, ax, ay, false, 1 / 60, performance.now());
+        if (ev.push && ev.push.id === id) return was;
+      }
+      return null;
+    };
+    s.pos.zz = { x: (x0 + 70) / L.W, y: y0 / L.H, z: 0, j: 0 };
+    const c = touch("zz", [x0 / L.W, y0 / L.H], 1, 0);
+    if (!c) return "no east touch";
+    s.pos.yy = { x: c[0], y: c[1] - 70 / L.H, z: 0, j: 0 };
+    const n = touch("yy", c, 0, -1);
+    if (!n) return "no north touch";
+    s.pos.yy.y += c[1] - n[1]; // (touching it from where the east step ends)
+    const z0 = s.pos.zz.x,
+      y1 = s.pos.yy.y,
+      key = (t, code) =>
+        dispatchEvent(new KeyboardEvent(t, { code, key: code }));
+    s.pos[r.me] = { ...s.pos[r.me], x: c[0], y: c[1], z: 0, j: 0 };
+    Object.assign(G.me, { x: c[0], y: c[1], z: 0, b: 0, j: 0, vz: null });
+    G.sendMove(true); // (just sent: the next steps' sends wait)
+    key("keydown", "KeyD");
+    G.step(1 / 60, now());
+    key("keyup", "KeyD");
+    key("keydown", "KeyW");
+    G.step(1 / 60, now());
+    key("keyup", "KeyW");
+    await new Promise((ok) => setTimeout(ok, 400)); // (stopped: the last push goes with the next send)
+    return {
+      zz: (r.state.pos.zz.x - z0) * L.W,
+      yy: (y1 - r.state.pos.yy.y) * L.H,
+    };
+  }, walk.at);
+  console.log("two " + JSON.stringify(two));
+  if (!(two.zz > 0) || !(two.yy > 0))
+    fail(
+      "pushing one duck then another, then stopping, didn't move both: " +
+        JSON.stringify(two),
     );
   /* 3: the board (Who's the Lord?), my duck walked east with the D key into another duck */
   await p.goto(require("./lib.cjs").url);
