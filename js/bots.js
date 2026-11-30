@@ -1021,22 +1021,38 @@ export function l4Bot(s, id, now, out) {
     out.push(useOf(id, sp, ax, ay));
     return;
   }
+  /* nothing loaded: an empty gun with rounds to spare reloads, as R does for a player, and it holds a gun that's
+     reloading (switching loses the reload, l4ddrules.js); with no knife either it backs away. It went for its knife
+     instead, and the switch lost the reload every time: once the knife broke it stood with an empty gun for good */
   const loaded = gunsIn(sl).filter(loadedIn(s, id, now, m)),
     hp = ((h.l4p || {})[id] || {}).hp,
+    dry =
+      !loaded.length &&
+      !m.rl &&
+      gunsIn(sl).find(
+        (g) => g !== "laser" && m.am[g] && m.am[g][0] <= 0 && m.am[g][1] > 0,
+      ),
     w =
       hasLeft(s, id, "medkit") && hp <= 1 && hp < maxHp(s, id)
         ? "medkit"
         : hasLeft(s, id, "bandage") && hp <= maxHp(s, id) / 2
           ? "bandage"
-          : bd < 75 || !loaded.length
-            ? sl[0]
-            : (bd < 220 && loaded.find(pellets)) || loaded[0];
-  /* too close: back away while it shoots */
+          : m.rl && sl.includes(m.rw)
+            ? m.rw
+            : dry ||
+              ((bd < 75 || !loaded.length) && sl[0]) ||
+              (bd < 220 && loaded.find(pellets)) ||
+              loaded[0] ||
+              sl[1],
+    none = !w || (kindOf(w) === "ranged" && !loaded.includes(w)); // (nothing it can hit with now)
+  if (dry) out.push({ t: "reload", w: dry, id });
+  /* too close, or nothing to hit with: back away (while it shoots) */
   let [nx, ny] = [x, y];
-  if (bd < TOO_CLOSE && kindOf(w) !== "melee" && w !== "medkit")
+  if (none || (bd < TOO_CLOSE && kindOf(w) !== "melee" && w !== "medkit"))
     [nx, ny] = mapWalk(x, y, x - ax, y - ay, far);
   send(nx, ny, w, ax, ay);
-  if (now - (u[w] || 0) >= l4Cool(s, id, w)) out.push(useOf(id, w, ax, ay));
+  if (!none && now - (u[w] || 0) >= l4Cool(s, id, w))
+    out.push(useOf(id, w, ax, ay));
 }
 /* no zombie in sight: walk to the Angel machine and buy an upgrade, the first it can still get and pay for; true while
    it's busy with that */

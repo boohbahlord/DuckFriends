@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a
 botduck.js 90 a computer's duck: a
 botlines.js 188 What the computers write
-bots.js 1342 computers
+bots.js 1358 computers
 bowdraw.js 102 held to charge: the
 brackets.js 459 Bicker Brackets: what the
 brainbuild.js 330 Sandbox: M's Brain builder
