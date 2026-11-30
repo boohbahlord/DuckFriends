@@ -213,6 +213,40 @@ export function act_draft({ state, s, a, now, me }) {
   return s;
 }
 
+/* after answering, in a mode's other board phases, a duck walks only inside its own column (no answer: not at all;
+   late joiners roam; over the bracket anyone does) */
+const colLocked = (s, pl) =>
+  s.phase !== "answer" &&
+  s.phase !== "bracket" &&
+  s.phase !== "dunced" &&
+  !isSc(s) &&
+  !pl.late &&
+  !isQuack(s) &&
+  !isHang(s) &&
+  !isVd(s) &&
+  !isTv(s) &&
+  !isSb(s);
+/* a duck another can't walk back (boardfire.js walkShove; every screen's walk asks too): one its own move rules hold
+   still or keep to a part of the board (below: its vote's spot or column, an attorney's side, the defender's circle
+   and podium, a seat, a stun, out of lives) or one a hit is still throwing */
+export const walkHolds = (s, id, now) => {
+  const k = s.pos[id] && s.pos[id].kb;
+  return (
+    heldCol(s, id) != null ||
+    colLocked(s, s.players[id] || {}) ||
+    (s.phase === "answer" && isLaw(s) && isCounsel(s, id)) ||
+    (isDn(s) && ["answer", "dunced"].includes(s.phase) && isDefender(s, id)) ||
+    (!!s.done[id] &&
+      ((isQuack(s) && ["choice", "accuse"].includes(s.phase)) ||
+        (isSc(s) && SC_VOTES.includes(s.phase)))) ||
+    seated(s, id) ||
+    holdStill(s, id, now) ||
+    downStill(s, id, now) ||
+    (isHang(s) && hangStill(s, id, now)) ||
+    sbOut(s, id) ||
+    (!!k && !k.f && now - k.t < (k.l ?? KB_LAND) + (k.ms || KB_MS))
+  );
+};
 export function act_move({ state, s, a, now, me }) {
   // x, y on the board; j = when the current jump started (0 = on the ground)
   if (!me || !s.pos[a.id]) return state;
@@ -259,19 +293,7 @@ export function act_move({ state, s, a, now, me }) {
     x = was.x;
     y = was.y;
   } // a story vote holds its spot
-  if (
-    s.phase !== "answer" &&
-    s.phase !== "bracket" &&
-    s.phase !== "dunced" &&
-    !isSc(s) &&
-    !me.late &&
-    !isQuack(s) &&
-    !isHang(s) &&
-    !isVd(s) &&
-    !isTv(s) &&
-    !isSb(s)
-  ) {
-    // after answering: inside your own column; no answer, no board (late joiners roam; over the bracket anyone does)
+  if (colLocked(s, me)) {
     const c = s.lock[a.id];
     if (c === undefined) {
       x = was.x;
@@ -310,7 +332,7 @@ export function act_move({ state, s, a, now, me }) {
       ? { kb: was.kb }
       : {}),
   }; // q: squashed against l/r/u/d; sp: sprinting; tb: a trampoline bounce's height
-  if (a.pu) walkShove(s, a.id, a.pu, now); // (it walked another duck back: boardfire.js)
+  if (a.pu && !walkHolds(s, a.pu[0], now)) walkShove(s, a.id, a.pu, was, now); // (it walked another duck back: boardfire.js)
   quackMoved(s, a.id); // (Who is the Quack?: first onto the Quack's tile)
   if (me.dead && (x !== was.x || y !== was.y)) {
     delete me.dead;

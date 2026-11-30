@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the
-actplay.js 882 a game's actions
+actplay.js 904 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and
 aimsnap.js 39 my shot goes where
@@ -19,7 +19,7 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood:
-boardfire.js 1217 the board's weapons: hits,
+boardfire.js 1245 the board's weapons: hits,
 boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a
 botduck.js 90 a computer's duck: a
@@ -68,7 +68,7 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4711 the game screen
+game.js 4726 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -262,7 +262,7 @@ umaps.js 374 Made maps: making them,
 units.js 12 the game's units, in
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on
-updates.js 3829 Updates
+updates.js 3841 Updates
 vdd.js 191 Valentine's Duck Date: what
 vddrules.js 513 the rules of Valentine's
 vellum.js 28 The King's Festival
@@ -342,7 +342,7 @@ trampoline.js 142 the trampoline
 tv.js 117 the TV: seven channels,
 vehicles.js 157 what a duck stands
 water.js 442 the pool: ducks in
-world.js 1811 Hangout on the screen:
+world.js 1819 Hangout on the screen:
 
 ## js/pxm/
 board-light.js 7 the menus' background in

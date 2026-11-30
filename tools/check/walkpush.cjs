@@ -7,7 +7,9 @@
       it; into one its own size it stops, as before;
    3. on Who's the Lord?'s board the same;
    4. the host moves the pushed duck that far on its feet (kb f), so its own screen takes it; a push sent by a duck
-      too light for it, or from far away, moves nothing.
+      too light for it, from far away, with no walk of its own or away from it moves nothing;
+   5. pushing one duck, then another the next step, then stopping moves both; Duncelation's dunce can't be walked
+      off the podium.
    Run: node tools/check/run.mjs walkpush */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
@@ -36,11 +38,43 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
       ), // (its own LMG adds nothing to its push)
     };
   });
+  /* who can't be walked back: Duncelation's defender on the podium, an attorney on their side; a juror can */
+  const holds = await p.evaluate(async () => {
+    const { walkHolds } = await import("./js/actplay.js");
+    const s = (mode, phase, more) => ({
+      options: { mode },
+      phase,
+      players: { zz: {}, yy: {} },
+      pos: { zz: { x: 0.5, y: 0.5 }, yy: { x: 0.4, y: 0.5 } },
+      done: {},
+      lock: {},
+      seat: ["zz", "yy"],
+      ...more,
+    });
+    return {
+      dunce: walkHolds(
+        s("dunce", "dunced", { dn: { cur: { def: "zz" } } }),
+        "zz",
+        1000,
+      ),
+      juror: walkHolds(
+        s("dunce", "dunced", { dn: { cur: { def: "zz" } } }),
+        "yy",
+        1000,
+      ),
+    };
+  });
+  console.log("holds " + JSON.stringify(holds));
+  if (holds.dunce !== true || holds.juror !== false)
+    fail(
+      "the dunce can be walked off the podium, or a juror can't be: " +
+        JSON.stringify(holds),
+    );
   console.log(JSON.stringify(math));
   if (!near(math.big, 0.1)) fail("110% into 100% isn't 10%: " + math.big);
-  if (math.even || math.light)
+  if (math.even !== 0 || math.light !== 0)
     fail("an even or lighter push moves it: " + JSON.stringify(math));
-  if (!near(math.adren, 0.25) || math.worn)
+  if (!near(math.adren, 0.25) || math.worn !== 0)
     fail("adrenaline's push isn't 25% while it lasts: " + JSON.stringify(math));
   if (math.lmgHeld !== 0 || math.lmgPushes !== 0)
     fail(
@@ -125,9 +159,10 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
       };
     };
     const free = (() => {
+      s.players[r.me].duck = { ...s.players[r.me].duck, scale: 110 }; // (the 110% duck, on the same strip, nobody there)
       const me = {
         x: x0 / L.W,
-        y: (y0 + 200) / L.H,
+        y: y0 / L.H,
         z: 0,
         b: 0,
         j: 0,
@@ -142,8 +177,13 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
     const big = run(110),
       even = run(100);
     /* the host: my push comes in with my move */
-    const send = (scale, pu) => {
+    const send = (scale, pu, walked = 6) => {
       r.state.players[r.me].duck = { ...r.state.players[r.me].duck, scale };
+      r.state.pos[r.me] = {
+        ...r.state.pos[r.me],
+        x: (x0 - walked) / L.W,
+        y: y0 / L.H,
+      }; // (where my duck was: it walked 6 px into it)
       r.state.players.zz = { id: "zz", name: "Z", duck: { scale: 100 } };
       if (!r.state.seat.includes("zz")) r.state.seat.push("zz");
       r.state.pos.zz = { x: (x0 + 30) / L.W, y: y0 / L.H, z: 0, j: 0 };
@@ -155,6 +195,8 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
     const host = {
       big: send(110, ["zz", 6 / L.W, 0]),
       even: send(100, ["zz", 6 / L.W, 0]),
+      stood: send(110, ["zz", 6 / L.W, 0], 0), // (a push with no walk of its own)
+      back: send(110, ["zz", -6 / L.W, 0]), // (away from it)
       far: (() => {
         r.state.pos.zz = { x: (x0 + 300) / L.W, y: y0 / L.H, z: 0, j: 0 };
         return 0;
@@ -166,6 +208,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
         scale: 110,
       };
       r.state.pos.zz = { x: x0 / L.W + 0.2, y: y0 / L.H, z: 0, j: 0 };
+      r.state.pos[r.me] = { ...r.state.pos[r.me], x: (x0 - 6) / L.W };
       const z0 = r.state.pos.zz.x;
       r.send({
         t: "move",
@@ -184,9 +227,9 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
   const step = walk.free;
   if (!(step > 0))
     fail("my duck doesn't walk on Downpour: " + JSON.stringify(walk));
-  if (!near(walk.big.tail, step * 0.9 * 0.1, 0.01))
+  if (!near(walk.big.tail, step * 0.1, 0.01))
     fail(
-      "a 110% duck (its walk 0.9) pushing a 100% one isn't at a tenth of its walk: " +
+      "a 110% duck pushing a 100% one isn't at a tenth of its walk: " +
         JSON.stringify(walk),
     );
   if (!(walk.big.pushed > 0) || !near(walk.big.gap[0], walk.big.gap[1], 0.5))
@@ -200,8 +243,72 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
       "the host didn't move the pushed duck on its feet: " +
         JSON.stringify(walk.host),
     );
-  if (Math.abs(walk.host.even.dx) > 0.01 || Math.abs(walk.host.far) > 0.01)
-    fail("a push too light or too far moved it: " + JSON.stringify(walk.host));
+  if (
+    Math.abs(walk.host.even.dx) > 0.01 ||
+    Math.abs(walk.host.far) > 0.01 ||
+    Math.abs(walk.host.stood.dx) > 0.01 ||
+    Math.abs(walk.host.back.dx) > 0.01
+  )
+    fail(
+      "a push too light, too far, with no walk or away from it moved it: " +
+        JSON.stringify(walk.host),
+    );
+  /* 5: my duck pushes one duck, then another the next step, then stops: the host moves both (the first push goes
+     from where my duck stood before the second step, so the second has a walk of its own behind it) */
+  const two = await p.evaluate(async ([x0, y0]) => {
+    const G = await import("./js/game.js"),
+      L = await import("./js/hangout/layout.js"),
+      { now } = await import("./js/clock.js"),
+      r = window._r,
+      s = r.state;
+    s.players[r.me].duck = { ...s.players[r.me].duck, scale: 110 };
+    for (const id of ["zz", "yy"]) {
+      s.players[id] = { id, name: id, duck: { scale: 100 } };
+      if (!s.seat.includes(id)) s.seat.push(id);
+    }
+    delete s.pos.yy;
+    /* where a step east first pushes zz, then where a step north first pushes yy */
+    const touch = (id, from, ax, ay) => {
+      const me = { x: from[0], y: from[1], z: 0, b: 0, j: 0, vz: null };
+      for (let n = 0; n < 200; n++) {
+        const was = [me.x, me.y],
+          ev = G.world.step(me, ax, ay, false, 1 / 60, performance.now());
+        if (ev.push && ev.push.id === id) return was;
+      }
+      return null;
+    };
+    s.pos.zz = { x: (x0 + 70) / L.W, y: y0 / L.H, z: 0, j: 0 };
+    const c = touch("zz", [x0 / L.W, y0 / L.H], 1, 0);
+    if (!c) return "no east touch";
+    s.pos.yy = { x: c[0], y: c[1] - 70 / L.H, z: 0, j: 0 };
+    const n = touch("yy", c, 0, -1);
+    if (!n) return "no north touch";
+    s.pos.yy.y += c[1] - n[1]; // (touching it from where the east step ends)
+    const z0 = s.pos.zz.x,
+      y1 = s.pos.yy.y,
+      key = (t, code) =>
+        dispatchEvent(new KeyboardEvent(t, { code, key: code }));
+    s.pos[r.me] = { ...s.pos[r.me], x: c[0], y: c[1], z: 0, j: 0 };
+    Object.assign(G.me, { x: c[0], y: c[1], z: 0, b: 0, j: 0, vz: null });
+    G.sendMove(true); // (just sent: the next steps' sends wait)
+    key("keydown", "KeyD");
+    G.step(1 / 60, now());
+    key("keyup", "KeyD");
+    key("keydown", "KeyW");
+    G.step(1 / 60, now());
+    key("keyup", "KeyW");
+    await new Promise((ok) => setTimeout(ok, 400)); // (stopped: the last push goes with the next send)
+    return {
+      zz: (r.state.pos.zz.x - z0) * L.W,
+      yy: (y1 - r.state.pos.yy.y) * L.H,
+    };
+  }, walk.at);
+  console.log("two " + JSON.stringify(two));
+  if (!(two.zz > 0) || !(two.yy > 0))
+    fail(
+      "pushing one duck then another, then stopping, didn't move both: " +
+        JSON.stringify(two),
+    );
   /* 3: the board (Who's the Lord?), my duck walked east with the D key into another duck */
   await p.goto(require("./lib.cjs").url);
   await p.waitForTimeout(1500);
@@ -232,8 +339,8 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
   await p.waitForTimeout(2500);
   const board = [];
   for (const mine of [110, 100]) {
-    await p.evaluate((mine) => {
-      import("./js/game.js").then((G) => {
+    await p.evaluate(async (mine) => {
+      await import("./js/game.js").then((G) => {
         const r = window._r,
           s = r.state;
         s.players[r.me].duck = { ...s.players[r.me].duck, scale: mine };
@@ -272,7 +379,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
       s = r.state;
     s.players[r.me].duck = { ...s.players[r.me].duck, scale: 100 };
     s.players.zz.duck = { ...s.players.zz.duck, scale: 110 };
-    s.pos.zz = { x: 0.37, y: 0.5, j: 0 }; // (just apart)
+    s.pos.zz = { x: 0.36, y: 0.5, j: 0 }; // (just apart; it walks 0.01 on)
     G.me.x = 0.45;
     G.me.y = 0.5;
     r.send({ t: "move", x: 0.45, y: 0.5, j: 0 });
@@ -285,7 +392,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
   });
   board.push(mineGo);
   console.log("board " + JSON.stringify(board));
-  if (mineGo[0] !== 0.01 || mineGo[1] !== mineGo[0])
+  if (!near(mineGo[0], 0.01, 1e-4) || !near(mineGo[1], mineGo[0], 1e-4))
     fail(
       "my own screen didn't take the push the host gave my duck: " +
         JSON.stringify(mineGo),
