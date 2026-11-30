@@ -3119,7 +3119,7 @@ export function merchantTick(s, now) {
       });
   }
   tidyMerchants(s);
-  merchantsApart(s);
+  bodiesApart(s);
 }
 /* the straight walk from (x0, y0) to (x1, y1) never goes into the chapel (a criminal's patrol: in by one window and out
    by another was the way across before) */
@@ -3130,26 +3130,28 @@ const outside = (x0, y0, x1, y1) => {
       return false;
   return true;
 };
-/* the merchants and their criminals never stand in each other, a duck or Justin (crowd.js apart, body: the owner's,
-   Nov 30 04:12Z). The ducks and Justin walk their own way and never give way to them (still); one moves only where it
-   can stand, on its side of a wall, and two a floor apart are never in each other's way */
-function merchantsApart(s) {
-  const ms = merchantsOf(s).filter((m) => m.st !== "dead");
-  if (!ms.length) return;
+/* the merchants and their criminals and the computer ducks never stand in each other, a duck or Justin (crowd.js
+   apart, body: the owner's, Nov 30 04:12Z). The players' ducks walk their own way and never give way to them (still);
+   the computers' are walked here on the host, so they were the same each step and stood on one spot together. One
+   moves only where it can stand, on its side of a wall, and two a floor apart are never in each other's way */
+function bodiesApart(s) {
+  const ms = merchantsOf(s).filter((m) => m.st !== "dead"),
+    bot = (id) => s.players[id] && s.players[id].bot && !isHelper(s, id); // (Justin and Ethan walk their own way: still)
+  if (!ms.length && !players(s).some(bot)) return;
   const live = [
     ...ms.map((m) => ({ x: m.x, y: m.y, z: heightAt(m.x, m.y), m })),
     ...players(s)
       .filter((id) => standing(s, id) && s.pos[id].x >= 0)
       .map((id) => {
         const [x, y] = toPx(s.pos[id]);
-        return { x, y, z: zOf(s.pos[id]), m: null };
+        return { x, y, z: zOf(s.pos[id]), m: null, id };
       }),
   ].map((o, i) => ({ ...o, i }));
   apart(live, "body", {
     rx: RX,
     ry: RY,
     fl: new Map(live.map((o) => [o, o.z])),
-    still: (o) => !o.m,
+    still: (o) => !o.m && !bot(o.id),
     move(o, dx, dy) {
       const x = o.x + dx,
         y = o.y + dy;
@@ -3163,6 +3165,19 @@ function merchantsApart(s) {
       }
     },
   });
+  for (const o of live)
+    if (!o.m && bot(o.id)) {
+      const [x, y] = toPx(s.pos[o.id]);
+      if (o.x !== x || o.y !== y)
+        s.pos = {
+          ...s.pos,
+          [o.id]: {
+            ...s.pos[o.id],
+            x: +(o.x / W).toFixed(5),
+            y: +(o.y / H).toFixed(5),
+          },
+        };
+    }
   const at = new Map(
     live
       .filter((o) => o.m && (o.x !== o.m.x || o.y !== o.m.y))
