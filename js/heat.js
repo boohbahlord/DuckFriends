@@ -57,8 +57,9 @@ const spreadOf = (s, id, w, now) =>
     heatOf(s, id, w, now) +
       (s && s.pos && s.pos[id] && s.pos[id].sp ? HEAT.RUN : 0),
   ) * steady(s, id, now);
-/* better recoil control on adrenaline (gamedefaults.js ADRENALINE_STRENGTH): its spread, kick and shake 25% less */
-const steady = (s, id, now) => 2 - strengthOf(s, id, now);
+/* recoil control: the same kick moves a stronger duck's aim less, over its strength (push.js strengthOf: adrenaline's
+   1.25 holds it to 0.8 of its spread, kick and shake) */
+const steady = (s, id, now) => 1 / strengthOf(s, id, now);
 /* duck id fires weapon w at now, n rounds (a burst's: all of them unless told): its aim [x, y] (in u: a board's units
    of one duck each way, as the board isn't square) turned by a roll within its cone at the heat it found, and its heat
    up by n over its fire rate. Weapons with no cone come back as they were, with no roll */

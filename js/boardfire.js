@@ -25,13 +25,27 @@ import {
   nadeAt,
   FLAT,
 } from "./weaponuse.js";
-import { meleePush, blastPush, pushOn, pushAlong, sizeOf } from "./push.js";
+import {
+  meleePush,
+  blastPush,
+  pushOn,
+  pushAlong,
+  sizeOf,
+  walkPush,
+} from "./push.js";
 
 import { jumpDodges } from "./jump.js";
 
 import { duckBig } from "./duck.js";
 
-import { isSb, sbOnBoard, boardDuck, sbRule } from "./sandboxrules.js";
+import {
+  isSb,
+  sbOnBoard,
+  boardDuck,
+  sbRule,
+  sbWalls,
+  sbWallGo,
+} from "./sandboxrules.js";
 
 import { godOn } from "./sbgod.js";
 
@@ -231,12 +245,22 @@ export function shovePx(s, id, ux, uy, px, now, side, more) {
 }
 export function shove(s, id, ux, uy, px, now, side, more = {}) {
   const far = pushOn(s, "duck", id, px) / DUCK, // (in duck lengths, over its weight: a bigger duck is moved less far, push.js)
-    p = s.pos[id],
+    [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
+  slide(
+    s,
+    id,
+    ux * far * rx,
+    uy * far * ry,
+    now,
+    side,
+    more,
+    Math.ceil(far * 3),
+  );
+}
+/* duck id moved by (vx, vy), shares of the board or map, in n steps, as far as it goes (pushAlong) */
+function slide(s, id, vx, vy, now, side, more, n) {
+  const p = s.pos[id],
     hang = isHang(s),
-    [rx, ry] = hang ? [0.006, 0.012] : boardDuck(s),
-    vx = ux * far * rx,
-    vy = uy * far * ry,
-    n = Math.ceil(far * 3),
     [x, y] = pushAlong(
       [p.x, p.y],
       n,
@@ -262,6 +286,52 @@ export function shove(s, id, ux, uy, px, now, side, more = {}) {
       ...more,
     },
   };
+}
+/* duck by walked into duck id and pushed it back (dx, dy), shares (its move's pu: game.js pushOut), as its own screen
+   found by push.js walkPush. The host asks walkPush too, so only a duck stronger than the other's weight ever pushes,
+   only one right by it (near: duck lengths for each of their Sizes), toward it, as far as by itself walked, a short
+   way (most: shares). Then it slides there on its feet (f), every screen and its own (game.js pos.kb). Never where it
+   can't go, nor a duck its own rules hold still (actplay.js walkHolds, asked first) */
+const WALK_PUSH = { near: 3, most: 0.03, ms: 150 };
+/* how far a walked-back duck goes, its own Sandbox walls let it (as its own walk: game.js) */
+export const walkWall = (s, id, dx, dy) => {
+  const p = s.pos[id];
+  if (!sbOnBoard(s)) return [dx, dy];
+  const [x, y] = sbWallGo(
+    s,
+    sbWalls(s, { duck: (s.players[id] || {}).name || "" }),
+    p.x,
+    p.y,
+    p.x + dx,
+    p.y + dy,
+    0,
+  );
+  return x === p.x + dx && y === p.y + dy ? [dx, dy] : [x - p.x, y - p.y];
+};
+export function walkShove(s, by, pu, was, now) {
+  if (!Array.isArray(pu) || typeof pu[0] !== "string") return;
+  const [id, dx, dy] = pu,
+    p = s.pos[id],
+    q = s.pos[by];
+  if (id === by || !p || !q || !was || p.x < 0 || p.j || !s.players[id]) return;
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+  const d = Math.hypot(dx, dy),
+    [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
+  if (
+    !d ||
+    Math.hypot((p.x - q.x) / rx, (p.y - q.y) / ry) >
+      WALK_PUSH.near * (sizeOf(s, id) + sizeOf(s, by)) ||
+    (p.x - q.x) * dx + (p.y - q.y) * dy <= 0 || // (toward it)
+    Math.hypot(q.x - was.x, q.y - was.y) < d / 2 // (it walked, as far)
+  )
+    return;
+  if (!(walkPush(s, by, id, now) > 0)) return;
+  const k = Math.min(1, WALK_PUSH.most / d),
+    side = isHang(s) ? (inCabin(...toPx(p)) ? 1 : 0) : 0,
+    [wx, wy] = walkWall(s, id, dx * k, dy * k);
+  if (!wx && !wy) return;
+  slide(s, id, wx, wy, now, side, { l: 0, ms: WALK_PUSH.ms, f: 1 }, 4);
+  if (s.pos[id].x === p.x && s.pos[id].y === p.y) s.pos[id] = p; // (nowhere to go: as it was)
 }
 /* the knife's stab and the hammer's swing, from duck `by` toward its aim: every duck on the ground in reach plays dead
    (the knife: the nearest one right in front; the hammer: all of them in a third of a circle, shoved back). Distances
