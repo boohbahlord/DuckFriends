@@ -3121,6 +3121,15 @@ export function merchantTick(s, now) {
   tidyMerchants(s);
   merchantsApart(s);
 }
+/* the straight walk from (x0, y0) to (x1, y1) never goes into the chapel (a criminal's patrol: in by one window and out
+   by another was the way across before) */
+const outside = (x0, y0, x1, y1) => {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 16);
+  for (let i = 1; i < n; i++)
+    if (mInside(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n))
+      return false;
+  return true;
+};
 /* the merchants and their criminals never stand in each other, a duck or Justin (crowd.js apart, body: the owner's,
    Nov 30 04:12Z). The ducks and Justin walk their own way and never give way to them (still); one moves only where it
    can stand, on its side of a wall, and two a floor apart are never in each other's way */
@@ -3179,6 +3188,7 @@ function merchantTick1(s, now) {
       roundChapel,
       (x, y) =>
         !mInside(x, y) &&
+        outside(m0.x, m0.y, x, y) &&
         merchantsOf(s).every(
           (o) =>
             o === m0 ||

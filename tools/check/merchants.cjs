@@ -162,7 +162,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
           closest = Infinity,
           inside = false,
           moved = 0;
-        const start = new Map();
+        const start = new Map(),
+          far = new Map();
         for (let k = 0; k < 300; k++) {
           R.merchantTick(t, (tn += 200));
           const cs = R.merchantsOf(t).filter((o) => o.g === m.v);
@@ -180,13 +181,35 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
                     (cs[i].y - cs[j].y) / RY,
                   ),
                 );
-          if (k === 299)
-            moved = Math.min(
-              ...cs.map((o) =>
+          for (const o of cs)
+            far.set(
+              o.v,
+              Math.max(
+                far.get(o.v) || 0,
                 Math.hypot(o.x - start.get(o.v)[0], o.y - start.get(o.v)[1]),
               ),
-            );
+            ); // (the farthest each got from where it started: one back near it at the end still walked)
+          if (k === 299) moved = Math.min(...far.values());
         }
+        /* a walker by a criminal out on patrol comes for him (they fight: the owner's, Nov 30 04:18Z) */
+        const Z = await import("./js/zombies.js"),
+          c0 = R.merchantsOf(t).find((o) => o.g && o.st === "by"),
+          wz = {
+            i: 990,
+            x: c0.x + 40,
+            y: c0.y,
+            hp: 4.5,
+            st: 2,
+            a: -1e6,
+            dir: 0,
+            wu: 0,
+            n: 0,
+            d: 0,
+            l: [4.5, 150, "", 0, 0, 0, -1],
+            wk: 1,
+          };
+        Z.moveZombies(t, [wz], tn + 200, 1e5, []);
+        out.walker = wz.wk === 2 && String(wz.wt).startsWith("@m");
         out.patrol = { inside, closest, moved };
       }
       const nms = gs.map((o) => o.nm);
@@ -254,6 +277,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (!got.notIn) bad("his criminals come only to his door, never in");
   if (
     got.patrol.inside ||
+    !got.walker ||
     !(got.patrol.moved > 40) ||
     !(got.patrol.closest >= 0.95)
   )

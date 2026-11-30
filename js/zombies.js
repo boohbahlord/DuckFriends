@@ -848,7 +848,7 @@ function walkerWatch(z, pls, now, off) {
   }
   let lit = null;
   for (const q of pls) {
-    if (q.m) continue; // (never the merchant)
+    if (q.m && !q.g) continue; // (never the merchant; his criminals, out shooting, yes: the owner's, Nov 30 04:18Z)
     if (room(z.x, z.y, ...q.xy) < K.NEAR) {
       [z.wk, z.wt] = [2, q.id];
       return false;
@@ -977,6 +977,7 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
         goal: [mm.x, mm.y],
         j: true,
         m: k + 1, // (which one: merchantHurtAt)
+        g: !!mm.g, // (one of his criminals: the walkers come for them too, walkerWatch)
       });
   });
   s.hidden = { ...(s.hidden || {}), l4tk: now };
