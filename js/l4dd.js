@@ -1069,7 +1069,10 @@ function seeOn(s) {
     held = s.hang.l4onl || {}, // (held in a rest: what it has left, l4ddrules.js restClocks)
     rows = ["kill", "double", "speed", "sale"]
       .filter((k) => on[k] > now)
-      .map((k) => [k, Math.ceil((held[k] ?? on[k] - now) / 1000)]);
+      .map((k) => [
+        k,
+        held[k] != null ? "⏸" : Math.ceil((on[k] - now) / 1000),
+      ]); // (held in a rest: the pause sign in place of its seconds, the owner's, Nov 30 04:25Z)
   const low = !!(endEl && !endEl.hidden);
   if (onEl.classList.contains("low") !== low) onEl.classList.toggle("low", low);
   const kill = on.kill > now;

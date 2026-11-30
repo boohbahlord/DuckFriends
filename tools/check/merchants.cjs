@@ -11,7 +11,9 @@
       each with its own name; a zombie kills one and it's gone, no body; a player kills one and the merchant turns on
       him and runs;
    9. they come his way only to his door, never in; there they stroll round his chapel outside, at their own pace, and
-      two never stand in each other (the owner's, Nov 30 04:12Z).
+      two never stand in each other (the owner's, Nov 30 04:12Z);
+   10. with a duck in the chapel he starts off its screen by it and walks in by the entrance; a duck as near as he
+      sells stops him where he is, and he greets it and says another line in 15 to 25 s (Nov 30 04:25Z).
    Run: node tools/check/run.mjs merchants */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -32,13 +34,70 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       GS = await import("./js/hangout/stationmap.js");
     const D = GS.CHAPEL_DOOR,
       y0 = GS.CHAPEL.y0;
-    out.door = (h.route || []).some((l, i, all) => {
-      const p = i && all[i - 1].to,
-        q = l.to;
-      if (!p || !(p[1] < y0 && q[1] > y0)) return false; // (one leg outside the north wall, the next in)
-      const x = p[0] + ((q[0] - p[0]) * (y0 - p[1])) / (q[1] - p[1]);
-      return x > D.a && x < D.b; // (through the entrance)
-    });
+    const byDoor = (route) =>
+      (route || []).some((l, i, all) => {
+        const p = i && all[i - 1].to,
+          q = l.to;
+        if (!p || !(p[1] < y0 && q[1] > y0)) return false; // (one leg outside the north wall, the next in)
+        const x = p[0] + ((q[0] - p[0]) * (y0 - p[1])) / (q[1] - p[1]);
+        return x > D.a && x < D.b; // (through the entrance)
+      });
+    out.door = !(h.route || []).length || byDoor(h.route); // (nobody in there: he's simply there; or in by the entrance)
+    /* a duck in the chapel: he starts by it, outside it and off every screen, and walks in by the entrance */
+    {
+      const C = GS.CHAPEL,
+        LY = await import("./js/hangout/layout.js"),
+        t = JSON.parse(JSON.stringify(s)),
+        mx = (C.x0 + C.x1) / 2,
+        my = (C.y0 + C.y1) / 2;
+      for (const id of t.seat)
+        if (t.pos[id]) t.pos[id] = { ...t.pos[id], x: mx / LY.W, y: my / LY.H };
+      const [from, route] = R.wayIn(t),
+        seen =
+          Math.abs(from[0] - mx) <= R.VIEW.x + 60 &&
+          Math.abs(from[1] - my) <= R.VIEW.y + 140;
+      out.walkIn =
+        byDoor(route) &&
+        !(
+          from[0] > C.x0 &&
+          from[0] < C.x1 &&
+          from[1] > C.y0 &&
+          from[1] < C.y1
+        ) &&
+        !seen;
+      out.walkFrom = from;
+    }
+    /* a duck as near as he sells: he stops where he is, greets it, and says another line in 15 to 25 s */
+    {
+      const LY = await import("./js/hangout/layout.js"),
+        t = JSON.parse(JSON.stringify(s)),
+        B = R.BUTLER;
+      t.hang.l4mx = [];
+      t.hidden.l4mhx = [];
+      t.hang.l4m = {
+        ...R.merchantOf(t),
+        st: "here",
+        x: B.x,
+        y: B.y,
+        say: null,
+      };
+      t.hidden.l4mh = { ...t.hidden.l4mh, near: {}, chat: 0, wt: null };
+      const me2 = t.seat.find((id) => !t.players[id].bot);
+      for (const id of t.seat)
+        if (t.pos[id])
+          t.pos[id] = {
+            ...t.pos[id],
+            x: (id === me2 ? B.x + 100 : 100) / LY.W,
+            y: (id === me2 ? B.y : 100) / LY.H,
+          };
+      let tn = now + 60000;
+      for (let k = 0; k < 20; k++) R.merchantTick(t, (tn += 200));
+      const m1 = R.merchantOf(t),
+        n1 = (m1.say && m1.say.n) || 0;
+      for (let k = 0; k < 130; k++) R.merchantTick(t, (tn += 200));
+      const m2 = R.merchantOf(t);
+      out.stops = [m1.x === B.x && m1.y === B.y, n1, (m2.say && m2.say.n) || 0];
+    }
     out.again = h.pw[m.id];
     const ids = R.merchantsOf(s)
       .filter((x) => !x.g)
@@ -67,7 +126,9 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       const all = R.merchantsOf(s),
         gs = all.filter((o) => o.g === m.v);
       out.people = R.players(s).filter((id) => !s.players[id].bot).length;
-      out.guards = gs.length === out.people && gs.every((o) => o.st === "in"); // (a computer duck brings none)
+      out.guards =
+        gs.length === out.people &&
+        gs.every((o) => ["in", "by"].includes(o.st)); // (a computer duck brings none)
       /* 9: they come only to his door, then stroll round his chapel outside, and never stand in each other */
       const C = GS.CHAPEL,
         inC = (x, y) => x > C.x0 && x < C.x1 && y > C.y0 && y < C.y1,
@@ -172,7 +233,15 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (got.again !== 0.25) bad("the one who came weighs MERCH.AGAIN");
   if (!got.same || !got.back) bad("his own stock, the same when he comes back");
   if (got.many < 2 || !got.apart) bad("several at once, each a different one");
-  if (!got.door) bad("in by the entrance");
+  if (!got.door) bad("simply there, or in by the entrance");
+  if (!got.stops[0] || got.stops[1] !== 1 || got.stops[2] !== 2)
+    bad(
+      "a duck by him: he stops, greets it, and says another line in 15 to 25 s",
+    );
+  if (!got.walkIn)
+    bad(
+      "a duck in the chapel: he starts off its screen by the chapel and walks in by the entrance",
+    );
   if (!got.ran) bad("shot at, he runs with his foe");
   if (got.band < got.nd || got.band > 2 * got.nd)
     bad("1 or 2 bandages for each duck while one is low");

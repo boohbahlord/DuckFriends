@@ -2121,7 +2121,10 @@ export const MERCH = {
   /* selling, he walks about his building (Downpour's chapel), never further than r from his spot, a few seconds at each
      place, at k of his walk; he stands still while a duck is by him */
   WANDER: { r: 260, ms: [2500, 6000], k: 0.5, clear: 200 }, // (clear: world px he keeps from the entrance and every window)
-  GREET: 220, // (world px: a duck this near gets a greeting)
+  /* a duck as near as he sells (the shop's reach, atMerchant): he stops where he is and greets it, and while any duck
+     is by him he says another line every CHAT ms (the owner's, Nov 30 04:25Z) */
+  GREET: SHOP_REACH * 2,
+  CHAT: [15000, 25000],
   SAY: 3500, // (ms a line shows: l4dd.js)
   LATE: 25000, // (ms: stuck on his way in, he's at his spot; running away this long, he's gone)
   /* only players kill a merchant (the owner's, Nov 29 02:13Z): a zombie's hit on him is ZHIT of itself, and never takes his
@@ -2131,14 +2134,16 @@ export const MERCH = {
   DODGE: 220,
   /* his criminals (the owner's, Nov 29 02:32Z): GUARDS of them with each merchant, and one more for each player past the
      first (a person: computers never count, the owner's, Nov 30 04:12Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtM9acnQyUTQx5EUeKUFmS8p);
-     each sets off on his own, SET ms after the merchant, at his own PACE of a merchant's walk, and comes his way only
-     to his building's door: they never walk in after him, and never walk as his henchmen. There each strolls round the
+     HIDE of them are simply there by his building, off every screen (as he is in it: wayIn); the rest each set off on
+     his own from the fence, SET ms after the merchant, at his own PACE of a merchant's walk, the long way only to his
+     building's door: they never walk in after him, and never walk as his henchmen. There each strolls round the
      building outside (PATROL: within r world px of its walls, ms standing at each spot, k of a walk), fights as he does,
      and dies to zombies too */
   GUARDS: [1, 2],
   SET: [1500, 6000],
+  HIDE: 0.5,
   PACE: [0.85, 1.05],
-  PATROL: { r: 560, ms: [2500, 7000], k: 0.6 },
+  PATROL: { r: 560, ms: [2500, 7000], k: 0.6, apart: 240 }, // (apart: world px a spot keeps from every other criminal)
 };
 export const merchantOf = (s) => (s && s.hang && s.hang.l4m) || null;
 /* is he standing at his spot, selling? */
@@ -2268,8 +2273,45 @@ const doorOf = () => {
     y = GS.CHAPEL.y0;
   return [{ x, y, in: [x, y + GS.CHAPEL.wall + 60], out: [x, y - 80] }];
 };
-function wayIn() {
+/* Downpour: he's simply there, in the chapel at his spot, when nobody is in it and no screen shows his spot; with a duck
+   in there, he starts by the chapel off every screen and walks in by the entrance; with no such spot, the long way in
+   from the fence (farWay). An illusion, so nobody runs down there with him and waits at the far end of the chapel (the
+   owner's, Nov 30 04:25Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtJ4yKB69ymesQ3b3kgZt5fo) */
+export function wayIn(s) {
   syncMap();
+  const to = [BUTLER.x, BUTLER.y];
+  if (!dp()) return farWay();
+  const eyes = players(s)
+      .filter((id) => s.pos[id] && s.pos[id].x >= 0)
+      .map((id) => toPx(s.pos[id])),
+    unseen = (x, y) => !seenBy(eyes, x, y, VIEW);
+  if (!eyes.some((p) => mInside(...p)) && unseen(...to)) return [to, []];
+  const [d] = doorOf(),
+    at = hiddenBy(unseen);
+  return at
+    ? [
+        at,
+        [
+          { to: d.out, how: "flow" },
+          { to: d.in, how: "line" },
+          { to, how: "flow" },
+        ],
+      ]
+    : farWay();
+}
+/* a spot round the chapel, outside it, that no screen shows (unseen), or null */
+const hiddenBy = (unseen) =>
+  spotIn(
+    Math.random,
+    (x, y) =>
+      unseen(x, y) &&
+      !mInside(x, y) &&
+      playable(x, y) &&
+      standable(x, y, heightAt(x, y), 0),
+    { ...roundChapel, tries: 40 },
+  );
+/* the long way in, from the fence nearest his building's entrance */
+function farWay() {
   const to = [BUTLER.x, BUTLER.y];
   if (!dp()) {
     const o = openingById("stairs");
@@ -2629,7 +2671,7 @@ function bringMerchant(s, now, k, came) {
   for (const x of alive) pw[x] = Math.min(MERCH.W, wOf(x) + MERCH.BUILD);
   pw[id] = MERCH.AGAIN;
   came.push(id);
-  const [from, route] = wayIn();
+  const [from, route] = wayIn(s);
   const hp = hp0(),
     vn = (h.vn || 0) + 1; // (his visit's number this game: before, it started over at 1 whenever the last one had left)
   setMh(s, {
@@ -2679,6 +2721,12 @@ function guardsCome(s) {
         1,
     ); // (people only: TEST rooms' computers never bring more)
   let names = [];
+  const [far, legs] = farWay(),
+    eyes = players(s)
+      .filter((id) => s.pos[id] && s.pos[id].x >= 0)
+      .map((id) => toPx(s.pos[id])),
+    inAt = legs.findIndex((l) => mInside(...l.to)),
+    toDoor = inAt < 0 ? legs : legs.slice(0, inAt);
   ms.forEach((m, k) => {
     const h = k ? hx[k - 1] || {} : mh(s),
       n = rint(...MERCH.GUARDS) + extra;
@@ -2687,21 +2735,21 @@ function guardsCome(s) {
       const nm = names.splice(rint(0, names.length - 1), 1)[0],
         hp = hp0(),
         pace = rnd(...MERCH.PACE),
-        legs = h.route || [],
-        inAt = legs.findIndex((l) => mInside(...l.to)),
-        route = (inAt < 0 ? legs : legs.slice(0, inAt)).map((l) => ({
-          ...l,
-          k: (l.k || MERCH.WALK) * pace,
-        })); // (his way, up to his door, at my own pace)
+        at =
+          Math.random() < MERCH.HIDE &&
+          hiddenBy((x, y) => !seenBy(eyes, x, y, VIEW)),
+        route = at
+          ? []
+          : toDoor.map((l) => ({ ...l, k: (l.k || MERCH.WALK) * pace })); // (some are simply there by the chapel, off every screen; the rest come the long way to its door, at their own pace)
       xs.push({
         v: `${m.v}g${j}`,
         g: m.v,
         id: "crim",
         nm,
         roll: rint(0, 999),
-        st: "in",
-        x: m.x,
-        y: m.y,
+        st: at ? "by" : "in",
+        x: Math.round(at ? at[0] : far[0]),
+        y: Math.round(at ? at[1] : far[1]),
         f: 1,
         hp,
         max: hp,
@@ -2735,6 +2783,7 @@ const MINE = [
   "hurtAt",
   "stab",
   "sms",
+  "chat",
 ];
 const mineOf = (h) => Object.fromEntries(MINE.map((k) => [k, h[k]]));
 /* every merchant here (alive, running, or lying dead till tidyMerchants), made again only when they change (the
@@ -3128,8 +3177,15 @@ function merchantTick1(s, now) {
       h,
       MERCH.PATROL,
       roundChapel,
-      (x, y) => !mInside(x, y),
-    ); // (else he strolls round it, outside)
+      (x, y) =>
+        !mInside(x, y) &&
+        merchantsOf(s).every(
+          (o) =>
+            o === m0 ||
+            !o.g ||
+            Math.hypot(o.x - x, o.y - y) > MERCH.PATROL.apart,
+        ),
+    ); // (else he strolls round it, outside, never to a spot by another criminal)
     return void setMh(s, { tk: now });
   }
   if (m0.st === "here") {
@@ -3143,13 +3199,19 @@ function merchantTick1(s, now) {
       if (d < MERCH.GREET && !near[id]) {
         near[id] = 1;
         greet = true;
-      } else if (d > MERCH.GREET * 1.5 && near[id]) delete near[id];
+      } else if (d > MERCH.GREET * 1.25 && near[id]) delete near[id];
     }
-    setMh(s, { near, tk: now });
-    if (greet && now - ((m0.say && m0.say.t) || 0) > NPC_TALK)
-      merchantSays(s, "greet", now);
+    const by = Object.keys(near).length > 0,
+      said = (m0.say && m0.say.t) || 0,
+      talk = by && now - said > NPC_TALK && (greet || now >= (h.chat || 0));
+    setMh(s, {
+      near,
+      tk: now,
+      ...(talk || !by ? { chat: talk ? now + rint(...MERCH.CHAT) : 0 } : {}),
+    });
+    if (talk) merchantSays(s, "greet", now);
     if (merchantFire(s, m0, now)) return; // (a zombie in his building)
-    if (!Object.keys(near).length) merchantWander(s, m0, now, h);
+    if (!by) merchantWander(s, m0, now, h);
     return;
   }
   const route = h.route || [],

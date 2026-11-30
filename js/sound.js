@@ -90,7 +90,7 @@ export const VOL = {
   reloadDbarrel: -13,
   reloadFlamer: -13,
   reloadSniper: -12,
-  reloadShotgun: -6,
+  reloadShotgun: -10, // (shell by shell, a bit quieter: it was the loudest reload, the owner's, Nov 30 04:25Z)
   reloadGlauncher: -13,
   // items
   medkit: -19,

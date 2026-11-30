@@ -335,7 +335,7 @@ export const ARMS = {
     speed: ARM_SPEED.shotgun,
     all: 72,
     mag: 8,
-    shell: 500,
+    shell: 750, // (half again the pump's: it reloaded as fast as it fired, the owner's, Nov 30 04:25Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtJ4yKB69ymesQ3b3kgZt5fo)
     pellets: 5,
     spread: 0.3,
     life: 420,
