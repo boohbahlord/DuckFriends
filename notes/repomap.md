@@ -276,7 +276,7 @@ who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
 zombieroofs.js 350 the zombies' walk over
-zombies.js 1899 the zombies: one module
+zombies.js 1904 the zombies: one module
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so
