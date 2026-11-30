@@ -2623,7 +2623,7 @@ export function sendMove(force) {
   if (
     !force &&
     (now - lastSend < (still ? STILL_MS : [60, 90, 140, 220][net + 1]) ||
-      msg === lastSent)
+      (msg === lastSent && !pushOut))
   )
     return; // online: less often (Data saving, Poor connection: less still; standing still on a poor connection: least)
   lastSend = now;

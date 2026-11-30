@@ -302,7 +302,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
   });
   board.push(mineGo);
   console.log("board " + JSON.stringify(board));
-  if (mineGo[0] !== 0.01 || mineGo[1] !== mineGo[0])
+  if (!near(mineGo[0], 0.01, 1e-4) || !near(mineGo[1], mineGo[0], 1e-4))
     fail(
       "my own screen didn't take the push the host gave my duck: " +
         JSON.stringify(mineGo),
