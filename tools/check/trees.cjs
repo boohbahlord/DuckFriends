@@ -137,8 +137,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
         [2300, 1250],
         [2400, 1060],
       ],
-      placed = new Map(),
-      best = new Map();
+      placed = new Map();
     let hp0 = null;
     for (let n = 0; n < 300; n++) {
       const s = room.state,
@@ -170,15 +169,12 @@ const { url, fail, noErrors } = require("./lib.cjs");
         }
       if (put) Z.store(room.state, zs);
       beat();
-      for (const z of Z.zombies(room.state))
-        if (placed.has(z.i))
-          best.set(
-            z.i,
-            Math.min(best.get(z.i) ?? 1e9, Z.room(z.x, z.y, ...spot)),
-          );
     }
     window.__fake = false;
-    return [...best.values()].map((d) => +d.toFixed(2)); // (duck lengths, as the zombies measure: an ellipse)
+    // where they stand at the end, settled (not the nearest each ever came: one that left would still pass)
+    return Z.zombies(room.state)
+      .filter((z) => placed.has(z.i))
+      .map((z) => [z.x, z.y]);
   });
   if (got.n < 50) fail("Downpour's trees: only " + got.n);
   if (got.bad.length)
@@ -203,29 +199,38 @@ const { url, fail, noErrors } = require("./lib.cjs");
      (SUR.wait) when the spots are taken: every spot it can walk straight to from my duck taken (one inside the station,
      behind its wall, can't be), and none left behind the ring. In duck lengths, as the zombies measure (wider than deep):
      in plain px one waiting on the ring above or under my duck counted as at a spot */
-  const [near, ring, spots] = await q.evaluate(async () => {
+  const got2 = await q.evaluate(async (crowd) => {
     const { SUR } = await import("./js/crowd.js"),
       Z = await import("./js/zombies.js"),
       { RX, RY } = await import("./js/l4ddrules.js"),
       { heightAt } = await import("./js/hangout/layout.js"),
       at = [2160, 1050],
-      h = heightAt(...at);
-    let n = 0;
+      h = heightAt(...at),
+      d = crowd.map((p) => +Z.room(...p, ...at).toFixed(2)), // (duck lengths, as the zombies measure: an ellipse)
+      open = [];
     for (let k = 0; k < SUR.n; k++) {
       const a = (k / SUR.n) * 2 * Math.PI,
         x = at[0] + Math.cos(a) * SUR.r * RX,
         y = at[1] + Math.sin(a) * SUR.r * RY;
-      if (Z.zOk(x, y, h) && Z.walkable(...at, x, y)) n++;
+      if (Z.zOk(x, y, h) && Z.walkable(...at, x, y))
+        open.push(Math.min(...crowd.map((p) => Z.room(...p, x, y))));
     }
-    return [SUR.r + 0.2, SUR.wait + 0.2, n];
-  });
-  const by = crowd.filter((d) => d <= near).length;
-  if (by < spots || crowd.some((d) => d > ring))
+    return {
+      d,
+      open: open.map((v) => +v.toFixed(2)),
+      half: SUR.r * Math.sin(Math.PI / SUR.n), // (half way to the next spot: nearer this spot than any other)
+      ring: SUR.wait + 0.2,
+    };
+  }, crowd);
+  // each spot it can reach has a zombie on it, and none stands past the ring
+  const by = got2.open.filter((v) => v < got2.half).length,
+    spots = got2.open.length;
+  if (by < spots || got2.d.some((v) => v > got2.ring))
     fail(
-      `by the station's east wall, ${by} of 8 zombies at my duck for its ${spots} spots, or one past the ring (${crowd})`,
+      `by the station's east wall, ${by} of my duck's ${spots} spots taken (zombie to spot ${got2.open}), or one past the ring (${got2.d})`,
     );
   console.log(
-    `trees: ${got.n}, trunks clear of the walls, ${by} of 8 zombies at my duck's ${spots} spots`,
+    `trees: ${got.n}, trunks clear of the walls, ${by} of my duck's ${spots} spots taken (${got2.open}), the crowd at ${got2.d}`,
   );
   await b.close();
   noErrors(errs);
