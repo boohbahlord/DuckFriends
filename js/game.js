@@ -1886,7 +1886,10 @@ function drawDucks(now = clockNow()) {
           : tuckWorld(null, id, pos, hx, hy, ds, now),
       ), // (against a wall, a zombie or a duck: raised, or knocked aside; guntuck.js)
       rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr + tk;
-    if (mine) [myTuck, mySway] = [tk, sa];
+    if (mine) {
+      myTuck = tk;
+      mySway = sa;
+    }
     const turnTr = `rotate(${rot.toFixed(3)}rad) translateX(${reach.toFixed(1)}px) scaleY(${left ? -1 : 1})`;
     /* where its barrel ends on the board (gunart.js muzzleAt): a shot's flash and smoke come out of there (fx.js), its
        barrel's glow (barrelheat.js), its bullets, the laser sight and the Laser Rifle's beam */
@@ -2532,12 +2535,11 @@ function swayNow() {
 }
 /* where I aim, on the board: from my duck to my mouse (or the arrow keys, or a phone's walk) on the screen, turned
    there first by turn() (rad, clockwise; asked only once there is an aim to turn, as the sway eases each time it's
-   asked) */
-function aimTurned(turn) {
+   asked). No aim yet (no mouse moved, no stick): the way my duck faces, turned by idle() (none, or my gun's tuck) */
+function aimTurned(turn, idle = null) {
   const face = turned() ? 1 : (me && me.face) || 1;
   if (!geo || !me) return [face, 0];
-  const at = (x, y) => {
-    const r = turn();
+  const at = (x, y, r = turn()) => {
     return (
       toBoard(
         x * Math.cos(r) - y * Math.sin(r),
@@ -2547,7 +2549,7 @@ function aimTurned(turn) {
   };
   if (keyAim) return at(keyAim[0], keyAim[1]); // (the arrow keys moved last)
   if (phoneAim() && walkScr) return at(walkScr[0], walkScr[1]); // (a phone: the way I walk)
-  if (!mouse) return toBoard(face, 0) || [face, 0];
+  if (!mouse) return idle ? at(face, 0, idle()) : toBoard(face, 0) || [face, 0];
   const board = origin($(".board", S));
   if (!board) return [face, 0];
   const b = board.getBoundingClientRect(),
@@ -2565,7 +2567,11 @@ export const myAim = () => aimTurned(swayNow);
 /* where my gun points now (the owner's, Nov 30 04:07Z: the sway moves the gun, and the laser sight comes out of its
    barrel): my aim, swayed, then raised or knocked aside (guntuck.js), the turn my gun is drawn with (rot, above).
    My shots and my laser sight go this way, so they always go where the gun points */
-export const gunAim = (sway = swayNow) => aimTurned(() => sway() + myTuck);
+export const gunAim = (sway = swayNow) =>
+  aimTurned(
+    () => sway() + myTuck,
+    () => myTuck,
+  );
 /* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade, the grenade launcher's round, Nov 29
    20:06Z): the mouse's spot on the ground, in shares of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only
    on where your mouse is placed"); null without a mouse aim (a phone, the arrow keys: their throw goes its full way) */

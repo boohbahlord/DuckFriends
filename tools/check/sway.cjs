@@ -69,4 +69,7 @@ const { chromium } = require("playwright");
   console.log(JSON.stringify({ ...got, one, errs }));
   if (!ok) C.fail("sway");
   console.log("sway: ok");
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
