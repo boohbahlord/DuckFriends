@@ -23,6 +23,7 @@ import { esc } from "../ui.js";
 import { isInvisible } from "../invisible.js";
 import { low } from "../gfx.js";
 import { walkOf, meets, walkPush } from "../push.js";
+import { walkHolds } from "../actplay.js";
 import {
   pixelOn,
   gridPx,
@@ -1661,7 +1662,8 @@ export function mountWorld(board, api) {
             const id = crowdBy,
               s = ctx.state(),
               p = id != null && s.pos[id],
-              k = p ? walkPush(s, ctx.me, id, now) : 0,
+              k =
+                p && !walkHolds(s, id, now) ? walkPush(s, ctx.me, id, now) : 0,
               px = sx * k,
               py = sy * k,
               e = ev.push || { id, x: 0, y: 0 }, // (one duck a frame)

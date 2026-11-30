@@ -213,6 +213,23 @@ export function act_draft({ state, s, a, now, me }) {
   return s;
 }
 
+/* a duck another can't walk back (boardfire.js walkShove; every screen's walk asks too): one its own move rules hold
+   still (below: its vote's spot or column, a seat, a stun, out of lives) or one a hit is still throwing */
+export const walkHolds = (s, id, now) => {
+  const k = s.pos[id] && s.pos[id].kb;
+  return (
+    heldCol(s, id) != null ||
+    (!!s.done[id] &&
+      ((isQuack(s) && ["choice", "accuse"].includes(s.phase)) ||
+        (isSc(s) && SC_VOTES.includes(s.phase)))) ||
+    seated(s, id) ||
+    holdStill(s, id, now) ||
+    downStill(s, id, now) ||
+    (isHang(s) && hangStill(s, id, now)) ||
+    sbOut(s, id) ||
+    (!!k && !k.f && now - k.t < (k.l ?? KB_LAND) + (k.ms || KB_MS))
+  );
+};
 export function act_move({ state, s, a, now, me }) {
   // x, y on the board; j = when the current jump started (0 = on the ground)
   if (!me || !s.pos[a.id]) return state;
@@ -310,7 +327,7 @@ export function act_move({ state, s, a, now, me }) {
       ? { kb: was.kb }
       : {}),
   }; // q: squashed against l/r/u/d; sp: sprinting; tb: a trampoline bounce's height
-  if (a.pu) walkShove(s, a.id, a.pu, was, now); // (it walked another duck back: boardfire.js)
+  if (a.pu && !walkHolds(s, a.pu[0], now)) walkShove(s, a.id, a.pu, was, now); // (it walked another duck back: boardfire.js)
   quackMoved(s, a.id); // (Who is the Quack?: first onto the Quack's tile)
   if (me.dead && (x !== was.x || y !== was.y)) {
     delete me.dead;

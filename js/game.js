@@ -201,7 +201,8 @@ import { walkOf, strengthOf, walkPush } from "./push.js";
 
 import { isSudo } from "./roomrules.js";
 
-import { shotAt, walkHolds } from "./boardfire.js";
+import { shotAt } from "./boardfire.js";
+import { walkHolds } from "./actplay.js";
 
 import { isCounsel, ATT_PHASES } from "./lawrules.js";
 

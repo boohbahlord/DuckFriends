@@ -12,10 +12,7 @@ import {
   FASTER,
   boardPhases,
   daggerZ,
-  heldCol,
   isHang,
-  KB_LAND,
-  KB_MS,
   logLine,
   playing,
 } from "./rules.js";
@@ -286,16 +283,9 @@ function slide(s, id, vx, vy, now, side, more, n) {
 /* duck by walked into duck id and pushed it back (dx, dy), shares (its move's pu: game.js pushOut), as its own screen
    found by push.js walkPush. The host asks walkPush too, so only a duck stronger than the other's weight ever pushes,
    only one right by it (near: duck lengths for each of their Sizes), toward it, as far as by itself walked, a short
-   way (most: shares). Then it slides there on its feet (f), every screen and its own (game.js pos.kb). Never a duck
-   that's voted (it holds its column: rules.js heldCol), nor one a hit is still throwing, nor where it can't go */
+   way (most: shares). Then it slides there on its feet (f), every screen and its own (game.js pos.kb). Never where it
+   can't go, nor a duck its own rules hold still (actplay.js walkHolds, asked first) */
 const WALK_PUSH = { near: 3, most: 0.03, ms: 150 };
-export const walkHolds = (s, id, now) => {
-  const k = s.pos[id] && s.pos[id].kb;
-  return (
-    heldCol(s, id) != null ||
-    (!!k && !k.f && now - k.t < (k.l ?? KB_LAND) + (k.ms || KB_MS))
-  );
-};
 export function walkShove(s, by, pu, was, now) {
   if (!Array.isArray(pu) || typeof pu[0] !== "string") return;
   const [id, dx, dy] = pu,
@@ -313,7 +303,7 @@ export function walkShove(s, by, pu, was, now) {
     Math.hypot(q.x - was.x, q.y - was.y) < d / 2 // (it walked, as far)
   )
     return;
-  if (!(walkPush(s, by, id, now) > 0) || walkHolds(s, id, now)) return;
+  if (!(walkPush(s, by, id, now) > 0)) return;
   const k = Math.min(1, WALK_PUSH.most / d),
     side = isHang(s) ? (inCabin(...toPx(p)) ? 1 : 0) : 0;
   slide(s, id, dx * k, dy * k, now, side, { l: 0, ms: WALK_PUSH.ms, f: 1 }, 4);
