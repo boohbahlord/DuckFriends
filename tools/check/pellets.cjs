@@ -5,7 +5,7 @@
    it first came, and one hidden behind the muzzle then was made empty: game.js keeps it unseen by its see-through now).
    Run: node tools/check/run.mjs pellets */
 const { chromium } = require("playwright");
-const { url, fail, noErrors } = require("./lib.cjs");
+const { fail, noErrors, gameOn } = require("./lib.cjs");
 const GUNS = [
   ["shotgun", 5],
   ["spas", 5],
@@ -17,37 +17,7 @@ const GUNS = [
     errs = [],
     p = await b.newPage({ viewport: { width: 1366, height: 768 } });
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
-  await p.goto(url);
-  await p.waitForTimeout(1500);
-  await p.evaluate(async () => {
-    const r = await (
-      await import("./js/net.js")
-    ).createLocalRoom({ name: "T", test: true, computers: 0 });
-    window._r = r;
-    r.send({
-      t: "options",
-      options: {
-        modePick: "host",
-        mapPick: "host",
-        mode: "l4dd",
-        map: "downpour",
-        botWait: 1,
-        wildJustin: 0,
-      },
-    });
-    (await import("./js/router.js")).go("lobby", r);
-    r.send({ t: "start" });
-  });
-  for (let i = 0; i < 200; i++) {
-    const up = await p.evaluate(
-      async () =>
-        document.body.dataset.screen === "game" &&
-        (await import("./js/game.js")).onBoardPhase(),
-    );
-    if (up) break;
-    await p.waitForTimeout(300);
-  }
-  await p.waitForTimeout(1500);
+  await gameOn(p, "l4dd", "downpour");
   for (const [w, n] of GUNS) {
     const got = await p.evaluate(async (w) => {
       const r = window._r,
@@ -99,4 +69,7 @@ const GUNS = [
   }
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});
