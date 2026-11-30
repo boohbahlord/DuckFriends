@@ -8,7 +8,8 @@
    3. on Who's the Lord?'s board the same;
    4. the host moves the pushed duck that far on its feet (kb f), so its own screen takes it; a push sent by a duck
       too light for it, from far away, with no walk of its own or away from it moves nothing;
-   5. pushing one duck, then another the next step, then stopping moves both.
+   5. pushing one duck, then another the next step, then stopping moves both; Duncelation's dunce can't be walked
+      off the podium.
    Run: node tools/check/run.mjs walkpush */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
@@ -37,6 +38,38 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
       ), // (its own LMG adds nothing to its push)
     };
   });
+  /* who can't be walked back: Duncelation's defender on the podium, an attorney on their side; a juror can */
+  const holds = await p.evaluate(async () => {
+    const { walkHolds } = await import("./js/actplay.js");
+    const s = (mode, phase, more) => ({
+      options: { mode },
+      phase,
+      players: { zz: {}, yy: {} },
+      pos: { zz: { x: 0.5, y: 0.5 }, yy: { x: 0.4, y: 0.5 } },
+      done: {},
+      lock: {},
+      seat: ["zz", "yy"],
+      ...more,
+    });
+    return {
+      dunce: walkHolds(
+        s("dunce", "dunced", { dn: { cur: { def: "zz" } } }),
+        "zz",
+        1000,
+      ),
+      juror: walkHolds(
+        s("dunce", "dunced", { dn: { cur: { def: "zz" } } }),
+        "yy",
+        1000,
+      ),
+    };
+  });
+  console.log("holds " + JSON.stringify(holds));
+  if (holds.dunce !== true || holds.juror !== false)
+    fail(
+      "the dunce can be walked off the podium, or a juror can't be: " +
+        JSON.stringify(holds),
+    );
   console.log(JSON.stringify(math));
   if (!near(math.big, 0.1)) fail("110% into 100% isn't 10%: " + math.big);
   if (math.even !== 0 || math.light !== 0)

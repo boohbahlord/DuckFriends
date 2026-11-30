@@ -38,7 +38,14 @@ import { jumpDodges } from "./jump.js";
 
 import { duckBig } from "./duck.js";
 
-import { isSb, sbOnBoard, boardDuck, sbRule } from "./sandboxrules.js";
+import {
+  isSb,
+  sbOnBoard,
+  boardDuck,
+  sbRule,
+  sbWalls,
+  sbWallGo,
+} from "./sandboxrules.js";
 
 import { godOn } from "./sbgod.js";
 
@@ -286,6 +293,21 @@ function slide(s, id, vx, vy, now, side, more, n) {
    way (most: shares). Then it slides there on its feet (f), every screen and its own (game.js pos.kb). Never where it
    can't go, nor a duck its own rules hold still (actplay.js walkHolds, asked first) */
 const WALK_PUSH = { near: 3, most: 0.03, ms: 150 };
+/* how far a walked-back duck goes, its own Sandbox walls let it (as its own walk: game.js) */
+export const walkWall = (s, id, dx, dy) => {
+  const p = s.pos[id];
+  if (!sbOnBoard(s)) return [dx, dy];
+  const [x, y] = sbWallGo(
+    s,
+    sbWalls(s, { duck: (s.players[id] || {}).name || "" }),
+    p.x,
+    p.y,
+    p.x + dx,
+    p.y + dy,
+    0,
+  );
+  return x === p.x + dx && y === p.y + dy ? [dx, dy] : [x - p.x, y - p.y];
+};
 export function walkShove(s, by, pu, was, now) {
   if (!Array.isArray(pu) || typeof pu[0] !== "string") return;
   const [id, dx, dy] = pu,
@@ -305,8 +327,10 @@ export function walkShove(s, by, pu, was, now) {
     return;
   if (!(walkPush(s, by, id, now) > 0)) return;
   const k = Math.min(1, WALK_PUSH.most / d),
-    side = isHang(s) ? (inCabin(...toPx(p)) ? 1 : 0) : 0;
-  slide(s, id, dx * k, dy * k, now, side, { l: 0, ms: WALK_PUSH.ms, f: 1 }, 4);
+    side = isHang(s) ? (inCabin(...toPx(p)) ? 1 : 0) : 0,
+    [wx, wy] = walkWall(s, id, dx * k, dy * k);
+  if (!wx && !wy) return;
+  slide(s, id, wx, wy, now, side, { l: 0, ms: WALK_PUSH.ms, f: 1 }, 4);
   if (s.pos[id].x === p.x && s.pos[id].y === p.y) s.pos[id] = p; // (nowhere to go: as it was)
 }
 /* the knife's stab and the hammer's swing, from duck `by` toward its aim: every duck on the ground in reach plays dead

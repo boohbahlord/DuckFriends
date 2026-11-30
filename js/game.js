@@ -201,7 +201,7 @@ import { walkOf, strengthOf, walkPush } from "./push.js";
 
 import { isSudo } from "./roomrules.js";
 
-import { shotAt } from "./boardfire.js";
+import { shotAt, walkWall } from "./boardfire.js";
 import { walkHolds } from "./actplay.js";
 
 import { isCounsel, ATT_PHASES } from "./lawrules.js";
@@ -2903,7 +2903,14 @@ export function step(dt, now) {
         id != null && !walkHolds(R.state, id, clockNow())
           ? walkPush(R.state, R.me, id, now)
           : 0;
-    if (!to && k && !into(x0 + dx * k, y0 + dy * k, id)) {
+    const wall = k && walkWall(R.state, id, dx * k, dy * k); // (its own Sandbox walls stop it as they stop its walk)
+    if (
+      !to &&
+      k &&
+      wall[0] === dx * k &&
+      wall[1] === dy * k &&
+      !into(x0 + dx * k, y0 + dy * k, id)
+    ) {
       to = [x0 + dx * k, y0 + dy * k, ""];
       pushedBy({ id, x: dx * k, y: dy * k });
     }
