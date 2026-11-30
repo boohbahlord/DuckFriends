@@ -960,9 +960,13 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
     });
   /* the merchant running away: chased as Justin is, until he's over the fence or off the balcony (the owner's, Nov 18
      13:46Z: "zombies might try and chase them like they are a player UNLESS they climb a fence OR jump off the
-     balcony, then they give up"); never his body */
+     balcony, then they give up"); never his body. His criminals strolling round his chapel are chased too, as they shoot
+     the zombies (the owner's, Nov 30 04:18Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6BE5y5wkMExgXbAyy1kq2i) */
   merchantsOf(s).forEach((mm, k) => {
-    if ((mm.st === "out" || mm.st === "fight") && !mm.c)
+    if (
+      (mm.st === "out" || mm.st === "fight" || (mm.g && mm.st === "by")) &&
+      !mm.c
+    )
       pls.push({
         id: "@m" + k,
         p: null,

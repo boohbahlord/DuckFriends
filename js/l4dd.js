@@ -1066,9 +1066,10 @@ function seeOn(s) {
   if (!onEl) return;
   const now = clockNow(),
     on = s.hang.l4on || {},
+    held = s.hang.l4onl || {}, // (held in a rest: what it has left, l4ddrules.js restClocks)
     rows = ["kill", "double", "speed", "sale"]
       .filter((k) => on[k] > now)
-      .map((k) => [k, Math.ceil((on[k] - now) / 1000)]);
+      .map((k) => [k, Math.ceil((held[k] ?? on[k] - now) / 1000)]);
   const low = !!(endEl && !endEl.hidden);
   if (onEl.classList.contains("low") !== low) onEl.classList.toggle("low", low);
   const kill = on.kill > now;

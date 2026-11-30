@@ -6,7 +6,7 @@
    DIRECTOR.Z zombies a round times its share (health times the square root of its firepower, kept to DIRECTOR.SHARE),
    and no spike while a duck is weak; in a smoke grenade's cloud no zombie swipes at me; the right button uses a bandage
    on the teammate I aim at; a medkit heals after ARMS.medkit.takes standing still, and a step puts it away unused; an
-   adrenaline shot's clock stops in a rest; the M1 Garand reloads only when empty; the P90 and MP7 hit under the 9mm MP5, fast,
+   adrenaline shot's clock stops in a rest, and so do Instant Kill's, Double Points' and Speed Boost's (a Sale's goes on); the M1 Garand reloads only when empty; the P90 and MP7 hit under the 9mm MP5, fast,
    through nothing; the double rifle's shots go through; the FAL is slower than the AK-47 and hits harder. Run: node tools/check/run.mjs items */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -235,6 +235,24 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     const still = fast();
     tick(1000);
     out.ad = [inRest2, still, fast()];
+    /* Double Points' clock stops in a rest too; a Sale's goes on (the owner's, Nov 30 04:18Z) */
+    {
+      const FOR = R.DROP.FOR,
+        on = (k) => ((s().hang.l4on || {})[k] || 0) > window.__now;
+      s().hang.l4on = {
+        double: window.__now + FOR,
+        sale: window.__now + FOR,
+      };
+      tick(FOR / 2);
+      s().hang.l4 = { ...s().hang.l4, wait: { r: 99, v: {} } };
+      tick(FOR);
+      const rest = [on("double"), on("sale")];
+      s().hang.l4 = { ...s().hang.l4, wait: null };
+      tick(FOR / 2 - 1000);
+      const after = on("double");
+      tick(2000);
+      out.drops = [...rest, after, on("double")];
+    }
     /* the M1 Garand reloads only when its clip is empty */
     const gk = R.kitOf(s(), me);
     s().hang.l4a = {
@@ -438,6 +456,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("a step while the medkit works: put away, not used");
   if (!got.ad[0] || !got.ad[1] || got.ad[2])
     bad("an adrenaline shot's clock stops in a rest");
+  if (JSON.stringify(got.drops) !== "[true,false,true,false]")
+    bad("Double Points' clock stops in a rest, a Sale's goes on");
   if (got.garand[0] || !got.garand[1])
     bad("the M1 Garand reloads only when it's empty");
   const g = got.guns;

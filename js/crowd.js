@@ -26,6 +26,9 @@ const CROWD_BREEDS = {
      push, "kind of like in a way where magnets push each other apart" (Nov 21 16:00Z) */
   zombie: { cw: 80, ch: 80, passes: 1, soft: 0.35, zero: ZERO },
   npc: { cw: 64, ch: 64, passes: 2, zero: ZERO }, // (Sandbox's NPCs walk as the zombies do, touching: zombies.js brainWalk)
+  /* everyone else never stands in another, only the zombies do (the owner's, Nov 30 04:12Z,
+     cmsg_01LTpp6fzv8sfYUR5KoHADKtM9acnQyUTQx5EUeKUFmS8p): all of an overlap out at once, and a little room between */
+  body: { cw: 80, ch: 80, passes: 2, gap: 0.1, zero: ZERO },
 };
 
 /* every pair of walkers near enough to touch, each pair once (b numbered after a: b.i > a.i): the ones in a's cell of a

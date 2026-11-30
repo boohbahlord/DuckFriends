@@ -43,7 +43,7 @@ corners.js 94 full screen
 court.js 230 Lawyering: what the screen
 courtrules.js 17 the courtroom's seats: Lawyering
 credits.js 46 the credits
-crowd.js 297 crowds: walkers keep out
+crowd.js 300 crowds: walkers keep out
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3557 Quacky Zombies on every
+l4dd.js 3558 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power
 l4ddpowerui.js 282 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5322 the rules of Quacky
+l4ddrules.js 5414 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -276,7 +276,7 @@ who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
 zombieroofs.js 350 the zombies' walk over
-zombies.js 1894 the zombies: one module
+zombies.js 1898 the zombies: one module
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so

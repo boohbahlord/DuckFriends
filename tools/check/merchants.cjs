@@ -7,8 +7,11 @@
    6. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them;
    7. his slots (the owner's, Nov 29 02:32Z; every roll held low): two weapons, a common, bandages, grenades, Safe
       Keeping, one of each for one player and one more for each other;
-   8. his criminals (every roll held low: 1, and 1 more for each other player), each with its own name; a zombie
-      kills one and it's gone, no body; a player kills one and the merchant turns on him and runs.
+   8. his criminals (every roll held low: 1, and 1 more for each other player, a person: a computer duck brings none),
+      each with its own name; a zombie kills one and it's gone, no body; a player kills one and the merchant turns on
+      him and runs;
+   9. they come his way only to his door, never in; there they stroll round his chapel outside, at their own pace, and
+      two never stand in each other (the owner's, Nov 30 04:12Z).
    Run: node tools/check/run.mjs merchants */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -63,18 +66,81 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     {
       const all = R.merchantsOf(s),
         gs = all.filter((o) => o.g === m.v);
-      out.guards = gs.length === nPl && gs.every((o) => o.st === "in");
+      out.people = R.players(s).filter((id) => !s.players[id].bot).length;
+      out.guards = gs.length === out.people && gs.every((o) => o.st === "in"); // (a computer duck brings none)
+      /* 9: they come only to his door, then stroll round his chapel outside, and never stand in each other */
+      const C = GS.CHAPEL,
+        inC = (x, y) => x > C.x0 && x < C.x1 && y > C.y0 && y < C.y1,
+        hx = s.hidden.l4mhx || [];
+      out.lined = hx.length === s.hang.l4mx.length; // (each one's own part, none shifted onto the next one)
+      out.notIn = gs.every((o) =>
+        ((hx[s.hang.l4mx.indexOf(o)] || {}).route || [null]).every(
+          (l) => !!l && !inC(...l.to),
+        ),
+      );
+      {
+        const t = JSON.parse(JSON.stringify(s)),
+          RX = R.Z_ROOM.RX,
+          RY = R.Z_ROOM.RY;
+        t.hang.l4m = { ...R.merchantOf(t), st: "here" };
+        const D = GS.CHAPEL_DOOR,
+          spot = [(D.a + D.b) / 2, C.y0 - 120],
+          extra = { ...t.hang.l4mx.find((o) => o.g === m.v) };
+        t.hang.l4mx = [
+          ...t.hang.l4mx.map((o) =>
+            o && o.g === m.v ? { ...o, st: "by", x: spot[0], y: spot[1] } : o,
+          ),
+          { ...extra, v: extra.v + "b", st: "by", x: spot[0], y: spot[1] },
+        ]; // (two of them on one spot by his door)
+        t.hidden.l4mhx = [...t.hidden.l4mhx, { route: [], p: 0 }].map((x) => ({
+          ...x,
+          route: [],
+          p: 0,
+        }));
+        let tn = now,
+          closest = Infinity,
+          inside = false,
+          moved = 0;
+        const start = new Map();
+        for (let k = 0; k < 300; k++) {
+          R.merchantTick(t, (tn += 200));
+          const cs = R.merchantsOf(t).filter((o) => o.g === m.v);
+          for (const o of cs) {
+            if (!start.has(o.v)) start.set(o.v, [o.x, o.y]);
+            if (inC(o.x, o.y)) inside = true;
+          }
+          if (k > 5)
+            for (let i = 0; i < cs.length; i++)
+              for (let j = i + 1; j < cs.length; j++)
+                closest = Math.min(
+                  closest,
+                  Math.hypot(
+                    (cs[i].x - cs[j].x) / RX,
+                    (cs[i].y - cs[j].y) / RY,
+                  ),
+                );
+          if (k === 299)
+            moved = Math.min(
+              ...cs.map((o) =>
+                Math.hypot(o.x - start.get(o.v)[0], o.y - start.get(o.v)[1]),
+              ),
+            );
+        }
+        out.patrol = { inside, closest, moved };
+      }
       const nms = gs.map((o) => o.nm);
       out.names = nms.every(Boolean) && new Set(nms).size === nms.length;
+      {
+        const u = JSON.parse(JSON.stringify(s)); // (a player kills him, in a copy: the zombie's kill below)
+        R.merchantHurtAt(u, all.indexOf(gs[0]), me, 99, (now += 100));
+        R.merchantTick(u, (now += 100));
+        out.mad = R.merchantOf(u).foe === me && R.merchantOf(u).st === "out";
+      }
       R.merchantHurtAt(s, all.indexOf(gs[0]), null, 99, (now += 100));
       R.merchantTick(s, (now += 100));
       out.zkill =
         !R.merchantsOf(s).some((o) => o.v === gs[0].v) &&
         !(s.hang.l4mc || []).length;
-      const g2 = R.merchantsOf(s).find((o) => o.g === m.v);
-      R.merchantHurtAt(s, R.merchantsOf(s).indexOf(g2), me, 99, (now += 100));
-      R.merchantTick(s, (now += 100));
-      out.mad = R.merchantOf(s).foe === me && R.merchantOf(s).st === "out";
     }
     s.hang.l4p = {
       ...s.hang.l4p,
@@ -100,7 +166,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   });
   await b.close();
   noErrors(errs);
-  const bad = (m) => fail("merchants: " + m + " " + JSON.stringify(got));
+  const bad = (m) =>
+    fail("merchants: " + m + " " + JSON.stringify({ ...got, slots: 0 }));
   if (got.err) return bad(got.err);
   if (got.again !== 0.25) bad("the one who came weighs MERCH.AGAIN");
   if (!got.same || !got.back) bad("his own stock, the same when he comes back");
@@ -111,7 +178,17 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("1 or 2 bandages for each duck while one is low");
   if (got.purse !== 1000) bad("killed, a purse of 1,000 points");
   if (!got.guards || !got.names)
-    bad("his criminals, 1 and 1 more for each other player, each named");
+    bad(
+      "his criminals, 1 and 1 more for each other player (a person, never a computer), each named",
+    );
+  if (!got.lined) bad("each one here keeps his own walk, never the next one's");
+  if (!got.notIn) bad("his criminals come only to his door, never in");
+  if (
+    got.patrol.inside ||
+    !(got.patrol.moved > 40) ||
+    !(got.patrol.closest >= 0.95)
+  )
+    bad("his criminals stroll round his chapel outside, never in each other");
   if (!got.zkill) bad("a zombie kills a criminal: gone, no body");
   if (!got.mad) bad("a player kills a criminal: the merchant turns on him");
   if (!got.slotsOk)
