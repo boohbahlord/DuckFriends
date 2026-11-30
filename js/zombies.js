@@ -848,7 +848,7 @@ function walkerWatch(z, pls, now, off) {
   }
   let lit = null;
   for (const q of pls) {
-    if (q.m) continue; // (never the merchant)
+    if (q.m && !q.g) continue; // (never the merchant; his criminals, out shooting, yes: the owner's, Nov 30 04:18Z)
     if (room(z.x, z.y, ...q.xy) < K.NEAR) {
       [z.wk, z.wt] = [2, q.id];
       return false;
@@ -960,9 +960,13 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
     });
   /* the merchant running away: chased as Justin is, until he's over the fence or off the balcony (the owner's, Nov 18
      13:46Z: "zombies might try and chase them like they are a player UNLESS they climb a fence OR jump off the
-     balcony, then they give up"); never his body */
+     balcony, then they give up"); never his body. His criminals strolling round his chapel are chased too, as they shoot
+     the zombies (the owner's, Nov 30 04:18Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6BE5y5wkMExgXbAyy1kq2i) */
   merchantsOf(s).forEach((mm, k) => {
-    if ((mm.st === "out" || mm.st === "fight") && !mm.c)
+    if (
+      (mm.st === "out" || mm.st === "fight" || (mm.g && mm.st === "by")) &&
+      !mm.c
+    )
       pls.push({
         id: "@m" + k,
         p: null,
@@ -973,6 +977,7 @@ export function moveZombies(s, zs, now, T, up, seers = up) {
         goal: [mm.x, mm.y],
         j: true,
         m: k + 1, // (which one: merchantHurtAt)
+        g: !!mm.g, // (one of his criminals: the walkers come for them too, walkerWatch)
       });
   });
   s.hidden = { ...(s.hidden || {}), l4tk: now };
@@ -1404,7 +1409,16 @@ function walkAll(zs, c) {
       aim ||= goal;
       if (z.fl && !z.cm && !close) aim = flank(z, target, now) || aim; // (a flanker: round the side first)
       if (!z.cm && !target.j && best < CR.SUR.near && zFloor(z) === target.dk)
-        aim = CR.surround(z, target, taken, now, G, c.reach) || aim; // (round to the free side of the duck)
+        aim =
+          CR.surround(
+            z,
+            target,
+            taken,
+            now,
+            G,
+            c.reach + (duckBig(s, target.id) - 1) / 2,
+          ) || aim;
+      // (round to the free side of the duck; its claw's reach, as below)
       else if (CR.stuck(z, target, now, G, c.reach)) delete z.cm; // (held up at a ladder: another way)
       /* Downpour: its way goes through a boarded hole with its boards up: it stops there and tears them down */
       const bh = aim && dp() && boardsAhead(z, aim, brd);
@@ -1587,8 +1601,13 @@ export function steer(z, aim, far, dt) {
     tr = TURN[0] + ((z.i * 0.618034) % 1) * (TURN[1] - TURN[0]),
     diff = Math.atan2(Math.sin(want - was), Math.cos(want - was)),
     h = was + Math.max(-tr * dt, Math.min(tr * dt, diff));
+  if (d <= far * 2) {
+    z.hd = Math.round(want * 100);
+    return aim;
+  } // (arriving: straight there, so it faces the way it went. Facing the way it turned to instead, a zombie near its
+  // spot round a duck stepped back and forth on the same spot for good, its two aims taking turns, the owner's
+  // "zombies that will not move", by the gas station's south-east corner)
   z.hd = Math.round(h * 100);
-  if (d <= far * 2) return aim; // (arriving)
   return [z.x + Math.cos(h) * far * 2, z.y + Math.sin(h) * far * 2];
 }
 /* each its own lane along the flow field, a little to one side of it (LANE duck lengths at most, by its number), so a

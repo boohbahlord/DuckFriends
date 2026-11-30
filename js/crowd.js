@@ -26,6 +26,9 @@ const CROWD_BREEDS = {
      push, "kind of like in a way where magnets push each other apart" (Nov 21 16:00Z) */
   zombie: { cw: 80, ch: 80, passes: 1, soft: 0.35, zero: ZERO },
   npc: { cw: 64, ch: 64, passes: 2, zero: ZERO }, // (Sandbox's NPCs walk as the zombies do, touching: zombies.js brainWalk)
+  /* everyone else never stands in another, only the zombies do (the owner's, Nov 30 04:12Z,
+     cmsg_01LTpp6fzv8sfYUR5KoHADKtM9acnQyUTQx5EUeKUFmS8p): all of an overlap out at once, and a little room between */
+  body: { cw: 80, ch: 80, passes: 2, gap: 0.1, zero: ZERO },
 };
 
 /* every pair of walkers near enough to touch, each pair once (b numbered after a: b.i > a.i): the ones in a's cell of a
@@ -229,7 +232,10 @@ export function surroundAim(z, q, taken, now, rx, ry, ok) {
   ); // (round the duck to its side, a little nearer each step)
 }
 /* zombie z near duck q, in a world G ({ rx, ry, h, ok, walk }: zombies.js gr): its aim round to its spot, or null
-   (straight on); held up a second short of the duck's reach, it gives its spot up for another */
+   (straight on); held up a second short of the duck's reach (its claw's, duck lengths), it gives its spot up for
+   another. On its spot with the duck already in its reach it stands there and swipes: walking on in, the ones on the
+   spots beside it met it by the duck and the push between them threw it out of reach before its wind-up was over, so
+   three round a duck that stood still never hurt it */
 export function surround(z, q, taken, now, G, reach) {
   const at = surroundAim(z, q, taken, now, G.rx, G.ry, (x, y) =>
     G.ok(x, y, G.h(z.x, z.y)),
@@ -238,6 +244,12 @@ export function surround(z, q, taken, now, G, reach) {
     z.sx = z.sr[1];
     delete z.sr;
   }
+  if (
+    !at &&
+    z.sr &&
+    Math.hypot((z.x - q.xy[0]) / G.rx, (z.y - q.xy[1]) / G.ry) < reach
+  )
+    return [z.x, z.y];
   return at && G.walk(z.x, z.y, ...at) ? at : null;
 }
 /* held up a second short of duck q's reach (behind another, at a ladder): true, and a way up it keeps to is given up

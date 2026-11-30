@@ -116,7 +116,7 @@ import {
   merchantById,
   merchantLook,
 } from "./merchants.js";
-import { seenBy, crowdSide } from "./crowd.js";
+import { seenBy, crowdSide, apart } from "./crowd.js";
 import { linesOf } from "./merchantlines.js";
 import { invuln } from "./hangout/death.js";
 import { kitSlots, gunSlotFor, ITEM_SLOTS, SECONDARY } from "./kitslots.js";
@@ -190,7 +190,7 @@ import {
 } from "./director.js";
 import { grHp, grCool } from "./sbgroups.js";
 import { setGrid, openNear, flowFrom, heading } from "./zombiepath.js";
-import { CELL, regrid } from "./walkgrid.js";
+import { CELL, regrid, spotIn } from "./walkgrid.js";
 import {
   killLoot,
   bagLoot,
@@ -1109,34 +1109,39 @@ function painFade(s, p, now) {
     pk: n > 0 && p.hp - k > 0.1 ? { n, t: t + k * ARMS.painkiller.fade } : null,
   };
 }
-/* the adrenaline shots' clocks (s.hang.l4ad: id: when it wears off) stop in a rest (the owner's, Nov 29 03:07Z): each
-   one going is held far off while the rest lasts (s.hang.l4adl: id: what it had left), and given back what it had left
-   when the rest ends */
-const AD_HELD = 1e9;
-function adClock(s, now) {
-  const ad = s.hang.l4ad || {},
-    held = s.hang.l4adl || {};
-  if (resting(s, now)) {
-    const go = Object.keys(ad).filter(
-      (id) => ad[id] > now && ad[id] < now + AD_HELD / 2,
-    ); // (one going and not held yet, or one given again in the rest: what it has now is held)
-    if (!go.length) return;
-    s.hang.l4adl = {
-      ...held,
-      ...Object.fromEntries(go.map((id) => [id, ad[id] - now])),
-    };
-    s.hang.l4ad = {
-      ...ad,
-      ...Object.fromEntries(go.map((id) => [id, now + AD_HELD])),
-    };
-  } else if (s.hang.l4adl) {
-    s.hang.l4ad = {
-      ...ad,
-      ...Object.fromEntries(
-        Object.entries(held).map(([id, ms]) => [id, now + ms]),
-      ),
-    };
-    s.hang.l4adl = null;
+/* clocks that stop in a rest (the owner's, Nov 29 03:07Z and Nov 30 04:18Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6BE5y5wkMExgXbAyy1kq2i):
+   the adrenaline shots' (s.hang.l4ad: id: when it wears off) and the drops' that do nothing without zombies, Instant
+   Kill, Double Points and Speed Boost (s.hang.l4on: k: when it wears off; a Sale keeps going, its rest is when the
+   merchant sells). Each one going is held far off while the rest lasts (key + "l": what it had left) and given back
+   what it had left when the rest ends */
+const AD_HELD = 1e9,
+  HELD_IN_REST = { l4ad: () => true, l4on: (k) => k !== "sale" };
+function restClocks(s, now) {
+  for (const [key, ok] of Object.entries(HELD_IN_REST)) {
+    const ad = s.hang[key] || {},
+      held = s.hang[key + "l"] || {};
+    if (resting(s, now)) {
+      const go = Object.keys(ad).filter(
+        (id) => ok(id) && ad[id] > now && ad[id] < now + AD_HELD / 2,
+      ); // (one going and not held yet, or one given again in the rest: what it has now is held)
+      if (!go.length) continue;
+      s.hang[key + "l"] = {
+        ...held,
+        ...Object.fromEntries(go.map((id) => [id, ad[id] - now])),
+      };
+      s.hang[key] = {
+        ...ad,
+        ...Object.fromEntries(go.map((id) => [id, now + AD_HELD])),
+      };
+    } else if (s.hang[key + "l"]) {
+      s.hang[key] = {
+        ...ad,
+        ...Object.fromEntries(
+          Object.entries(held).map(([id, ms]) => [id, now + ms]),
+        ),
+      };
+      s.hang[key + "l"] = null;
+    }
   }
 }
 /* everyone up again, full: a new game, or a ghost back at the next round (where it stands now, or at a start spot) */
@@ -1476,6 +1481,7 @@ function setUp(s, now) {
   s.hang.l4dr = [];
   s.hang.l4nk = null;
   s.hang.l4on = {};
+  if (s.hang.l4onl) s.hang.l4onl = null; // (none held from the last game's rest)
   s.hang.l4sale = null;
   s.hang.l4bag = [...BAGGED];
   s.hang.l4b = {};
@@ -2115,7 +2121,10 @@ export const MERCH = {
   /* selling, he walks about his building (Downpour's chapel), never further than r from his spot, a few seconds at each
      place, at k of his walk; he stands still while a duck is by him */
   WANDER: { r: 260, ms: [2500, 6000], k: 0.5, clear: 200 }, // (clear: world px he keeps from the entrance and every window)
-  GREET: 220, // (world px: a duck this near gets a greeting)
+  /* a duck as near as he sells (the shop's reach, atMerchant): he stops where he is and greets it, and while any duck
+     is by him he says another line every CHAT ms (the owner's, Nov 30 04:25Z) */
+  GREET: SHOP_REACH * 2,
+  CHAT: [15000, 25000],
   SAY: 3500, // (ms a line shows: l4dd.js)
   LATE: 25000, // (ms: stuck on his way in, he's at his spot; running away this long, he's gone)
   /* only players kill a merchant (the owner's, Nov 29 02:13Z): a zombie's hit on him is ZHIT of itself, and never takes his
@@ -2124,11 +2133,17 @@ export const MERCH = {
   ZHIT: 0.5,
   DODGE: 220,
   /* his criminals (the owner's, Nov 29 02:32Z): GUARDS of them with each merchant, and one more for each player past the
-     first; they walk his way a step behind him (GAP ms) and stand BY world px off his spot, fight as he does, and die
-     to zombies too */
+     first (a person: computers never count, the owner's, Nov 30 04:12Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtM9acnQyUTQx5EUeKUFmS8p);
+     HIDE of them are simply there by his building, off every screen (as he is in it: wayIn); the rest each set off on
+     his own from the fence, SET ms after the merchant, at his own PACE of a merchant's walk, the long way only to his
+     building's door: they never walk in after him, and never walk as his henchmen. There each strolls round the
+     building outside (PATROL: within r world px of its walls, ms standing at each spot, k of a walk), fights as he does,
+     and dies to zombies too */
   GUARDS: [1, 2],
-  GAP: 600,
-  BY: 80,
+  SET: [1500, 6000],
+  HIDE: 0.5,
+  PACE: [0.85, 1.05],
+  PATROL: { r: 560, ms: [2500, 7000], k: 0.6, apart: 240 }, // (apart: world px a spot keeps from every other criminal)
 };
 export const merchantOf = (s) => (s && s.hang && s.hang.l4m) || null;
 /* is he standing at his spot, selling? */
@@ -2258,8 +2273,45 @@ const doorOf = () => {
     y = GS.CHAPEL.y0;
   return [{ x, y, in: [x, y + GS.CHAPEL.wall + 60], out: [x, y - 80] }];
 };
-function wayIn() {
+/* Downpour: he's simply there, in the chapel at his spot, when nobody is in it and no screen shows his spot; with a duck
+   in there, he starts by the chapel off every screen and walks in by the entrance; with no such spot, the long way in
+   from the fence (farWay). An illusion, so nobody runs down there with him and waits at the far end of the chapel (the
+   owner's, Nov 30 04:25Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtJ4yKB69ymesQ3b3kgZt5fo) */
+export function wayIn(s) {
   syncMap();
+  const to = [BUTLER.x, BUTLER.y];
+  if (!dp()) return farWay();
+  const eyes = players(s)
+      .filter((id) => s.pos[id] && s.pos[id].x >= 0)
+      .map((id) => toPx(s.pos[id])),
+    unseen = (x, y) => !seenBy(eyes, x, y, VIEW);
+  if (!eyes.some((p) => mInside(...p)) && unseen(...to)) return [to, []];
+  const [d] = doorOf(),
+    at = hiddenBy(unseen);
+  return at
+    ? [
+        at,
+        [
+          { to: d.out, how: "flow" },
+          { to: d.in, how: "line" },
+          { to, how: "flow" },
+        ],
+      ]
+    : farWay();
+}
+/* a spot round the chapel, outside it, that no screen shows (unseen), or null */
+const hiddenBy = (unseen) =>
+  spotIn(
+    Math.random,
+    (x, y) =>
+      unseen(x, y) &&
+      !mInside(x, y) &&
+      playable(x, y) &&
+      standable(x, y, heightAt(x, y), 0),
+    { ...roundChapel, tries: 40 },
+  );
+/* the long way in, from the fence nearest his building's entrance */
+function farWay() {
   const to = [BUTLER.x, BUTLER.y];
   if (!dp()) {
     const o = openingById("stairs");
@@ -2586,6 +2638,7 @@ function merchantCome(s, now) {
     s.hang.l4mx = [...s.hang.l4mx, null];
     if (!asMerchant(s, n, () => bringMerchant(s, now, n, came))) {
       s.hang.l4mx = s.hang.l4mx.slice(0, -1);
+      s.hidden = { ...s.hidden, l4mhx: s.hidden.l4mhx.slice(0, n - 1) }; // (his part too: each one's own stays his, never the next one's)
       break;
     }
     n++;
@@ -2618,7 +2671,7 @@ function bringMerchant(s, now, k, came) {
   for (const x of alive) pw[x] = Math.min(MERCH.W, wOf(x) + MERCH.BUILD);
   pw[id] = MERCH.AGAIN;
   came.push(id);
-  const [from, route] = wayIn();
+  const [from, route] = wayIn(s);
   const hp = hp0(),
     vn = (h.vn || 0) + 1; // (his visit's number this game: before, it started over at 1 whenever the last one had left)
   setMh(s, {
@@ -2657,13 +2710,23 @@ function bringMerchant(s, now, k, came) {
   return true;
 }
 /* each merchant that just set off brings his criminals (MERCH.GUARDS): each one another here (s.hang.l4mx) with g his
-   merchant's visit and nm his name, a step behind him on his way in, to a spot beside his */
+   merchant's visit and nm his name, on his way in as far as his building's door */
 function guardsCome(s) {
   const ms = merchantsOf(s),
     hx = [...((s.hidden && s.hidden.l4mhx) || [])],
     xs = [...(s.hang.l4mx || [])],
-    extra = Math.max(0, players(s).filter((id) => !isWild(s, id)).length - 1);
+    extra = Math.max(
+      0,
+      players(s).filter((id) => !isWild(s, id) && !s.players[id].bot).length -
+        1,
+    ); // (people only: TEST rooms' computers never bring more)
   let names = [];
+  const [far, legs] = farWay(),
+    eyes = players(s)
+      .filter((id) => s.pos[id] && s.pos[id].x >= 0)
+      .map((id) => toPx(s.pos[id])),
+    inAt = legs.findIndex((l) => mInside(...l.to)),
+    toDoor = inAt < 0 ? legs : legs.slice(0, inAt);
   ms.forEach((m, k) => {
     const h = k ? hx[k - 1] || {} : mh(s),
       n = rint(...MERCH.GUARDS) + extra;
@@ -2671,21 +2734,22 @@ function guardsCome(s) {
       if (!names.length) names = [...CRIM_NAMES];
       const nm = names.splice(rint(0, names.length - 1), 1)[0],
         hp = hp0(),
-        side = (j % 2 ? 1 : -1) * Math.ceil(j / 2) * MERCH.BY,
-        route = (h.route || []).map((l, i, all) =>
-          i === all.length - 1
-            ? { ...l, to: [l.to[0] + side, l.to[1] + MERCH.BY / 2] }
-            : l,
-        );
+        pace = rnd(...MERCH.PACE),
+        at =
+          Math.random() < MERCH.HIDE &&
+          hiddenBy((x, y) => !seenBy(eyes, x, y, VIEW)),
+        route = at
+          ? []
+          : toDoor.map((l) => ({ ...l, k: (l.k || MERCH.WALK) * pace })); // (some are simply there by the chapel, off every screen; the rest come the long way to its door, at their own pace)
       xs.push({
         v: `${m.v}g${j}`,
         g: m.v,
         id: "crim",
         nm,
         roll: rint(0, 999),
-        st: "in",
-        x: m.x,
-        y: m.y,
+        st: at ? "by" : "in",
+        x: Math.round(at ? at[0] : far[0]),
+        y: Math.round(at ? at[1] : far[1]),
         f: 1,
         hp,
         max: hp,
@@ -2694,7 +2758,7 @@ function guardsCome(s) {
         stock: [],
         say: null,
       });
-      hx.push({ route, p: 0, t: (h.t || 0) + j * MERCH.GAP, tk: h.tk });
+      hx.push({ route, p: 0, t: (h.t || 0) + rint(...MERCH.SET), tk: h.tk });
     }
   });
   s.hang.l4mx = xs;
@@ -2719,6 +2783,7 @@ const MINE = [
   "hurtAt",
   "stab",
   "sms",
+  "chat",
 ];
 const mineOf = (h) => Object.fromEntries(MINE.map((k) => [k, h[k]]));
 /* every merchant here (alive, running, or lying dead till tidyMerchants), made again only when they change (the
@@ -3054,6 +3119,73 @@ export function merchantTick(s, now) {
       });
   }
   tidyMerchants(s);
+  bodiesApart(s);
+}
+/* the straight walk from (x0, y0) to (x1, y1) never goes into the chapel (a criminal's patrol: in by one window and out
+   by another was the way across before) */
+const outside = (x0, y0, x1, y1) => {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 16);
+  for (let i = 1; i < n; i++)
+    if (mInside(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n))
+      return false;
+  return true;
+};
+/* the merchants and their criminals and the computer ducks never stand in each other, a duck or Justin (crowd.js
+   apart, body: the owner's, Nov 30 04:12Z). The players' ducks walk their own way and never give way to them (still);
+   the computers' are walked here on the host, so they were the same each step and stood on one spot together. One
+   moves only where it can stand, on its side of a wall, and two a floor apart are never in each other's way */
+function bodiesApart(s) {
+  const ms = merchantsOf(s).filter((m) => m.st !== "dead"),
+    bot = (id) => s.players[id] && s.players[id].bot && !isHelper(s, id); // (Justin and Ethan walk their own way: still)
+  if (!ms.length && !players(s).some(bot)) return;
+  const live = [
+    ...ms.map((m) => ({ x: m.x, y: m.y, z: heightAt(m.x, m.y), m })),
+    ...players(s)
+      .filter((id) => standing(s, id) && s.pos[id].x >= 0)
+      .map((id) => {
+        const [x, y] = toPx(s.pos[id]);
+        return { x, y, z: zOf(s.pos[id]), m: null, id };
+      }),
+  ].map((o, i) => ({ ...o, i }));
+  apart(live, "body", {
+    rx: RX,
+    ry: RY,
+    fl: new Map(live.map((o) => [o, o.z])),
+    still: (o) => !o.m && !bot(o.id),
+    move(o, dx, dy) {
+      const x = o.x + dx,
+        y = o.y + dy;
+      if (
+        mInside(x, y) === mInside(o.x, o.y) &&
+        standable(x, y, heightAt(x, y), 0) &&
+        walkable(o.x, o.y, x, y)
+      ) {
+        o.x = x;
+        o.y = y;
+      }
+    },
+  });
+  for (const o of live)
+    if (!o.m && bot(o.id)) {
+      const [x, y] = toPx(s.pos[o.id]);
+      if (o.x !== x || o.y !== y)
+        s.pos = {
+          ...s.pos,
+          [o.id]: {
+            ...s.pos[o.id],
+            x: +(o.x / W).toFixed(5),
+            y: +(o.y / H).toFixed(5),
+          },
+        };
+    }
+  const at = new Map(
+    live
+      .filter((o) => o.m && (o.x !== o.m.x || o.y !== o.m.y))
+      .map((o) => [o.m, { ...o.m, x: Math.round(o.x), y: Math.round(o.y) }]),
+  );
+  if (!at.size) return;
+  if (at.has(s.hang.l4m)) s.hang.l4m = at.get(s.hang.l4m);
+  if (s.hang.l4mx) s.hang.l4mx = s.hang.l4mx.map((m) => at.get(m) || m);
 }
 function merchantTick1(s, now) {
   const m0 = merchantOf(s);
@@ -3061,8 +3193,25 @@ function merchantTick1(s, now) {
   const h = mh(s);
   if (m0.st === "in" && now < (h.t || 0)) return setMh(s, { tk: now }); // (one after the first: a little behind)
   if (m0.st === "by") {
-    setMh(s, { tk: now });
-    return void merchantFire(s, m0, now); // (a criminal by his merchant: at a zombie near)
+    if (merchantFire(s, m0, now)) return void setMh(s, { tk: now }); // (a criminal by his merchant's building: at a zombie near)
+    merchantWander(
+      s,
+      m0,
+      now,
+      h,
+      MERCH.PATROL,
+      roundChapel,
+      (x, y) =>
+        !mInside(x, y) &&
+        outside(m0.x, m0.y, x, y) &&
+        merchantsOf(s).every(
+          (o) =>
+            o === m0 ||
+            !o.g ||
+            Math.hypot(o.x - x, o.y - y) > MERCH.PATROL.apart,
+        ),
+    ); // (else he strolls round it, outside, never to a spot by another criminal)
+    return void setMh(s, { tk: now });
   }
   if (m0.st === "here") {
     const near = {};
@@ -3075,13 +3224,19 @@ function merchantTick1(s, now) {
       if (d < MERCH.GREET && !near[id]) {
         near[id] = 1;
         greet = true;
-      } else if (d > MERCH.GREET * 1.5 && near[id]) delete near[id];
+      } else if (d > MERCH.GREET * 1.25 && near[id]) delete near[id];
     }
-    setMh(s, { near, tk: now });
-    if (greet && now - ((m0.say && m0.say.t) || 0) > NPC_TALK)
-      merchantSays(s, "greet", now);
+    const by = Object.keys(near).length > 0,
+      said = (m0.say && m0.say.t) || 0,
+      talk = by && now - said > NPC_TALK && (greet || now >= (h.chat || 0));
+    setMh(s, {
+      near,
+      tk: now,
+      ...(talk || !by ? { chat: talk ? now + rint(...MERCH.CHAT) : 0 } : {}),
+    });
+    if (talk) merchantSays(s, "greet", now);
     if (merchantFire(s, m0, now)) return; // (a zombie in his building)
-    if (!Object.keys(near).length) merchantWander(s, m0, now, h);
+    if (!by) merchantWander(s, m0, now, h);
     return;
   }
   const route = h.route || [],
@@ -3191,37 +3346,65 @@ function dodged(s, m, aim) {
     w = Math.hypot(wx, wy) || 1;
   return [m.x + (wx / w) * 60, m.y + (wy / w) * 60];
 }
-/* selling with nobody by him: he walks about his building near his spot (MERCH.WANDER), standing a while at each place */
-function merchantWander(s, m0, now, h) {
-  const W0 = MERCH.WANDER,
-    dt = Math.min(0.35, Math.max(0.05, (now - (h.tk || now - 200)) / 1000));
+/* selling with nobody by him: he walks about his building near his spot (MERCH.WANDER), standing a while at each place,
+   away from the entrance and the windows (the owner's, Nov 28) and the Angel machine; his criminals stroll the same way
+   round it outside (W0 MERCH.PATROL, where: outside) */
+const inHis = (qx, qy) =>
+  Math.hypot(qx - BUTLER.x, qy - BUTLER.y) <= MERCH.WANDER.r &&
+  mInside(qx, qy) &&
+  ![...OPENINGS, ...doorOf()].some(
+    (o) => Math.hypot(o.x - qx, o.y - qy) < MERCH.WANDER.clear,
+  ) &&
+  machineClear(qx, qy);
+const byHim = (r) => ({
+    x0: BUTLER.x - r,
+    y0: BUTLER.y - r,
+    x1: BUTLER.x + r,
+    y1: BUTLER.y + r,
+  }),
+  roundChapel = {
+    x0: GS.CHAPEL.x0 - MERCH.PATROL.r,
+    y0: GS.CHAPEL.y0 - MERCH.PATROL.r,
+    x1: GS.CHAPEL.x1 + MERCH.PATROL.r,
+    y1: GS.CHAPEL.y1 + MERCH.PATROL.r,
+  }; // (where each picks his spots: his near his spot, his criminals' round his chapel)
+/** @param {{ r: number, ms: number[], k: number }} [W0] */
+function merchantWander(
+  s,
+  m0,
+  now,
+  h,
+  W0 = MERCH.WANDER,
+  box = byHim(W0.r),
+  where = inHis,
+) {
+  const dt = Math.min(0.35, Math.max(0.05, (now - (h.tk || now - 200)) / 1000));
   let to = h.wt;
   const there = !!to && Math.hypot(to[0] - m0.x, to[1] - m0.y) < 14;
   if (there && !h.wn) return setMh(s, { wn: now + rint(...W0.ms) }); // (his stand starts as he gets there)
   if (there && now < h.wn) return; // (standing still till it's over)
   if (!to || there) {
-    const a = Math.random() * 2 * Math.PI,
-      r = Math.random() * W0.r,
-      qx = BUTLER.x + Math.cos(a) * r,
-      qy = BUTLER.y + Math.sin(a) * r;
-    if (
-      !mInside(qx, qy) ||
-      [...OPENINGS, ...doorOf()].some(
-        (o) => Math.hypot(o.x - qx, o.y - qy) < W0.clear,
-      ) || // (away from the entrance and the windows: the owner's, Nov 28)
-      !machineClear(qx, qy) ||
-      !walkable(m0.x, m0.y, qx, qy) ||
-      !standable(qx, qy, heightAt(qx, qy), 0) ||
-      !walkable(qx, qy, m0.x, m0.y) // (both ways: walkable leaves out its last 30 px, a pew's end there)
-    )
-      return; // (not in his building, or a wall or a pew between: another try next beat)
-    to = [Math.round(qx), Math.round(qy)];
+    const q = spotIn(
+      Math.random,
+      (qx, qy) =>
+        where(qx, qy) &&
+        walkable(m0.x, m0.y, qx, qy) &&
+        standable(qx, qy, heightAt(qx, qy), 0) &&
+        walkable(qx, qy, m0.x, m0.y), // (both ways: walkable leaves out its last 30 px, a pew's end there)
+      { ...box, tries: 1 },
+    ); // (walkgrid.js: every stroll's next spot; one try a beat)
+    if (!q) return; // (a wall or a pew between, or not where he keeps to: another try next beat)
+    to = [Math.round(q[0]), Math.round(q[1])];
     setMh(s, { wt: to, wn: 0 });
   }
   const m = { x: m0.x, y: m0.y };
   stepZombie(m, to, WALK * walkOf(s) * W0.k * dt, []); // (each step checked, as in his fight: never into a pew)
   const dx = m.x - m0.x;
-  if (Math.abs(dx) + Math.abs(m.y - m0.y) < 0.5) return setMh(s, { wt: null }); // (held up short of it: another spot)
+  if (
+    Math.abs(dx) + Math.abs(m.y - m0.y) < 0.5 ||
+    mInside(m.x, m.y) !== mInside(m0.x, m0.y) // (a step sliding along a wall never takes him in or out of his chapel)
+  )
+    return setMh(s, { wt: null }); // (held up short of it: another spot)
   s.hang.l4m = {
     ...m0,
     x: Math.round(m.x),
@@ -5007,7 +5190,7 @@ function l4Tick(s, now) {
     }
   }
   s.hang.l4p = p4;
-  adClock(s, now);
+  restClocks(s, now);
   useTick(s, now);
   if ((s.hang.l4sm || []).some((c) => c[2] <= now))
     s.hang.l4sm = s.hang.l4sm.filter((c) => c[2] > now); // (the smoke that cleared)

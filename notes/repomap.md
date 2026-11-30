@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a
 botduck.js 90 a computer's duck: a
 botlines.js 188 What the computers write
-bots.js 1342 computers
+bots.js 1358 computers
 bowdraw.js 102 held to charge: the
 brackets.js 459 Bicker Brackets: what the
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -43,7 +43,7 @@ corners.js 94 full screen
 court.js 230 Lawyering: what the screen
 courtrules.js 17 the courtroom's seats: Lawyering
 credits.js 46 the credits
-crowd.js 297 crowds: walkers keep out
+crowd.js 309 crowds: walkers keep out
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
@@ -68,7 +68,7 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4726 the game screen
+game.js 4737 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -94,7 +94,7 @@ gunpixels.js 566 the guns a free
 guns.js 1034 every weapon's numbers: one
 guntuck.js 130 the gun tuck
 hats.js 1003 hats
-heat.js 102 a gun's heat: the
+heat.js 108 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3558 Quacky Zombies on every
+l4dd.js 3564 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power
 l4ddpowerui.js 282 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5322 the rules of Quacky
+l4ddrules.js 5505 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -262,7 +262,7 @@ umaps.js 374 Made maps: making them,
 units.js 12 the game's units, in
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on
-updates.js 3853 Updates
+updates.js 3867 Updates
 vdd.js 191 Valentine's Duck Date: what
 vddrules.js 513 the rules of Valentine's
 vellum.js 28 The King's Festival
@@ -276,7 +276,7 @@ who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
 zombieroofs.js 350 the zombies' walk over
-zombies.js 1894 the zombies: one module
+zombies.js 1913 the zombies: one module
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so

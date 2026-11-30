@@ -9,6 +9,20 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v295",
+    version: 295,
+    date: "Nov 30, 2026",
+    title: "A calmer chapel and zombies that bite",
+    news: [
+      "For Dead Ducks Arcade: the merchant is simply there inside the chapel when he arrives, or walks in out of sight. He wanders the chapel, stops when you walk up and talks while you shop.",
+      "For Dead Ducks Arcade: only real players bring more criminals. They patrol round the chapel on their own, keep apart, rarely talk, and fight zombies. Their bullets only hit a player who has angered them.",
+      "For Dead Ducks Arcade: zombies around a duck that stands still now claw it. Before, they bumped each other out of reach. Zombies no longer get stuck by the store's corner, and computer ducks reload.",
+      "For everyone: nobody but zombies can stand inside someone else.",
+      "For everyone: your gun itself sways as you walk and sprint, and the laser follows the barrel. Your crosshair grows while you walk and more while you sprint.",
+      "For Dead Ducks Arcade: timed items show a pause sign during rests. The SPAS-12 loads each shell more slowly, and shell-by-shell reloads are quieter.",
+    ],
+  },
+  {
     id: "v294",
     version: 294,
     date: "Nov 30, 2026",

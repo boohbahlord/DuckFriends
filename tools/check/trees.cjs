@@ -8,7 +8,8 @@
       walking beside it, stays where it is.
    4. no trunk stands closer to a building's wall than two zombies across, and a crowd of 8 zombies coming at my duck
       from the east by the tree next to the gas station's east wall gets round it to my duck (the owner's, Nov 22 18:07Z:
-      "zombie ducks getting stuck on a tree ... not moving around it": its trunk left a gap one zombie wide).
+      "zombie ducks getting stuck on a tree ... not moving around it": its trunk left a gap one zombie wide): every
+      attack spot it can reach taken, none left behind the waiting ring (one stepped back and forth there for good).
    Run: node tools/check/run.mjs trees */
 const fs = require("fs"),
   path = require("path");
@@ -122,6 +123,9 @@ const { url, fail, noErrors } = require("./lib.cjs");
     room.send({ t: "start" });
     for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
     (await import("./js/l4ddrules.js")).helperOut(room.state);
+    /* and no merchants or criminals: the zombies chase them on purpose (zombies.js), and here only my duck counts */
+    room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] };
+    room.state.hidden = { ...room.state.hidden, l4mhx: [] };
     const spot = [2160, 1050], // (where the owner stood: by the east wall's south end, west of the tree)
       from = [
         [2330, 980],
@@ -133,8 +137,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
         [2300, 1250],
         [2400, 1060],
       ],
-      placed = new Map(),
-      best = new Map();
+      placed = new Map();
     let hp0 = null;
     for (let n = 0; n < 300; n++) {
       const s = room.state,
@@ -166,18 +169,12 @@ const { url, fail, noErrors } = require("./lib.cjs");
         }
       if (put) Z.store(room.state, zs);
       beat();
-      for (const z of Z.zombies(room.state))
-        if (placed.has(z.i))
-          best.set(
-            z.i,
-            Math.min(
-              best.get(z.i) ?? 1e9,
-              Math.hypot(z.x - spot[0], z.y - spot[1]),
-            ),
-          );
     }
     window.__fake = false;
-    return [...best.values()].map(Math.round);
+    // where they stand at the end, settled (not the nearest each ever came: one that left would still pass)
+    return Z.zombies(room.state)
+      .filter((z) => placed.has(z.i))
+      .map((z) => [z.x, z.y]);
   });
   if (got.n < 50) fail("Downpour's trees: only " + got.n);
   if (got.bad.length)
@@ -199,19 +196,41 @@ const { url, fail, noErrors } = require("./lib.cjs");
         JSON.stringify(got.room.slice(0, 4)),
     );
   /* the crowd stands round my duck on its attack spots (crowd.js SUR.r duck lengths out) and waits on the ring farther out
-     (SUR.wait) when the spots are taken or against the wall: 6 at the spots or nearer, and none left behind the ring */
-  const [near, ring] = await p.evaluate(async () => {
+     (SUR.wait) when the spots are taken: every spot it can walk straight to from my duck taken (one inside the station,
+     behind its wall, can't be), and none left behind the ring. In duck lengths, as the zombies measure (wider than deep):
+     in plain px one waiting on the ring above or under my duck counted as at a spot */
+  const got2 = await q.evaluate(async (crowd) => {
     const { SUR } = await import("./js/crowd.js"),
-      { RX } = await import("./js/l4ddrules.js");
-    return [(SUR.r + 0.2) * RX, (SUR.wait + 0.2) * RX];
-  });
-  const by = crowd.filter((d) => d <= near).length;
-  if (by < 6 || crowd.some((d) => d > ring))
+      Z = await import("./js/zombies.js"),
+      { RX, RY } = await import("./js/l4ddrules.js"),
+      { heightAt } = await import("./js/hangout/layout.js"),
+      at = [2160, 1050],
+      h = heightAt(...at),
+      d = crowd.map((p) => +Z.room(...p, ...at).toFixed(2)), // (duck lengths, as the zombies measure: an ellipse)
+      open = [];
+    for (let k = 0; k < SUR.n; k++) {
+      const a = (k / SUR.n) * 2 * Math.PI,
+        x = at[0] + Math.cos(a) * SUR.r * RX,
+        y = at[1] + Math.sin(a) * SUR.r * RY;
+      if (Z.zOk(x, y, h) && Z.walkable(...at, x, y))
+        open.push(Math.min(...crowd.map((p) => Z.room(...p, x, y))));
+    }
+    return {
+      d,
+      open: open.map((v) => +v.toFixed(2)),
+      half: SUR.r * Math.sin(Math.PI / SUR.n), // (half way to the next spot: nearer this spot than any other)
+      ring: SUR.wait + 0.2,
+    };
+  }, crowd);
+  // each spot it can reach has a zombie on it, and none stands past the ring
+  const by = got2.open.filter((v) => v < got2.half).length,
+    spots = got2.open.length;
+  if (by < spots || got2.d.some((v) => v > got2.ring))
     fail(
-      `by the tree at the station's east wall, only ${by} of 8 zombies got to my duck (${crowd})`,
+      `by the station's east wall, ${by} of my duck's ${spots} spots taken (zombie to spot ${got2.open}), or one past the ring (${got2.d})`,
     );
   console.log(
-    `trees: ${got.n}, trunks clear of the walls, ${by} of 8 zombies round the station's east tree`,
+    `trees: ${got.n}, trunks clear of the walls, ${by} of my duck's ${spots} spots taken (${got2.open}), the crowd at ${got2.d}`,
   );
   await b.close();
   noErrors(errs);
