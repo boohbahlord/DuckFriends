@@ -122,6 +122,9 @@ const { url, fail, noErrors } = require("./lib.cjs");
     room.send({ t: "start" });
     for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
     (await import("./js/l4ddrules.js")).helperOut(room.state);
+    /* and no merchants or criminals: the zombies chase them on purpose (zombies.js), and here only my duck counts */
+    room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] };
+    room.state.hidden = { ...room.state.hidden, l4mhx: [] };
     const spot = [2160, 1050], // (where the owner stood: by the east wall's south end, west of the tree)
       from = [
         [2330, 980],

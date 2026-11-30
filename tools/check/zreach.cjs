@@ -59,6 +59,9 @@ async function play(b, errs, where) {
       room.send({ t: "start" });
       for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
       (await import("./js/l4ddrules.js")).helperOut(room.state);
+      /* and no merchants or criminals: the zombies chase them on purpose (zombies.js), and here only my duck counts */
+      room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] };
+      room.state.hidden = { ...room.state.hidden, l4mhx: [] };
       /* where my duck stands: a deck's middle (its height), a spot on the ground, or where it started */
       let spot, z;
       const me0 = room.state.pos[room.me];
