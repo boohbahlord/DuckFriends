@@ -24,13 +24,9 @@ export const ARM_COOL = {
   wing: 750, // (a duck's wing, nothing in hand: the owner's, Nov 28 20:30Z)
 };
 export const ARM_SWING = {
-  knife: 125,
   hammer: 250,
-  axe: 200,
-  sword: 83,
-  pan: 200,
-  wing: 200,
-}; // (how long a stab or a swing hurts)
+  top: 83, // (the short sword's, the fastest swing I set: as fast as an arm turns, guns.js spinOf)
+}; // (how long the hammer's swing hurts; every other swing's comes from its leverage: guns.js swingTime)
 export const ARM_RELOAD = 1200; // (the handgun's magazine)
 /* a speed as board widths a second */
 export const boardSpeed = (w) => ARM_SPEED[w] / BOARD_PX;

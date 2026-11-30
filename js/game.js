@@ -313,7 +313,7 @@ import { zombies } from "./zombies.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
 
-import { armOfShot } from "./guns.js";
+import { armOfShot, ARMS } from "./guns.js";
 import { armedView, heatShake } from "./heat.js";
 
 import { watching, watchNext } from "./spectate.js";
@@ -399,8 +399,6 @@ import { gameMsg } from "./gamemsg.js";
 import { musicBarHTML, mountMusicBar } from "./musicbar.js";
 
 import { openCustomize } from "./customize.js";
-
-import { ARM_SWING } from "./armspeed.js";
 
 import { pickNote } from "./notes.js";
 
@@ -1033,7 +1031,7 @@ function drawDucks(now = clockNow()) {
             : "", // (its wounds: wounds.js; Justin on the board's by his hits, boardjustin.js justinHit)
       wing = drawOf(s, id, "wing")
         ? "up"
-        : now - (wingAt[id] ?? -Infinity) < ARM_SWING.wing
+        : now - (wingAt[id] ?? -Infinity) < ARMS.wing.swing
           ? "swipe"
           : null, // (my wing with nothing in hand: raised while it charges, swung down as it swipes; Noah's poses, duck.js)
       sig = JSON.stringify([
@@ -1830,7 +1828,7 @@ function drawDucks(now = clockNow()) {
       st = sh && sh.t !== undefined ? Math.min(1, (now - sh.t) / 1000) : 1;
     let out = 0.42,
       turn = 0;
-    const jab = ARM_SWING.knife / 1000; // (the knife swings as fast in every mode as in Quacky Zombies)
+    const jab = ARMS.knife.swing / 1000; // (the knife swings as fast in every mode as in Quacky Zombies)
     if (w === "knife")
       out = 0.44 + (st < jab ? 0.26 * Math.sin((Math.PI * st) / jab) : 0);
     if (SWUNG[w]) {
@@ -2132,14 +2130,13 @@ const shotFrom = (sh, hang, size) => {
   SHOT_FROM[1] = a.top - at.z * size;
   return SHOT_FROM;
 };
-/* the swung melees: [how long their swing takes against the hammer's, how far out they're held]: the fire axe 25%
-   faster than the hammer, the short sword 50% faster than the knife, the pan as slow as the axe; the sword and the pan
-   not as far out (the owner's, Nov 16) */
+/* the swung melees: [how long their swing takes against the hammer's (its leverage: guns.js swingTime), how far out
+   they're held]: the sword and the pan not as far out (the owner's, Nov 16) */
 const SWUNG = {
   hammer: [1, 0.55],
-  axe: [ARM_SWING.axe / ARM_SWING.hammer, 0.55],
-  sword: [ARM_SWING.sword / ARM_SWING.hammer, 0.46],
-  pan: [ARM_SWING.pan / ARM_SWING.hammer, 0.46],
+  axe: [ARMS.axe.swing / ARMS.hammer.swing, 0.55],
+  sword: [ARMS.sword.swing / ARMS.hammer.swing, 0.46],
+  pan: [ARMS.pan.swing / ARMS.hammer.swing, 0.46],
 };
 /* the pixel effects: their canvas over the board, where the world is (the camera), this frame (fx.js) */
 function drawFx(board, fxl, hang, size, s, now) {

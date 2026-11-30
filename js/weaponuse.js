@@ -187,7 +187,7 @@ function nadeFly(sh, now, F) {
 /* 8f-4, melee: a swing hurts for its swing's ms (ARMS swing), each thing it reaches once, one live swing a swinger;
    the pan misses half of them (ARMS miss), rolled once at the press. Each side keeps its own record (the board's s.atk
    names the weapon sp, the maps' s.hang.l4k w) and its own targets */
-const swingMs = (k) => (ARMS[k.w || k.sp] || ARMS.knife).swing;
+const swingMs = (k) => k.ms ?? (ARMS[k.w || k.sp] || ARMS.knife).swing; // (ms: its own, from its turn rate, guns.js swingTime)
 export const swinging = (k, now) => now - k.t <= swingMs(k);
 export const swingOn = (list, rec, now) => [
   ...(list || []).filter((k) => now - k.t < swingMs(k) && k.by !== rec.by),

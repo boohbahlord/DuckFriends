@@ -201,7 +201,6 @@ export const ARMS = {
     dur: MELEE_DUR,
     cool: ARM_COOL.knife,
     dmg: 1,
-    swing: ARM_SWING.knife,
     at: 58,
     r: 34,
   }, // (four a second, as in every mode)
@@ -210,7 +209,6 @@ export const ARMS = {
     dur: MELEE_DUR,
     cool: ARM_COOL.hammer,
     dmg: [4, 6], // (3 to 5, then 1 more because it is so slow: the owner's, Nov 18 15:28Z and Nov 20 21:17Z)
-    swing: ARM_SWING.hammer,
     at: 66,
     r: 50,
   },
@@ -222,7 +220,6 @@ export const ARMS = {
     dur: MELEE_DUR,
     cool: ARM_COOL.axe,
     dmg: [1, 4],
-    swing: ARM_SWING.axe,
     at: 66,
     r: 50,
   },
@@ -231,7 +228,6 @@ export const ARMS = {
     dur: MELEE_DUR,
     cool: ARM_COOL.sword,
     dmg: [1, 2], // (1 to 2: the owner's, Nov 18 15:25Z)
-    swing: ARM_SWING.sword,
     at: 54,
     r: 40,
   },
@@ -242,7 +238,6 @@ export const ARMS = {
     dmg: 5, // (5: the owner's, Nov 18 15:28Z, "The pan has 5 damage"; 2 to 6 at 15:25Z)
     crit: 0.5,
     miss: 0.5,
-    swing: ARM_SWING.pan,
     at: 54,
     r: 40,
   },
@@ -254,7 +249,6 @@ export const ARMS = {
     kind: "melee",
     cool: ARM_COOL.wing,
     dmg: 0.5,
-    swing: ARM_SWING.wing,
     at: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2,
     r: (ZOMBIE_ROOM.RX * ZOMBIE_ROOM.CLAW) / 2 - 22,
   },
@@ -774,24 +768,29 @@ export const DEAD_WEIGHT = {
   superheavy: 0.25,
 };
 const DW_GROUPS = {
-  light: [...PISTOLS, "knife", "dagger", "sword", "pan", "bow"],
+  light: [...PISTOLS, "knife", "dagger", "sword", "bow"],
   medium: ["smg", "tommy", "ump", "axe", "p90", "mp7"],
   rifle: [
     ...["ak", "burst", "m14", "shotgun", "spas", "dbarrel", "glauncher"],
     ...["m4", "garand", "fal", "saiga", "drifle", "laser"],
+    "pan", // (cast iron, about 3 kg, as a real one: the owner's, Nov 30 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtCSwySvQjXTREMb3nayXvrD)
   ],
   heavy: ["lmg", "sniper", "hammer", "flamer"],
 }; // (superheavy has no weapon since the chain gun went: the owner's, Nov 22 19:26Z, "REMOVE CHAIN GUN")
 for (const [g, ws] of Object.entries(DW_GROUPS))
   for (const w of ws) ARMS[w].dw = g;
-/* ---------- a swing's knock-back (the owner's, Nov 29 23:19Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtPGBjLz1TzTsYSRnhJqndXH) ----------
-   The sledgehammer's is the unit (HAMMER_KNOCK: how far its hit pushes a body of weight 1, world px). Every other
-   swing's is the hammer's times three ratios, a few classes each, as a tabletop game's tables:
-   - what it hits with (HIT): a solid shaft all of it (the hammer, the pan), the wing's jointed bones half, a blade's cut
-     a quarter (it goes in more than it pushes), a point's stab almost none (it goes right through);
-   - its heft over the hammer's: its weight class (DEAD_WEIGHT; the wing, a light thing's, though it's the duck's own);
-   - how far out it hits (at, its leverage) over the hammer's.
-   A swing's speed can be one more ratio here one day. push.js meleePush adds its swinger's Size and strength */
+/* ---------- a swing, by leverage (the owner's, Nov 29 23:19Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtPGBjLz1TzTsYSRnhJqndXH;
+   real physics, Nov 30 04:03Z and 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt5sc3sSyv3zniNT6xvkZEmC,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtCSwySvQjXTREMb3nayXvrD: "The physics is the law") ----------
+   A duck's arm turns its weapon about its shoulder with its strength's torque. The weapon's turning inertia is m r² (m
+   its dead weight, r how far out it hits, at), so through the same arc from rest it turns at √(S / m r²) (spinOf: the
+   hammer's at strength 1 is 1), never faster than an arm can turn (TOP_SPIN: the short sword's 83 ms, the fastest swing
+   I set). How long a swing hurts is the hammer's 250 ms over its turn rate (swingTime). Its hit point moves at its turn
+   rate times r, and its knock-back is that point's momentum, m times that speed, against the sledgehammer's (the unit,
+   HAMMER_KNOCK: how far its hit pushes a body of weight 1, world px), times what it hits with (HIT): a solid shaft all
+   of it (the hammer, the pan), the wing's jointed bones half, a blade's cut a quarter (it goes in more than it pushes),
+   a point's stab almost none (it goes right through). A swing's turn rate is its own, worked out as it starts
+   (boardfire.js strike, l4ddrules.js), so a swing steered by hand can bring its own one day */
 const HAMMER_KNOCK = 40;
 const HIT = { solid: 1, jointed: 0.5, cut: 0.25, pierce: 0.05 };
 const SWUNG = {
@@ -802,13 +801,21 @@ const SWUNG = {
   sword: "cut",
   knife: "pierce",
 };
-{
-  const heft = (w) => DEAD_WEIGHT[ARMS[w].dw || "light"],
-    H = ARMS.hammer,
-    [hh, ha] = [heft("hammer"), H.at];
-  for (const [w, hit] of Object.entries(SWUNG))
-    ARMS[w].knock = (HAMMER_KNOCK * HIT[hit] * heft(w) * ARMS[w].at) / hh / ha;
-}
+const heft = (w) => DEAD_WEIGHT[ARMS[w].dw || "light"],
+  inertia = (w) => heft(w) * ARMS[w].at ** 2,
+  TOP_SPIN = ARM_SWING.hammer / ARM_SWING.top;
+export const spinOf = (w, S = 1) =>
+  SWUNG[w]
+    ? Math.min(TOP_SPIN, Math.sqrt((S * inertia("hammer")) / inertia(w)))
+    : 1;
+export const swingTime = (w, spin = spinOf(w)) => ARM_SWING.hammer / spin;
+export const swingKnock = (w, spin = spinOf(w)) =>
+  SWUNG[w]
+    ? (HAMMER_KNOCK * HIT[SWUNG[w]] * heft(w) * ARMS[w].at * spin) /
+      heft("hammer") /
+      ARMS.hammer.at
+    : (ARMS[w] || ARMS.knife).knock || 0;
+for (const w of Object.keys(SWUNG)) ARMS[w].swing = swingTime(w);
 /* ---------- crits (the owner's, Nov 21 17:25Z and 18:05Z) ----------
    "base crit chance is 25% with a fire rate of 1 per second", less for faster ones: 25% divided by the shots (a melee
    weapon's swings) a second, with no top. Only the double barrel counts its reload (critReload: 2 shells, then 2 s,

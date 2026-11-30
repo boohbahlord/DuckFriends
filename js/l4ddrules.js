@@ -58,6 +58,8 @@ import {
   critOf,
   START_WEAR,
   PISTOLS,
+  spinOf,
+  swingTime,
 } from "./guns.js";
 import { fullAmmo, infAmmo, fire, reloadTo, refill, reloadMs } from "./ammo.js";
 import { JUMP, jumpDodges } from "./jump.js";
@@ -141,6 +143,7 @@ import {
   meleePush,
   blastPush,
   sizeOf,
+  strengthOf,
 } from "./push.js";
 import { FLAME, flameReach, inCone } from "./flamer.js";
 import {
@@ -3608,6 +3611,7 @@ export function l4Use(s, a, now) {
         dx,
         dy,
         t: now,
+        ms: swingTime(what, spinOf(what, strengthOf(s, id, now))), // (how long it hurts: its turn rate, my strength, guns.js)
         hit: [],
         ...(swingMisses(what) ? { miss: 1 } : {}), // (the pan: it swings through nothing)
         ...(a.dr ? { dr: a.dr } : {}), // (its charge, a full one a sure crit: bowdraw.js)

@@ -9,7 +9,7 @@ import { modeOf } from "./modes.js";
 import { baseMode } from "./sandboxrules.js";
 import { scaleOf } from "./duck.js";
 import { WEIGHT, KNOCK, ADRENALINE_STRENGTH } from "./gamedefaults.js";
-import { ARMS, DEAD_WEIGHT } from "./guns.js";
+import { ARMS, DEAD_WEIGHT, spinOf, swingKnock } from "./guns.js";
 import { overlapH } from "./heights.js";
 import { DUCK } from "./hangout/layoutbase.js";
 
@@ -61,7 +61,7 @@ const knockK = (s) => ({ ...KNOCK, ...modeOf(baseMode(s.options)).push });
    duck, its own stat beside its weight and Size, so it can be set one day as its speed and vitality may be (that goes
    in here, from the host's own record, never a number a player's screen sends): 1, times 1 + ADRENALINE_STRENGTH while
    its adrenaline shot lasts (Dead Ducks Arcade's s.hang.l4ad: id: when it wears off). Everything that is its power
-   reads it, as plain physics: the push its melee deals (times it), how far it walks another duck back (walkPush, times
+   reads it, as plain physics: how fast its swings turn (guns.js spinOf, so the push its melee deals), how far it walks another duck back (walkPush, times
    it), how much a gun's recoil throws its aim (heat.js: over it) and how much a held gun's dead weight drags its swing
    (guntuck.js: over it). Never its weight: what pushes it, its walk and its falls go by weightOf as ever */
 const BASE_STRENGTH = 1;
@@ -70,11 +70,15 @@ export const strengthOf = (s, id, now) =>
   (now != null && s && s.hang && ((s.hang.l4ad && s.hang.l4ad[id]) || 0) > now
     ? 1 + ADRENALINE_STRENGTH
     : 1);
-export const meleePush = (s, by, w, now) =>
-  ((ARMS[w] || ARMS.knife).knock || 0) *
-  sizeOf(s, by) *
-  strengthOf(s, by, now) *
-  knockK(s).melee;
+/* a swing's push: its hit point's momentum (guns.js swingKnock, from its turn rate: spin, worked out from its swinger's
+   strength as it starts, so strength counts once, in how fast it turns), times its swinger's Size */
+export const meleePush = (
+  s,
+  by,
+  w,
+  now,
+  spin = spinOf(w, strengthOf(s, by, now)),
+) => swingKnock(w, spin) * sizeOf(s, by) * knockK(s).melee;
 export const blastPush = (s, o) => ({
   px: (knockK(s).blast * (1 + o)) / 2,
   h: KNOCK.lift * (1 - o),

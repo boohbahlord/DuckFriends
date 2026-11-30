@@ -5,7 +5,7 @@
 import { CRIT_DOWN } from "./wounds.js";
 import { ZOMBIE_ROOM } from "./gamedefaults.js";
 
-import { critOf, armOfShot, armDmg } from "./guns.js";
+import { critOf, armOfShot, armDmg, spinOf, swingTime } from "./guns.js";
 
 import {
   DAGGER_LIFE,
@@ -32,6 +32,7 @@ import {
   pushAlong,
   sizeOf,
   walkPush,
+  strengthOf,
 } from "./push.js";
 
 import { jumpDodges } from "./jump.js";
@@ -56,7 +57,7 @@ import { grHp } from "./sbgroups.js";
 
 import { onCabin } from "./sbcabin.js";
 
-import { ARM_SWING, BOARD_PX } from "./armspeed.js";
+import { BOARD_PX } from "./armspeed.js";
 
 import { vdSafe } from "./vddrules.js";
 
@@ -467,7 +468,6 @@ function swing(s, by, sp, aim, now, from = s.pos[by], done = [], dr = 0) {
    knife's jab, the hammer's swing down and its rest), and every move and every heartbeat checks it again. The knife
    hits once; the hammer everything it touches, each once.
    s.atk = [{ by, sp, ax, ay, t, until, hit: [who it hit] }] */
-const ATK_MS = ARM_SWING;
 export function strike(s, by, sp, aim, now, from = s.pos[by], dr = 0) {
   if (swingMisses(sp)) return []; // (the pan, half its swings: it swings through nothing)
   const hit = swing(s, by, sp, aim, now, from, [], dr);
@@ -479,7 +479,7 @@ export function strike(s, by, sp, aim, now, from = s.pos[by], dr = 0) {
       ax: aim[0],
       ay: aim[1],
       t: now,
-      until: now + ATK_MS[sp],
+      until: now + swingTime(sp, spinOf(sp, strengthOf(s, by, now))), // (its turn rate, its swinger's strength: guns.js)
       hit: [...hit],
       ...(dr ? { dr } : {}), // (its charge: bowdraw.js)
       ...(from !== s.pos[by]

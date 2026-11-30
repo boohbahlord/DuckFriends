@@ -9,7 +9,7 @@ actsb.js 157 Sandbox's windows, saves and
 aimsnap.js 39 my shot goes where
 ammo.js 99 THE ONE AMMO RULE,
 armpage.js 142 a page of Customize's
-armspeed.js 36 how fast the weapons
+armspeed.js 32 how fast the weapons
 art.js 403 pictures drawn in code
 audioimport.js 186 a player's own song,
 awards.js 43 the stats' awards: one
@@ -68,7 +68,7 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4726 the game screen
+game.js 4723 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -91,7 +91,7 @@ gstext.js 200 Game Settings: what a
 gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
-guns.js 1053 every weapon's numbers: one
+guns.js 1060 every weapon's numbers: one
 guntuck.js 130 the gun tuck
 hats.js 1003 hats
 heat.js 102 a gun's heat: the
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power
 l4ddpowerui.js 282 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5322 the rules of Quacky
+l4ddrules.js 5326 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -171,7 +171,7 @@ playerinput.js 26 what I ask my
 players.js 342 the player menu and
 pointer.js 54 a computer or a
 powerart.js 308 Dead Ducks Arcade: the
-push.js 116 push and knock-back: one
+push.js 120 push and knock-back: one
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made
 pxcard.js 259 the player cards' pattern
