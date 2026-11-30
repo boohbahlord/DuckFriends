@@ -16,9 +16,11 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       });
     room.state.hang.l4.n = 60; // (a later round's count: round 1's 12 a duck mostly come one at a time in the opening, the director's)
     const seen = new Set(Z.zombiesOf(room.state).map((z) => z.i)),
-      beats = [];
+      beats = [],
+      hp0 = room.state.hang.l4p; // (every duck kept alive: the zombies that reach them claw, and here only the spawns count)
     for (let k = 0; k < 400; k++) {
       window.__now += 200;
+      room.state.hang = { ...room.state.hang, l4p: hp0 };
       room.send({ t: "tick", id: room.me });
       const s = room.state,
         T = window.__now - s.hang.l4.t0,

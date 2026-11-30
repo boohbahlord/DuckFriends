@@ -154,7 +154,10 @@ window.__golden = async (sc) => {
       list = []; // (the zombies' spots, in the shares of the map as the duck's: Dead Ducks Arcade's are in world px)
     for (let k = 0; k + 3 < zp.length; k += 4)
       if ((zp[k + 3] & 15) !== 3)
-        list.push([(zp[k + 1] - 150) / W, zp[k + 2] / H]);
+        list.push([
+          (zp[k + 1] + (zp[k + 1] < 300 ? 150 : -150)) / W,
+          zp[k + 2] / H,
+        ]); // (west of it, or east by the map's west edge: the crowd that followed my duck there stood against the edge, my duck past it)
     for (const o of (s.mz && s.mz.zb) || []) if (!o.d) list.push([o.x, o.y]);
     for (const o of (s.hang && s.hang.sbz && s.hang.sbz.zb) || [])
       if (!o.d) list.push([o.x / W, o.y / H]); // (Sandbox's on a map: world px, sbcabin.js)
