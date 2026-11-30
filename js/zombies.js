@@ -1587,8 +1587,13 @@ export function steer(z, aim, far, dt) {
     tr = TURN[0] + ((z.i * 0.618034) % 1) * (TURN[1] - TURN[0]),
     diff = Math.atan2(Math.sin(want - was), Math.cos(want - was)),
     h = was + Math.max(-tr * dt, Math.min(tr * dt, diff));
+  if (d <= far * 2) {
+    z.hd = Math.round(want * 100);
+    return aim;
+  } // (arriving: straight there, so it faces the way it went. Facing the way it turned to instead, a zombie near its
+  // spot round a duck stepped back and forth on the same spot for good, its two aims taking turns, the owner's
+  // "zombies that will not move", by the gas station's south-east corner)
   z.hd = Math.round(h * 100);
-  if (d <= far * 2) return aim; // (arriving)
   return [z.x + Math.cos(h) * far * 2, z.y + Math.sin(h) * far * 2];
 }
 /* each its own lane along the flow field, a little to one side of it (LANE duck lengths at most, by its number), so a
