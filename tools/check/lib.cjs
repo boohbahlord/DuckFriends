@@ -53,13 +53,10 @@ const gameOn = async (p, mode, map, keys = null) => {
       });
       (await import("./js/router.js")).go("lobby", r);
       r.send({ t: "start" });
-      for (
-        let i = 0;
-        i < 300 && r.state.phase !== "submit" && mode === "aod";
-        i++
-      )
+      if (mode !== "aod") return;
+      for (let i = 0; i < 300 && r.state.phase !== "submit"; i++)
         await new Promise((ok) => setTimeout(ok, 100));
-      if (mode === "aod") r.send({ t: "submit", text: "Ducks can fly" });
+      r.send({ t: "submit", text: "Ducks can fly" }); // (Agree or Disagree: my statement, so its board comes up)
     },
     [mode, map, keys],
   );
