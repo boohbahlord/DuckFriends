@@ -7,52 +7,7 @@
    And a room's ammo kept the old way ({ n, r }) reads as full.
    Run: node tools/check/run.mjs ammo */
 const { chromium } = require("playwright");
-const { url, fail, noErrors } = require("./lib.cjs");
-async function start(p, mode, map, keys) {
-  await p.goto(url);
-  await p.waitForTimeout(1500);
-  await p.evaluate(
-    async ([mode, map, keys]) => {
-      const st = await import("./js/store.js");
-      if (keys) st.profile.duck.keys = keys;
-      const r = await (
-        await import("./js/net.js")
-      ).createLocalRoom({ name: "T", test: true, computers: 0 });
-      window._r = r;
-      r.send({
-        t: "options",
-        options: {
-          modePick: "host",
-          mapPick: "host",
-          mode,
-          map,
-          botWait: 1,
-          wildJustin: 0,
-        },
-      });
-      (await import("./js/router.js")).go("lobby", r);
-      r.send({ t: "start" });
-      for (
-        let i = 0;
-        i < 300 && r.state.phase !== "submit" && mode === "aod";
-        i++
-      )
-        await new Promise((ok) => setTimeout(ok, 100));
-      if (mode === "aod") r.send({ t: "submit", text: "Ducks can fly" });
-    },
-    [mode, map, keys],
-  );
-  for (let i = 0; i < 200; i++) {
-    const up = await p.evaluate(
-      async () =>
-        document.body.dataset.screen === "game" &&
-        (await import("./js/game.js")).onBoardPhase(),
-    );
-    if (up) break;
-    await p.waitForTimeout(300);
-  }
-  await p.waitForTimeout(1500);
-}
+const { url, fail, noErrors, gameOn: start } = require("./lib.cjs");
 /* my pistol's pair [in the magazine, the rest] as the mode keeps it */
 const pistol = (p) =>
   p.evaluate(async () => {
