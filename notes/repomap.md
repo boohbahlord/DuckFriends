@@ -43,7 +43,7 @@ corners.js 94 full screen
 court.js 230 Lawyering: what the screen
 courtrules.js 17 the courtroom's seats: Lawyering
 credits.js 46 the credits
-crowd.js 300 crowds: walkers keep out
+crowd.js 309 crowds: walkers keep out
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
 democracy.js 233 Democracy of Ducklings:
@@ -276,7 +276,7 @@ who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
 zombieroofs.js 350 the zombies' walk over
-zombies.js 1904 the zombies: one module
+zombies.js 1913 the zombies: one module
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so

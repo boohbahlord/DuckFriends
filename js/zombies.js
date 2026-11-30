@@ -1409,7 +1409,16 @@ function walkAll(zs, c) {
       aim ||= goal;
       if (z.fl && !z.cm && !close) aim = flank(z, target, now) || aim; // (a flanker: round the side first)
       if (!z.cm && !target.j && best < CR.SUR.near && zFloor(z) === target.dk)
-        aim = CR.surround(z, target, taken, now, G, c.reach) || aim; // (round to the free side of the duck)
+        aim =
+          CR.surround(
+            z,
+            target,
+            taken,
+            now,
+            G,
+            c.reach + (duckBig(s, target.id) - 1) / 2,
+          ) || aim;
+      // (round to the free side of the duck; its claw's reach, as below)
       else if (CR.stuck(z, target, now, G, c.reach)) delete z.cm; // (held up at a ladder: another way)
       /* Downpour: its way goes through a boarded hole with its boards up: it stops there and tears them down */
       const bh = aim && dp() && boardsAhead(z, aim, brd);
