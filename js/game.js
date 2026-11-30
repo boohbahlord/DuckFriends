@@ -2535,7 +2535,7 @@ function swayNow() {
 }
 /* where I aim, on the board: from my duck to my mouse (or the arrow keys, or a phone's walk) on the screen, turned
    there first by turn() (rad, clockwise; asked only once there is an aim to turn, as the sway eases each time it's
-   asked). No aim yet (no mouse moved, no stick): the way my duck faces, turned by idle() (none, or my gun's tuck) */
+   asked). No aim yet (no mouse moved, no stick): the way my duck faces, turned by idle() (none, or my gun's sway and tuck) */
 function aimTurned(turn, idle = null) {
   const face = turned() ? 1 : (me && me.face) || 1;
   if (!geo || !me) return [face, 0];
@@ -2566,12 +2566,12 @@ function aimTurned(turn, idle = null) {
 export const myAim = () => aimTurned(swayNow);
 /* where my gun points now (the owner's, Nov 30 04:07Z: the sway moves the gun, and the laser sight comes out of its
    barrel): my aim, swayed, then raised or knocked aside (guntuck.js), the turn my gun is drawn with (rot, above).
-   My shots and my laser sight go this way, so they always go where the gun points */
-export const gunAim = (sway = swayNow) =>
-  aimTurned(
-    () => sway() + myTuck,
-    () => myTuck,
-  );
+   My shots and my laser sight go this way, so they always go where the gun points, with no aim yet too: the gun's
+   drawn swayed then as well */
+export const gunAim = (sway = swayNow) => {
+  const t = () => sway() + myTuck;
+  return aimTurned(t, t);
+};
 /* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade, the grenade launcher's round, Nov 29
    20:06Z): the mouse's spot on the ground, in shares of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only
    on where your mouse is placed"); null without a mouse aim (a phone, the arrow keys: their throw goes its full way) */
