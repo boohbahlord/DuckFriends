@@ -1730,7 +1730,7 @@ function drawDucks(now = clockNow()) {
       const [px, py, al, ux, uy] = b._m,
         [x0, y0] = shotFrom(sh, hang, size),
         hid = (bx - x0) * ux + (by - y0) * uy < al;
-      if (b._hid !== hid) b.style.visibility = (b._hid = hid) ? "hidden" : "";
+      if (b._hid !== hid) b.style.opacity = (b._hid = hid) ? "0" : ""; // (by its see-through, never visibility: its pixel picture is made as it looks when it first shows, and a hidden one was made blank, so a shotgun's pellets flew unseen: the owner's, Nov 30 04:25Z; pxdom.js snapshot)
       bx += px;
       by += py;
     }

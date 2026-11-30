@@ -27,4 +27,48 @@ const fakedPage = async () => {
   await p.goto(url, { waitUntil: "networkidle" });
   return { b, p, errs };
 };
-module.exports = { url, fail, noErrors, fakedPage };
+/* a game of mode on map with my keys (null: the mode's own), on the screen till its board is up (hand.cjs, ammo.cjs,
+   pellets.cjs); the room is window._r */
+const gameOn = async (p, mode, map, keys = null) => {
+  await p.goto(url);
+  await p.waitForTimeout(1500);
+  await p.evaluate(
+    async ([mode, map, keys]) => {
+      const st = await import("./js/store.js");
+      if (keys) st.profile.duck.keys = keys;
+      const r = await (
+        await import("./js/net.js")
+      ).createLocalRoom({ name: "T", test: true, computers: 0 });
+      window._r = r;
+      r.send({
+        t: "options",
+        options: {
+          modePick: "host",
+          mapPick: "host",
+          mode,
+          map,
+          botWait: 1,
+          wildJustin: 0,
+        },
+      });
+      (await import("./js/router.js")).go("lobby", r);
+      r.send({ t: "start" });
+      if (mode !== "aod") return;
+      for (let i = 0; i < 300 && r.state.phase !== "submit"; i++)
+        await new Promise((ok) => setTimeout(ok, 100));
+      r.send({ t: "submit", text: "Ducks can fly" }); // (Agree or Disagree: my statement, so its board comes up)
+    },
+    [mode, map, keys],
+  );
+  for (let i = 0; i < 200; i++) {
+    const up = await p.evaluate(
+      async () =>
+        document.body.dataset.screen === "game" &&
+        (await import("./js/game.js")).onBoardPhase(),
+    ); // (the loading veil can stay up on a slow machine: the board is up under it)
+    if (up) break;
+    await p.waitForTimeout(300);
+  }
+  await p.waitForTimeout(1500);
+};
+module.exports = { url, fail, noErrors, fakedPage, gameOn };

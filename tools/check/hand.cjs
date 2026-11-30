@@ -6,53 +6,7 @@
    3. an empty slot's key leaves my hand empty (the board: a game starts with slot 1 picked, its gun in hand).
    Run: node tools/check/run.mjs hand */
 const { chromium } = require("playwright");
-const { url, fail, noErrors } = require("./lib.cjs");
-/* a game of mode on map with my keys (null: the mode's own), on the screen till its board is up */
-async function start(p, mode, map, keys) {
-  await p.goto(url);
-  await p.waitForTimeout(1500);
-  await p.evaluate(
-    async ([mode, map, keys]) => {
-      const st = await import("./js/store.js");
-      if (keys) st.profile.duck.keys = keys;
-      const r = await (
-        await import("./js/net.js")
-      ).createLocalRoom({ name: "T", test: true, computers: 0 });
-      window._r = r;
-      r.send({
-        t: "options",
-        options: {
-          modePick: "host",
-          mapPick: "host",
-          mode,
-          map,
-          botWait: 1,
-          wildJustin: 0,
-        },
-      });
-      (await import("./js/router.js")).go("lobby", r);
-      r.send({ t: "start" });
-      for (
-        let i = 0;
-        i < 300 && r.state.phase !== "submit" && mode === "aod";
-        i++
-      )
-        await new Promise((ok) => setTimeout(ok, 100));
-      if (mode === "aod") r.send({ t: "submit", text: "Ducks can fly" });
-    },
-    [mode, map, keys],
-  );
-  for (let i = 0; i < 200; i++) {
-    const up = await p.evaluate(
-      async () =>
-        document.body.dataset.screen === "game" &&
-        (await import("./js/game.js")).onBoardPhase(),
-    ); // (the loading veil can stay up on a slow machine: the board is up under it)
-    if (up) break;
-    await p.waitForTimeout(300);
-  }
-  await p.waitForTimeout(1500);
-}
+const { fail, noErrors, gameOn: start } = require("./lib.cjs");
 const held = (p) =>
   p.evaluate(async () => (await import("./js/hotpick.js")).heldNow());
 /* shots fired so far: what my guns' magazines and Dead Ducks Arcade's ammo say */
