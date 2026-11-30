@@ -9,6 +9,18 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v294",
+    version: 294,
+    date: "Nov 30, 2026",
+    title: "Shoving and visible bullets",
+    news: [
+      "For everyone: walking into another duck shoves it. A bigger duck pushes a smaller one, by how much bigger it is. Ducks that have voted or are holding a spot stay put.",
+      "For Dead Ducks Arcade: adrenaline makes you stronger: you shove other ducks harder, your melee knocks back further and your guns kick less.",
+      "For everyone: bullets show again. Since the new guns, some shots flew unseen, shotgun pellets most of all.",
+      "For Dead Ducks Arcade: the merchant's glow is softer and criminals don't glow. The merchant's arrival message is smaller and red, like the round counter.",
+    ],
+  },
+  {
     id: "v293",
     version: 293,
     date: "Nov 29, 2026",

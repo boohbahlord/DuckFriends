@@ -1097,9 +1097,9 @@ export function l4Got(k) {
   if (!gotEl) return;
   gotEl.innerHTML =
     k === "merchant"
-      ? rainbowHTML("The Merchant has Arrived", { seed: 5 }) // (the owner's, Nov 18 13:46Z: "THe text for the merchant arriving is: \"The Merchant has Arrived\"")
+      ? '<span class="l4-got-merchant">The Merchant has Arrived</span>' // (the owner's words, Nov 18 13:46Z; small and red in Dead Ducks Arcade's own look, never party letters: Nov 30 04:25Z)
       : k === "merchants"
-        ? rainbowHTML("The Merchants have Arrived", { seed: 5 }) // (several at once: the owner's, Nov 28)
+        ? '<span class="l4-got-merchant">The Merchants have Arrived</span>' // (several at once: the owner's, Nov 28)
         : k === "sale"
           ? '<span class="l4-got-gold">Sale</span>' // (in gold metal letters, the owner's, Nov 16)
           : k === "nuke"
@@ -1504,16 +1504,17 @@ function paint(now, ctx) {
         0.2 + 0.05 * (5 - (brd[o.id] ?? L4.BOARDS)),
       ]);
   }
-  /* the merchant stands in a little light while he sells */
+  /* the merchant stands in a soft little light while he sells; his criminals in none (the owner's, Nov 30 04:25Z: only
+     the merchant glows, and not so strongly) */
   if (dp() || Wd.inside) {
     for (const mm of merchantsOf(s)) {
-      if (mm.st !== "here") continue;
+      if (mm.st !== "here" || mm.g) continue;
       const p = Wd.toScreen(mm.x, mm.y, 30);
       if (
         seenFrom(mm.x, mm.y, Wd.inside) &&
         on(p.left * q, p.top * q, 100 * sc)
       )
-        holes.push([p.left * q, p.top * q, 100 * sc, 0.5]);
+        holes.push([p.left * q, p.top * q, 80 * sc, 0.3]);
     }
   }
   /* the roof's flare, while it burns */

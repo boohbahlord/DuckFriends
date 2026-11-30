@@ -76,8 +76,9 @@ export const WEIGHT = {
 export const KNOCK = { melee: 5.76, blast: 307, lift: 0.9 };
 
 /* adrenaline adds strength (the owner's, Nov 29 20:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtR1Lmqs3aEeVDSr24cCC6s4: "Let's say
-   by 25%"): while a duck's adrenaline shot lasts, the push its melee deals is this much more (push.js strengthOf), and
-   its gun's spread, kick and shake this much less (heat.js). Its Size and weight stay as they are */
+   by 25%"; 23:08Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt8ccL6FMLyVJWvbjkqYgpUL: it raises how much weight a duck can move, never
+   its weight): while a duck's adrenaline shot lasts, its strength (push.js strengthOf) is this much more. Its Size and
+   weight stay as they are */
 export const ADRENALINE_STRENGTH = 0.25;
 
 /* water (hangout/layout.js wetK): how fast every walker goes in it, of its walk, by how deep it is there (the owner's, Nov

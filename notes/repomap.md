@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the
-actplay.js 880 a game's actions
+actplay.js 904 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and
 aimsnap.js 39 my shot goes where
@@ -19,7 +19,7 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood:
-boardfire.js 1175 the board's weapons: hits,
+boardfire.js 1245 the board's weapons: hits,
 boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a
 botduck.js 90 a computer's duck: a
@@ -68,11 +68,11 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4686 the game screen
+game.js 4726 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
-gamedefaults.js 319 the game's own numbers,
+gamedefaults.js 320 the game's own numbers,
 gamefx.js 716 the board's specials and
 gamehand.js 555 the hand: the number-key
 gamemsg.js 110 lines by the chat
@@ -92,9 +92,9 @@ gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
 guns.js 1034 every weapon's numbers: one
-guntuck.js 124 the gun tuck
+guntuck.js 130 the gun tuck
 hats.js 1003 hats
-heat.js 101 a gun's heat: the
+heat.js 102 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3561 Quacky Zombies on every
+l4dd.js 3562 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures
@@ -171,7 +171,7 @@ playerinput.js 26 what I ask my
 players.js 342 the player menu and
 pointer.js 54 a computer or a
 powerart.js 308 Dead Ducks Arcade: the
-push.js 97 push and knock-back: one
+push.js 116 push and knock-back: one
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made
 pxcard.js 259 the player cards' pattern
@@ -262,7 +262,7 @@ umaps.js 374 Made maps: making them,
 units.js 12 the game's units, in
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on
-updates.js 3841 Updates
+updates.js 3853 Updates
 vdd.js 191 Valentine's Duck Date: what
 vddrules.js 513 the rules of Valentine's
 vellum.js 28 The King's Festival
@@ -342,7 +342,7 @@ trampoline.js 142 the trampoline
 tv.js 117 the TV: seven channels,
 vehicles.js 157 what a duck stands
 water.js 442 the pool: ducks in
-world.js 1777 Hangout on the screen:
+world.js 1819 Hangout on the screen:
 
 ## js/pxm/
 board-light.js 7 the menus' background in

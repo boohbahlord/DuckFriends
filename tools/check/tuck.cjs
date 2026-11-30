@@ -2,7 +2,8 @@
    1. a wall at the barrel while firing: it stays down; a second after the last shot it goes up; the trigger held, with
       gaps between shots, counts as firing; a shot counts from when it was fired, never from when it reached my screen;
    2. up, it can fire and stays up while the wall's there; the wall gone, it comes down at once;
-   3. dead weight: the LMG comes down slower than the pistol;
+   3. dead weight: the LMG comes down slower than the pistol, and quicker for a stronger duck (adrenaline's 1.25: its
+      dead weight's drag over 1.25, push.js strengthOf);
    4. a duck at the barrel only knocks it aside, away from its side, and it springs back; a zombie there raises it;
    5. a melee weapon never tucks; a wall in a doorway (one side) turns it toward the open side.
    Run: node tools/check/run.mjs tuck */
@@ -52,7 +53,7 @@ const { chromium } = require("playwright");
       run("late", "m4", 800, { wall: wallAt }, 1332)[1], // (on to 2132: a second since 600 is long past)
     ];
     /* 3 */
-    const downIn = (id, w) => {
+    const downIn = (id, w, str) => {
       run(id, w, 2000, { wall: wallAt }, 0);
       for (let t = 2016; t < 5000; t += 16)
         if (
@@ -62,6 +63,7 @@ const { chromium } = require("playwright");
             len: 60,
             unit: 50,
             bodies: [],
+            str,
           }),
           T.tuckU(id) === 0)
         )
@@ -70,6 +72,7 @@ const { chromium } = require("playwright");
     };
     out.pistolDown = downIn("p", "glock");
     out.lmgDown = downIn("l", "lmg");
+    out.lmgStrong = downIn("ls", "lmg", 1.25);
     /* 4: a duck just under the barrel's line (screen y down: on its right) */
     const duck = { bodies: [40, 10, 16, 0], held: true }; // (firing: knocked, not tucked)
     out.knock = run("k", "m4", 150, duck)[0];
@@ -100,6 +103,13 @@ const { chromium } = require("playwright");
   if (!(got.lmgDown > got.pistolDown * 1.5))
     C.fail(
       "the LMG isn't slower down: " + got.lmgDown + " vs " + got.pistolDown,
+    );
+  const k = got.lmgStrong / got.lmgDown, // (110 ms times 1 + 18 x 0.15 / 1.25, over 1 + 18 x 0.15: 0.854)
+    kw = (1 + (18 * 0.15) / 1.25) / (1 + 18 * 0.15);
+  if (!(Math.abs(k - kw) < 0.05))
+    C.fail(
+      "a stronger duck's LMG doesn't come down quicker by its strength: " +
+        [got.lmgStrong, got.lmgDown],
     );
   if (!(got.knock < -0.02 && got.knock > -0.7))
     C.fail("a duck at the barrel didn't knock it up and away: " + got.knock);
