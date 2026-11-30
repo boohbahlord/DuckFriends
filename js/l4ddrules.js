@@ -3385,7 +3385,11 @@ function merchantWander(
   const m = { x: m0.x, y: m0.y };
   stepZombie(m, to, WALK * walkOf(s) * W0.k * dt, []); // (each step checked, as in his fight: never into a pew)
   const dx = m.x - m0.x;
-  if (Math.abs(dx) + Math.abs(m.y - m0.y) < 0.5) return setMh(s, { wt: null }); // (held up short of it: another spot)
+  if (
+    Math.abs(dx) + Math.abs(m.y - m0.y) < 0.5 ||
+    mInside(m.x, m.y) !== mInside(m0.x, m0.y) // (a step sliding along a wall never takes him in or out of his chapel)
+  )
+    return setMh(s, { wt: null }); // (held up short of it: another spot)
   s.hang.l4m = {
     ...m0,
     x: Math.round(m.x),
