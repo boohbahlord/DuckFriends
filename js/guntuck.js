@@ -4,7 +4,7 @@
    I want a gun in a duck's hands to act like a real one, as other games do:
    - Its barrel up against a wall, or a zombie right at it, it's raised (tucked), the way the hammer rests.
    - Never while firing: only after TUCK.idle without a shot, and the button held down counts as firing, gaps too.
-   - It can fire while it's up (the shot goes where it points: game.js tuckAim). It comes back down only once there's
+   - It can fire while it's up (the shot goes where it points: game.js gunAim). It comes back down only once there's
      clear room for it: it looks at once, then comes down.
    - Dead weight: a heavier gun comes back down slower (less so for a stronger duck), and a longer one reaches the wall
      sooner.
