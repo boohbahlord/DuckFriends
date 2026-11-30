@@ -20,8 +20,8 @@
      bow HEAT.BOW; the grenade launcher kicks but never spreads (the owner's pick, the same card), and the dagger and
      the grenades have no recoil, so they never change;
    - sprinting spreads it HEAT.RUN more (as the heat does, from the first shot);
-   - my crosshair's four ticks sit close round its dot when cool, a little see-through, and move out with my heat
-     (pixel.js crossLevel); the gun's kick and my screen's shake grow by up to HEAT.SHAKE (30%) at full heat.
+   - my crosshair's four ticks sit close round its dot when cool, a little see-through, and move out with my heat and
+     my aim's sway (crossTicks, pixel.js crossLevel); the gun's kick and my screen's shake grow by up to HEAT.SHAKE (30%) at full heat.
    Where it lives: s.heat { "id weapon": [heat, ms] } (the host's, so every screen draws the same), its heat just after
    the shot fired at ms. Why its own file: one rule for every mode's guns (the boards, Mad God Justin, Sandbox and Dead
    Ducks Arcade) and for what my screen shows of it */
@@ -89,13 +89,19 @@ export const heatShake = (s, id, w, now) =>
   coneOf(w) && w !== "bow"
     ? (1 + HEAT.SHAKE * heatOf(s, id, w, now)) * steady(s, id, now)
     : 1;
+/* my crosshair's ticks, 0 … HEAT.TICKS: as far out as a shot of weapon w may land off it, a share of its widest cone:
+   its spread now, and sway, how far my aim sways either way now (rad: game.js swayNow, the same number that turns my
+   gun; the owner's, Nov 30 04:07Z: the cursor grows walking, more sprinting). A weapon with no cone keeps them in */
+export const crossTicks = (s, id, w, now, sway = 0) =>
+  coneOf(w)
+    ? Math.round(
+        Math.min(1, spreadOf(s, id, w, now) + sway / coneOf(w)) * HEAT.TICKS,
+      )
+    : 0;
 /* every frame (game.js): a weapon in my hand makes the mouse a crosshair over the board (owner Nov 16, css/app.css
-   html.armed), its ticks as far out as my heat with it. arms: game.js' [id, weapon, pos, duck, mine] */
-export function armedView(arms, s, now) {
+   html.armed), its ticks out with crossTicks. arms: game.js' [id, weapon, pos, duck, mine] */
+export function armedView(arms, s, now, sway = 0) {
   const mine = arms.find((a) => a[4]);
   document.documentElement.classList.toggle("armed", !!mine);
-  const w = mine && mine[1];
-  crossLevel(
-    coneOf(w) ? Math.round(spreadOf(s, mine[0], w, now) * HEAT.TICKS) : 0,
-  );
+  crossLevel(mine ? crossTicks(s, mine[0], mine[1], now, sway) : 0);
 }

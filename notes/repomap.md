@@ -68,7 +68,7 @@ front.js 153 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
-game.js 4686 the game screen
+game.js 4691 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -94,7 +94,7 @@ gunpixels.js 566 the guns a free
 guns.js 1034 every weapon's numbers: one
 guntuck.js 124 the gun tuck
 hats.js 1003 hats
-heat.js 101 a gun's heat: the
+heat.js 107 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3557 Quacky Zombies on every
+l4dd.js 3559 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures

@@ -1333,10 +1333,11 @@ function stamp() {
   return (STAMP = c);
 }
 /* where duck id points its flashlight, on the floor: [dx, dy] (to the right when it doesn't say) */
-function aimOf(s, id, ctx) {
+function aimOf(s, id, ctx, given = null) {
   const pos = s.pos[id],
     aim =
-      id === ctx.me ? ctx.duck() && ctx.duck().aim : pos && [pos.ax, pos.ay];
+      given ||
+      (id === ctx.me ? ctx.duck() && ctx.duck().aim : pos && [pos.ax, pos.ay]);
   let dx = aim && aim[0] !== undefined ? aim[0] * W : 0,
     dy = aim && aim[1] !== undefined ? aim[1] * H : 0;
   if (Math.hypot(dx, dy) < 1e-6) [dx, dy] = [1, 0];
@@ -1364,8 +1365,9 @@ function inBeam(x, y, inside) {
   return false;
 }
 /* a gun's laser sight (owner, Nov 16): where it ends on the screen, [x, y] css px, at the end of duck id's flashlight
-   along its aim (a wall stops it, as it stops the light); null when that duck's light is off, it's down or a ghost */
-export function laserEnd(id) {
+   along aim, the way its gun points (game.js gunAim; a wall stops it, as it stops the light); null when that duck's
+   light is off, it's down or a ghost */
+export function laserEnd(id, aim) {
   const ctx = CTX,
     s = ctx && ctx.state();
   if (!s || !s.hang || !s.pos[id] || !up(s, id) || (s.hang.l4f || {})[id])
@@ -1373,7 +1375,7 @@ export function laserEnd(id) {
   const Wd = ctx.world,
     a = Wd.at(id);
   if (!a || !seenFrom(a.x, a.y, Wd.inside, a.z)) return null;
-  const [dx, dy] = aimOf(s, id, ctx),
+  const [dx, dy] = aimOf(s, id, ctx, aim),
     l = Math.hypot(dx, dy),
     d = rayTo(a.x, a.y, dx / l, dy / l, CONE.far),
     e = Wd.toScreen(a.x + (dx / l) * d, a.y + (dy / l) * d, a.z + 26);
