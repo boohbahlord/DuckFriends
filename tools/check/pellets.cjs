@@ -38,10 +38,19 @@ const GUNS = [
       let most = 0;
       while (performance.now() - t0 < 300) {
         await new Promise((ok) => requestAnimationFrame(ok));
+        /* shown: not hidden, and painting something, its pixel picture or else its drawing (pxdom.js hides the
+           drawing's shapes while a picture is being made) */
         const shown = [...document.querySelectorAll(".fxl > .bullet")].filter(
           (e) => {
             const cs = getComputedStyle(e);
-            return cs.visibility !== "hidden" && cs.opacity === "1";
+            return (
+              cs.visibility !== "hidden" &&
+              cs.opacity === "1" &&
+              (e.querySelector(":scope > svg > image.pxi") ||
+                [...e.querySelectorAll(":scope > svg > :not(image.pxi)")].some(
+                  (c) => getComputedStyle(c).opacity !== "0",
+                ))
+            );
           },
         );
         most = Math.max(most, shown.length);
