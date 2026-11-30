@@ -16612,23 +16612,24 @@ body:has(> .win-back) .screen > .cabin-end,
 @keyframes l4-got-merchant {
   0% {
     opacity: 0;
-    transform: translateX(-50%) scale(0.6);
-  }
-  4% {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.08);
   }
   8% {
-    transform: translateX(-50%) scale(1);
+    opacity: 1;
   }
   75% {
     opacity: 1;
-    transform: translateX(-50%) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) scale(1);
   }
+} /* (fading in and out, no pop: the owner's, Nov 30 04:25Z, "it doesn't have to ... sound like a party") */
+/* its words: the HUD's own crimson, font and size ("Round N", .l4-hud), not party letters (the owner's, Nov 30 04:25Z:
+   "smaller in text and size ... matches the UI of the Dead Duck arcade and color scheme, maybe red") */
+.l4-got-merchant {
+  font-size: clamp(1rem, 2.6vw, 1.45rem);
+  color: #dc143c;
+  -webkit-text-stroke: 0.07em #2a0408;
+  white-space: nowrap;
 }
 /* the Nuke (l4dd.js nukeScreen, owner 2026-11-16): grey pixel static over the whole board, the map grey for 7 s, then
    its colors slowly coming back; "Nuke" in crimson blood letters that hold still through it; its bodies lie 15 s */

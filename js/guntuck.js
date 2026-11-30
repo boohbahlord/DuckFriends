@@ -6,7 +6,8 @@
    - Never while firing: only after TUCK.idle without a shot, and the button held down counts as firing, gaps too.
    - It can fire while it's up (the shot goes where it points: game.js gunAim). It comes back down only once there's
      clear room for it: it looks at once, then comes down.
-   - Dead weight: a heavier gun comes back down slower, and a longer one reaches the wall sooner.
+   - Dead weight: a heavier gun comes back down slower (less so for a stronger duck), and a longer one reaches the wall
+     sooner.
    - Not tucked, the ducks and zombies against its barrel and the wing swipes knock it around; in a doorway it's knocked
      aside. It never stops its duck: nothing here ever blocks a step.
    Every mode, one place: game.js draws every held weapon and calls tuckFrame. Only how it's drawn and where my shot
@@ -64,7 +65,8 @@ function touch(a, len, B, wall) {
 }
 
 /* one frame of duck id's gun w: its tuck and how far it's knocked aside. o: { now, ang (its aim on the screen), len (px
-   from the hand to the muzzle), unit (a duck's size, px), left (facing left), held (my trigger down), bodies (flat, as
+   from the hand to the muzzle), unit (a duck's size, px), left (facing left), held (my trigger down), str (its duck's
+   strength: push.js strengthOf; it holds its gun steadier against a knock too), bodies (flat, as
    touch), wall, swipes: the swings near it now, flat, 3 numbers each (x, y, how hard) }. Gives the angle to add to the
    drawn gun (rad); tuckU(id) how far it's up */
 const NONE = [];
@@ -80,7 +82,7 @@ export function tuckFrame(id, w, o) {
   if (o.held) g.f = o.now;
   const firing = o.now - g.f < TUCK.idle,
     dw = DEAD_WEIGHT[ARMS[w].dw] || 0,
-    slow = 1 + TUCK.perDw * dw,
+    slow = 1 + (TUCK.perDw * dw) / (o.str || 1), // (a stronger duck swings the same gun quicker: push.js strengthOf)
     reach = o.len + TUCK.near * o.unit,
     down = touch(o.ang + g.n, reach, o.bodies || NONE, o.wall); // (the room it would need, down in its aim)
   /* up: only after a second without firing; down: once there's room (at once), whatever the trigger does */
@@ -106,7 +108,11 @@ export function tuckFrame(id, w, o) {
       push += (side > 0 ? 1 : -1) * S[i + 2] * 30; // (away from where it came from)
     }
   }
-  g.v += (push / slow - TUCK.spring * g.n - TUCK.damp * g.v) * dt;
+  g.v +=
+    (push / (1 + TUCK.perDw * dw) / (o.str || 1) -
+      TUCK.spring * g.n -
+      TUCK.damp * g.v) *
+    dt;
   g.n = Math.max(-TUCK.most * DEG, Math.min(TUCK.most * DEG, g.n + g.v * dt));
   return (o.left ? 1 : -1) * TUCK.lift * DEG * ease(g.u) + g.n; // (up over the top, as the hammer: mirrored facing left)
 }

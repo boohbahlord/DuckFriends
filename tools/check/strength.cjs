@@ -1,7 +1,7 @@
 /* I want adrenaline's strength checked (the owner's, Nov 29 20:05Z; gamedefaults.js ADRENALINE_STRENGTH 0.25): while a
    duck's adrenaline shot lasts,
    1. the push its melee deals is 1.25 times (a wing swipe and the hammer alike), and its weight stays as it was;
-   2. its gun spreads and kicks 0.75 times as much, at the same heat;
+   2. its gun spreads and kicks 1/1.25 (0.8) times as much, at the same heat (the owner's, 23:08Z: strength holds it steadier);
    3. once it wears off, both are as before.
    Run: node tools/check/run.mjs strength */
 const C = require("./lib.cjs");
@@ -60,9 +60,8 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
     );
   if (!near(got.weight[0], got.weight[1]))
     C.fail("adrenaline changed a duck's weight: " + got.weight);
-  if (!k(got.spread, 0.75))
-    C.fail("its spread isn't 0.75 times: " + got.spread);
-  if (!k(got.shake, 0.75)) C.fail("its kick isn't 0.75 times: " + got.shake);
+  if (!k(got.spread, 0.8)) C.fail("its spread isn't 0.8 times: " + got.spread);
+  if (!k(got.shake, 0.8)) C.fail("its kick isn't 0.8 times: " + got.shake);
   const [pa, pb, sa, sb] = got.after;
   if (!(near(pa, pb) && near(sa, sb)))
     C.fail("still stronger once it wore off: " + got.after);

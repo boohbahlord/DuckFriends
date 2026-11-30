@@ -57,12 +57,19 @@ export const walkOf = (s, id) =>
    edge), and up higher the nearer the middle (h, duck sizes). A mode scales them (modes.js push; gamedefaults.js KNOCK otherwise). No bullet pushes (Nov 21
    17:48Z) */
 const knockK = (s) => ({ ...KNOCK, ...modeOf(baseMode(s.options)).push });
-/* duck id's strength now: 1, or 1 + ADRENALINE_STRENGTH while its adrenaline shot lasts (Dead Ducks Arcade's s.hang.l4ad:
-   id: when it wears off). Never its weight: what pushes it, its walk and its falls go by weightOf as ever */
+/* strength (the owner's, Nov 29 23:08Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt8ccL6FMLyVJWvbjkqYgpUL): one power number per
+   duck, its own stat beside its weight and Size, so it can be set one day as its speed and vitality may be (that goes
+   in here, from the host's own record, never a number a player's screen sends): 1, times 1 + ADRENALINE_STRENGTH while
+   its adrenaline shot lasts (Dead Ducks Arcade's s.hang.l4ad: id: when it wears off). Everything that is its power
+   reads it, as plain physics: the push its melee deals (times it), how far it walks another duck back (walkPush, times
+   it), how much a gun's recoil throws its aim (heat.js: over it) and how much a held gun's dead weight drags its swing
+   (guntuck.js: over it). Never its weight: what pushes it, its walk and its falls go by weightOf as ever */
+const BASE_STRENGTH = 1;
 export const strengthOf = (s, id, now) =>
-  now != null && s && s.hang && ((s.hang.l4ad && s.hang.l4ad[id]) || 0) > now
+  BASE_STRENGTH *
+  (now != null && s && s.hang && ((s.hang.l4ad && s.hang.l4ad[id]) || 0) > now
     ? 1 + ADRENALINE_STRENGTH
-    : 1;
+    : 1);
 export const meleePush = (s, by, w, now) =>
   ((ARMS[w] || ARMS.knife).knock || 0) *
   sizeOf(s, by) *
@@ -85,6 +92,18 @@ export const pushOn = (s, kind, b, px) =>
           ? Infinity
           : 1,
   );
+/* walking into another duck (the owner's, Nov 29 23:08Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt8ccL6FMLyVJWvbjkqYgpUL: 110%
+   against 100% pushes it 10%): duck a's power is its Size times its strength (never its dead weight, which adds to no
+   push it deals: 16:53Z), duck b's weight resists it (weightOf: its Size and its dead weight), and what's over goes by
+   the ratio (pushTaken): of each step a takes into b, both go that share, 0.1 for 110% against 100%. Even or lighter:
+   0, b holds a back as ever; a whole step at most. Every screen's walk asks this (world.js and game.js walkInto) */
+export const walkPush = (s, a, b, now) => {
+  const w = weightOf(s, b);
+  return Math.max(
+    0,
+    Math.min(1, pushTaken(sizeOf(s, a) * strengthOf(s, a, now) - w, w)),
+  );
+};
 /* the one loop: n steps from at ([x, y]); next(i, at) is step i's spot, ok(spot, at) says if the body can stand there,
    fix(spot) is where it's kept (a zombie's whole px). Returns where it stopped */
 export function pushAlong(at, n, next, ok, fix = (q) => q) {
