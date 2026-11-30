@@ -8,7 +8,8 @@
       walking beside it, stays where it is.
    4. no trunk stands closer to a building's wall than two zombies across, and a crowd of 8 zombies coming at my duck
       from the east by the tree next to the gas station's east wall gets round it to my duck (the owner's, Nov 22 18:07Z:
-      "zombie ducks getting stuck on a tree ... not moving around it": its trunk left a gap one zombie wide).
+      "zombie ducks getting stuck on a tree ... not moving around it": its trunk left a gap one zombie wide): every
+      attack spot it can reach taken, none left behind the waiting ring (one stepped back and forth there for good).
    Run: node tools/check/run.mjs trees */
 const fs = require("fs"),
   path = require("path");
@@ -173,14 +174,11 @@ const { url, fail, noErrors } = require("./lib.cjs");
         if (placed.has(z.i))
           best.set(
             z.i,
-            Math.min(
-              best.get(z.i) ?? 1e9,
-              Math.hypot(z.x - spot[0], z.y - spot[1]),
-            ),
+            Math.min(best.get(z.i) ?? 1e9, Z.room(z.x, z.y, ...spot)),
           );
     }
     window.__fake = false;
-    return [...best.values()].map(Math.round);
+    return [...best.values()].map((d) => +d.toFixed(2)); // (duck lengths, as the zombies measure: an ellipse)
   });
   if (got.n < 50) fail("Downpour's trees: only " + got.n);
   if (got.bad.length)
@@ -202,19 +200,32 @@ const { url, fail, noErrors } = require("./lib.cjs");
         JSON.stringify(got.room.slice(0, 4)),
     );
   /* the crowd stands round my duck on its attack spots (crowd.js SUR.r duck lengths out) and waits on the ring farther out
-     (SUR.wait) when the spots are taken or against the wall: 6 at the spots or nearer, and none left behind the ring */
-  const [near, ring] = await p.evaluate(async () => {
+     (SUR.wait) when the spots are taken: every spot it can walk straight to from my duck taken (one inside the station,
+     behind its wall, can't be), and none left behind the ring. In duck lengths, as the zombies measure (wider than deep):
+     in plain px one waiting on the ring above or under my duck counted as at a spot */
+  const [near, ring, spots] = await q.evaluate(async () => {
     const { SUR } = await import("./js/crowd.js"),
-      { RX } = await import("./js/l4ddrules.js");
-    return [(SUR.r + 0.2) * RX, (SUR.wait + 0.2) * RX];
+      Z = await import("./js/zombies.js"),
+      { RX, RY } = await import("./js/l4ddrules.js"),
+      { heightAt } = await import("./js/hangout/layout.js"),
+      at = [2160, 1050],
+      h = heightAt(...at);
+    let n = 0;
+    for (let k = 0; k < SUR.n; k++) {
+      const a = (k / SUR.n) * 2 * Math.PI,
+        x = at[0] + Math.cos(a) * SUR.r * RX,
+        y = at[1] + Math.sin(a) * SUR.r * RY;
+      if (Z.zOk(x, y, h) && Z.walkable(...at, x, y)) n++;
+    }
+    return [SUR.r + 0.2, SUR.wait + 0.2, n];
   });
   const by = crowd.filter((d) => d <= near).length;
-  if (by < 6 || crowd.some((d) => d > ring))
+  if (by < spots || crowd.some((d) => d > ring))
     fail(
-      `by the tree at the station's east wall, only ${by} of 8 zombies got to my duck (${crowd})`,
+      `by the station's east wall, ${by} of 8 zombies at my duck for its ${spots} spots, or one past the ring (${crowd})`,
     );
   console.log(
-    `trees: ${got.n}, trunks clear of the walls, ${by} of 8 zombies round the station's east tree`,
+    `trees: ${got.n}, trunks clear of the walls, ${by} of 8 zombies at my duck's ${spots} spots`,
   );
   await b.close();
   noErrors(errs);
