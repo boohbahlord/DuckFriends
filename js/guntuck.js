@@ -21,7 +21,6 @@ const TUCK = {
   idle: 1000, // ms without firing before it may turn aside (the owner's "We'll say a second")
   backMs: 110, // ms to slide all the way back (or out), for a gun of no weight
   perDw: 18, // how many times slower per 1 of dead weight (a light pistol 1.4, the LMG 3.7 times)
-  near: 0.12, // duck lengths past the muzzle it already counts as against something
   back: { light: 0.5, medium: 0.35, rifle: 0.25, heavy: 0.2 }, // the share of its length it slides back at most, by its dead weight's group (guns.js DW_GROUPS)
   turn: 12, // how hard it's turned aside, pressed past its slide back (1/s²)
   probe: 0.15, // rad either side of its aim: which way the surface faces
@@ -113,7 +112,7 @@ export function tuckFrame(id, w, o) {
     dw = DEAD_WEIGHT[ARMS[w].dw] || 0,
     slow = 1 + (TUCK.perDw * dw) / (o.str || 1), // (a stronger duck moves the same gun quicker: push.js strengthOf)
     B = o.bodies || NONE,
-    reach = o.len + TUCK.near * o.unit,
+    reach = o.len, // (only what really touches it: the owner's, Dec 1 22:26Z)
     most = (TUCK.back[ARMS[w].dw] || TUCK.back.rifle) * o.len,
     a = o.ang + g.n,
     over = reach - hitAt(a, reach, B, o.wall), // (how far into what's in front of it it would be)

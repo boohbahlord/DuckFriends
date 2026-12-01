@@ -3,12 +3,12 @@
      a phone's joystick pushed halfway sways it slower), trails a little behind the way its duck moves, and mid-jump
      sways its own way too (dipping as the duck rises, lifting as it falls); both at once.
    - Sprint: half a second to ease into the faster sway and out of it.
-   - Recoil: each shot kicks a gun back and lifts its end, which bounces back down (more for heavier guns: fx.js MUZZLE).
+   - Recoil never moves a gun (the owner's, Dec 1 22:30Z): it only spreads the shots (heat.js).
    - Adrenaline: a duck on an adrenaline shot (or the Speed Boost drop) jitters, its weapon too.
    - Shake: firing shakes my screen, a little for a pistol, most for the sniper and the LMG but never too much; an adrenaline
      shot taken wobbles it fast for a moment.
    Everything here is per duck and costs a few sums a frame. */
-import { MUZZLE, heavyOff } from "./fx.js";
+import { heavyOff } from "./fx.js";
 import { withLooks } from "./guns.js";
 import { chargeShake } from "./bowdraw.js";
 
@@ -30,8 +30,6 @@ function stateOf(id) {
         vz: 0,
         ph: Math.random() * 6,
         spr: 0,
-        kt: -1e9,
-        ka: 0,
       }),
     );
   return o;
@@ -74,25 +72,6 @@ export function sway(id, x, y, z, now, sprinting, unit, aim, left) {
   return [walk + Math.max(-4 * DEG, Math.min(4 * DEG, side)) + jump, 0, bob];
 }
 
-/* a shot fired by duck id with gun: its kick starts over */
-export function kick(id, gun, now, more = 1) {
-  const M = MUZZLE[gun];
-  if (!M) return;
-  const o = stateOf(id);
-  o.kt = now;
-  o.ka = M.kick * more; // (more: a hot gun's, heat.js heatShake)
-}
-/* its kick now: [turn (rad, lifting its end), back (css px)] */
-export function kickOf(id, now, unit, left) {
-  const o = S.get(id);
-  if (!o || !o.ka) return [0, 0];
-  const t = now - o.kt;
-  if (t > 450) return [0, 0];
-  const e = Math.exp(-t / 85),
-    lift = 8 * DEG * o.ka * e * Math.cos(t / 38), // (up, then a little bounce back down and up again)
-    back = unit * 0.09 * o.ka * Math.exp(-t / 55);
-  return [(left ? 1 : -1) * lift, back];
-}
 /* a duck on adrenaline: a small fast jitter for its weapon, [turn, dx, dy] */
 export function jitter(on, unit) {
   if (!on) return [0, 0, 0];

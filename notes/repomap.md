@@ -65,15 +65,15 @@ flymeter.js 63 the Flyer's meter under
 format.js 15 numbers as the settings
 friends.js 236 friends
 front.js 153 the front page
-fx.js 1222 the effects, drawn as
+fx.js 1209 the effects, drawn as
 fxart.js 45 the effects' pictures: a
-fxmotion.js 239 how a held weapon
-game.js 4735 the game screen
+fxmotion.js 218 how a held weapon
+game.js 4751 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
 gamedefaults.js 320 the game's own numbers,
-gamefx.js 716 the board's specials and
+gamefx.js 715 the board's specials and
 gamehand.js 555 the hand: the number-key
 gamemsg.js 110 lines by the chat
 gameplace.js 480 where things are put
@@ -92,7 +92,7 @@ gunart.js 522 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
 guns.js 1034 every weapon's numbers: one
-guntuck.js 159 the gun tuck
+guntuck.js 158 the gun tuck
 hats.js 1003 hats
 heat.js 108 a gun's heat: the
 heights.js 97 a shot's height, Doom's
@@ -305,7 +305,7 @@ flicker.js 84 now and then a
 ghosts.js 111 Duck Cabin's ghosts
 justin.js 939 Justin: a yellow duck
 lamp.js 71 the lamps: the example
-layout.js 1102 Duck Cabin: the world
+layout.js 1128 Duck Cabin: the world
 layoutbase.js 78 Duck Cabin: the world's
 layoutheights.js 396 Duck Cabin: the heights
 npc.js 495 Duck Cabin's characters: how

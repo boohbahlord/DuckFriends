@@ -1,8 +1,8 @@
 /* I want the laser sight fixed to the barrel (the owner's, Nov 30 07:23Z and 07:25Z: "The laser sight never moves by
    itself or apart from the barrel. It is fixed in path out from it"). In Dead Ducks Arcade on Downpour, with the PPK,
    aimed freely, walking along a wall north, east, south and west of my duck (the gun pressed and turned aside: guntuck.js)
-   and just after a shot (its kick), and on Agree or Disagree's board with the handgun (its laser sight turned on):
-   1. my laser sight starts at the drawn gun's muzzle (within 1 px);
+   and just after a shot (it stays put: recoil never moves the gun), and on Agree or Disagree's board with the handgun (its laser sight turned on):
+   1. my laser sight starts at the drawn gun's muzzle (within 1 px), and a shot never moves the gun (within 0.5 degree);
    2. it runs the way the drawn barrel points (within 1 degree);
    3. my shots go that way too (game.js gunAim, within 1 degree).
    Run: node tools/check/run.mjs laserline */
@@ -93,13 +93,23 @@ const put = (p, xy) =>
     if (key) await p.keyboard.up(key);
     out[name] = seen;
   }
-  /* just after a shot: kicked */
+  /* just after a shot: the gun and its laser sight where they were */
   await put(p, [1850, 860]);
+  await p.waitForTimeout(800); // (the view caught up with my duck)
   await aim(p, 30);
   await p.waitForTimeout(300);
+  const was = await look(p);
   await p.mouse.down();
-  await p.waitForTimeout(40);
-  out.kicked = [judge("just after a shot", await look(p))];
+  out.shot = [];
+  for (const ms of [40, 80, 160]) {
+    await p.waitForTimeout(ms === 40 ? 40 : ms / 2);
+    const now = await look(p);
+    out.shot.push(judge(`${ms} ms after a shot`, now));
+    if (was && now && off(now.rot, was.rot) > 0.5)
+      fail(
+        `the gun moved ${off(now.rot, was.rot).toFixed(1)}° ${ms} ms after a shot (recoil only spreads the shots)`,
+      );
+  }
   await p.mouse.up();
   await p.close();
   /* the board's laser sight: to the board's edge, out of the handgun's barrel */

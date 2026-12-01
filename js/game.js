@@ -219,7 +219,7 @@ import { bbMatch, roundName } from "./bbrules.js";
 
 import { mountWorld } from "./hangout/world.js";
 
-import { W as HW, H as HH, floorH } from "./hangout/layout.js";
+import { W as HW, H as HH, floorH, gunWall } from "./hangout/layout.js";
 import { aimTarget, aimLine } from "./aimsnap.js";
 
 import { zOf, fallHurt } from "./heights.js";
@@ -306,7 +306,6 @@ import {
   healComing,
   nvLook,
   nvOn,
-  walled,
 } from "./l4ddrules.js";
 import {
   tuckFrame,
@@ -528,8 +527,6 @@ import { isNpc, npcDown } from "./npcshared.js";
 
 import {
   sway,
-  kick,
-  kickOf,
   jitter,
   shake,
   shakeBoard,
@@ -1854,8 +1851,8 @@ function drawDucks(now = clockNow()) {
               ? 50
               : 50 - 120 * Math.min(1, (u - 0.5) / 0.3);
     }
-    /* the owner's motion (fxmotion.js): it sways as its duck walks and jumps, kicks back with each shot, jitters on
-       adrenaline */
+    /* the owner's motion (fxmotion.js): it sways as its duck walks and jumps, jitters on adrenaline. A shot never moves
+       it (the owner's, Dec 1 22:30Z: recoil only spreads the shots, the gun and its laser sight stay put) */
     const zl = liftOf(id, pos),
       [sw, sx, sy] = sway(
         id,
@@ -1868,12 +1865,11 @@ function drawDucks(now = clockNow()) {
         ang,
         left,
       ),
-      [kr, kb] = kickOf(id, now, ds, left),
       [jr, jx, jy] = jitter(adren(s, id, now), ds);
     const sa = mine ? swayNow() : sw, // (mine: my aim's own sway, so the gun points where my shots go: myAim)
       hx = c.left + sx + jx,
       hy = c.top + sy + jy,
-      reach = (w === "hammer" ? hs : ds) * out - kb,
+      reach = (w === "hammer" ? hs : ds) * out,
       tk = tuckFrame(
         id,
         w,
@@ -1892,9 +1888,9 @@ function drawDucks(now = clockNow()) {
             )
           : tuckWorld(null, id, pos, hx, hy, ds, now),
       ), // (against a wall, a zombie or a duck: slid back along its aim, then turned aside; guntuck.js)
-      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr + tk,
+      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + jr + tk,
       held = reach - tuckBack(id); // (its reach, slid back: its muzzle with it, so nothing leaves from inside a wall)
-    if (mine) myTurn = sa + kr + jr + tk; // (my shots go along my barrel as it's drawn: gunAim)
+    if (mine) myTurn = sa + jr + tk; // (my shots go along my barrel as it's drawn: gunAim)
     const turnTr = `rotate(${rot.toFixed(3)}rad) translateX(${held.toFixed(1)}px) scaleY(${left ? -1 : 1})`;
     /* where its barrel ends on the board (gunart.js muzzleAt): a shot's flash and smoke come out of there (fx.js), its
        barrel's glow (barrelheat.js), its bullets, the laser sight and the Laser Rifle's beam */
@@ -1945,7 +1941,7 @@ function drawDucks(now = clockNow()) {
       tuckRest(id); // (put away: down and still, but its last shot is kept)
     }
   armedView(arms, s, now, (aimSway.a * Math.PI) / 180); // (a weapon in my hand: the mouse is a crosshair over the board, its ticks out with my heat and my sway: heat.js)
-  /* the shots fired since last frame: a flash and smoke at the barrel's end, its kick, my screen's shake (fx.js,
+  /* the shots fired since last frame: a flash and smoke at the barrel's end, my screen's shake (fx.js,
      fxmotion.js); a shotgun's pellets are one shot */
   const went = new Set(),
     heldAll = fxl._held || new Map();
@@ -1955,7 +1951,7 @@ function drawDucks(now = clockNow()) {
     if (!MUZZLE[gun] || went.has(sh.by + "/" + sh.t)) continue;
     went.add(sh.by + "/" + sh.t);
     const hd = heldAll.get(sh.by),
-      hs = heatShake(s, sh.by, armOfShot(gun), now), // (a hot gun kicks and shakes up to 30% more: heat.js)
+      hs = heatShake(s, sh.by, armOfShot(gun), now), // (a hot gun shakes up to 30% more: heat.js)
       e = hd && heldOn(hd, fxl) && hd._end;
     if (e) fxMuzzle(e[0], e[1], e[2], gun);
     else {
@@ -1964,7 +1960,6 @@ function drawDucks(now = clockNow()) {
         : place(shotAt(sh, 0), 0, 1);
       fxMuzzle(a0.left, a0.top - size * 0.45, Math.atan2(sh.vy, sh.vx), gun);
     }
-    kick(sh.by, gun, now, hs);
     heatUp(sh.by, gun); // (the LMG's barrel heats up as it keeps firing: barrelheat.js)
     if (sh.by === R.me) shake(MUZZLE[gun].shake * hs);
     vibrate(shooterBody(sh.by), VIB[gun]); // (the firing duck's drawing, in rhythm with the fire rate)
@@ -2377,7 +2372,7 @@ export function boomShake(at, wide) {
 /* what a gun in duck id's hand at (hx, hy) on the screen can knock into (guntuck.js tuckFrame's o), around its hand:
    the other ducks and the zombies near it; the walls; the swings just made near it. Made in the same object and lists
    every frame (nothing new in the frame loop); s null: only the clock (no gun in hand) */
-let myTurn = 0; // (my gun off my aim as this frame drew it, rad: its sway, kick, jitter and its turn aside at a wall)
+let myTurn = 0; // (my gun off my aim as this frame drew it, rad: its sway, jitter and its turn aside at a wall)
 let zSeen = { s: null, now: 0, list: [] }; // (the zombies this frame)
 const TW = {
     now: 0,
@@ -2399,18 +2394,38 @@ const TW = {
     wx: 0,
     wy: 0,
     z: 0,
+    zb: 0,
     ax: [0, 0, 0, 0],
     det: 0,
   };
-const wallAt = (x, y) => {
+/* the spot on the floor under (x, y) px off the hand, along the barrel */
+const floorX = (x, y) => {
   const W0 = WALL,
-    [xx, xy, yx, yy] = W0.ax,
-    dx = W0.hx + x - W0.c0x,
-    dy = W0.foot + y - W0.c0y;
-  return walled(
-    W0.wx + ((yy * dx - yx * dy) / W0.det) * HW,
-    W0.wy + ((-xy * dx + xx * dy) / W0.det) * HH,
-    W0.z,
+    [, , yx, yy] = W0.ax;
+  return (
+    W0.wx +
+    ((yy * (W0.hx + x - W0.c0x) - yx * (W0.foot + y - W0.c0y)) / W0.det) * HW
+  );
+};
+const floorY = (x, y) => {
+  const W0 = WALL,
+    [xx, xy] = W0.ax;
+  return (
+    W0.wy +
+    ((-xy * (W0.hx + x - W0.c0x) + xx * (W0.foot + y - W0.c0y)) / W0.det) * HH
+  );
+};
+const BACK = 6; // px: a face is a rise more than a step within this far back along the barrel (layout.js gunWall)
+const wallAt = (x, y) => {
+  const l = Math.hypot(x, y),
+    k = l > BACK ? 1 - BACK / l : 0;
+  return gunWall(
+    floorX(x, y),
+    floorY(x, y),
+    floorX(x * k, y * k),
+    floorY(x * k, y * k),
+    WALL.z,
+    WALL.zb,
   );
 };
 function tuckWorld(
@@ -2458,6 +2473,7 @@ function tuckWorld(
     W0.wx = pos.x * HW;
     W0.wy = pos.y * HH;
     W0.z = zOf(pos);
+    W0.zb = W0.z + (ds * 0.45 * HH) / ax[3]; // (the barrel's height: the hand's, over its feet)
     W0.hx = hx;
     W0.foot = hy + ds * 0.45; // (the barrel over the ground: its spot is at the duck's feet's height)
     if (zSeen.s !== s || zSeen.now !== now)
@@ -2467,7 +2483,7 @@ function tuckWorld(
         const a = world.place({ x: zb.x / HW, y: zb.y / HH }, 0);
         B.push(a.left - hx, a.top - ds * 0.45 - hy, r, 1);
       }
-    const c0 = world.place({ x: pos.x, y: pos.y }, 0); // (its feet on flat ground, as axes())
+    const c0 = world.place({ x: pos.x, y: pos.y }, W0.z); // (its feet where they stand, on a car or a roof as well)
     W0.c0x = c0.left;
     W0.c0y = c0.top;
     if (W0.det) o.wall = wallAt;
@@ -2566,7 +2582,7 @@ function aimTurned(turn, idle = null) {
 /* my aim, swaying as I move: my flashlight, and the aim the others see */
 export const myAim = () => aimTurned(swayNow);
 /* where my gun points now (the owner's, Nov 30 04:07Z: the sway moves the gun, and the laser sight comes out of its
-   barrel): my aim turned as my gun was last drawn (rot, above: swayed, kicked, jittered, turned aside at a wall,
+   barrel): my aim turned as my gun was last drawn (rot, above: swayed, jittered, turned aside at a wall,
    guntuck.js). My shots go this way, along the barrel and its laser sight, with no aim yet too */
 const drawnTurn = () => myTurn;
 export const gunAim = () => aimTurned(drawnTurn, drawnTurn);
