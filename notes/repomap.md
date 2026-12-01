@@ -19,7 +19,7 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood:
-boardfire.js 1245 the board's weapons: hits,
+boardfire.js 1252 the board's weapons: hits,
 boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a
 botduck.js 90 a computer's duck: a
@@ -29,7 +29,7 @@ bowdraw.js 102 held to charge: the
 brackets.js 459 Bicker Brackets: what the
 brainbuild.js 330 Sandbox: M's Brain builder
 card.js 424 the player card
-carpush.js 100 a car pushed: Downpour's
+carpush.js 125 a car pushed: Downpour's
 chair.js 14 the chair: one thing
 chat.js 448 text chat
 chatmutes.js 284 The chat's suggestions, mutes
@@ -68,11 +68,11 @@ front.js 153 the front page
 fx.js 1211 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 218 how a held weapon
-game.js 4772 the game screen
+game.js 4775 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
-gamedefaults.js 332 the game's own numbers,
+gamedefaults.js 331 the game's own numbers,
 gamefx.js 715 the board's specials and
 gamehand.js 557 the hand: the number-key
 gamemsg.js 110 lines by the chat
@@ -106,7 +106,7 @@ idbstore.js 38 One place that opens
 invisible.js 11 Who is invisible right
 itemtip.js 104 hold I on an
 itemtone.js 98 the colors an outfit
-jump.js 87 a duck's jump: one
+jump.js 82 a duck's jump: one
 jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 330 Dead Ducks Arcade's power
 l4ddpowerui.js 283 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5591 the rules of Quacky
+l4ddrules.js 5608 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -171,7 +171,7 @@ playerinput.js 26 what I ask my
 players.js 342 the player menu and
 pointer.js 54 a computer or a
 powerart.js 308 Dead Ducks Arcade: the
-push.js 116 push and knock-back: one
+push.js 131 push and knock-back: one
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made
 pxcard.js 259 the player cards' pattern
@@ -188,7 +188,7 @@ roomrules.js 347 room governance: groups and
 rooms.js 256 Play: create a room,
 roundline.js 36 Dead Ducks Arcade's round
 router.js 112 screens
-rules.js 1669 the rules of Agree
+rules.js 1673 the rules of Agree
 sandbox.js 1348 Sandbox: the key windows
 sandboxrules.js 2033 Sandbox: which map it
 saybubble.js 87 a duck's speech bubble
@@ -276,7 +276,7 @@ who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
 zombieroofs.js 365 the zombies' walk over
-zombies.js 1932 the zombies: one module
+zombies.js 1933 the zombies: one module
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so

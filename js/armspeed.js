@@ -8,7 +8,7 @@ export const BOARD_PX = 1100;
 export const ARM_SPEED = {
   handgun: 1000,
   bow: 820,
-  dagger: 700,
+  dagger: 1530, // (700 before the one gravity: as fast as lands it as far off as it went, rules.js DAGGER_TOP)
   shotgun: 1100,
 };
 export const ARM_COOL = {

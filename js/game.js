@@ -197,7 +197,7 @@ import {
   counselBounds,
 } from "./rules.js";
 
-import { walkOf, strengthOf, walkPush } from "./push.js";
+import { walkOf, strengthOf, walkPush, hopAt } from "./push.js";
 
 import { isSudo } from "./roomrules.js";
 
@@ -930,8 +930,11 @@ function drawDucks(now = clockNow()) {
   const liftOf = (id, pos) =>
     (hang ? world.lift(id, pos) : jumpZ(pos, now) * size) +
     (kbT(id) && !kbT(id)[0].f
-      ? 4 * (kbT(id)[0].h || KB_HOP) * kbT(id)[1] * (1 - kbT(id)[1]) * size
-      : 0) + // (f: walked back, on its feet: boardfire.js walkShove)
+      ? hopAt(
+          kbT(id)[0].h ?? KB_HOP,
+          now - kbT(id)[0].t - (kbT(id)[0].l ?? KB_LAND),
+        ) * size
+      : 0) + // (f: walked back, on its feet: boardfire.js walkShove; its hop on the one gravity's arc: push.js)
     podLift(s, id, now) * size +
     (seated(s, id) ? SEAT_LIFT * size : 0); // how high over its ground a duck is drawn (Duncelation: the dunce on its podium; Valentine's Duck Date: on its chair)
   if (s.phase === "bracket") panTree(posOf(R.me));

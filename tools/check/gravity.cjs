@@ -3,7 +3,10 @@
    1. it is a duck's jump's own (8 × its height over its time squared);
    2. a thrown grenade and the launcher's round fall by it, and come down on the spot they were aimed at (close, mid,
       far); one aimed past its reach lands where its reach ends;
-   3. a zombie falling off a roof, the Flyer's way down, a zombie the Giant threw and a zombie's jump fall by it.
+   3. a zombie falling off a roof, the Flyer's way down, a zombie the Giant threw and a zombie's jump fall by it;
+   4. a knock's hop (a duck thrown by a grenade or a swing), the thrown knife and a trampoline's bounce fall by it; a
+      knock throws a body as high as its lift over its weight squared, so a car (15) about 1/225 as high, under a px
+      (not drawn); the knife still lands as far off as before (970 px), never over a duck's head.
    Run: node tools/check/run.mjs gravity */
 const { chromium } = require("playwright");
 const { url, fail, noErrors } = require("./lib.cjs");
@@ -60,6 +63,29 @@ const { url, fail, noErrors } = require("./lib.cjs");
         du = (dt * v) / L;
       return +(-(z(0.5 + du) - 2 * z(0.5) + z(0.5 - du)) / dt ** 2).toFixed(0);
     })();
+    /* 4 */
+    const P = await import("./js/push.js"),
+      RU = await import("./js/rules.js"),
+      AS = await import("./js/armspeed.js"),
+      dd = (f, t, dt = 0.01) =>
+        +(-(f(t + dt) - 2 * f(t) + f(t - dt)) / dt ** 2).toFixed(0);
+    out.hop = [0.3, 0.9, 2.5].map((h) =>
+      dd((t) => P.hopAt(h, t * 1000) * DUCK, P.airMs(h) / 3000),
+    );
+    const s0 = { players: {}, pos: {} };
+    out.carUp = +(P.liftOn(s0, "car", {}, 0.9) * DUCK).toFixed(2);
+    out.duckUp = P.liftOn(s0, "duck", "x", 0.9);
+    out.knife = dd((t) => RU.daggerZ(t) * DUCK, 0.3);
+    const lands =
+      (RU.DAGGER_UP +
+        Math.sqrt(RU.DAGGER_UP ** 2 + 2 * RU.DAGGER_G * RU.DAGGER_Z)) /
+      RU.DAGGER_G;
+    out.knifeFar = Math.round(AS.ARM_SPEED.dagger * lands);
+    out.knifeTop = RU.DAGGER_Z + RU.DAGGER_UP ** 2 / (2 * RU.DAGGER_G);
+    out.bounce = [1.6, 3].map((tb) => {
+      const { T, H } = J.jumpCfg({ tb });
+      return +((8 * H * DUCK) / T ** 2).toFixed(1);
+    });
     return out;
   });
   console.log("gravity:", JSON.stringify(got));
@@ -87,6 +113,22 @@ const { url, fail, noErrors } = require("./lib.cjs");
   ])
     if (v.some((a) => !near(a, got.G, 0.05)))
       fail(`${k} falls by ${v}, not ${g}`);
+  if (got.hop.some((a) => !near(a, got.G, 0.05)))
+    fail(`a knock's hop falls by ${got.hop}, not ${g}`);
+  if (!(got.carUp < 1 && got.duckUp === 0.9))
+    fail(
+      `a knock lifts a car ${got.carUp} px, a duck ${got.duckUp} duck sizes`,
+    );
+  if (
+    !near(got.knife, got.G, 0.05) ||
+    Math.abs(got.knifeFar - 970) > 10 ||
+    got.knifeTop >= 1
+  )
+    fail(
+      `the knife falls by ${got.knife}, lands at ${got.knifeFar} px, up to ${got.knifeTop}`,
+    );
+  if (got.bounce.some((a) => !near(a, got.G, 0.02)))
+    fail(`a trampoline's bounce falls by ${got.bounce}, not ${g}`);
   noErrors(errs);
   await b.close();
 })();

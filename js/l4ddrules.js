@@ -144,7 +144,10 @@ import {
   meleePush,
   blastPush,
   sizeOf,
+  liftOn,
+  airMs,
 } from "./push.js";
+import { arcOf } from "./zombieroofs.js";
 import { FLAME, flameReach, inCone } from "./flamer.js";
 import {
   hitWounds,
@@ -4734,19 +4737,32 @@ export function zombieHit(s, z, dmg, ux, uy, px, now, T) {
 /* melee knockback (the owner's, Nov 18 15:25Z: "Every melee has slight knockback EVEN to players AND especially to
    zombies EVEN WHILE THEY ARE ALIVE ... Fireaxe has more knockback and the hammer has most knockback"): push.js */
 /* a zombie, alive or dead, pushed by px world px along (ux, uy) (a way), over its weight (push.js pushOn), a few px at a
-   time, stopping where it can't stand (a wall, furniture, a step too high) */
-function knockZ(s, z, ux, uy, px) {
+   time, stopping where it can't stand (a wall, furniture, a step too high). up: the hit's lift (duck sizes, push.js
+   liftOn): one on its feet thrown a px or more high flies there on the one gravity's arc, in the air as long as that
+   height takes (a jump, st 8, every screen drawing it: zombieroofs.js jumpZ), and lands on its feet (zombies.js) */
+function knockZ(s, z, ux, uy, px, up = 0) {
   const u = Math.hypot(ux, uy) || 1,
     far = pushOn(s, "zombie", z, px),
     n = Math.max(1, Math.ceil(far / 8)),
-    h = heightAt(z.x, z.y);
-  [z.x, z.y] = pushAlong(
-    [z.x, z.y],
-    n,
-    (i, [x, y]) => [x + (ux * far) / u / n, y + (uy * far) / u / n],
-    ([x, y]) => zOk(x, y, h),
-    ([x, y]) => [Math.round(x), Math.round(y)],
-  ); // (one loop for every push: push.js)
+    h = heightAt(z.x, z.y),
+    [x1, y1] = pushAlong(
+      [z.x, z.y],
+      n,
+      (i, [x, y]) => [x + (ux * far) / u / n, y + (uy * far) / u / n],
+      ([x, y]) => zOk(x, y, h),
+      ([x, y]) => [Math.round(x), Math.round(y)],
+    ), // (one loop for every push: push.js)
+    lift = z.st === 2 ? liftOn(s, "zombie", z, up) : 0,
+    L = Math.hypot(x1 - z.x, y1 - z.y);
+  if (lift * DUCK < 1 || L < 1) {
+    [z.x, z.y] = [x1, y1];
+    return;
+  }
+  const v = Math.round(L / (airMs(lift) / 1000));
+  z.j = [z.x, z.y, x1, y1, h, heightAt(x1, y1), 0, v, ...arcOf(L, v, 0.5)];
+  z.st = 8;
+  z.n = 0;
+  z.kn = 1;
 }
 /* the shots in the air (instead of rules.js' moveShots here): walls and furniture stop them, a zombie stops a bullet
    or an arrow (a crit now and then doubles it), a grenade goes off where it lands or where a wall stops it */
@@ -5083,8 +5099,10 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
           mark(s, z, "g0"); // (every chunk, cuts and big holes: l4ddart.js)
           gore.push([Math.round(z.x), Math.round(z.y)]);
         } // (its ring's damage, a crit twice: blast.js)
-        if (z.st === 2 || z.st === 3)
-          knockZ(s, z, n.dx, n.dy, blastPush(s, n.o).px); // (thrown away from it, a body too: push.js)
+        if (z.st === 2 || z.st === 3) {
+          const B = blastPush(s, n.o);
+          knockZ(s, z, n.dx, n.dy, B.px, B.h); // (thrown away from it, and up, a body too: push.js)
+        }
         return alive;
       },
     ],
@@ -5098,7 +5116,6 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
         const B = blastPush(s, n.o),
           [qx, qy] = toPx(s.pos[id]);
         shovePx(s, id, n.dx, n.dy, B.px, now, inCabin(qx, qy) ? 1 : 0, {
-          ms: 650,
           h: B.h,
           l: 0,
         }); // (every duck in it thrown, higher the nearer the middle: push.js; its HP only the thrower's, below)
@@ -5113,7 +5130,7 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
       (j) => wildDown(s, j, sh.by, now, "grenade", true, DEATH),
     ], // (Justin out there with no weapon: all his HP, torn apart, headless and burnt, wounds.js DEATH; no jump dodges it: the owner's, Nov 17 20:37Z)
     (near) => {
-      if (dp()) carsBlast(s, near, bx, by); // (Downpour's cars: pushed, carpush.js)
+      if (dp()) carsBlast(s, near, bx, by, now); // (Downpour's cars: pushed, and up, carpush.js)
     },
     [
       () =>

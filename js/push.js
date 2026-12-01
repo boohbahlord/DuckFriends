@@ -8,7 +8,7 @@
 import { modeOf } from "./modes.js";
 import { baseMode } from "./sandboxrules.js";
 import { scaleOf } from "./duck.js";
-import { WEIGHT, KNOCK, ADRENALINE_STRENGTH } from "./gamedefaults.js";
+import { WEIGHT, KNOCK, ADRENALINE_STRENGTH, GRAVITY } from "./gamedefaults.js";
 import { ARMS, DEAD_WEIGHT } from "./guns.js";
 import { overlapH } from "./heights.js";
 import { DUCK } from "./hangout/layoutbase.js";
@@ -81,17 +81,32 @@ export const blastPush = (s, o) => ({
 });
 /* how far a push of px moves a body: a duck by its weight (weightOf), a zombie (alive or dead) 1, an immobile one never,
    a car WEIGHT.CAR */
-export const pushOn = (s, kind, b, px) =>
-  pushTaken(
-    px,
-    kind === "duck"
-      ? weightOf(s, b)
-      : kind === "car"
-        ? WEIGHT.CAR
-        : immobile(b)
-          ? Infinity
-          : 1,
-  );
+const massOf = (s, kind, b) =>
+  kind === "duck"
+    ? weightOf(s, b)
+    : kind === "car"
+      ? WEIGHT.CAR
+      : immobile(b)
+        ? Infinity
+        : 1;
+export const pushOn = (s, kind, b, px) => pushTaken(px, massOf(s, kind, b));
+/* the one knock up (the owner's, Dec 1 22:30Z: "Knocks in x, y and z ... it falls back with the one gravity"): a hit's
+   lift h (duck sizes, how high it throws a body of weight 1) throws a body up as fast as the hit over its weight, so as
+   high as that speed reaches against the one gravity: h over its weight squared (a car, 15 duck weights, 1/225 as
+   high). It comes back down by the one gravity, up and down in airMs(its height). Every body: a duck (boardfire.js
+   shove), a zombie (l4ddrules.js knockZ) and a car (carpush.js) */
+export const liftOn = (s, kind, b, h) => {
+  const w = massOf(s, kind, b);
+  return w === Infinity || !(h > 0) ? 0 : h / (w * w);
+};
+export const airMs = (h) =>
+  h > 0 ? Math.round(1000 * Math.sqrt((8 * h * DUCK) / GRAVITY)) : 0;
+/* a body thrown h duck sizes high, t ms after it left: how high it is now (duck sizes), on the one gravity's arc */
+export const hopAt = (h, t) => {
+  const T = airMs(h),
+    u = T ? t / T : 1;
+  return u > 0 && u < 1 ? 4 * h * u * (1 - u) : 0;
+};
 /* walking into another duck (the owner's, Nov 29 23:08Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt8ccL6FMLyVJWvbjkqYgpUL: 110%
    against 100% pushes it 10%): duck a's power is its Size times its strength (never its dead weight, which adds to no
    push it deals: 16:53Z), duck b's weight resists it (weightOf: its Size and its dead weight), and what's over goes by

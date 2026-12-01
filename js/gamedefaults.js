@@ -280,7 +280,7 @@ export const SPECIAL_Z = {
   /* the Giant (zombies.js giantStep, giantHit; the owner's 03:28Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7).
      size: its look's size (the stand-in, the biggest a zombie is, till the owner picks 1.52x or 2x). Its hit throws a
      duck `knock` world px (push.js, over the duck's weight; a grenade's edge is 307: "to a ridiculous extent"), `lift`
-     duck sizes high, for `ms`; a swing in `grab` is a pick-up and a throw instead, `throw` px and `tlift` high. The
+     duck sizes high over its weight squared, falling back by the one gravity (push.js liftOn, airMs); a swing in `grab` is a pick-up and a throw instead, `throw` px and `tlift` high. The
      zombies its swing reaches take a claw and `zknock` px; the ones in its way are shoved aside (crowd.js: it never
      gives way). It climbs `climb` times as fast and steps up `up` px (half an elevation, heights.js ELEV 108). Every
      `toss.every` ms at most it throws a zombie beside it (within `toss.by` duck rooms) at a duck `toss.near` to
@@ -301,7 +301,6 @@ export const SPECIAL_Z = {
     size: 1,
     knock: 700,
     lift: 1.5,
-    ms: 700,
     grab: 0.25,
     throw: 1000,
     tlift: 2.5,
