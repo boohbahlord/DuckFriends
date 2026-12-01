@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power
 l4ddpowerui.js 282 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5487 the rules of Quacky
+l4ddrules.js 5511 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -334,7 +334,7 @@ stage.js 134 the stage: half an
 stationart.js 54 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared
 stationcars.js 523 Downpour's drawings: the cars,
-stationmap.js 1509 Dead Ducks Arcade's second
+stationmap.js 1520 Dead Ducks Arcade's second
 stationparts.js 511 Downpour's drawings: the gas
 stationroof.js 340 Downpour's drawings: the roofs,
 stationtrees.js 592 Downpour's drawings: the swamp's

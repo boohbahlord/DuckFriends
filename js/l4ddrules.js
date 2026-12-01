@@ -2123,9 +2123,10 @@ export const MERCH = {
     handgun: { reach: 600, ms: 1600, miss: 0.6, dmg: 0.3 },
   },
   FOE_FAR: 900, // (world px: he lets a duck this far off be, and runs)
-  /* selling, he walks about his building (Downpour's chapel), never further than r from his spot, a few seconds at each
-     place, at k of his walk; he stands still while a duck is by him */
+  /* selling, he walks among his building's set spots (Downpour; on the Cabin never further than r from his spot), a few
+     seconds at each place, at k of his walk; he stands still while a duck is by him */
   WANDER: { r: 260, ms: [2500, 6000], k: 0.5, clear: 200 }, // (clear: world px he keeps from the entrance and every window)
+  OPEN: 400, // (world px: how far each way he looks for open ground to face, standing)
   /* a duck as near as he sells (the shop's reach, atMerchant): he stops where he is and greets it, and while any duck
      is by him he says another line every CHAT ms (the owner's, Nov 30 04:25Z) */
   GREET: SHOP_REACH * 2,
@@ -2284,7 +2285,7 @@ const doorOf = () => {
    owner's, Nov 30 04:25Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtJ4yKB69ymesQ3b3kgZt5fo) */
 export function wayIn(s) {
   syncMap();
-  const to = [BUTLER.x, BUTLER.y];
+  const to = [homeOf().x, homeOf().y];
   if (!dp()) return farWay();
   const eyes = players(s)
       .filter((id) => s.pos[id] && s.pos[id].x >= 0)
@@ -2317,7 +2318,7 @@ const hiddenBy = (unseen) =>
   );
 /* the long way in, from the fence nearest his building's entrance */
 function farWay() {
-  const to = [BUTLER.x, BUTLER.y];
+  const to = [homeOf().x, homeOf().y];
   if (!dp()) {
     const o = openingById("stairs");
     return [
@@ -3191,16 +3192,18 @@ function merchantTick1(s, now) {
       now,
       h,
       MERCH.PATROL,
-      roundChapel,
-      (x, y) =>
-        !mInside(x, y) &&
-        outside(m0.x, m0.y, x, y) &&
-        merchantsOf(s).every(
-          (o) =>
-            o === m0 ||
-            !o.g ||
-            Math.hypot(o.x - x, o.y - y) > MERCH.PATROL.apart,
-        ),
+      spotBy(
+        roundChapel,
+        (x, y) =>
+          !mInside(x, y) &&
+          outside(m0.x, m0.y, x, y) &&
+          merchantsOf(s).every(
+            (o) =>
+              o === m0 ||
+              !o.g ||
+              Math.hypot(o.x - x, o.y - y) > MERCH.PATROL.apart,
+          ),
+      ),
     ); // (else he strolls round it, outside, never to a spot by another criminal)
     return void setMh(s, { tk: now });
   }
@@ -3242,8 +3245,8 @@ function merchantTick1(s, now) {
       s.hang.l4m = {
         ...m0,
         st: "here",
-        x: Math.round(BUTLER.x),
-        y: Math.round(BUTLER.y),
+        x: Math.round(homeOf().x),
+        y: Math.round(homeOf().y),
       };
       // ("The Merchant has Arrived" shows as he sets off now: merchantCome)
     } else s.hang.l4m = null;
@@ -3328,9 +3331,10 @@ function dodged(s, m, aim) {
     w = Math.hypot(wx, wy) || 1;
   return [m.x + (wx / w) * 60, m.y + (wy / w) * 60];
 }
-/* selling with nobody by him: he walks about his building near his spot (MERCH.WANDER), standing a while at each place,
-   away from the entrance and the windows (the owner's, Nov 28) and the Angel machine; his criminals stroll the same way
-   round it outside (W0 MERCH.PATROL, where: outside) */
+/* selling with nobody by him: he walks among his building's set spots (Downpour's MERCH_SPOTS, toward the chapel's front;
+   the owner's, Dec 1 22:18Z), standing a while at each; on the Cabin, anywhere near his spot away from the entrance and
+   the windows (the owner's, Nov 28) and the Angel machine. His criminals stroll the same way round it outside (W0
+   MERCH.PATROL, their own pick). Every one stands facing the more open way, never a wall */
 const inHis = (qx, qy) =>
   Math.hypot(qx - BUTLER.x, qy - BUTLER.y) <= MERCH.WANDER.r &&
   mInside(qx, qy) &&
@@ -3338,43 +3342,63 @@ const inHis = (qx, qy) =>
     (o) => Math.hypot(o.x - qx, o.y - qy) < MERCH.WANDER.clear,
   ) &&
   machineClear(qx, qy);
-const byHim = (r) => ({
-    x0: BUTLER.x - r,
-    y0: BUTLER.y - r,
-    x1: BUTLER.x + r,
-    y1: BUTLER.y + r,
-  }),
-  roundChapel = {
-    x0: GS.CHAPEL.x0 - MERCH.PATROL.r,
-    y0: GS.CHAPEL.y0 - MERCH.PATROL.r,
-    x1: GS.CHAPEL.x1 + MERCH.PATROL.r,
-    y1: GS.CHAPEL.y1 + MERCH.PATROL.r,
-  }; // (where each picks his spots: his near his spot, his criminals' round his chapel)
+/* can he walk there from m0 and stand? (both ways: walkable leaves out its last 30 px, a pew's end there) */
+const goesTo = (m0, qx, qy) =>
+  walkable(m0.x, m0.y, qx, qy) &&
+  standable(qx, qy, heightAt(qx, qy), 0) &&
+  walkable(qx, qy, m0.x, m0.y);
+/* a stroll's next spot anywhere in box where it may be (walkgrid.js; one try a beat), or null */
+const spotBy = (box, where) => (m0) =>
+  spotIn(Math.random, (qx, qy) => where(qx, qy) && goesTo(m0, qx, qy), {
+    ...box,
+    tries: 1,
+  });
+/* where a merchant comes to and strolls: Downpour's set spots, or near the Cabin's Butler */
+const homeOf = () => (dp() ? GS.MERCH_SPOTS[0] : BUTLER);
+function hisSpot(m0) {
+  if (!dp())
+    return spotBy(
+      {
+        x0: BUTLER.x - MERCH.WANDER.r,
+        y0: BUTLER.y - MERCH.WANDER.r,
+        x1: BUTLER.x + MERCH.WANDER.r,
+        y1: BUTLER.y + MERCH.WANDER.r,
+      },
+      inHis,
+    )(m0);
+  const can = GS.MERCH_SPOTS.filter(
+      (p) => Math.hypot(p.x - m0.x, p.y - m0.y) > 14 && goesTo(m0, p.x, p.y),
+    ),
+    p = can[Math.floor(Math.random() * can.length)];
+  return p ? [p.x, p.y] : null;
+}
+const roundChapel = {
+  x0: GS.CHAPEL.x0 - MERCH.PATROL.r,
+  y0: GS.CHAPEL.y0 - MERCH.PATROL.r,
+  x1: GS.CHAPEL.x1 + MERCH.PATROL.r,
+  y1: GS.CHAPEL.y1 + MERCH.PATROL.r,
+}; // (where his criminals pick their spots: round his chapel)
+/* how far he could walk from (x, y) to side d (1 east, -1 west), up to MERCH.OPEN world px */
+function openTo(x, y, d) {
+  let t = 0;
+  while (t < MERCH.OPEN && walkable(x, y, x + d * (t + 50), y)) t += 20;
+  return t;
+}
 /** @param {{ r: number, ms: number[], k: number }} [W0] */
-function merchantWander(
-  s,
-  m0,
-  now,
-  h,
-  W0 = MERCH.WANDER,
-  box = byHim(W0.r),
-  where = inHis,
-) {
+function merchantWander(s, m0, now, h, W0 = MERCH.WANDER, pick = hisSpot) {
   const dt = Math.min(0.35, Math.max(0.05, (now - (h.tk || now - 200)) / 1000));
   let to = h.wt;
   const there = !!to && Math.hypot(to[0] - m0.x, to[1] - m0.y) < 14;
-  if (there && !h.wn) return setMh(s, { wn: now + rint(...W0.ms) }); // (his stand starts as he gets there)
+  if (there && !h.wn) {
+    /* his stand starts as he gets there, turned the more open way (a tie: as he was) */
+    const e = openTo(m0.x, m0.y, 1),
+      w = openTo(m0.x, m0.y, -1);
+    if (e !== w) s.hang.l4m = { ...m0, f: e > w ? 1 : -1 };
+    return setMh(s, { wn: now + rint(...W0.ms) });
+  }
   if (there && now < h.wn) return; // (standing still till it's over)
   if (!to || there) {
-    const q = spotIn(
-      Math.random,
-      (qx, qy) =>
-        where(qx, qy) &&
-        walkable(m0.x, m0.y, qx, qy) &&
-        standable(qx, qy, heightAt(qx, qy), 0) &&
-        walkable(qx, qy, m0.x, m0.y), // (both ways: walkable leaves out its last 30 px, a pew's end there)
-      { ...box, tries: 1 },
-    ); // (walkgrid.js: every stroll's next spot; one try a beat)
+    const q = pick(m0);
     if (!q) return; // (a wall or a pew between, or not where he keeps to: another try next beat)
     to = [Math.round(q[0]), Math.round(q[1])];
     setMh(s, { wt: to, wn: 0 });
