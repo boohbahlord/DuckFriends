@@ -18,6 +18,7 @@ import {
   gasFull,
   partName,
   pumpNear,
+  shelved,
 } from "./l4ddpower.js";
 import { powerBoxSVG, PART_ICONS, jerrySVG } from "./powerart.js"; // (Noah's drawings)
 
@@ -83,7 +84,7 @@ export function pwSee(s, ctx) {
     if (items.has(o.n)) continue;
     const el = document.createElement("div");
     el.className =
-      "l4-pk" + (o.z ? " on-top" : "") + (o.k === "can" ? " k-can" : "");
+      "l4-pk" + (shelved(o) ? " on-top" : "") + (o.k === "can" ? " k-can" : "");
     el.innerHTML =
       o.k === "can"
         ? `<i><span class="l4orb c-orange">${ITEM_ICON(o)}</span></i>`
@@ -193,7 +194,7 @@ export function pwDraw(ctx) {
   for (const o of items.values()) {
     const z = (o.o.z || 0) + heightAt(o.o.x, o.o.y),
       q = Wd.toScreen(o.o.x, o.o.y, z),
-      unseen = !seenFrom(o.o.x, o.o.y, Wd.inside),
+      unseen = !seenFrom(o.o.x, o.o.y, Wd.inside, z),
       onCam = Wd.onView(q.left - 40, q.top - 80, 80, 100),
       off = unseen || !onCam;
     if (o.el.hidden !== off) o.el.hidden = off;
@@ -203,9 +204,9 @@ export function pwDraw(ctx) {
     if (o.tr !== tr) {
       o.tr = tr;
       o.el.style.transform = tr;
-      o.el.style.zIndex = o.o.z
+      o.el.style.zIndex = shelved(o.o)
         ? Math.round(o.o.key || o.o.py) + 12
-        : Math.round(sortY(o.o.x, o.o.y, 0)) + 10;
+        : Math.round(sortY(o.o.x, o.o.y, z)) + 10;
     }
     if (o.k !== sc) {
       o.k = sc;

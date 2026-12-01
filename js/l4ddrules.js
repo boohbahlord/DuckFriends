@@ -1273,9 +1273,18 @@ function dropSpot(s) {
   }
   return null;
 }
-/* where a zombie fell, or a bare spot near if that's out of reach */
+/* where a thing let go at (x, y), z world px up, comes to rest: the floor under it there, a roof, a car or the ground
+   (layout.js floorH: the highest one at or below it). One rule for every drop, from any height (the owner's, Dec 1
+   22:26Z: "It should sit on top of the object in which is walkable on"). As drop fields: { z } over the ground only */
+export const restOn = (x, y, z) => {
+  const h = floorH(x, y, z);
+  return h > 0 ? { z: Math.round(h) } : {};
+};
+/* where a zombie fell (on the floor it stood on), or a bare spot near if that's out of reach */
 const fellAt = (s, z) =>
-  playable(z.x, z.y) ? [z.x, z.y] : dropSpot(s) || [z.x, z.y];
+  playable(z.x, z.y)
+    ? [z.x, z.y, restOn(z.x, z.y, zOf(z, "zombie"))]
+    : [...(dropSpot(s) || [z.x, z.y]), {}];
 /* the drops due now come down, the old ones go; and what was taken wears off */
 function dropTick(s, L, zs, now, T) {
   if (L.dq && L.dq.length && T >= L.dq[0][0]) {
@@ -1295,7 +1304,8 @@ function dropTick(s, L, zs, now, T) {
       return (
         standing(s, id) &&
         p &&
-        Math.hypot(p.x * W - d.x, p.y * H - d.y) < LOOT_REACH
+        Math.hypot(p.x * W - d.x, p.y * H - d.y) < LOOT_REACH &&
+        nearH(zOf(p), d.z || 0) // (on its floor: one on a roof isn't taken from under it)
       );
     });
     if (!by) continue;
@@ -1307,7 +1317,8 @@ function dropTick(s, L, zs, now, T) {
   const fell = zs.filter((z) => z.st === 3 && T - z.d <= L4.FELL_MS); // (killed in the last second)
   if (L.due && L.due.length && fell.length) {
     const z = fell[Math.floor(Math.random() * fell.length)];
-    layDrop(s, L.due[0], ...fellAt(s, z), now, now + DROP.LIFE);
+    const [x, y, on] = fellAt(s, z);
+    layDrop(s, L.due[0], x, y, now, now + DROP.LIFE, "", on);
     L.due = L.due.slice(1);
   }
   const on = s.hang.l4on || {};
@@ -1324,7 +1335,7 @@ const NUKE_CRIT = 0.05;
 /* E near something on the ground (l4ddloot.js lootAt): a drop for everyone, or a weapon or an item into my slots, as
    one bought (hand: the one in my hand) */
 function pickLoot(s, id, mx, my, hand, now) {
-  const d = lootAt(s, mx, my, now);
+  const d = lootAt(s, mx, my, now, zOf(s.pos[id]));
   if (!d || (d.w && !give(s, id, d.w, hand))) return false;
   s.hang.l4dr = s.hang.l4dr.filter((x) => x !== d);
   if (d.w) addFx(s, { kind: "l4take", by: id, who: [], w: d.w, t: now });
@@ -2515,17 +2526,20 @@ function bandagesCome(s, now) {
       );
   if (!low.length || isSb(s) || rolled) return;
   low.forEach((d) => {
-    const [x, y] = toPx(s.pos[d.id]); // (world px)
+    const [x, y] = toPx(s.pos[d.id]), // (world px)
+      z = zOf(s.pos[d.id]);
     for (let i = 0, n = Math.random() < B.ONE ? 1 : 2; i < n; i++) {
-      const bx = x + (i ? B.BY : -B.BY) * (n - 1); // (two: one each side of it)
+      const bx = x + (i ? B.BY : -B.BY) * (n - 1), // (two: one each side of it)
+        at = standable(bx, y, floorH(bx, y, z), 0) ? bx : x;
       layDrop(
         s,
         "arm",
-        standable(bx, y, heightAt(bx, y), 0) ? bx : x,
+        at,
         y,
         now + i,
         now + DROP.LIFE,
         "bandage",
+        restOn(at, y, z),
       );
     }
   });
@@ -2939,9 +2953,11 @@ function merchantDrops(s, m, now) {
       now,
       now + DROP.LIFE,
       guns[rint(0, guns.length - 1)],
+      restOn(m.x, m.y, zOf(m)),
     );
   if (Math.random() < MERCH.PURSE_P)
     layDrop(s, "coins", m.x + 30, m.y, now, now + DROP.LIFE, "", {
+      ...restOn(m.x + 30, m.y, zOf(m)),
       pts: MERCH.PURSE,
     });
 }

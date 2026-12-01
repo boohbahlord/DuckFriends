@@ -24,7 +24,7 @@ boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a
 botduck.js 90 a computer's duck: a
 botlines.js 188 What the computers write
-bots.js 1358 computers
+bots.js 1359 computers
 bowdraw.js 102 held to charge: the
 brackets.js 459 Bicker Brackets: what the
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3614 Quacky Zombies on every
+l4dd.js 3628 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures
@@ -119,12 +119,12 @@ l4ddbar.js 314 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell
 l4ddcatalog.js 249 Quacky Zombies: the Butler's
 l4dddrops.js 63 Quacky Zombies' drops, drawn
-l4ddloot.js 58 Dead Ducks Arcade: what
+l4ddloot.js 60 Dead Ducks Arcade: what
 l4ddmap.js 263 Quacky Zombies' minimap
-l4ddpower.js 325 Dead Ducks Arcade's power
-l4ddpowerui.js 282 Dead Ducks Arcade's power
+l4ddpower.js 330 Dead Ducks Arcade's power
+l4ddpowerui.js 283 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5550 the rules of Quacky
+l4ddrules.js 5566 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's

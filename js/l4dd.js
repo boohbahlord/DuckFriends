@@ -916,7 +916,15 @@ function seeDrops(s) {
     el.className = "l4-drop k-" + d.k;
     el.innerHTML = d.w ? orbHTML(d.w) : `<i>${DROP_ICONS[d.k] || ""}</i>`; // (a weapon or an item a zombie left: its orb)
     layer.append(el);
-    D.set(d.n, { el, n: d.n, kind: d.k, x: d.x, y: d.y, until: d.until });
+    D.set(d.n, {
+      el,
+      n: d.n,
+      kind: d.k,
+      x: d.x,
+      y: d.y,
+      z: d.z || 0,
+      until: d.until,
+    }); // (z: the floor it lies on, a roof too: l4ddrules.js restOn)
   }
 }
 /* the supply crate, landed (the rules' crateTick): a wooden box on the gas station's roof, its front's foot at the box's
@@ -1582,8 +1590,8 @@ function paint(now, ctx) {
   }
   /* the drops glow on the floor */
   for (const o of D.values()) {
-    if (!seenFrom(o.x, o.y, Wd.inside)) continue;
-    const p = Wd.toScreen(o.x, o.y, 30),
+    if (!seenFrom(o.x, o.y, Wd.inside, o.z)) continue;
+    const p = Wd.toScreen(o.x, o.y, o.z + 30),
       r = DROP_LIGHT.r * sc;
     if (on(p.left * q, p.top * q, r))
       holes.push([p.left * q, p.top * q, r, DROP_LIGHT.k]);
@@ -2920,7 +2928,13 @@ function holdTarget(pos, ctx) {
       best = { kind: "board", o: o.id, d, n };
   }
   if (best) return best;
-  const lt = lootAt(s, pos.x, pos.y, clockNow()); // (a weapon or an item on the ground: E takes it; a special drop is walked over, l4ddloot.js)
+  const lt = lootAt(
+    s,
+    pos.x,
+    pos.y,
+    clockNow(),
+    (ctx.world.at(me) || {}).z || 0,
+  ); // (a weapon or an item on the ground: E takes it; a special drop is walked over, l4ddloot.js)
   if (lt && lt.w) return { kind: "take", do: "pick", d: 0, w: lt.w, k: lt.k };
   const pt =
     pwTarget(pos, s, NEAR) || // (the power box, on the balcony: l4ddpowerui.js)
@@ -3444,8 +3458,8 @@ activity({
     /* the drops, blinking in their last seconds; and the seconds left on what's on */
     const tn = clockNow();
     for (const o of D.values()) {
-      const p = Wd.toScreen(o.x, o.y, 0),
-        unseen = !seenFrom(o.x, o.y, Wd.inside),
+      const p = Wd.toScreen(o.x, o.y, o.z),
+        unseen = !seenFrom(o.x, o.y, Wd.inside, o.z),
         onCam = Wd.onView(p.left - 40, p.top - 80, 80, 100),
         hide = unseen || !onCam;
       if (o.el.hidden !== hide) o.el.hidden = hide;
@@ -3455,7 +3469,7 @@ activity({
       if (o.tr !== tr) {
         o.tr = tr;
         o.el.style.transform = tr;
-        o.el.style.zIndex = Math.round(sortY(o.x, o.y, 0)) + 10;
+        o.el.style.zIndex = Math.round(sortY(o.x, o.y, o.z)) + 10;
       }
       if (o.k !== sc) {
         o.k = sc;
