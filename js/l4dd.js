@@ -106,6 +106,7 @@ import {
   buysAgain,
   merchantOf,
   merchantsOf,
+  npcId,
   nearestMerchant,
   merchantKey,
   slotFor,
@@ -417,6 +418,7 @@ export function shotStop(s, sh, r, x0, y0, x1, y1) {
     const x = ax + ((bx - ax) * k) / steps,
       y = ay + ((by - ay) * k) / steps;
     if (shotWalled(sh, x, y)) return { x: x / W, y: y / H, i: -1 };
+    if (sh.npc) continue; // (a merchant's or a criminal's: it ends where the rules end it, l4ddrules.js npcShot)
     for (const [i, o] of Z) {
       if (
         o.st === 3 ||
@@ -1968,6 +1970,41 @@ function drawMerchants(ctx, t) {
     }
   butler = list.length ? MDRAWN.get(list[0].v).butler : null;
 }
+/* the merchants' and the criminals' weapons in hand, for game.js to draw with the players' own code (the owner's, Dec 1
+   22:18Z: "you should be able to see their guns, where they're pointing ... And you only see them whenever they're
+   provoked or attacked. Criminals will show their guns outwards that they're carrying regardless"): [id, weapon, pos],
+   pos as a duck's in shares of the world, aiming (ax, ay) at his foe, else at what he last fired at, else the way he
+   faces. A merchant's shows while he has a foe (provoked) or for MERCH.ARMED ms after he fires at a zombie; none while
+   he is hidden or dead */
+export function npcArms(s, now) {
+  const out = [];
+  for (const m of merchantsOf(s)) {
+    const o = MDRAWN.get(m.v),
+      at = o && o.mAt;
+    if (!at || !o.butler || o.butler.el.hidden || m.st === "dead") continue;
+    const w =
+      m.g || m.foe
+        ? m.arm || "handgun"
+        : now - (m.at ?? -Infinity) < MERCH.ARMED && m.arm;
+    if (!w || m.st === "jump") continue;
+    const fp = m.foe && s.pos[m.foe],
+      [tx, ty] = fp
+        ? [fp.x * W, fp.y * H]
+        : m.aim || [at.x + (m.f < 0 ? -100 : 100), at.y];
+    out.push([
+      npcId(m),
+      w,
+      { x: at.x / W, y: at.y / H, ax: (tx - at.x) / W, ay: (ty - at.y) / H },
+    ]);
+  }
+  return out;
+}
+/* the one whose weapon that is: his element, as a duck's (game.js reads its depth, _zi) */
+export const npcEl = (id) => {
+  for (const o of MDRAWN.values())
+    if (o.src && npcId(o.src) === id) return o.butler && o.butler.el;
+  return null;
+};
 function drawMerchant(ctx, t, m) {
   const s = ctx.state(),
     Wd = ctx.world,
@@ -2059,6 +2096,7 @@ function drawMerchant(ctx, t, m) {
     butler.el.style.zIndex = dead
       ? bodyZ(mAt.x, mAt.y, z) // (dead: under every duck, layout.js)
       : Math.round(sortY(mAt.x, mAt.y, z)) + 10;
+    butler.el._zi = +butler.el.style.zIndex; // (his weapon goes at his depth when something is drawn over him: game.js)
   }
   pxPic(butler, butler.body.firstChild, 64 * sc, butler.bh * sc);
   if (butler.k !== sc) {

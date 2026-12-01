@@ -39,9 +39,9 @@ const { chromium } = require("playwright");
       (x, y) =>
         x > x0 + k * y; // (a wall's face x0 px out, leaning k: + its top end farther)
     const out = {};
-    /* 1: the barrel 60 px, its reach 66 */
-    out.pistol = run("p", "glock", 1000, { wall: at(0, 50) }); // (16 px in the way, its limit 30)
-    out.rifle = run("r", "m4", 1000, { wall: at(0.2) }, 0); // (26 px in the way, its limit 15: it turns too)
+    /* 1: the barrel 60 px, its reach 60 (only what really touches it: the owner's, Dec 1 22:26Z) */
+    out.pistol = run("p", "glock", 1000, { wall: at(0, 50) }); // (10 px in the way, its limit 30)
+    out.rifle = run("r", "m4", 1000, { wall: at(0.2, 30) }, 0); // (30 px in the way, its limit 15: it turns too)
     out.clear = run("r", "m4", 1500, {}, 1016);
     /* 2: the face leaning one way, then the other */
     out.cw = run("cw", "m4", 600, { wall: at(0.2) })[0];
@@ -87,7 +87,7 @@ const { chromium } = require("playwright");
   console.log(JSON.stringify(got));
   const f = (ok, m) => ok || C.fail(m + ": " + JSON.stringify(got));
   f(
-    got.pistol[1] === 16 && got.pistol[0] === 0,
+    got.pistol[1] === 10 && got.pistol[0] === 0,
     "the pistol didn't slide back just out of the wall, unturned",
   );
   f(

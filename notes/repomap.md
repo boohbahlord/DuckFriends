@@ -68,7 +68,7 @@ front.js 153 the front page
 fx.js 1209 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 218 how a held weapon
-game.js 4751 the game screen
+game.js 4756 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3576 Quacky Zombies on every
+l4dd.js 3614 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 325 Dead Ducks Arcade's power
 l4ddpowerui.js 282 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5511 the rules of Quacky
+l4ddrules.js 5550 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's

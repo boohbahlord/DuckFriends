@@ -333,6 +333,8 @@ import {
   laserEnd,
   l4ZBoxes,
   shotStop,
+  npcArms,
+  npcEl,
 } from "./l4dd.js";
 
 import { poolUnder, warmPool } from "./bloodpool.js";
@@ -1759,6 +1761,9 @@ function drawDucks(now = clockNow()) {
     heldEls = fxl._held || (fxl._held = new Map()),
     lowLayer = hang && ducksLayer(board);
   myTurn = 0;
+  if (hang && isL4dd(s))
+    for (const [id, w, pos] of npcArms(s, now))
+      arms.push([id, w, pos, null, false]); // (the merchants' and the criminals', drawn as a player's: l4dd.js npcArms)
   for (const [id, w, pos, duck, mine] of arms) {
     const c = bodyAt(id, pos, now),
       sh = shows[id] && now < shows[id].until ? shows[id] : null;
@@ -1771,7 +1776,7 @@ function drawDucks(now = clockNow()) {
     // (the board's place from its last measuring: no layout read in the frame)
     else if (sh && (!pos.w || mine)) dir = toScreen(sh.ax, sh.ay);
     else if (pos.ax !== undefined) dir = toScreen(pos.ax, pos.ay);
-    const dk = duckEl(id),
+    const dk = duckEl(id) || npcEl(id),
       ang =
         dir && Math.hypot(dir[0], dir[1]) > 1
           ? Math.atan2(dir[1], dir[0])
@@ -1917,7 +1922,7 @@ function drawDucks(now = clockNow()) {
           c.top + ds * 0.7,
           dk._zi,
         ),
-      home = low ? lowLayer : fxl,
+      home = low ? dk.parentNode : fxl, // (its duck's own layer: the ducks', or the props' for a merchant)
       zi = low ? String(dk._zi) : "",
       gone = !!(hang && dk && (dk._hid || dk._olOnly));
     if (h.parentNode !== home) home.append(h);

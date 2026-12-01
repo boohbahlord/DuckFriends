@@ -2123,6 +2123,7 @@ export const MERCH = {
     handgun: { reach: 600, ms: 1600, miss: 0.6, dmg: 0.3 },
   },
   FOE_FAR: 900, // (world px: he lets a duck this far off be, and runs)
+  ARMED: 4000, // (ms his weapon stays in his hand after he fires with no foe: l4dd.js npcArms)
   /* selling, he walks among his building's set spots (Downpour; on the Cabin never further than r from his spot), a few
      seconds at each place, at k of his walk; he stands still while a duck is by him */
   WANDER: { r: 260, ms: [2500, 6000], k: 0.5, clear: 200 }, // (clear: world px he keeps from the entrance and every window)
@@ -3002,7 +3003,7 @@ function merchantFire(s, m0, now) {
   if (!w) return false;
   const F = MERCH.FIGHT[w];
   setMh(s, { stab: now, sms: F.ms }); // (the wait after a swing or a shot is that weapon's, as his bar shows it)
-  addFx(s, {
+  const n = addFx(s, {
     kind: "l4mstab",
     v: m0.v, // (which one: several can be here)
     by: m0.foe || "",
@@ -3013,8 +3014,16 @@ function merchantFire(s, m0, now) {
     x: m0.x,
     y: m0.y,
   });
-  s.hang.l4m = { ...merchantOf(s), f: tx < m0.x ? -1 : 1 };
-  if (Math.random() < F.miss) {
+  s.hang.l4m = {
+    ...merchantOf(s),
+    f: tx < m0.x ? -1 : 1,
+    arm: w,
+    aim: [Math.round(tx), Math.round(ty)],
+    at: now,
+  }; // (what he has in hand and where it points, drawn as a player's: l4dd.js npcArms)
+  const miss = Math.random() < F.miss;
+  if (w === "handgun") npcShot(s, m0, tx, ty, miss, n, now);
+  if (miss) {
     if (w === "handgun")
       addFx(s, { kind: "l4miss", who: [], t: now, x: tx, y: ty }); // (missed: over it, as a miss on a zombie)
   } else if (fp) {
@@ -3040,6 +3049,35 @@ function merchantFire(s, m0, now) {
     store(s, zs, true);
   }
   return true;
+}
+/* his handgun's round, seen as a player's (the owner's, Dec 1 22:18Z: "whenever they have guns, they are used like the
+   players use their guns"; "nor did I see their projectiles"): out of his gun at a player's bullet speed toward what he
+   shot at, ending on it when it hit, flying on past it when it missed. His roll above has already hit or missed, so it
+   is only seen: l4Shots flies it to its end and it hits nothing */
+export const npcId = (m) => "npc" + m.v;
+function npcShot(s, m, tx, ty, miss, n, now) {
+  const v = ARMS.handgun.speed * FASTER,
+    d = Math.hypot(tx - m.x, ty - m.y) || 1;
+  s.shots = [
+    ...(s.shots || []),
+    {
+      n,
+      by: npcId(m),
+      npc: 1,
+      w: "handgun",
+      k: "bullet",
+      x0: m.x / W,
+      y0: m.y / H,
+      vx: +((((tx - m.x) / d) * v) / W).toFixed(5),
+      vy: +((((ty - m.y) / d) * v) / H).toFixed(5),
+      t: now,
+      lx: m.x / W,
+      ly: m.y / H,
+      hz: Math.round(zOf(m)),
+      hin: inCabin(m.x, m.y) ? 1 : 0,
+      life: miss ? SHOT_LIFE : Math.round((d / v) * 1000),
+    },
+  ];
 }
 /* fighting where he can't run: at his foe when he can reach him, else after him (by the zombies' field when there's
    something in the way), never out of his building; he runs once his foe is down, gone or far off */
@@ -4789,6 +4827,7 @@ export function l4Shots(s, now) {
         endY = y;
         break;
       } // (a wall taller than the shot: heights.js)
+      if (sh.npc) continue; // (a merchant's or a criminal's: only seen, npcShot)
       const w = shotArm(sh),
         A = ARMS[w],
         big = w === "chair" ? chairReach(sh.sc) : 1, // (the chair: as far as its picture, chair.js)
