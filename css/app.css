@@ -15669,9 +15669,12 @@ body:has(> .win-back) .screen > .cabin-end,
    menu, or any menu or window in sandbox", on a computer and a phone) */
 .l4-shopping .l4-hud,
 .l4-shopping .l4-pts,
-.l4-shopping .l4-end {
+.l4-shopping .l4-end,
+.l4-shopping .l4-map,
+.l4-shopping .l4-parts {
   visibility: hidden;
-} /* (while it's open, "Round N" and my points make way for it: it shows my points itself) */
+} /* (while it's open, "Round N" and my points make way for it: it shows my points itself; the minimap and my jerry cans
+     too, which sat over its first rows and its edge: UI never overlaps) */
 .l4-shop-pts {
   margin-left: auto;
   font-family: "Lilita One", sans-serif;
@@ -15708,12 +15711,18 @@ body:has(> .win-back) .screen > .cabin-end,
   font-size: calc(1rem * var(--ts));
   color: #f4e7b0;
 }
+/* what he sells: each gun's own picture as the weapons bar shows it, a little smaller (64% of the orb inside its rim,
+   about 28px; the bar's on a computer 32px), a pistol its pixels alone (gunart.js shopPic), never squeezed into a small
+   slot (the owner's, Dec 1 22:18Z: "use the actual picture as is inside those little circles ... just shrunken down a
+   little"). Never under 48px, so its picture has room for SHOP_PX (28px) on a phone and at a smaller UI size too: a
+   pistol's pixels stay whole, never squeezed by the picture's max-height */
 .l4-up.l4-buyw {
-  grid-template-columns: 2.2rem 1fr 6.4rem;
+  --orb: max(3rem, 48px);
+  grid-template-columns: var(--orb) 1fr 6.4rem;
 }
-.l4-buyw .l4orb {
-  width: 2.2rem;
-  height: 2.2rem;
+.l4-buyw :is(.l4-up-ic, .l4orb) {
+  width: var(--orb);
+  height: var(--orb);
 }
 /* on a computer his window is wider and shows what he sells in 2 columns, scrolling down as a page; a phone keeps one
    (the owner's, Nov 29 02:44Z) */

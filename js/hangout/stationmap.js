@@ -1178,7 +1178,7 @@ function treeFit(p) {
 }
 /* how far apart two trees stand at least: past the line, just inside it, and further in. Half as many trees as the
    first forest (the owner's, Nov 17 05:46Z: sparser), and a duck or a zombie walks between any two trunks */
-const APART = { out: 285 / K, near: 400 / K, far: 520 / K },
+const APART = { out: 380 / K, near: 400 / K, far: 520 / K },
   /* how likely a spot grows a tree: past the line, inside it within NEAR of it, and further in */
   GROW = { out: 0.92, near: 0.14, far: 0.075 }, // (inside the line, a quarter of what grew there: the owner's, Nov 29 01:49Z, "far less trees")
   NEAR = 260 / K;
@@ -1249,11 +1249,39 @@ function offWalls(x, y) {
 const WIDEST = Math.max(
     ...Object.values(SWAMP_CROWN).flatMap((v) => v.map((c) => c.w)),
   ),
+  DEEPEST = Math.max(
+    ...Object.values(SWAMP_CROWN).flatMap((v) => v.map((c) => c.h)),
+  ),
   RIM_ROOM = { x: (WIDEST * treeK(1.15)) / 2 / K, y: 120 },
   offRim = (x, y) => [
     Math.min(RIM.x1 - RIM_ROOM.x, Math.max(RIM.x0 + RIM_ROOM.x, x)),
     Math.min(RIM.y1 - RIM_ROOM.y, Math.max(RIM.y0 + RIM_ROOM.y, y)),
   ];
+/* no tree's leaves over a building, a car, the pumps and their canopy, the plank, the generator or a prop, so they all
+   show and the busy ground round them stays open (the owner's, Dec 1 22:26Z: cmsg_01LTpp6fzv8sfYUR5KoHADKtFG5phJda4NwpaUDCPrG2YM):
+   the most the biggest crown spreads from its trunk's foot (CROWN_LIFT of it up, stationtrees.js), in the plan's numbers */
+const crownOf = (x, y) => {
+  const k = treeK(1.15) / K,
+    w = (WIDEST * k) / 2,
+    h = DEEPEST * k;
+  return [x - w, y - h * (CROWN_LIFT + 0.5), x + w, y + h * (0.5 - CROWN_LIFT)];
+};
+const overR = (a, r) =>
+  a[0] < r.x1 && a[2] > r.x0 && a[1] < r.y1 && a[3] > r.y0;
+const SEEN = [
+  STATION,
+  CHAPEL,
+  TOWER,
+  CANOPY,
+  GEN,
+  HOOD,
+  PLANK,
+  DUMPSTER,
+  ...CARS,
+  ...PUMPS,
+  ...PALLETS,
+  ...TURNED,
+];
 function forest(put) {
   const tree = (cx, cy, big) =>
     put("tree", cx - 18, cy - 12, 36, 24, 0, {
@@ -1298,10 +1326,12 @@ function forest(put) {
         continue;
       const zone = !open ? "out" : toLine(x, y) < NEAR ? "near" : "far";
       if (roll > GROW[zone] || near(x, y, APART[zone])) continue;
+      const [tx, ty] = offRim(...offWalls(x, y));
+      if (SEEN.some((r) => overR(crownOf(tx, ty), r))) continue;
       const k = keyOf(x, y);
       if (!bucket.has(k)) bucket.set(k, []);
       bucket.get(k).push([x, y]);
-      tree(...offRim(...offWalls(x, y)), big);
+      tree(tx, ty, big);
     }
 }
 
