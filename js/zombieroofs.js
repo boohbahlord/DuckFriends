@@ -3,7 +3,7 @@
    own). Why its own file: it is the walk over one kind of ground, as zombiepath.js is the ways over the map, and
    zombies.js had grown past the 1,500 lines a file may have (tools/health/metrics.mjs). Moved as it was, unchanged */
 import * as GS from "./hangout/stationmap.js";
-import { SPECIAL_Z } from "./gamedefaults.js";
+import { SPECIAL_Z, GRAVITY } from "./gamedefaults.js";
 import {
   heightAt,
   deckH,
@@ -94,7 +94,8 @@ export const climbZ = (x, y, only = null) => {
    chance of failing once they are on the gas station roof, and their path of least resistance is the climbing of the
    most near by gas station wall before getting on the roof and doing a jump animation for this") ----------
    A duck on the canopy: a zombie climbs the gas station's wall nearest it, walks the roof to its south edge over the
-   canopy, and jumps across (st 8: z.j [x0, y0, x1, y1, h0, h1], an arc JUMP.arc high), 1 time in 20 short of it, down
+   canopy, and jumps across (st 8: z.j [x0, y0, x1, y1, h0, h1], on a jumping body's arc by the one gravity at
+   JUMP.speed along), 1 time in 20 short of it, down
    to the ground (JUMP.fail). It picks its spot on the roof's edge once (z.jp [x, the duck]) and keeps it till it jumps,
    or till that duck leaves the canopy (the owner's, Nov 19 01:00Z: "zombies should pick a part to jump onto the gas
    pump from and commit, not going left and right over and over until the player stands still because that is ripe
@@ -102,7 +103,6 @@ export const climbZ = (x, y, only = null) => {
    car's side, along its roof to the edge facing the canopy, and up across (leapOf) */
 export const JUMP = {
   speed: 300,
-  arc: 40,
   fail: 0.05,
   in: 30,
   wide: 4,
@@ -198,23 +198,38 @@ export const jumpZ = (z) => {
         ((z.x - x0) * dx + (z.y - y0) * dy) / (dx * dx + dy * dy || 1),
       ),
     );
-  if (z.j[8]) return h0 + (h1 - h0) * u + z.j[8] * flight(u); // (the Flyer's leap: zombies.js flyerStep)
+  if (z.j[8]) return h0 + (h1 - h0) * u + z.j[8] * flight(u, z.j[9]); // (the Flyer's leap, or a thrown one: zombies.js flyerStep, arcOf)
   if (z.j[7]) return h0 + (h1 - h0) * u * u; // (a fall: faster as it goes, dropOff)
-  return h0 + (h1 - h0) * u + (z.j[6] ? 0 : JUMP.arc * 4 * u * (1 - u));
+  return (
+    h0 +
+    (h1 - h0) * u +
+    (z.j[6]
+      ? 0
+      : (GRAVITY / 2) * ((dx * dx + dy * dy) / JUMP.speed ** 2) * u * (1 - u))
+  ); // (a body from h0 to h1 in the time the way takes at its speed, falling by the one gravity: textbook projectile)
 };
 /* the Flyer's height over its leap's line at u (0 to 1 along it), its top 1: it rises the first SPECIAL_Z.flyer.peak of
    the way, fast and slowing, and comes down the rest, slow and speeding up as a falling body does (the owner's, Nov 28:
    "their jump and flight accelerate fast while their fall accelerates downward into normal fall speed") */
-const flight = (u) => {
-  const p = SPECIAL_Z.flyer.peak;
-  return u < p ? 1 - (1 - u / p) ** 2 : 1 - ((u - p) / (1 - p)) ** 2;
-};
+const flight = (u, p) =>
+  u < p ? 1 - (1 - u / p) ** 2 : 1 - ((u - p) / (1 - p)) ** 2;
+/* a leap's top over its line and where along it that top is (0 to 1), its way down a falling body's by the one gravity
+   (gamedefaults.js GRAVITY; the owner's, Dec 1 22:30Z: "Anything that falls should obey the gravity in the game,
+   including the flyer"): L world px along at v px a second. Thrown (rise 0.5), the whole way is a falling body's, up and
+   down. The Flyer (rise: its peak) flies up, then falls, at most `up` px high: a short leap, a lower hop */
+export function arcOf(L, v, rise, up = Infinity) {
+  const down = Math.min((1 - rise) * L, v * Math.sqrt((2 * up) / GRAVITY));
+  return [
+    Math.round((GRAVITY / 2) * (down / v) ** 2 * 10) / 10,
+    L > 0 ? +(1 - down / L).toFixed(3) : rise,
+  ];
+}
 /* a zombie stepping off a roof's edge, or into a hole in it, falls to what's under it and is seen falling, never put
    there at once (the owner's, Nov 28 04:30Z): as a jump (st 8) whose height drops as a falling body's does, from where
    it is to the ground FALL.out px on along (nx, ny), going on at the speed that takes as long as the fall (z.j[7], px a
    second). Its height comes from how far along it is, so every screen draws the fall as it glides (jumpZ) */
 export const FALL = {
-  g: 1536, // px/s² (a duck's jump's gravity: world.js, 8 × its height over its time squared)
+  g: GRAVITY, // px/s² (the one gravity: a duck's jump's, gamedefaults.js)
   out: 12, // px on from the edge as it falls (a little: where it lands is still clear ground)
 };
 export function dropOff(z, nx, ny, h0, out = FALL.out) {

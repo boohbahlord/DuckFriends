@@ -61,7 +61,8 @@ import {
   shotKind,
   coneOf,
   roundAt,
-  nadeThrow,
+  nadeAim,
+  throwSpeed,
 } from "./weaponuse.js";
 import { spreadAim } from "./heat.js";
 import { isSb, boardDuck, sbBoardK, sbItemMods } from "./sandboxrules.js";
@@ -119,7 +120,7 @@ import {
   isGhost,
 } from "./hangout/death.js";
 import { hangAction, hangTick, hangStill } from "./hangout/rules.js";
-import { inCabin, W as HW, H as HH } from "./hangout/layout.js";
+import { inCabin, W as HW, H as HH, DUCK } from "./hangout/layout.js";
 import { justinTick } from "./boardjustin.js";
 import { pwTick } from "./wounds.js";
 import {
@@ -598,16 +599,16 @@ export function act_use({ state, s, a, now, me, boss }) {
         ...(s.shots || []),
         shot(s.fxN, "grenade", 0, 0, {
           hz: hang.hz || 0, // (a board: its flat ground)
-          ...nadeThrow(
+          ...nadeAim(
             dx / dl,
             dy / dl,
-            GRENADE_FAR,
-            NADE.T,
-            NADE.PEAK,
-            now + NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0),
+            GRENADE_FAR * DUCK,
+            throwSpeed(),
             now,
-            [1 / rx, 1 / ry],
-          ),
+            [DUCK / rx, DUCK / ry],
+            true,
+          ).arc, // (a lob; its way in duck lengths: DUCK world px each)
+          end: now + NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0),
         }),
       ];
     // (the maps' grenade, in duck lengths: cooked while held, an arc, it lies there till its fuse ends, weaponuse.js)

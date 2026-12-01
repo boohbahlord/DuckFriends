@@ -6,12 +6,10 @@
    never stops one.
    sh.hz: the shooter's feet, as the rules always kept it; sh.lh: its height once a target has set it (world px) */
 import { DUCK, slabBetween, levelZero } from "./hangout/layout.js";
-import { FALL } from "./gamedefaults.js";
+import { FALL, ELEV } from "./gamedefaults.js";
 
 const MID = DUCK / 2;
-/* one elevation: the gas station's roof over the ground (world px; the owner's, Nov 21 14:06Z). Heights the owner
-   gives in elevations are times this */
-export const ELEV = 108;
+export { ELEV }; // (gamedefaults.js: one elevation)
 /* the one reading of a height as a level (B5's arrows, Sandbox's Elevation): feet at z (world px over the ground) stand on
    level levelOf(z), a whole level more each roof up, from the map's 0 (the owner's, Nov 22 16:06Z: "The ground level is
    zero everywhere ... the water in Downpour is actually the lowest point of it is the elevation. Where its elevation is

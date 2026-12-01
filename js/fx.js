@@ -10,6 +10,8 @@ import { gridPx } from "./pixel.js";
 import { applyPalette } from "./pixelpalette.js";
 import { sfx } from "./sound.js";
 import { withLooks } from "./guns.js";
+import { GRAVITY } from "./gamedefaults.js";
+import { DUCK } from "./hangout/layoutbase.js";
 
 const NONE = 255;
 const MAX = 2000, // (particles at most: the oldest give way; on Low graphics half of them, LOW_MAX)
@@ -910,7 +912,7 @@ export function fxSparks(x, y, h, n = 2) {
 }
 
 /* ---------- each frame: move and draw ---------- */
-const G = 7.5; // (gravity, in ducks a second, each second)
+const G = GRAVITY / DUCK; // (the one gravity, gamedefaults.js: in ducks a second, each second)
 export function fxFrame(now = performance.now()) {
   if (!cv) return;
   if (low && last && now - last < 30) return; // (Low: 30 times a second)

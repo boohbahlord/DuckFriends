@@ -44,7 +44,8 @@ import {
   coneOf,
   roundAt,
   flyShots,
-  nadeThrow,
+  nadeAim,
+  throwSpeed,
   swingOn,
   swinging,
   swingMisses,
@@ -3899,24 +3900,25 @@ export function l4Use(s, a, now) {
         d = to ? Math.hypot(...to) : A.far,
         aimed = !!to && d > 1, // (the mouse on my own feet: no spot to aim at, the launcher fires its full way)
         far = g ? d : aimed ? Math.min(A.far, d) : A.far, // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
-        T = g ? NADE.T : (far / A.speed) * 1000, // (its range, guns.js far, at its speed)
-        [tx, ty] = aimed ? [to[0] / d, to[1] / d] : [dx, dy];
+        [tx, ty] = aimed ? [to[0] / d, to[1] / d] : [dx, dy],
+        { T, arc } = nadeAim(
+          tx,
+          ty,
+          far,
+          g ? throwSpeed() : A.speed,
+          now,
+          [W, H],
+          g,
+        ); // (thrown, a lob as hard as reaches the spot; launched, at its own muzzle speed on the lower arc: the one gravity)
       s.shots = [
         ...(s.shots || []),
         shot(shotKind(what), 0, 0, 0, {
-          ...nadeThrow(
-            tx,
-            ty,
-            far,
-            T,
-            g ? NADE.PEAK : NADE.LPEAK,
+          ...arc,
+          end:
             A.breaks || (!g && aimed)
               ? now + T // (it breaks where it lands; a launched round aimed at the mouse bursts there)
               : now +
-                  (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
-            now,
-            [W, H],
-          ),
+                (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
         }),
       ]; // (a map's grenade: an arc that turns back off what's taller, and goes off when its fuse ends, weaponuse.js nadeFly)
     } else if (A.pellets) {

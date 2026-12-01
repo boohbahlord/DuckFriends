@@ -27,7 +27,8 @@ const PIN = path.join(__dirname, "knock.json");
       LY = await import("./js/hangout/layout.js"),
       GS = await import("./js/hangout/stationmap.js"),
       { ARMS } = await import("./js/guns.js"),
-      { NADE } = await import("./js/gamedefaults.js");
+      { NADE } = await import("./js/gamedefaults.js"),
+      WU = await import("./js/weaponuse.js");
     const r4 = (n) => Math.round(n * 1e4) / 1e4,
       r1 = (n) => Math.round(n * 10) / 10,
       out = {};
@@ -213,7 +214,15 @@ const PIN = path.join(__dirname, "knock.json");
       Object.assign(zs[0], { x: gx - 60, y: gy });
       Z.store(s, zs, true);
       s.pos[bot] = { ...s.pos[bot], x: (gx + 60) / W, y: gy / H };
-      use("grenade", 0, 200, NADE.FUSE - NADE.T - 300);
+      use(
+        "grenade",
+        0,
+        200,
+        NADE.FUSE -
+          WU.nadeAim(0, 1, ARMS.grenade.far, WU.throwSpeed(), 0, [1, 1], true)
+            .T -
+          300,
+      ); // (its flight's time: the one gravity, weaponuse.js)
       const look = () => {
         const t = room.state,
           z = Z.zombies(t)[0],

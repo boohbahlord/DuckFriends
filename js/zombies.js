@@ -117,6 +117,7 @@ import {
   chaseDeck,
   dropOff,
   FALL,
+  arcOf,
 } from "./zombieroofs.js";
 /* the most zombies a round in all, every player counted (l4ddrules.js zombiesFor; was 400); Sandbox keeps its NPCs alive
    under it too (sbspawn.js) */
@@ -453,7 +454,16 @@ function flyerStep(z, c, fly) {
   if (!q) return false;
   z.st = 8;
   z.n = 0;
-  z.j = [z.x, z.y, ...q.xy, h, q.zz, 0, F.fly, F.up]; // (at its speed along the line, j[7]; its height, j[8])
+  z.j = [
+    z.x,
+    z.y,
+    ...q.xy,
+    h,
+    q.zz,
+    0,
+    F.fly,
+    ...arcOf(Math.hypot(q.xy[0] - z.x, q.xy[1] - z.y), F.fly, F.peak, F.up),
+  ]; // (at its speed along the line, j[7]; its top, j[8], and where along it, j[9]: zombieroofs.js arcOf)
   return true;
 }
 /* a Flyer's leap ends: on a duck there that nothing holds, it holds on (every screen hears it, and that duck's hand goes
@@ -524,7 +534,16 @@ function giantStep(z, c, zs) {
   z.gt = c.now + GT.toss.every;
   z.a = c.T; // (its swing, seen on every screen)
   z.dir = Math.round(Math.atan2(q.xy[1] - z.y, q.xy[0] - z.x) * 100);
-  o.j = [o.x, o.y, ...q.xy, zOf(o, "zombie"), q.zz, 0, GT.toss.fly, GT.toss.up]; // (the Flyer's flight: zombieroofs.js jumpZ)
+  o.j = [
+    o.x,
+    o.y,
+    ...q.xy,
+    zOf(o, "zombie"),
+    q.zz,
+    0,
+    GT.toss.fly,
+    ...arcOf(Math.hypot(q.xy[0] - o.x, q.xy[1] - o.y), GT.toss.fly, 0.5),
+  ]; // (thrown: a falling body's arc all the way, zombieroofs.js jumpZ)
   o.st = 8;
   o.n = 0;
   o.tw = 1;

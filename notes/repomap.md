@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the
-actplay.js 904 a game's actions
+actplay.js 905 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and
 aimsnap.js 39 my shot goes where
@@ -65,14 +65,14 @@ flymeter.js 63 the Flyer's meter under
 format.js 15 numbers as the settings
 friends.js 236 friends
 front.js 153 the front page
-fx.js 1209 the effects, drawn as
+fx.js 1211 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 218 how a held weapon
 game.js 4756 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
-gamedefaults.js 320 the game's own numbers,
+gamedefaults.js 332 the game's own numbers,
 gamefx.js 715 the board's specials and
 gamehand.js 555 the hand: the number-key
 gamemsg.js 110 lines by the chat
@@ -95,7 +95,7 @@ guns.js 1034 every weapon's numbers: one
 guntuck.js 158 the gun tuck
 hats.js 1003 hats
 heat.js 108 a gun's heat: the
-heights.js 97 a shot's height, Doom's
+heights.js 95 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
 hotbar.js 505 the specials on the
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 330 Dead Ducks Arcade's power
 l4ddpowerui.js 283 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5566 the rules of Quacky
+l4ddrules.js 5568 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
@@ -271,12 +271,12 @@ voices.js 30 the NPCs' voices
 vote.js 265 Vote Mode & Map:
 voterules.js 323 the lobby's vote for
 walkgrid.js 83 the walking grid: which
-weaponuse.js 199 using a weapon: one
+weaponuse.js 215 using a weapon: one
 who.js 3 who this player is
 wounds.js 500 
 zombiepath.js 187 the zombies' way to
-zombieroofs.js 350 the zombies' walk over
-zombies.js 1913 the zombies: one module
+zombieroofs.js 365 the zombies' walk over
+zombies.js 1932 the zombies: one module
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so
