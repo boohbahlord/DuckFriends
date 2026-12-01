@@ -335,6 +335,7 @@ import {
   shotStop,
   npcArms,
   npcEl,
+  zombieUnder,
 } from "./l4dd.js";
 
 import { poolUnder, warmPool } from "./bloodpool.js";
@@ -2594,13 +2595,13 @@ export const gunAim = () => aimTurned(drawnTurn, drawnTurn);
 /* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade, the grenade launcher's round, Nov 29
    20:06Z): the mouse's spot on the ground, in shares of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only
    on where your mouse is placed"); null without a mouse aim (a phone, the arrow keys: their throw goes its full way) */
-export function myThrow() {
+export function myThrow(h = me && (me.z || 0)) {
   if (!geo || !me || !mouse || keyAim || phoneAim() || !world) return null;
   if (!isL4dd(R.state)) return null;
   const board = origin($(".board", S));
   if (!board) return null;
   const r = board.getBoundingClientRect(),
-    f = world.place({ x: me.x, y: me.y }, me.z || 0),
+    f = world.place({ x: me.x, y: me.y }, h), // (the spot on the floor at height h under the mouse)
     [xx, xy, yx, yy] = axes(),
     det = xx * yy - yx * xy,
     w = swayNow(),
@@ -2613,6 +2614,21 @@ export function myThrow() {
     +((yy * dx - yx * dy) / det).toFixed(4),
     +((-xy * dx + xx * dy) / det).toFixed(4),
   ];
+}
+/* what my mouse is on, for an aimed shot (l4ddrules.js aimRise): the zombie drawn there (ai), else the floor seen there
+   (to: from my feet, as myThrow; the floor at or under my feet, so past a roof's edge the ground below it) */
+export function myTarget() {
+  if (!mouse || !me || !R || !isL4dd(R.state)) return null;
+  const ai = zombieUnder(mouse.x, mouse.y);
+  if (ai !== null) return { ai };
+  let h = me.z || 0,
+    to = myThrow(h);
+  for (let k = 0; k < 2 && to; k++) {
+    const f = floorH((me.x + to[0]) * HW, (me.y + to[1]) * HH, (me.z || 0) + 1);
+    if (Math.abs(f - h) < 2) break;
+    to = myThrow((h = f));
+  }
+  return to ? { to } : null;
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 /* how far my duck has walked another duck back since my last update (push.js walkPush): { id, x, y } in shares of the

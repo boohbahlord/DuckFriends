@@ -125,6 +125,8 @@ import { drawFast, cookedOut } from "./bowdraw.js";
 import {
   hOk,
   hLock,
+  shotIn,
+  aimSlope,
   shotFeet,
   SAME_FLOOR,
   zOf,
@@ -3873,30 +3875,27 @@ export function l4Use(s, a, now) {
   else if (what === "laser") laser(s, id, m, px, py, dx, dy, hz, now);
   else if (what === "flamer") flame(s, id, m, px, py, dx, dy, hz, now);
   else {
-    const shot = (k, ux, uy, v, more) => ({
-      n,
-      by: id,
-      w: what,
-      k,
-      x0: p.x,
-      y0: p.y,
-      vx: +((ux * v) / W).toFixed(5),
-      vy: +((uy * v) / H).toFixed(5),
-      t: now,
-      lx: p.x,
-      ly: p.y,
-      hz,
-      hin: inCabin(px, py) ? 1 : 0,
-      ...more,
-    });
+    const sl = what === "dagger" ? undefined : aimRise(s, a, px, py, hz), // (a dagger falls its own way)
+      shot = (k, ux, uy, v, more) => ({
+        n,
+        by: id,
+        w: what,
+        k,
+        x0: p.x,
+        y0: p.y,
+        vx: +((ux * v) / W).toFixed(5),
+        vy: +((uy * v) / H).toFixed(5),
+        t: now,
+        lx: p.x,
+        ly: p.y,
+        hz,
+        hin: inCabin(px, py) ? 1 : 0,
+        ...(sl !== undefined ? { sl } : {}),
+        ...more,
+      });
     if (what === "grenade" || what === "glauncher" || A.breaks) {
       const g = what !== "glauncher",
-        to =
-          Array.isArray(a.to) &&
-          a.to.length === 2 &&
-          a.to.every((v) => Number.isFinite(v) && Math.abs(v) < 4) // (shares of the map from my feet: never past a few maps, so it stays a real spot)
-            ? [a.to[0] * W, a.to[1] * H]
-            : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
+        to = spotTo(a), // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
         d = to ? Math.hypot(...to) : A.far,
         aimed = !!to && d > 1, // (the mouse on my own feet: no spot to aim at, the launcher fires its full way)
         far = g ? d : aimed ? Math.min(A.far, d) : A.far, // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
@@ -3946,6 +3945,26 @@ export function l4Use(s, a, now) {
   if (!down && m.lm && m.lm[what] && m.lm[what].b) emptyBreaks(s, id, m, what);
   s.hang.l4a = { ...s.hang.l4a, [id]: m };
   return true;
+}
+/* where my mouse is, from my feet (a.to: shares of the map, never past a few maps, so it stays a real spot), world px */
+const spotTo = (a) =>
+  Array.isArray(a.to) &&
+  a.to.length === 2 &&
+  a.to.every((v) => Number.isFinite(v) && Math.abs(v) < 4)
+    ? [a.to[0] * W, a.to[1] * H]
+    : null;
+/* an aimed shot's rise (heights.js aimSlope, the owner's, Dec 1 22:30Z), from my feet at hz at (px, py): toward the
+   zombie my mouse is on (a.ai), or a body standing on the floor I see under it (a.to: the floor there at or under my
+   feet). None (aimed by keys or a phone's stick): it flies flat, and the first one it meets sets its height */
+function aimRise(s, a, px, py, hz) {
+  const z =
+    Number.isInteger(a.ai) &&
+    zombies(s).find((o) => o.i === a.ai && o.st !== 3);
+  if (z) return aimSlope(hz, zOf(z, "zombie"), Math.hypot(z.x - px, z.y - py));
+  const to = spotTo(a);
+  if (!to) return undefined;
+  const [x, y] = [px + to[0], py + to[1]];
+  return aimSlope(hz, floorH(x, y, hz + 1), Math.hypot(...to));
 }
 /* Sandbox's loot, Breaks when empty (plan Loot 3: "when its ammo or count reaches 0, the item breaks and leaves the
    hotbar, its slot empty ... It looks and sounds the same as a melee weapon breaking"): kit m, weapon w just used */
@@ -4771,7 +4790,11 @@ export const shotArm = (sh) =>
       : sh.k === "pellet"
         ? "shotgun"
         : "handgun";
-export const shotWalled = (sh, x, y) => walled(x, y, shotFeet(sh));
+export const shotWalled = (sh, x, y) => {
+  const sx = sh.x0 * W,
+    sy = sh.y0 * H;
+  return walled(x, y, shotFeet(sh, x, y, sx, sy)) || shotIn(sh, x, y, sx, sy); // (an aimed one also stops in the ground, or a roof, it goes into: heights.js)
+};
 /* may a shot from my duck (feet at hz, at (px, py)) hit zombie z? Only with nothing solid between us: the one rule
    (layout.js slabBetween, the owner's, Nov 17 20:02Z); the walls on the way are the shot's own walk */
 const canShoot = (z, px, py, hz) =>
@@ -4839,7 +4862,7 @@ export function l4Shots(s, now) {
     for (let k = 1; k <= steps && !gone; k++) {
       const x = x0 + ((x1 - x0) * k) / steps,
         y = y0 + ((y1 - y0) * k) / steps;
-      if (walled(x, y, shotFeet(sh))) {
+      if (shotWalled(sh, x, y)) {
         gone = true;
         endX = x;
         endY = y;

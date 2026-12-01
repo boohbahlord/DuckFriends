@@ -4,8 +4,18 @@
    through hits only what that height passes through, and a wall stops it only if the wall is taller than it. Between
    two floors, the one rule: nothing solid between shooter and target (layout.js slabBetween), and the chain-link fence
    never stops one.
-   sh.hz: the shooter's feet, as the rules always kept it; sh.lh: its height once a target has set it (world px) */
-import { DUCK, slabBetween, levelZero } from "./hangout/layout.js";
+   sh.hz: the shooter's feet, as the rules always kept it; sh.lh: its height once a target has set it (world px).
+   An aimed shot (Dead Ducks Arcade, the owner's, Dec 1 22:30Z: "From its muzzle height and the angle down (or up) to
+   what it was aimed at, a bullet's height along its line is known"): sh.sl, its rise per px of floor on its straight
+   line from its muzzle (its shooter's middle) toward the middle of what it was aimed at; it hits, and goes through,
+   only a body its height crosses there, and stops in the ground or a floor it goes into (shotIn) */
+import {
+  DUCK,
+  FOOT,
+  slabBetween,
+  levelZero,
+  floorH,
+} from "./hangout/layout.js";
 import { FALL, ELEV } from "./gamedefaults.js";
 
 const MID = DUCK / 2;
@@ -26,8 +36,25 @@ export const fallHurt = (h, side = 0) => {
   if (e < FALL.from) return 0;
   return FALL.hp * (e < FALL.mid ? FALL.down : FALL.up) ** (e - FALL.mid);
 };
-/* how high shot sh flies now (world px) */
+/* how high shot sh flies now (world px); an aimed one, where it is over (x, y), fired from (sx, sy) (world px) */
 const shotH = (sh) => sh.lh ?? (sh.hz || 0) + MID;
+const lineH = (sh, x, y, sx, sy) =>
+  sh.sl !== undefined && sx !== undefined
+    ? (sh.hz || 0) + MID + sh.sl * Math.hypot(x - sx, y - sy)
+    : shotH(sh);
+/* the rise per px of an aimed shot fired with its feet at hz toward the middle of a body at az (world px) d px away on the
+   floor; never steeper than SL_MOST (straight down past it is no shot along a line) */
+const SL_MOST = 4;
+export const aimSlope = (hz, az, d) =>
+  +Math.max(-SL_MOST, Math.min(SL_MOST, (az - hz) / Math.max(1, d))).toFixed(4);
+/* how far into a floor a shot's height may be and still be in it (world px): the ground, a roof, a car's top */
+const SLAB = 20;
+/* has aimed shot sh gone into the ground or a floor at (x, y)? */
+export const shotIn = (sh, x, y, sx, sy) => {
+  if (sh.sl === undefined || sx === undefined) return false;
+  const h = lineH(sh, x, y, sx, sy);
+  return floorH(x, y, h + SLAB) > h;
+};
 /* ---------- the height of a body: one way to ask it, for every body in every mode (the cornerstone's one module per
    mechanic, after 8f: 1) ----------
    zOf(b): its feet, world px. A duck, an NPC, a gunman or a ghost keeps them in b.z (0 or none: on the ground); a
@@ -61,12 +88,13 @@ export const overlapH = (az, ah, bz, bh = DUCK) =>
 export function hOk(sh, tz, tx, ty, sx, sy) {
   if (sx !== undefined && slabBetween(sx, sy, sh.hz || 0, tx, ty, tz))
     return false;
-  if (sh.lh === undefined) return true;
-  return sh.lh >= tz - 4 && sh.lh <= tz + DUCK + 4;
+  const h = sh.sl !== undefined ? lineH(sh, tx, ty, sx, sy) : sh.lh;
+  if (h === undefined) return true;
+  return h >= tz - 4 && h <= tz + DUCK + 4;
 }
-/* it hit a target with its feet at tz: the first one sets its height */
+/* it hit a target with its feet at tz: the first one sets its height (an aimed shot's is set by its aim) */
 export function hLock(sh, tz) {
-  if (sh.lh === undefined) sh.lh = Math.round(tz + MID);
+  if (sh.lh === undefined && sh.sl === undefined) sh.lh = Math.round(tz + MID);
 }
 /* Doom's same floor first (the owner's, Nov 17 17:41Z: "the natural target priority hits the duck on the same floor
    ... unless the same direction of enemy has no one which CAN be shot IN that direction ON the same floor"; in every
@@ -92,4 +120,5 @@ export function sameFloorAhead(t, px, py, hz, dx, dy, far, r, step, stop) {
 /* the height of a shot held to my floor (my feet at hz): sh.lh, as hLock would set it */
 export const floorLock = (hz) => Math.round(hz + MID);
 /* the height a wall must reach over a shot's feet to stop it, for walls that ask for feet (l4ddrules.js walled) */
-export const shotFeet = (sh) => shotH(sh) - 20;
+export const shotFeet = (sh, x, y, sx, sy) =>
+  lineH(sh, x, y, sx, sy) + Math.abs(sh.sl || 0) * FOOT - 20; // (a wall is met up to a duck's feet, FOOT, off its face: an aimed shot, its height somewhere within that of where it crosses the face, is given the higher)

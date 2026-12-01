@@ -68,13 +68,13 @@ front.js 153 the front page
 fx.js 1211 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 218 how a held weapon
-game.js 4756 the game screen
+game.js 4772 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
 gamedefaults.js 332 the game's own numbers,
 gamefx.js 715 the board's specials and
-gamehand.js 555 the hand: the number-key
+gamehand.js 557 the hand: the number-key
 gamemsg.js 110 lines by the chat
 gameplace.js 480 where things are put
 gameready.js 47 
@@ -95,7 +95,7 @@ guns.js 1034 every weapon's numbers: one
 guntuck.js 158 the gun tuck
 hats.js 1003 hats
 heat.js 108 a gun's heat: the
-heights.js 95 a shot's height, Doom's
+heights.js 124 a shot's height, Doom's
 hideui.js 30 hide ui
 homeapp.js 44 Download Duck Friends
 hotbar.js 505 the specials on the
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3628 Quacky Zombies on every
+l4dd.js 3644 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures
@@ -124,7 +124,7 @@ l4ddmap.js 263 Quacky Zombies' minimap
 l4ddpower.js 330 Dead Ducks Arcade's power
 l4ddpowerui.js 283 Dead Ducks Arcade's power
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 5568 the rules of Quacky
+l4ddrules.js 5591 the rules of Quacky
 l4ddsfx.js 532 Dead Ducks Arcade's sounds
 l4ddwire.js 74 Dead Ducks Arcade online:
 langname.js 5 the name of Sandbox's
