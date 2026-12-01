@@ -88,7 +88,7 @@ ground.js 55 what a duck walks
 gspreview.js 88 Game Settings: the pictures
 gssettings.js 734 Game Settings: every setting,
 gstext.js 200 Game Settings: what a
-gunart.js 522 every weapon, drawn: one
+gunart.js 533 every weapon, drawn: one
 gunparts.js 19 the pieces every weapon's
 gunpixels.js 566 the guns a free
 guns.js 1034 every weapon's numbers: one
@@ -114,7 +114,7 @@ kitslots.js 68 the walk-around hotbar: which
 l4dd.js 3564 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
-l4ddart.js 609 Quacky Zombies' pictures
+l4ddart.js 610 Quacky Zombies' pictures
 l4ddbar.js 314 Quacky Zombies' weapons bar
 l4ddbell.js 136 Downpour: the church bell
 l4ddcatalog.js 249 Quacky Zombies: the Butler's
@@ -334,7 +334,7 @@ stage.js 134 the stage: half an
 stationart.js 54 Downpour's things: the drawings
 stationbase.js 67 Downpour's drawings: the shared
 stationcars.js 523 Downpour's drawings: the cars,
-stationmap.js 1509 Dead Ducks Arcade's second
+stationmap.js 1539 Dead Ducks Arcade's second
 stationparts.js 511 Downpour's drawings: the gas
 stationroof.js 340 Downpour's drawings: the roofs,
 stationtrees.js 592 Downpour's drawings: the swamp's
