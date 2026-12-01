@@ -13269,6 +13269,23 @@ html.moving .hp.hang-shimmer {
 .win-updates {
   width: min(30rem, 100%);
 }
+/* Other: only as wide as its buttons, and they sit in its middle (the owner's, Dec 1: no dead space beside them) */
+.win-other {
+  width: min(22rem, 100%);
+}
+.win-other .front-btns {
+  margin: 0.6rem auto 0;
+}
+/* Credits: each heading once, its makers indented under it */
+.cr-sub {
+  margin: 0.15rem 0 0.5rem;
+  padding-left: 1.2rem;
+  list-style: circle;
+}
+.cr-sub li {
+  margin: 0.15rem 0;
+  font-size: calc(0.9rem * var(--ts));
+}
 .win .up-title {
   font-size: calc(2rem * var(--ts));
   text-align: center;

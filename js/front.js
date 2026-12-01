@@ -10,7 +10,6 @@ import { rest, net, soon } from "./later.js";
    (the owner's, Nov 19: a slow phone's first load) */
 const updates = () => import("./updates.js");
 import { mountCornerMusicBar } from "./musicbar.js";
-import { installBtnHTML, install } from "./homeapp.js";
 import { inApp } from "./corners.js";
 import { keptState, onKept } from "./offline.js";
 
@@ -118,7 +117,6 @@ register("front", {
           <button type="button" class="btn big ghost" data-a="settings">Settings</button>
           <button type="button" class="btn big ghost up-btn" data-a="updates">Updates</button>
           <button type="button" class="btn big ghost" data-a="other">Other</button>
-          ${installBtnHTML()}
         </div>
         <p class="front-line">Party games for friends on a voice call.</p>
       </div>
@@ -144,8 +142,6 @@ register("front", {
     });
     /** @type {HTMLElement} */ (s.querySelector('[data-a="other"]')).onclick =
       () => import("./othermenu.js").then((m) => m.openOther());
-    const ib = s.querySelector('[data-a="install"]');
-    if (ib) ib.onclick = () => install();
     if (mbarOff) mbarOff();
     mbarOff = mountCornerMusicBar();
     return s;

@@ -42,7 +42,7 @@ color.js 165 choosing a color
 corners.js 94 full screen
 court.js 230 Lawyering: what the screen
 courtrules.js 17 the courtroom's seats: Lawyering
-credits.js 46 the credits
+credits.js 42 the credits
 crowd.js 309 crowds: walkers keep out
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
@@ -64,7 +64,7 @@ flowfield.js 173 the zombies' flow field,
 flymeter.js 63 the Flyer's meter under
 format.js 15 numbers as the settings
 friends.js 236 friends
-front.js 153 the front page
+front.js 149 the front page
 fx.js 1221 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 239 how a held weapon
@@ -97,7 +97,7 @@ hats.js 1003 hats
 heat.js 108 a gun's heat: the
 heights.js 97 a shot's height, Doom's
 hideui.js 30 hide ui
-homeapp.js 44 Download Duck Friends
+homeapp.js 45 Download Duck Friends
 hotbar.js 505 the specials on the
 hotpick.js 282 What goes in my
 hpmath.js 63 HP in hundredths
@@ -159,7 +159,7 @@ npcview.js 216 an NPC on a
 nwk.js 543 Nous Within Kenoma: the
 offline.js 45 Single Player's files on
 online.js 976 online rooms
-othermenu.js 36 Other
+othermenu.js 45 Other
 outfits.js 1009 outfits
 outlines.js 414 the outlines
 perf.js 91 the frame-rate readout
@@ -262,7 +262,7 @@ umaps.js 374 Made maps: making them,
 units.js 12 the game's units, in
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on
-updates.js 3867 Updates
+updates.js 3874 Updates
 vdd.js 191 Valentine's Duck Date: what
 vddrules.js 513 the rules of Valentine's
 vellum.js 28 The King's Festival

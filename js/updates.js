@@ -1,8 +1,11 @@
 /* ---------- Updates ----------
-   What changed, newest first, one page per version. A version is a deploy: the finished work of a batch, merged to main
-   together once (never one version per merge), "Version N" (one more than the last), with its date and a short title.
-   Up to Nov 2 it was one page per day; from Nov 3 on, one page per deploy. Version 1 is the first page (Oct 25). The Updates button on the front page opens this window and shows a dot until
-   the newest page has been opened on this device. I want short, plain words for players, not a list of everything. */
+   What changed, newest first, one entry per deployment (GitHub's word for each time main goes live): the finished work
+   of a batch, merged to main together once (never one per merge), numbered one more than the last, with its date, a
+   short title, what's new (news) and what's fixed (fixed). Each day is a Version (the owner's, Dec 1 22:18Z,
+   cmsg_01LTpp6fzv8sfYUR5KoHADKtXvXE9d3NcFa3LEdYakrp7U): the first day, Oct 25, is Version 1, and the window shows one
+   day a page, "Version N" under its date and that day's deployments under it. The Updates button on the front page
+   opens this window and shows a dot until the newest entry has been opened on this device. I want short, plain words
+   for players, not a list of everything. */
 import { openWindow, esc } from "./ui.js";
 import { rainbowHTML } from "./art.js";
 import { openReport, reportLinkHTML } from "./report.js";
@@ -10,33 +13,37 @@ import { openReport, reportLinkHTML } from "./report.js";
 export const UPDATES = [
   {
     id: "v295",
-    version: 295,
+    deployment: 295,
     date: "Nov 30, 2026",
     title: "A calmer chapel and zombies that bite",
     news: [
       "For Dead Ducks Arcade: the merchant is simply there inside the chapel when he arrives, or walks in out of sight. He wanders the chapel, stops when you walk up and talks while you shop.",
       "For Dead Ducks Arcade: only real players bring more criminals. They patrol round the chapel on their own, keep apart, rarely talk, and fight zombies. Their bullets only hit a player who has angered them.",
-      "For Dead Ducks Arcade: zombies around a duck that stands still now claw it. Before, they bumped each other out of reach. Zombies no longer get stuck by the store's corner, and computer ducks reload.",
       "For everyone: nobody but zombies can stand inside someone else.",
       "For everyone: your gun itself sways as you walk and sprint, and the laser follows the barrel. Your crosshair grows while you walk and more while you sprint.",
       "For Dead Ducks Arcade: timed items show a pause sign during rests. The SPAS-12 loads each shell more slowly, and shell-by-shell reloads are quieter.",
     ],
+    fixed: [
+      "For Dead Ducks Arcade: zombies around a duck that stands still now claw it. Before, they bumped each other out of reach. Zombies no longer get stuck by the store's corner, and computer ducks reload.",
+    ],
   },
   {
     id: "v294",
-    version: 294,
+    deployment: 294,
     date: "Nov 30, 2026",
     title: "Shoving and visible bullets",
     news: [
       "For everyone: walking into another duck shoves it. A bigger duck pushes a smaller one, by how much bigger it is. Ducks that have voted or are holding a spot stay put.",
       "For Dead Ducks Arcade: adrenaline makes you stronger: you shove other ducks harder, your melee knocks back further and your guns kick less.",
-      "For everyone: bullets show again. Since the new guns, some shots flew unseen, shotgun pellets most of all.",
       "For Dead Ducks Arcade: the merchant's glow is softer and criminals don't glow. The merchant's arrival message is smaller and red, like the round counter.",
+    ],
+    fixed: [
+      "For everyone: bullets show again. Since the new guns, some shots flew unseen, shotgun pellets most of all.",
     ],
   },
   {
     id: "v293",
-    version: 293,
+    deployment: 293,
     date: "Nov 29, 2026",
     title: "Guns that bump into things",
     news: [
@@ -48,7 +55,7 @@ export const UPDATES = [
   },
   {
     id: "v292",
-    version: 292,
+    deployment: 292,
     date: "Nov 29, 2026",
     title: "New guns, items and a fairer horde",
     news: [
@@ -66,7 +73,7 @@ export const UPDATES = [
   },
   {
     id: "v291",
-    version: 291,
+    deployment: 291,
     date: "Nov 28, 2026",
     title: "Voices, pistols and hordes",
     news: [
@@ -84,10 +91,10 @@ export const UPDATES = [
   },
   {
     id: "v290",
-    version: 290,
+    deployment: 290,
     date: "Nov 28, 2026",
     title: "Fixes",
-    news: [
+    fixed: [
       "The game fills the window again: no scroll bar, no strip at the top, and the bottom bar isn't cut off.",
       "Your duck moves the moment you press a key, with no speeding up first. It still slows down a little when you let go.",
       "Switching to the bow tells you how to draw it.",
@@ -95,7 +102,7 @@ export const UPDATES = [
   },
   {
     id: "v289",
-    version: 289,
+    deployment: 289,
     date: "Nov 28, 2026",
     title: "Giants and Flyers",
     news: [
@@ -104,12 +111,14 @@ export const UPDATES = [
       "For Dead Ducks Arcade: your duck speeds up and slows down instead of starting at full speed, and your aim sways a little as you walk, more when you sprint. Your stamina bar flashes when you're too tired to sprint.",
       "For Dead Ducks Arcade: zombies hop onto cars, the far night is fully black, every shot lights up the dark around you, and the gas station's lights and your flashlight flicker now and then.",
       "For Dead Ducks Arcade: picking up gas tells you to take it to the generator. The generator no longer burns fuel for a round it was off, and a Nuke picked up between rounds goes off.",
+    ],
+    fixed: [
       "Grenades that go off in the air are drawn there, and the bow's right-button draw lets go when you let go.",
     ],
   },
   {
     id: "v288",
-    version: 288,
+    deployment: 288,
     date: "Nov 28, 2026",
     title: "The director",
     news: [
@@ -123,12 +132,14 @@ export const UPDATES = [
       "For Dead Ducks Arcade: when someone is low on ammo and can't afford more, a helicopter may drop a supply crate on the gas station roof. Press E at it and hold on what you want to take.",
       "For Dead Ducks Arcade: a duck low on health gets a bandage or two dropped beside it. Between rounds, a few walkers wander about and come for you if you get close, shine a light on them or hit them.",
       "For Dead Ducks Arcade: once every board on a church window is down, you can walk through it. At the generator, tap E to pour a jerry can and hold E to switch the power.",
+    ],
+    fixed: [
       "For Dead Ducks Arcade: red outlines no longer flash when zombies jump from roof to roof.",
     ],
   },
   {
     id: "v287",
-    version: 287,
+    deployment: 287,
     date: "Nov 28, 2026",
     title: "Heavier hits, harder falls",
     news: [
@@ -152,7 +163,7 @@ export const UPDATES = [
   },
   {
     id: "v286",
-    version: 286,
+    deployment: 286,
     date: "Nov 28, 2026",
     title: "Zombies move as a crowd",
     news: [
@@ -167,7 +178,7 @@ export const UPDATES = [
   },
   {
     id: "v285",
-    version: 285,
+    deployment: 285,
     date: "Nov 27, 2026",
     title: "A smaller game",
     news: [
@@ -180,7 +191,7 @@ export const UPDATES = [
   },
   {
     id: "v284",
-    version: 284,
+    deployment: 284,
     date: "Nov 22, 2026",
     title: "Zombies surround you",
     news: [
@@ -194,7 +205,7 @@ export const UPDATES = [
   },
   {
     id: "v283",
-    version: 283,
+    deployment: 283,
     date: "Nov 22, 2026",
     title: "Ammo fixes",
     news: [
@@ -205,7 +216,7 @@ export const UPDATES = [
   },
   {
     id: "v282",
-    version: 282,
+    deployment: 282,
     date: "Nov 22, 2026",
     title: "Guns have ammo in every mode",
     news: [
@@ -216,7 +227,7 @@ export const UPDATES = [
   },
   {
     id: "v281",
-    version: 281,
+    deployment: 281,
     date: "Nov 22, 2026",
     title: "Guns hit by caliber in every mode",
     news: [
@@ -227,7 +238,7 @@ export const UPDATES = [
   },
   {
     id: "v280",
-    version: 280,
+    deployment: 280,
     date: "Nov 22, 2026",
     title: "What you pick is in your hand",
     news: [
@@ -236,7 +247,7 @@ export const UPDATES = [
   },
   {
     id: "v279",
-    version: 279,
+    deployment: 279,
     date: "Nov 22, 2026",
     title: "No more chain gun",
     news: [
@@ -245,7 +256,7 @@ export const UPDATES = [
   },
   {
     id: "v278",
-    version: 278,
+    deployment: 278,
     date: "Nov 22, 2026",
     title: "Lobby and map fixes",
     news: [
@@ -256,7 +267,7 @@ export const UPDATES = [
   },
   {
     id: "v277",
-    version: 277,
+    deployment: 277,
     date: "Nov 22, 2026",
     title: "Zombies reach you",
     news: [
@@ -268,7 +279,7 @@ export const UPDATES = [
   },
   {
     id: "v276",
-    version: 276,
+    deployment: 276,
     date: "Nov 22, 2026",
     title: "See how deep the water is",
     news: [
@@ -277,7 +288,7 @@ export const UPDATES = [
   },
   {
     id: "v275",
-    version: 275,
+    deployment: 275,
     date: "Nov 22, 2026",
     title: "Ground 0 and deeper water",
     news: [
@@ -287,7 +298,7 @@ export const UPDATES = [
   },
   {
     id: "v274",
-    version: 274,
+    deployment: 274,
     date: "Nov 22, 2026",
     title: "The Boss, a built-in Sandbox game",
     news: [
@@ -297,7 +308,7 @@ export const UPDATES = [
   },
   {
     id: "v273",
-    version: 273,
+    deployment: 273,
     date: "Nov 22, 2026",
     title: "Trees as tall as they look",
     news: [
@@ -306,7 +317,7 @@ export const UPDATES = [
   },
   {
     id: "v272",
-    version: 272,
+    deployment: 272,
     date: "Nov 22, 2026",
     title: "No black lines in Sandbox",
     news: [
@@ -316,7 +327,7 @@ export const UPDATES = [
   },
   {
     id: "v271",
-    version: 271,
+    deployment: 271,
     date: "Nov 22, 2026",
     title: "Half steps",
     news: [
@@ -325,7 +336,7 @@ export const UPDATES = [
   },
   {
     id: "v270",
-    version: 270,
+    deployment: 270,
     date: "Nov 22, 2026",
     title: "Angelic weapons, orbs and shuffles",
     news: [
@@ -336,7 +347,7 @@ export const UPDATES = [
   },
   {
     id: "v269",
-    version: 269,
+    deployment: 269,
     date: "Nov 22, 2026",
     title: "One recoil number per gun",
     news: [
@@ -345,7 +356,7 @@ export const UPDATES = [
   },
   {
     id: "v268",
-    version: 268,
+    deployment: 268,
     date: "Nov 22, 2026",
     title: "Change the map in Sandbox",
     news: [
@@ -357,7 +368,7 @@ export const UPDATES = [
   },
   {
     id: "v267",
-    version: 267,
+    deployment: 267,
     date: "Nov 22, 2026",
     title: "The Seriat bible, rewritten",
     news: [
@@ -366,7 +377,7 @@ export const UPDATES = [
   },
   {
     id: "v266",
-    version: 266,
+    deployment: 266,
     date: "Nov 22, 2026",
     title: "No red rim in Sandbox",
     news: [
@@ -375,7 +386,7 @@ export const UPDATES = [
   },
   {
     id: "v265",
-    version: 265,
+    deployment: 265,
     date: "Nov 22, 2026",
     title: "Loot on the ground",
     news: [
@@ -385,7 +396,7 @@ export const UPDATES = [
   },
   {
     id: "v264",
-    version: 264,
+    deployment: 264,
     date: "Nov 22, 2026",
     title: "Draw the bow",
     news: [
@@ -394,7 +405,7 @@ export const UPDATES = [
   },
   {
     id: "v263",
-    version: 263,
+    deployment: 263,
     date: "Nov 22, 2026",
     title: "A new hotbar",
     news: [
@@ -404,7 +415,7 @@ export const UPDATES = [
   },
   {
     id: "v262",
-    version: 262,
+    deployment: 262,
     date: "Nov 22, 2026",
     title: "One in the chamber",
     news: [
@@ -414,7 +425,7 @@ export const UPDATES = [
   },
   {
     id: "v261",
-    version: 261,
+    deployment: 261,
     date: "Nov 22, 2026",
     title: "Shots spread as you keep firing",
     news: [
@@ -423,7 +434,7 @@ export const UPDATES = [
   },
   {
     id: "v260",
-    version: 260,
+    deployment: 260,
     date: "Nov 22, 2026",
     title: "Gun names in the bar",
     news: [
@@ -432,7 +443,7 @@ export const UPDATES = [
   },
   {
     id: "v259",
-    version: 259,
+    deployment: 259,
     date: "Nov 22, 2026",
     title: "The chair hits what it covers",
     news: [
@@ -442,7 +453,7 @@ export const UPDATES = [
   },
   {
     id: "v258",
-    version: 258,
+    deployment: 258,
     date: "Nov 22, 2026",
     title: "Tidier code",
     news: [
@@ -451,7 +462,7 @@ export const UPDATES = [
   },
   {
     id: "v257",
-    version: 257,
+    deployment: 257,
     date: "Nov 22, 2026",
     title: "Jumps and swings by height",
     news: [
@@ -460,7 +471,7 @@ export const UPDATES = [
   },
   {
     id: "v256",
-    version: 256,
+    deployment: 256,
     date: "Nov 22, 2026",
     title: "Darker below, smoother HP",
     news: [
@@ -472,7 +483,7 @@ export const UPDATES = [
   },
   {
     id: "v255",
-    version: 255,
+    deployment: 255,
     date: "Nov 22, 2026",
     title: "Zombies climb to the pump roof",
     news: [
@@ -481,7 +492,7 @@ export const UPDATES = [
   },
   {
     id: "v254",
-    version: 254,
+    deployment: 254,
     date: "Nov 22, 2026",
     title: "Heavy cars",
     news: [
@@ -493,7 +504,7 @@ export const UPDATES = [
   },
   {
     id: "v253",
-    version: 253,
+    deployment: 253,
     date: "Nov 22, 2026",
     title: "Grenades in rings",
     news: [
@@ -505,7 +516,7 @@ export const UPDATES = [
   },
   {
     id: "v252",
-    version: 252,
+    deployment: 252,
     date: "Nov 22, 2026",
     title: "Tidier files",
     news: [
@@ -514,7 +525,7 @@ export const UPDATES = [
   },
   {
     id: "v251",
-    version: 251,
+    deployment: 251,
     date: "Nov 22, 2026",
     title: "Bigger ducks are heavier",
     news: [
@@ -524,7 +535,7 @@ export const UPDATES = [
   },
   {
     id: "v250",
-    version: 250,
+    deployment: 250,
     date: "Nov 22, 2026",
     title: "Buttons off the corners",
     news: [
@@ -535,7 +546,7 @@ export const UPDATES = [
   },
   {
     id: "v249",
-    version: 249,
+    deployment: 249,
     date: "Nov 22, 2026",
     title: "No more ladder lines",
     news: [
@@ -545,7 +556,7 @@ export const UPDATES = [
   },
   {
     id: "v248",
-    version: 248,
+    deployment: 248,
     date: "Nov 22, 2026",
     title: "Tidier Select screen",
     news: [
@@ -554,7 +565,7 @@ export const UPDATES = [
   },
   {
     id: "v247",
-    version: 247,
+    deployment: 247,
     date: "Nov 22, 2026",
     title: "A rainbow arena",
     news: [
@@ -564,7 +575,7 @@ export const UPDATES = [
   },
   {
     id: "v246",
-    version: 246,
+    deployment: 246,
     date: "Nov 22, 2026",
     title: "Smaller map files",
     news: [
@@ -573,7 +584,7 @@ export const UPDATES = [
   },
   {
     id: "v245",
-    version: 245,
+    deployment: 245,
     date: "Nov 22, 2026",
     title: "Tidier walking maps",
     news: [
@@ -582,7 +593,7 @@ export const UPDATES = [
   },
   {
     id: "v244",
-    version: 244,
+    deployment: 244,
     date: "Nov 22, 2026",
     title: "Zombies spread out",
     news: [
@@ -591,7 +602,7 @@ export const UPDATES = [
   },
   {
     id: "v243",
-    version: 243,
+    deployment: 243,
     date: "Nov 22, 2026",
     title: "Your pick sticks",
     news: [
@@ -601,7 +612,7 @@ export const UPDATES = [
   },
   {
     id: "v242",
-    version: 242,
+    deployment: 242,
     date: "Nov 22, 2026",
     title: "See-through tiles again",
     news: [
@@ -613,7 +624,7 @@ export const UPDATES = [
   },
   {
     id: "v241",
-    version: 241,
+    deployment: 241,
     date: "Nov 22, 2026",
     title: "One rule for crowds",
     news: [
@@ -623,7 +634,7 @@ export const UPDATES = [
   },
   {
     id: "v240",
-    version: 240,
+    deployment: 240,
     date: "Nov 22, 2026",
     title: "One place for HP",
     news: [
@@ -633,7 +644,7 @@ export const UPDATES = [
   },
   {
     id: "v239",
-    version: 239,
+    deployment: 239,
     date: "Nov 22, 2026",
     title: "Tidier action window",
     news: [
@@ -643,7 +654,7 @@ export const UPDATES = [
   },
   {
     id: "v238",
-    version: 238,
+    deployment: 238,
     date: "Nov 21, 2026",
     title: "One push for everything",
     news: [
@@ -653,7 +664,7 @@ export const UPDATES = [
   },
   {
     id: "v237",
-    version: 237,
+    deployment: 237,
     date: "Nov 21, 2026",
     title: "Tidier board screen",
     news: [
@@ -662,7 +673,7 @@ export const UPDATES = [
   },
   {
     id: "v236",
-    version: 236,
+    deployment: 236,
     date: "Nov 21, 2026",
     title: "One set of units",
     news: [
@@ -672,7 +683,7 @@ export const UPDATES = [
   },
   {
     id: "v235",
-    version: 235,
+    deployment: 235,
     date: "Nov 21, 2026",
     title: "Zombies growl before they hit",
     news: [
@@ -681,7 +692,7 @@ export const UPDATES = [
   },
   {
     id: "v234",
-    version: 234,
+    deployment: 234,
     date: "Nov 21, 2026",
     title: "Tidier actions",
     news: [
@@ -690,7 +701,7 @@ export const UPDATES = [
   },
   {
     id: "v233",
-    version: 233,
+    deployment: 233,
     date: "Nov 21, 2026",
     title: "One way to know how high",
     news: [
@@ -699,7 +710,7 @@ export const UPDATES = [
   },
   {
     id: "v232",
-    version: 232,
+    deployment: 232,
     date: "Nov 21, 2026",
     title: "Tidier vote rules",
     news: [
@@ -708,7 +719,7 @@ export const UPDATES = [
   },
   {
     id: "v231",
-    version: 231,
+    deployment: 231,
     date: "Nov 21, 2026",
     title: "Tidier room rules",
     news: [
@@ -717,7 +728,7 @@ export const UPDATES = [
   },
   {
     id: "v230",
-    version: 230,
+    deployment: 230,
     date: "Nov 21, 2026",
     title: "Tidier weapons rules",
     news: [
@@ -726,7 +737,7 @@ export const UPDATES = [
   },
   {
     id: "v229",
-    version: 229,
+    deployment: 229,
     date: "Nov 21, 2026",
     title: "Your own hotbar, everywhere",
     news: [
@@ -737,7 +748,7 @@ export const UPDATES = [
   },
   {
     id: "v228",
-    version: 228,
+    deployment: 228,
     date: "Nov 21, 2026",
     title: "Tidier rules",
     news: [
@@ -746,7 +757,7 @@ export const UPDATES = [
   },
   {
     id: "v227",
-    version: 227,
+    deployment: 227,
     date: "Nov 21, 2026",
     title: "Tiles instead of duck lengths",
     news: [
@@ -756,7 +767,7 @@ export const UPDATES = [
   },
   {
     id: "v226",
-    version: 226,
+    deployment: 226,
     date: "Nov 21, 2026",
     title: "One weapon engine",
     news: [
@@ -765,7 +776,7 @@ export const UPDATES = [
   },
   {
     id: "v225",
-    version: 225,
+    deployment: 225,
     date: "Nov 21, 2026",
     title: "Shots never cut out, the aim stick moved in",
     news: [
@@ -775,7 +786,7 @@ export const UPDATES = [
   },
   {
     id: "v224",
-    version: 224,
+    deployment: 224,
     date: "Nov 21, 2026",
     title: "The plank fixed, a roomier phone screen",
     news: [
@@ -787,7 +798,7 @@ export const UPDATES = [
   },
   {
     id: "v223",
-    version: 223,
+    deployment: 223,
     date: "Nov 21, 2026",
     title: "Zombies lean back before they hit",
     news: [
@@ -800,7 +811,7 @@ export const UPDATES = [
   },
   {
     id: "v222",
-    version: 222,
+    deployment: 222,
     date: "Nov 21, 2026",
     title: "Calibers, climbable cars, the plank",
     news: [
@@ -823,14 +834,14 @@ export const UPDATES = [
   },
   {
     id: "v221",
-    version: 221,
+    deployment: 221,
     date: "Nov 21, 2026",
     title: "Single player under Play",
     news: ["Play now asks Single player or Multiplayer."],
   },
   {
     id: "v220",
-    version: 220,
+    deployment: 220,
     date: "Nov 21, 2026",
     title: "Ethan, skin colors, a lower jump",
     news: [
@@ -844,7 +855,7 @@ export const UPDATES = [
   },
   {
     id: "v219",
-    version: 219,
+    deployment: 219,
     date: "Nov 21, 2026",
     title: "Shorter sprint, Survival ghosts",
     news: [
@@ -857,7 +868,7 @@ export const UPDATES = [
   },
   {
     id: "v218",
-    version: 218,
+    deployment: 218,
     date: "Nov 21, 2026",
     title: "Fixes from your video",
     news: [
@@ -873,7 +884,7 @@ export const UPDATES = [
   },
   {
     id: "v217",
-    version: 217,
+    deployment: 217,
     date: "Nov 21, 2026",
     title: "Tidying up",
     news: [
@@ -882,7 +893,7 @@ export const UPDATES = [
   },
   {
     id: "v216",
-    version: 216,
+    deployment: 216,
     date: "Nov 21, 2026",
     title: "Tidying up",
     news: [
@@ -891,7 +902,7 @@ export const UPDATES = [
   },
   {
     id: "v215",
-    version: 215,
+    deployment: 215,
     date: "Nov 21, 2026",
     title: "Smoother hits",
     news: [
@@ -900,7 +911,7 @@ export const UPDATES = [
   },
   {
     id: "v214",
-    version: 214,
+    deployment: 214,
     date: "Nov 21, 2026",
     title: "Less busywork per frame",
     news: [
@@ -909,7 +920,7 @@ export const UPDATES = [
   },
   {
     id: "v213",
-    version: 213,
+    deployment: 213,
     date: "Nov 21, 2026",
     title: "Stats in one place",
     news: [
@@ -918,7 +929,7 @@ export const UPDATES = [
   },
   {
     id: "v212",
-    version: 212,
+    deployment: 212,
     date: "Nov 21, 2026",
     title: "Tidying up",
     news: [
@@ -927,7 +938,7 @@ export const UPDATES = [
   },
   {
     id: "v211",
-    version: 211,
+    deployment: 211,
     date: "Nov 21, 2026",
     title: "One armory",
     news: [
@@ -936,7 +947,7 @@ export const UPDATES = [
   },
   {
     id: "v210",
-    version: 210,
+    deployment: 210,
     date: "Nov 21, 2026",
     title: "Blur only when it's smooth",
     news: [
@@ -945,7 +956,7 @@ export const UPDATES = [
   },
   {
     id: "v209",
-    version: 209,
+    deployment: 209,
     date: "Nov 21, 2026",
     title: "Tidying up",
     news: [
@@ -954,7 +965,7 @@ export const UPDATES = [
   },
   {
     id: "v208",
-    version: 208,
+    deployment: 208,
     date: "Nov 21, 2026",
     title: "A quick fix",
     news: [
@@ -963,7 +974,7 @@ export const UPDATES = [
   },
   {
     id: "v207",
-    version: 207,
+    deployment: 207,
     date: "Nov 21, 2026",
     title: "Wounds without the hitch",
     news: [
@@ -972,7 +983,7 @@ export const UPDATES = [
   },
   {
     id: "v206",
-    version: 206,
+    deployment: 206,
     date: "Nov 21, 2026",
     title: "A faster sprint",
     news: [
@@ -985,7 +996,7 @@ export const UPDATES = [
   },
   {
     id: "v205",
-    version: 205,
+    deployment: 205,
     date: "Nov 20, 2026",
     title: "One zombie for every mode",
     news: [
@@ -998,14 +1009,14 @@ export const UPDATES = [
   },
   {
     id: "v204",
-    version: 204,
+    deployment: 204,
     date: "Nov 20, 2026",
     title: "Zombies without the stutter",
     news: ["Zombies coming in no longer make the game stutter."],
   },
   {
     id: "v203",
-    version: 203,
+    deployment: 203,
     date: "Nov 20, 2026",
     title: "Fixes",
     news: [
@@ -1014,7 +1025,7 @@ export const UPDATES = [
   },
   {
     id: "v202",
-    version: 202,
+    deployment: 202,
     date: "Nov 20, 2026",
     title: "Every color yours",
     news: [
@@ -1023,7 +1034,7 @@ export const UPDATES = [
   },
   {
     id: "v201",
-    version: 201,
+    deployment: 201,
     date: "Nov 20, 2026",
     title: "Smoother, and a line to read",
     news: [
@@ -1033,7 +1044,7 @@ export const UPDATES = [
   },
   {
     id: "v200",
-    version: 200,
+    deployment: 200,
     date: "Nov 20, 2026",
     title: "Customize at once",
     news: [
@@ -1042,7 +1053,7 @@ export const UPDATES = [
   },
   {
     id: "v199",
-    version: 199,
+    deployment: 199,
     date: "Nov 20, 2026",
     title: "No more freezing",
     news: [
@@ -1052,7 +1063,7 @@ export const UPDATES = [
   },
   {
     id: "v198",
-    version: 198,
+    deployment: 198,
     date: "Nov 20, 2026",
     title: "Your card, your crop",
     news: [
@@ -1061,7 +1072,7 @@ export const UPDATES = [
   },
   {
     id: "v197",
-    version: 197,
+    deployment: 197,
     date: "Nov 20, 2026",
     title: "One gun",
     news: [
@@ -1071,7 +1082,7 @@ export const UPDATES = [
   },
   {
     id: "v196",
-    version: 196,
+    deployment: 196,
     date: "Nov 20, 2026",
     title: "Open where it looks open",
     news: [
@@ -1082,7 +1093,7 @@ export const UPDATES = [
   },
   {
     id: "v195",
-    version: 195,
+    deployment: 195,
     date: "Nov 20, 2026",
     title: "Loaded before you land",
     news: [
@@ -1099,7 +1110,7 @@ export const UPDATES = [
   },
   {
     id: "v194",
-    version: 194,
+    deployment: 194,
     date: "Nov 20, 2026",
     title: "No more dragging",
     news: [
@@ -1108,7 +1119,7 @@ export const UPDATES = [
   },
   {
     id: "v193",
-    version: 193,
+    deployment: 193,
     date: "Nov 20, 2026",
     title: "Clear previews",
     news: [
@@ -1122,7 +1133,7 @@ export const UPDATES = [
   },
   {
     id: "v192",
-    version: 192,
+    deployment: 192,
     date: "Nov 20, 2026",
     title: "Lighter ducks",
     news: [
@@ -1131,7 +1142,7 @@ export const UPDATES = [
   },
   {
     id: "v191",
-    version: 191,
+    deployment: 191,
     date: "Nov 20, 2026",
     title: "No pop-in at the start",
     news: [
@@ -1144,7 +1155,7 @@ export const UPDATES = [
   },
   {
     id: "v190",
-    version: 190,
+    deployment: 190,
     date: "Nov 20, 2026",
     title: "Zombies keep their skin",
     news: [
@@ -1157,14 +1168,14 @@ export const UPDATES = [
   },
   {
     id: "v189",
-    version: 189,
+    deployment: 189,
     date: "Nov 20, 2026",
     title: "Lighter ducks",
     news: ["Ducks load a little lighter."],
   },
   {
     id: "v188",
-    version: 188,
+    deployment: 188,
     date: "Nov 20, 2026",
     title: "Right-click a zone",
     news: [
@@ -1176,7 +1187,7 @@ export const UPDATES = [
   },
   {
     id: "v187",
-    version: 187,
+    deployment: 187,
     date: "Nov 20, 2026",
     title: "Zones on the tiles",
     news: [
@@ -1185,7 +1196,7 @@ export const UPDATES = [
   },
   {
     id: "v186",
-    version: 186,
+    deployment: 186,
     date: "Nov 20, 2026",
     title: "Gentler sprint, dearer gas",
     news: [
@@ -1197,7 +1208,7 @@ export const UPDATES = [
   },
   {
     id: "v185",
-    version: 185,
+    deployment: 185,
     date: "Nov 20, 2026",
     title: "The sniper watches",
     news: [
@@ -1208,7 +1219,7 @@ export const UPDATES = [
   },
   {
     id: "v184",
-    version: 184,
+    deployment: 184,
     date: "Nov 20, 2026",
     title: "Shorter sprint, UI scale",
     news: [
@@ -1220,7 +1231,7 @@ export const UPDATES = [
   },
   {
     id: "v183",
-    version: 183,
+    deployment: 183,
     date: "Nov 20, 2026",
     title: "M like a spawn",
     news: [
@@ -1229,7 +1240,7 @@ export const UPDATES = [
   },
   {
     id: "v182",
-    version: 182,
+    deployment: 182,
     date: "Nov 20, 2026",
     title: "Phones on their side",
     news: [
@@ -1238,7 +1249,7 @@ export const UPDATES = [
   },
   {
     id: "v181",
-    version: 181,
+    deployment: 181,
     date: "Nov 20, 2026",
     title: "Act",
     news: [
@@ -1248,7 +1259,7 @@ export const UPDATES = [
   },
   {
     id: "v180",
-    version: 180,
+    deployment: 180,
     date: "Nov 20, 2026",
     title: "The Seriat bible in color",
     news: [
@@ -1257,7 +1268,7 @@ export const UPDATES = [
   },
   {
     id: "v179",
-    version: 179,
+    deployment: 179,
     date: "Nov 20, 2026",
     title: "Zero and default",
     news: [
@@ -1267,7 +1278,7 @@ export const UPDATES = [
   },
   {
     id: "v178",
-    version: 178,
+    deployment: 178,
     date: "Nov 20, 2026",
     title: "Climbing ladders",
     news: [
@@ -1277,7 +1288,7 @@ export const UPDATES = [
   },
   {
     id: "v177",
-    version: 177,
+    deployment: 177,
     date: "Nov 20, 2026",
     title: "Gunmen stay out of walls",
     news: [
@@ -1287,7 +1298,7 @@ export const UPDATES = [
   },
   {
     id: "v176",
-    version: 176,
+    deployment: 176,
     date: "Nov 20, 2026",
     title: "More old console colors",
     news: [
@@ -1296,7 +1307,7 @@ export const UPDATES = [
   },
   {
     id: "v175",
-    version: 175,
+    deployment: 175,
     date: "Nov 20, 2026",
     title: "Old console colors",
     news: [
@@ -1305,7 +1316,7 @@ export const UPDATES = [
   },
   {
     id: "v174",
-    version: 174,
+    deployment: 174,
     date: "Nov 20, 2026",
     title: "Gunmen come in properly",
     news: [
@@ -1314,7 +1325,7 @@ export const UPDATES = [
   },
   {
     id: "v173",
-    version: 173,
+    deployment: 173,
     date: "Nov 20, 2026",
     title: "Walls up high",
     news: [
@@ -1324,7 +1335,7 @@ export const UPDATES = [
   },
   {
     id: "v172",
-    version: 172,
+    deployment: 172,
     date: "Nov 20, 2026",
     title: "Build a house",
     news: [
@@ -1333,7 +1344,7 @@ export const UPDATES = [
   },
   {
     id: "v171",
-    version: 171,
+    deployment: 171,
     date: "Nov 20, 2026",
     title: "Real pixel cards",
     news: [
@@ -1343,7 +1354,7 @@ export const UPDATES = [
   },
   {
     id: "v170",
-    version: 170,
+    deployment: 170,
     date: "Nov 20, 2026",
     title: "Real pixel flames",
     news: [
@@ -1353,7 +1364,7 @@ export const UPDATES = [
   },
   {
     id: "v169",
-    version: 169,
+    deployment: 169,
     date: "Nov 20, 2026",
     title: "Every board map in real pixels",
     news: [
@@ -1364,7 +1375,7 @@ export const UPDATES = [
   },
   {
     id: "v168",
-    version: 168,
+    deployment: 168,
     date: "Nov 20, 2026",
     title: "Seriat limits and param files",
     news: [
@@ -1378,7 +1389,7 @@ export const UPDATES = [
   },
   {
     id: "v167",
-    version: 167,
+    deployment: 167,
     date: "Nov 20, 2026",
     title: "Groups back in Build",
     news: [
@@ -1388,7 +1399,7 @@ export const UPDATES = [
   },
   {
     id: "v166",
-    version: 166,
+    deployment: 166,
     date: "Nov 20, 2026",
     title: "Merchants who fight back for real",
     news: [
@@ -1402,7 +1413,7 @@ export const UPDATES = [
   },
   {
     id: "v165",
-    version: 165,
+    deployment: 165,
     date: "Nov 20, 2026",
     title: "Your game modes at the start",
     news: [
@@ -1414,7 +1425,7 @@ export const UPDATES = [
   },
   {
     id: "v164",
-    version: 164,
+    deployment: 164,
     date: "Nov 20, 2026",
     title: "Hearts, notes and pictures on zones",
     news: [
@@ -1425,7 +1436,7 @@ export const UPDATES = [
   },
   {
     id: "v163",
-    version: 163,
+    deployment: 163,
     date: "Nov 20, 2026",
     title: "Walls, colors and groups in their own list",
     news: [
@@ -1437,7 +1448,7 @@ export const UPDATES = [
   },
   {
     id: "v162",
-    version: 162,
+    deployment: 162,
     date: "Nov 20, 2026",
     title: "Kings of the hill, and game over",
     news: [
@@ -1450,7 +1461,7 @@ export const UPDATES = [
   },
   {
     id: "v161",
-    version: 161,
+    deployment: 161,
     date: "Nov 20, 2026",
     title: "Who may use your NPCs and groups",
     news: [
@@ -1460,7 +1471,7 @@ export const UPDATES = [
   },
   {
     id: "v160",
-    version: 160,
+    deployment: 160,
     date: "Nov 20, 2026",
     title: "Game modes and their maps",
     news: [
@@ -1470,7 +1481,7 @@ export const UPDATES = [
   },
   {
     id: "v159",
-    version: 159,
+    deployment: 159,
     date: "Nov 20, 2026",
     title: "Shared game modes and maps",
     news: [
@@ -1481,7 +1492,7 @@ export const UPDATES = [
   },
   {
     id: "v158",
-    version: 158,
+    deployment: 158,
     date: "Nov 20, 2026",
     title: "Weapons and items for the whole game",
     news: [
@@ -1491,7 +1502,7 @@ export const UPDATES = [
   },
   {
     id: "v157",
-    version: 157,
+    deployment: 157,
     date: "Nov 20, 2026",
     title: "Loot looks, and smoother maps",
     news: [
@@ -1501,7 +1512,7 @@ export const UPDATES = [
   },
   {
     id: "v156",
-    version: 156,
+    deployment: 156,
     date: "Nov 20, 2026",
     title: "Board loot with its own numbers",
     news: [
@@ -1510,7 +1521,7 @@ export const UPDATES = [
   },
   {
     id: "v155",
-    version: 155,
+    deployment: 155,
     date: "Nov 20, 2026",
     title: "Loot with its own numbers",
     news: [
@@ -1520,7 +1531,7 @@ export const UPDATES = [
   },
   {
     id: "v154",
-    version: 154,
+    deployment: 154,
     date: "Nov 20, 2026",
     title: "What loot holds",
     news: [
@@ -1532,7 +1543,7 @@ export const UPDATES = [
   },
   {
     id: "v153",
-    version: 153,
+    deployment: 153,
     date: "Nov 20, 2026",
     title: "Loot that keeps coming",
     news: [
@@ -1542,7 +1553,7 @@ export const UPDATES = [
   },
   {
     id: "v152",
-    version: 152,
+    deployment: 152,
     date: "Nov 20, 2026",
     title: "Ready-made ducks",
     news: [
@@ -1551,7 +1562,7 @@ export const UPDATES = [
   },
   {
     id: "v151",
-    version: 151,
+    deployment: 151,
     date: "Nov 20, 2026",
     title: "Recursive",
     news: [
@@ -1561,7 +1572,7 @@ export const UPDATES = [
   },
   {
     id: "v150",
-    version: 150,
+    deployment: 150,
     date: "Nov 20, 2026",
     title: "Your own game modes",
     news: [
@@ -1571,7 +1582,7 @@ export const UPDATES = [
   },
   {
     id: "v149",
-    version: 149,
+    deployment: 149,
     date: "Nov 20, 2026",
     title: "Settings file",
     news: [
@@ -1581,7 +1592,7 @@ export const UPDATES = [
   },
   {
     id: "v148",
-    version: 148,
+    deployment: 148,
     date: "Nov 20, 2026",
     title: "Bigger boards",
     news: [
@@ -1591,7 +1602,7 @@ export const UPDATES = [
   },
   {
     id: "v147",
-    version: 147,
+    deployment: 147,
     date: "Nov 20, 2026",
     title: "Rules",
     news: [
@@ -1600,7 +1611,7 @@ export const UPDATES = [
   },
   {
     id: "v146",
-    version: 146,
+    deployment: 146,
     date: "Nov 20, 2026",
     title: "See-through floors",
     news: [
@@ -1609,7 +1620,7 @@ export const UPDATES = [
   },
   {
     id: "v145",
-    version: 145,
+    deployment: 145,
     date: "Nov 20, 2026",
     title: "Groups, and NPCs up high",
     news: [
@@ -1621,7 +1632,7 @@ export const UPDATES = [
   },
   {
     id: "v144",
-    version: 144,
+    deployment: 144,
     date: "Nov 20, 2026",
     title: "Slopes",
     news: [
@@ -1630,7 +1641,7 @@ export const UPDATES = [
   },
   {
     id: "v143",
-    version: 143,
+    deployment: 143,
     date: "Nov 20, 2026",
     title: "Climbing",
     news: [
@@ -1640,7 +1651,7 @@ export const UPDATES = [
   },
   {
     id: "v142",
-    version: 142,
+    deployment: 142,
     date: "Nov 20, 2026",
     title: "Floors you stand on",
     news: [
@@ -1650,7 +1661,7 @@ export const UPDATES = [
   },
   {
     id: "v141",
-    version: 141,
+    deployment: 141,
     date: "Nov 20, 2026",
     title: "More ways to pick squares",
     news: [
@@ -1660,7 +1671,7 @@ export const UPDATES = [
   },
   {
     id: "v140",
-    version: 140,
+    deployment: 140,
     date: "Nov 20, 2026",
     title: "Looks and locks",
     news: [
@@ -1674,7 +1685,7 @@ export const UPDATES = [
   },
   {
     id: "v139",
-    version: 139,
+    deployment: 139,
     date: "Nov 20, 2026",
     title: "Outlines and pixel ducks",
     news: [
@@ -1684,7 +1695,7 @@ export const UPDATES = [
   },
   {
     id: "v138",
-    version: 138,
+    deployment: 138,
     date: "Nov 20, 2026",
     title: "Survival, fixed up",
     news: [
@@ -1696,7 +1707,7 @@ export const UPDATES = [
   },
   {
     id: "v137",
-    version: 137,
+    deployment: 137,
     date: "Nov 20, 2026",
     title: "Walls, inside out, and the dark",
     news: [
@@ -1707,7 +1718,7 @@ export const UPDATES = [
   },
   {
     id: "v136",
-    version: 136,
+    deployment: 136,
     date: "Nov 20, 2026",
     title: "Zones that think",
     news: [
@@ -1719,7 +1730,7 @@ export const UPDATES = [
   },
   {
     id: "v135",
-    version: 135,
+    deployment: 135,
     date: "Nov 20, 2026",
     title: "Callers",
     news: [
@@ -1731,7 +1742,7 @@ export const UPDATES = [
   },
   {
     id: "v134",
-    version: 134,
+    deployment: 134,
     date: "Nov 20, 2026",
     title: "Everything is a zone",
     news: [
@@ -1753,7 +1764,7 @@ export const UPDATES = [
   },
   {
     id: "v133",
-    version: 133,
+    deployment: 133,
     date: "Nov 20, 2026",
     title: "Sightlines",
     news: [
@@ -1763,7 +1774,7 @@ export const UPDATES = [
   },
   {
     id: "v132",
-    version: 132,
+    deployment: 132,
     date: "Nov 20, 2026",
     title: "Tabs on every block",
     news: [
@@ -1775,7 +1786,7 @@ export const UPDATES = [
   },
   {
     id: "v131",
-    version: 131,
+    deployment: 131,
     date: "Nov 20, 2026",
     title: "Move, turn and size blocks",
     news: [
@@ -1786,7 +1797,7 @@ export const UPDATES = [
   },
   {
     id: "v130",
-    version: 130,
+    deployment: 130,
     date: "Nov 20, 2026",
     title: "Survival",
     news: [
@@ -1797,7 +1808,7 @@ export const UPDATES = [
   },
   {
     id: "v129",
-    version: 129,
+    deployment: 129,
     date: "Nov 19, 2026",
     title: "God mode",
     news: [
@@ -1806,7 +1817,7 @@ export const UPDATES = [
   },
   {
     id: "v128",
-    version: 128,
+    deployment: 128,
     date: "Nov 19, 2026",
     title: "Walk through while invisible",
     news: [
@@ -1815,7 +1826,7 @@ export const UPDATES = [
   },
   {
     id: "v127",
-    version: 127,
+    deployment: 127,
     date: "Nov 19, 2026",
     title: "The Seriat bible",
     news: [
@@ -1824,7 +1835,7 @@ export const UPDATES = [
   },
   {
     id: "v126",
-    version: 126,
+    deployment: 126,
     date: "Nov 19, 2026",
     title: "Two item slots",
     news: [
@@ -1838,7 +1849,7 @@ export const UPDATES = [
   },
   {
     id: "v125",
-    version: 125,
+    deployment: 125,
     date: "Nov 19, 2026",
     title: "Single Player stays home",
     news: [
@@ -1854,7 +1865,7 @@ export const UPDATES = [
   },
   {
     id: "v124",
-    version: 124,
+    deployment: 124,
     date: "Nov 19, 2026",
     title: "Melee weapons wear out",
     news: [
@@ -1868,7 +1879,7 @@ export const UPDATES = [
   },
   {
     id: "v123",
-    version: 123,
+    deployment: 123,
     date: "Nov 19, 2026",
     title: "Zombies keep up with you",
     news: [
@@ -1880,7 +1891,7 @@ export const UPDATES = [
   },
   {
     id: "v122",
-    version: 122,
+    deployment: 122,
     date: "Nov 19, 2026",
     title: "Fire stays on its floor, L for the laser",
     news: [
@@ -1901,7 +1912,7 @@ export const UPDATES = [
   },
   {
     id: "v121",
-    version: 121,
+    deployment: 121,
     date: "Nov 19, 2026",
     title: "A glowing laser, no more squish",
     news: [
@@ -1914,7 +1925,7 @@ export const UPDATES = [
   },
   {
     id: "v120",
-    version: 120,
+    deployment: 120,
     date: "Nov 19, 2026",
     title: "Guns fade with their ducks",
     news: [],
@@ -1924,7 +1935,7 @@ export const UPDATES = [
   },
   {
     id: "v119",
-    version: 119,
+    deployment: 119,
     date: "Nov 19, 2026",
     title: "The map vote shows at once",
     news: [],
@@ -1934,7 +1945,7 @@ export const UPDATES = [
   },
   {
     id: "v118",
-    version: 118,
+    deployment: 118,
     date: "Nov 19, 2026",
     title: "Two double barrels and a ladder",
     news: [
@@ -1951,7 +1962,7 @@ export const UPDATES = [
   },
   {
     id: "v117",
-    version: 117,
+    deployment: 117,
     date: "Nov 19, 2026",
     title: "Loading covers the pop-in",
     news: [],
@@ -1961,7 +1972,7 @@ export const UPDATES = [
   },
   {
     id: "v116",
-    version: 116,
+    deployment: 116,
     date: "Nov 19, 2026",
     title: "A softer ending",
     news: [
@@ -1980,7 +1991,7 @@ export const UPDATES = [
   },
   {
     id: "v115",
-    version: 115,
+    deployment: 115,
     date: "Nov 19, 2026",
     title: "Smashed walls and the M&P9",
     news: [
@@ -1994,7 +2005,7 @@ export const UPDATES = [
   },
   {
     id: "v114",
-    version: 114,
+    deployment: 114,
     date: "Nov 19, 2026",
     title: "Dead Ducks Arcade, rebalanced",
     news: [
@@ -2010,7 +2021,7 @@ export const UPDATES = [
   },
   {
     id: "v113",
-    version: 113,
+    deployment: 113,
     date: "Nov 19, 2026",
     title: "Lighter settings keep the countdown",
     news: [],
@@ -2020,7 +2031,7 @@ export const UPDATES = [
   },
   {
     id: "v112",
-    version: 112,
+    deployment: 112,
     date: "Nov 19, 2026",
     title: "A third less to download",
     news: [
@@ -2030,7 +2041,7 @@ export const UPDATES = [
   },
   {
     id: "v111",
-    version: 111,
+    deployment: 111,
     date: "Nov 19, 2026",
     title: "A much quicker front screen",
     news: [
@@ -2040,7 +2051,7 @@ export const UPDATES = [
   },
   {
     id: "v110",
-    version: 110,
+    deployment: 110,
     date: "Nov 19, 2026",
     title: "Build a brain without typing",
     news: [
@@ -2050,7 +2061,7 @@ export const UPDATES = [
   },
   {
     id: "v109",
-    version: 109,
+    deployment: 109,
     date: "Nov 19, 2026",
     title: "Spawns that follow their color",
     news: [
@@ -2061,7 +2072,7 @@ export const UPDATES = [
   },
   {
     id: "v108",
-    version: 108,
+    deployment: 108,
     date: "Nov 19, 2026",
     title: "Quieter, and respawns that look the part",
     news: [
@@ -2073,7 +2084,7 @@ export const UPDATES = [
   },
   {
     id: "v107",
-    version: 107,
+    deployment: 107,
     date: "Nov 19, 2026",
     title: "Numberat is now Seriat",
     news: [
@@ -2084,7 +2095,7 @@ export const UPDATES = [
   },
   {
     id: "v106",
-    version: 106,
+    deployment: 106,
     date: "Nov 19, 2026",
     title: "Copy, paste and cheat mode",
     news: [
@@ -2100,7 +2111,7 @@ export const UPDATES = [
   },
   {
     id: "v105",
-    version: 105,
+    deployment: 105,
     date: "Nov 19, 2026",
     title: "File Explorer folders, pixel files, smoother rain",
     news: [
@@ -2116,7 +2127,7 @@ export const UPDATES = [
   },
   {
     id: "v104",
-    version: 104,
+    deployment: 104,
     date: "Nov 19, 2026",
     title: "Sizes that line up",
     news: [
@@ -2126,7 +2137,7 @@ export const UPDATES = [
   },
   {
     id: "v103",
-    version: 103,
+    deployment: 103,
     date: "Nov 19, 2026",
     title: "Throw the chair, everyone burns",
     news: [
@@ -2141,7 +2152,7 @@ export const UPDATES = [
   },
   {
     id: "v102",
-    version: 102,
+    deployment: 102,
     date: "Nov 19, 2026",
     title: "Duck sizes, and an easier install",
     news: [
@@ -2154,7 +2165,7 @@ export const UPDATES = [
   },
   {
     id: "v101",
-    version: 101,
+    deployment: 101,
     date: "Nov 19, 2026",
     title: "Sandbox: plain maps, one-press windows",
     news: [
@@ -2166,7 +2177,7 @@ export const UPDATES = [
   },
   {
     id: "v100",
-    version: 100,
+    deployment: 100,
     date: "Nov 19, 2026",
     title: "A light install for slow connections",
     news: [
@@ -2176,7 +2187,7 @@ export const UPDATES = [
   },
   {
     id: "v99",
-    version: 99,
+    deployment: 99,
     date: "Nov 19, 2026",
     title: "Smoother Downpour, smarter brains",
     news: [
@@ -2188,7 +2199,7 @@ export const UPDATES = [
   },
   {
     id: "v98",
-    version: 98,
+    deployment: 98,
     date: "Nov 19, 2026",
     title: "Example brains",
     news: [
@@ -2198,7 +2209,7 @@ export const UPDATES = [
   },
   {
     id: "v97",
-    version: 97,
+    deployment: 97,
     date: "Nov 19, 2026",
     title: "Faster maps, and NPC brains",
     news: [
@@ -2210,7 +2221,7 @@ export const UPDATES = [
   },
   {
     id: "v96",
-    version: 96,
+    deployment: 96,
     date: "Nov 19, 2026",
     title: "Seriat help, checked",
     news: [],
@@ -2220,7 +2231,7 @@ export const UPDATES = [
   },
   {
     id: "v95",
-    version: 95,
+    deployment: 95,
     date: "Nov 19, 2026",
     title: "Seriat files that do things",
     news: [
@@ -2234,7 +2245,7 @@ export const UPDATES = [
   },
   {
     id: "v94",
-    version: 94,
+    deployment: 94,
     date: "Nov 19, 2026",
     title: "Faster Night Show, Seriat line rules",
     news: [
@@ -2247,7 +2258,7 @@ export const UPDATES = [
   },
   {
     id: "v93",
-    version: 93,
+    deployment: 93,
     date: "Nov 19, 2026",
     title: "Seriat speaks math",
     news: [
@@ -2261,7 +2272,7 @@ export const UPDATES = [
   },
   {
     id: "v92",
-    version: 92,
+    deployment: 92,
     date: "Nov 19, 2026",
     title: "Sandbox rights, defaults and Seriat",
     news: [
@@ -2274,7 +2285,7 @@ export const UPDATES = [
   },
   {
     id: "v91",
-    version: 91,
+    deployment: 91,
     date: "Nov 19, 2026",
     title: "HP in tenths, hide ui, and Sandbox fixes",
     news: [
@@ -2302,7 +2313,7 @@ export const UPDATES = [
   },
   {
     id: "v90",
-    version: 90,
+    deployment: 90,
     date: "Nov 19, 2026",
     title: "Sandbox",
     news: [
@@ -2326,7 +2337,7 @@ export const UPDATES = [
   },
   {
     id: "v89",
-    version: 89,
+    deployment: 89,
     date: "Nov 18, 2026",
     title: "Health, stamina and sharper weapons everywhere",
     news: [
@@ -2358,7 +2369,7 @@ export const UPDATES = [
   },
   {
     id: "v88",
-    version: 88,
+    deployment: 88,
     date: "Nov 18, 2026",
     title: "Single Player, merchants and fair points",
     news: [
@@ -2393,7 +2404,7 @@ export const UPDATES = [
   },
   {
     id: "v87",
-    version: 87,
+    deployment: 87,
     date: "Nov 17, 2026",
     title: "A fair Justin, clean bullets",
     news: [
@@ -2408,7 +2419,7 @@ export const UPDATES = [
   },
   {
     id: "v86",
-    version: 86,
+    deployment: 86,
     date: "Nov 17, 2026",
     title: "Floors, outlines and an unarmed Justin",
     news: [
@@ -2423,7 +2434,7 @@ export const UPDATES = [
   },
   {
     id: "v85",
-    version: 85,
+    deployment: 85,
     date: "Nov 17, 2026",
     title: "Justin's words stay",
     fixed: [
@@ -2432,7 +2443,7 @@ export const UPDATES = [
   },
   {
     id: "v84",
-    version: 84,
+    deployment: 84,
     date: "Nov 17, 2026",
     title: "Fixes, and the map vote in order",
     news: [
@@ -2452,7 +2463,7 @@ export const UPDATES = [
   },
   {
     id: "v83",
-    version: 83,
+    deployment: 83,
     date: "Nov 17, 2026",
     title: "Outlines, shots through floors and Justin's pot",
     news: [
@@ -2483,7 +2494,7 @@ export const UPDATES = [
   },
   {
     id: "v82",
-    version: 82,
+    deployment: 82,
     date: "Nov 17, 2026",
     title: "Metal underfoot",
     news: [
@@ -2492,7 +2503,7 @@ export const UPDATES = [
   },
   {
     id: "v81",
-    version: 81,
+    deployment: 81,
     date: "Nov 17, 2026",
     title: "Smaller waves, louder wind indoors",
     news: [
@@ -2504,7 +2515,7 @@ export const UPDATES = [
   },
   {
     id: "v80",
-    version: 80,
+    deployment: 80,
     date: "Nov 17, 2026",
     title: "Mad God Justin in the zombie cabin",
     news: [
@@ -2516,7 +2527,7 @@ export const UPDATES = [
   },
   {
     id: "v79",
-    version: 79,
+    deployment: 79,
     date: "Nov 17, 2026",
     title: "Justin calls the zombies",
     news: [
@@ -2525,7 +2536,7 @@ export const UPDATES = [
   },
   {
     id: "v78",
-    version: 78,
+    deployment: 78,
     date: "Nov 17, 2026",
     title: "Outlines know the roof",
     news: [
@@ -2534,7 +2545,7 @@ export const UPDATES = [
   },
   {
     id: "v77",
-    version: 77,
+    deployment: 77,
     date: "Nov 17, 2026",
     title: "Downpour's ladder and roof holes, drawn",
     news: [
@@ -2543,7 +2554,7 @@ export const UPDATES = [
   },
   {
     id: "v76",
-    version: 76,
+    deployment: 76,
     date: "Nov 17, 2026",
     title: "Up on Downpour's roofs",
     news: [
@@ -2556,7 +2567,7 @@ export const UPDATES = [
   },
   {
     id: "v75",
-    version: 75,
+    deployment: 75,
     date: "Nov 17, 2026",
     title: "Hold to vote, the phone's walking stick, Downpour's dead",
     news: [
@@ -2585,7 +2596,7 @@ export const UPDATES = [
   },
   {
     id: "v74",
-    version: 74,
+    deployment: 74,
     date: "Nov 17, 2026",
     title: "Bullets are back, Next in the votes",
     news: [
@@ -2597,7 +2608,7 @@ export const UPDATES = [
   },
   {
     id: "v73",
-    version: 73,
+    deployment: 73,
     date: "Nov 17, 2026",
     title: "Mad God Justin tune-up",
     news: [
@@ -2615,7 +2626,7 @@ export const UPDATES = [
   },
   {
     id: "v72",
-    version: 72,
+    deployment: 72,
     date: "Nov 17, 2026",
     title: "Runaway shooting fixed, ammo bar, Downpour fence",
     news: [
@@ -2634,7 +2645,7 @@ export const UPDATES = [
   },
   {
     id: "v71",
-    version: 71,
+    deployment: 71,
     date: "Nov 17, 2026",
     title: "Sounds and outlines",
     news: [
@@ -2659,7 +2670,7 @@ export const UPDATES = [
   },
   {
     id: "v70",
-    version: 70,
+    deployment: 70,
     date: "Nov 17, 2026",
     title: "Justin in Downpour",
     news: [
@@ -2670,7 +2681,7 @@ export const UPDATES = [
   },
   {
     id: "v69",
-    version: 69,
+    deployment: 69,
     date: "Nov 17, 2026",
     title: "Justin's attack hints, Tommy gun and UMP-45",
     news: [
@@ -2683,7 +2694,7 @@ export const UPDATES = [
   },
   {
     id: "v68",
-    version: 68,
+    deployment: 68,
     date: "Nov 17, 2026",
     title: "Faster revives and Angelic pistols",
     news: [
@@ -2699,7 +2710,7 @@ export const UPDATES = [
   },
   {
     id: "v67",
-    version: 67,
+    deployment: 67,
     date: "Nov 17, 2026",
     title: "Laser Rifle pickup",
     news: [
@@ -2709,7 +2720,7 @@ export const UPDATES = [
   },
   {
     id: "v66",
-    version: 66,
+    deployment: 66,
     date: "Nov 17, 2026",
     title: "The Laser Rifle",
     news: [
@@ -2721,7 +2732,7 @@ export const UPDATES = [
   },
   {
     id: "v65",
-    version: 65,
+    deployment: 65,
     date: "Nov 17, 2026",
     title: "Downpour's car and Angel machine",
     news: [
@@ -2733,7 +2744,7 @@ export const UPDATES = [
   },
   {
     id: "v64",
-    version: 64,
+    deployment: 64,
     date: "Nov 17, 2026",
     title: "Glows and meters",
     news: [
@@ -2749,7 +2760,7 @@ export const UPDATES = [
   },
   {
     id: "v63",
-    version: 63,
+    deployment: 63,
     date: "Nov 17, 2026",
     title: "The missing boom, and Downpour's flood",
     news: [
@@ -2761,7 +2772,7 @@ export const UPDATES = [
   },
   {
     id: "v62",
-    version: 62,
+    deployment: 62,
     date: "Nov 17, 2026",
     title: "Justin's fight, retuned",
     news: [
@@ -2779,7 +2790,7 @@ export const UPDATES = [
   },
   {
     id: "v61",
-    version: 61,
+    deployment: 61,
     date: "Nov 17, 2026",
     title: "Justin's HP and late ducks",
     news: [],
@@ -2789,7 +2800,7 @@ export const UPDATES = [
   },
   {
     id: "v60",
-    version: 60,
+    deployment: 60,
     date: "Nov 17, 2026",
     title: "Install from the menu",
     news: [
@@ -2801,7 +2812,7 @@ export const UPDATES = [
   },
   {
     id: "v59",
-    version: 59,
+    deployment: 59,
     date: "Nov 17, 2026",
     title: "Loads with ad blockers",
     news: [],
@@ -2811,7 +2822,7 @@ export const UPDATES = [
   },
   {
     id: "v58",
-    version: 58,
+    deployment: 58,
     date: "Nov 17, 2026",
     title: "Why it didn't load",
     news: [],
@@ -2821,7 +2832,7 @@ export const UPDATES = [
   },
   {
     id: "v57",
-    version: 57,
+    deployment: 57,
     date: "Nov 17, 2026",
     title: "No more stuck loading",
     news: [],
@@ -2831,7 +2842,7 @@ export const UPDATES = [
   },
   {
     id: "v56",
-    version: 56,
+    deployment: 56,
     date: "Nov 17, 2026",
     title: "Install Duck Friends",
     news: [
@@ -2841,7 +2852,7 @@ export const UPDATES = [
   },
   {
     id: "v55",
-    version: 55,
+    deployment: 55,
     date: "Nov 17, 2026",
     title: "A grey roof",
     news: [],
@@ -2851,7 +2862,7 @@ export const UPDATES = [
   },
   {
     id: "v54",
-    version: 54,
+    deployment: 54,
     date: "Nov 17, 2026",
     title: "Rainbows, Downpour fixes and phone aim",
     news: [
@@ -2876,7 +2887,7 @@ export const UPDATES = [
   },
   {
     id: "v53",
-    version: 53,
+    deployment: 53,
     date: "Nov 17, 2026",
     title: "Phones on their side",
     news: [
@@ -2896,7 +2907,7 @@ export const UPDATES = [
   },
   {
     id: "v52",
-    version: 52,
+    deployment: 52,
     date: "Nov 16, 2026",
     title: "Downpour",
     news: [
@@ -2910,7 +2921,7 @@ export const UPDATES = [
   },
   {
     id: "v51",
-    version: 51,
+    deployment: 51,
     date: "Nov 16, 2026",
     title: "One pixel size",
     news: [
@@ -2923,7 +2934,7 @@ export const UPDATES = [
   },
   {
     id: "v50",
-    version: 50,
+    deployment: 50,
     date: "Nov 16, 2026",
     title: "Music is back",
     news: [
@@ -2935,7 +2946,7 @@ export const UPDATES = [
   },
   {
     id: "v49",
-    version: 49,
+    deployment: 49,
     date: "Nov 16, 2026",
     title: "Game mode headings fold",
     news: [
@@ -2945,7 +2956,7 @@ export const UPDATES = [
   },
   {
     id: "v48",
-    version: 48,
+    deployment: 48,
     date: "Nov 16, 2026",
     title: "New zombie counts",
     news: [
@@ -2959,7 +2970,7 @@ export const UPDATES = [
   },
   {
     id: "v47",
-    version: 47,
+    deployment: 47,
     date: "Nov 16, 2026",
     title: "Crits, misses and starting rounds",
     news: [
@@ -2975,7 +2986,7 @@ export const UPDATES = [
   },
   {
     id: "v46",
-    version: 46,
+    deployment: 46,
     date: "Nov 16, 2026",
     title: "Faster zombies",
     news: [
@@ -2987,7 +2998,7 @@ export const UPDATES = [
   },
   {
     id: "v45",
-    version: 45,
+    deployment: 45,
     date: "Nov 16, 2026",
     title: "Bodies stay with Animations off",
     news: [],
@@ -2997,7 +3008,7 @@ export const UPDATES = [
   },
   {
     id: "v44",
-    version: 44,
+    deployment: 44,
     date: "Nov 16, 2026",
     title: "Lighter on slow devices",
     news: [
@@ -3011,7 +3022,7 @@ export const UPDATES = [
   },
   {
     id: "v43",
-    version: 43,
+    deployment: 43,
     date: "Nov 16, 2026",
     title: "The Angel machine",
     news: [
@@ -3023,7 +3034,7 @@ export const UPDATES = [
   },
   {
     id: "v42",
-    version: 42,
+    deployment: 42,
     date: "Nov 16, 2026",
     title: "Trombone and fire",
     news: [
@@ -3034,7 +3045,7 @@ export const UPDATES = [
   },
   {
     id: "v41",
-    version: 41,
+    deployment: 41,
     date: "Nov 16, 2026",
     title: "The power box",
     news: [
@@ -3047,7 +3058,7 @@ export const UPDATES = [
   },
   {
     id: "v40",
-    version: 40,
+    deployment: 40,
     date: "Nov 16, 2026",
     title: "Hats knocked off for real",
     news: [],
@@ -3057,7 +3068,7 @@ export const UPDATES = [
   },
   {
     id: "v39",
-    version: 39,
+    deployment: 39,
     date: "Nov 16, 2026",
     title: "6 HP and coming back",
     news: [
@@ -3070,7 +3081,7 @@ export const UPDATES = [
   },
   {
     id: "v38",
-    version: 38,
+    deployment: 38,
     date: "Nov 16, 2026",
     title: "New guns and melee weapons",
     news: [
@@ -3087,7 +3098,7 @@ export const UPDATES = [
   },
   {
     id: "v37",
-    version: 37,
+    deployment: 37,
     date: "Nov 16, 2026",
     title: "Cats, real quacks, and Justin's entrance",
     news: [
@@ -3100,7 +3111,7 @@ export const UPDATES = [
   },
   {
     id: "v36",
-    version: 36,
+    deployment: 36,
     date: "Nov 16, 2026",
     title: "Gore",
     news: [
@@ -3119,7 +3130,7 @@ export const UPDATES = [
   },
   {
     id: "v35",
-    version: 35,
+    deployment: 35,
     date: "Nov 16, 2026",
     title: "A much harder Justin",
     news: [
@@ -3132,7 +3143,7 @@ export const UPDATES = [
   },
   {
     id: "v34",
-    version: 34,
+    deployment: 34,
     date: "Nov 16, 2026",
     title: "Pixel emoji and tips",
     news: [
@@ -3144,7 +3155,7 @@ export const UPDATES = [
   },
   {
     id: "v33",
-    version: 33,
+    deployment: 33,
     date: "Nov 16, 2026",
     title: "The Nuke, and the chain gun's push",
     news: [
@@ -3159,7 +3170,7 @@ export const UPDATES = [
   },
   {
     id: "v32",
-    version: 32,
+    deployment: 32,
     date: "Nov 16, 2026",
     title: "Sounds, Mode Rules and Nous Within Kenoma",
     news: [
@@ -3201,7 +3212,7 @@ export const UPDATES = [
   },
   {
     id: "v31",
-    version: 31,
+    deployment: 31,
     date: "Nov 16, 2026",
     title: "Pixel blood, smoke and sway",
     news: [
@@ -3220,7 +3231,7 @@ export const UPDATES = [
   },
   {
     id: "v30",
-    version: 30,
+    deployment: 30,
     date: "Nov 16, 2026",
     title: "Safe Keeping, and Justin in Dead Ducks Arcade",
     news: [
@@ -3232,7 +3243,7 @@ export const UPDATES = [
   },
   {
     id: "v29",
-    version: 29,
+    deployment: 29,
     date: "Nov 16, 2026",
     title: "Dead Ducks Arcade, and a bigger crosshair",
     news: [
@@ -3265,7 +3276,7 @@ export const UPDATES = [
   },
   {
     id: "v28",
-    version: 28,
+    deployment: 28,
     date: "Nov 16, 2026",
     title: "The pixel look",
     news: [
@@ -3277,7 +3288,7 @@ export const UPDATES = [
   },
   {
     id: "v27",
-    version: 27,
+    deployment: 27,
     date: "Nov 15, 2026",
     title: "Lobby Settings",
     news: [
@@ -3289,7 +3300,7 @@ export const UPDATES = [
   },
   {
     id: "v26",
-    version: 26,
+    deployment: 26,
     date: "Nov 15, 2026",
     title: "Hangout in Random, with a time limit",
     news: [
@@ -3300,7 +3311,7 @@ export const UPDATES = [
   },
   {
     id: "v25",
-    version: 25,
+    deployment: 25,
     date: "Nov 15, 2026",
     title: "See-through walls in Quacky Zombies",
     news: [
@@ -3314,7 +3325,7 @@ export const UPDATES = [
   },
   {
     id: "v24",
-    version: 24,
+    deployment: 24,
     date: "Nov 15, 2026",
     title: "Holes in the zombie cabin, and save slots",
     news: [
@@ -3331,7 +3342,7 @@ export const UPDATES = [
   },
   {
     id: "v23",
-    version: 23,
+    deployment: 23,
     date: "Nov 15, 2026",
     title: "A frame cap",
     news: [
@@ -3340,7 +3351,7 @@ export const UPDATES = [
   },
   {
     id: "v22",
-    version: 22,
+    deployment: 22,
     date: "Nov 15, 2026",
     title: "A roomier zombie cabin",
     news: [
@@ -3350,7 +3361,7 @@ export const UPDATES = [
   },
   {
     id: "v21",
-    version: 21,
+    deployment: 21,
     date: "Nov 15, 2026",
     title: "Smoother play, a minimap and attorney votes",
     news: [
@@ -3369,7 +3380,7 @@ export const UPDATES = [
   },
   {
     id: "v20",
-    version: 20,
+    deployment: 20,
     date: "Nov 15, 2026",
     title: "6 second votes, the fireplace roll and fair picks",
     news: [
@@ -3380,7 +3391,7 @@ export const UPDATES = [
   },
   {
     id: "v19",
-    version: 19,
+    deployment: 19,
     date: "Nov 14, 2026",
     title: "Faster game mode vote",
     fixed: [
@@ -3389,7 +3400,7 @@ export const UPDATES = [
   },
   {
     id: "v18",
-    version: 18,
+    deployment: 18,
     date: "Nov 14, 2026",
     title: "Quieter music",
     news: [
@@ -3398,7 +3409,7 @@ export const UPDATES = [
   },
   {
     id: "v17",
-    version: 17,
+    deployment: 17,
     date: "Nov 6, 2026",
     title: "A new map: The King's Festival",
     news: [
@@ -3408,7 +3419,7 @@ export const UPDATES = [
   },
   {
     id: "v16",
-    version: 16,
+    deployment: 16,
     date: "Nov 4, 2026",
     title: "Trivia, Euclid's Squares, the map vote and Jaime Bomb",
     news: [
@@ -3498,7 +3509,7 @@ export const UPDATES = [
   },
   {
     id: "v15",
-    version: 15,
+    deployment: 15,
     date: "Nov 3, 2026",
     title: "Duck looks, drops, the jetpack and HP meters",
     news: [
@@ -3536,7 +3547,7 @@ export const UPDATES = [
   },
   {
     id: "v14",
-    version: 14,
+    deployment: 14,
     date: "Nov 3, 2026",
     title: "Fireplace weapons",
     news: [
@@ -3545,7 +3556,7 @@ export const UPDATES = [
   },
   {
     id: "v13",
-    version: 13,
+    deployment: 13,
     date: "Nov 3, 2026",
     title: "Jaime, a tougher Justin and harder hits",
     news: [
@@ -3559,7 +3570,7 @@ export const UPDATES = [
   },
   {
     id: "v12",
-    version: 12,
+    deployment: 12,
     date: "Nov 3, 2026",
     title: "Game Settings, Democracy of Ducklings and Board Justin",
     news: [
@@ -3571,7 +3582,7 @@ export const UPDATES = [
   },
   {
     id: "v11",
-    version: 11,
+    deployment: 11,
     date: "Nov 3, 2026",
     title: "Quacky Zombies points and phone specials",
     news: [
@@ -3589,7 +3600,7 @@ export const UPDATES = [
   },
   {
     id: "v10",
-    version: 10,
+    deployment: 10,
     date: "Nov 3, 2026",
     title: "Quacky Zombies, Shelter Sky & Null and Dat Boi",
     news: [
@@ -3611,7 +3622,7 @@ export const UPDATES = [
   },
   {
     id: "2026-11-02",
-    version: 9,
+    deployment: 9,
     date: "Nov 2, 2026",
     title: "Valentine's Duck Date",
     news: [
@@ -3622,7 +3633,7 @@ export const UPDATES = [
   },
   {
     id: "2026-11-01",
-    version: 8,
+    deployment: 8,
     date: "Nov 1, 2026",
     title: "Mad God Justin fixes",
     news: [
@@ -3637,7 +3648,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-31",
-    version: 7,
+    deployment: 7,
     date: "Oct 31, 2026",
     title: "Cancel the start, and a loading screen",
     news: [
@@ -3652,7 +3663,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-30",
-    version: 6,
+    deployment: 6,
     date: "Oct 30, 2026",
     title: "Duncelation and Mad God Justin",
     news: [
@@ -3681,7 +3692,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-29",
-    version: 5,
+    deployment: 5,
     date: "Oct 29, 2026",
     title: "Waiting for players and floating chat",
     news: [
@@ -3701,7 +3712,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-28",
-    version: 4,
+    deployment: 4,
     date: "Oct 28, 2026",
     title: "Weapons, ghosts and poker",
     news: [
@@ -3723,7 +3734,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-27",
-    version: 3,
+    deployment: 3,
     date: "Oct 27, 2026",
     title: "Blackjack, Jack in a Box and outfits",
     news: [
@@ -3740,7 +3751,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-26",
-    version: 2,
+    deployment: 2,
     date: "Oct 26, 2026",
     title: "Power box and the dark",
     news: [
@@ -3754,7 +3765,7 @@ export const UPDATES = [
   },
   {
     id: "2026-10-25",
-    version: 1,
+    deployment: 1,
     date: "Oct 25, 2026",
     title: "Night Show and the toy train",
     news: [
@@ -3794,16 +3805,16 @@ export function openUpdates() {
   markSeen();
   return openWindow(
     `<h2 class="up-title">${rainbowHTML("Updates")}</h2>
-    <div class="up-nav"><button type="button" class="btn ghost up-arrow" data-d="1" aria-label="Older day">◀</button>
+    <div class="up-nav"><button type="button" class="btn ghost up-arrow" data-d="1" aria-label="Older version">◀</button>
       <div class="up-head"><b class="up-ver"></b><span class="up-date"></span><span class="up-name"></span></div>
-      <button type="button" class="btn ghost up-arrow" data-d="-1" aria-label="Newer day">▶</button></div>
-    <div class="up-body"></div><p class="up-count dim"></p>
+      <button type="button" class="btn ghost up-arrow" data-d="-1" aria-label="Newer version">▶</button></div>
+    <div class="up-body"></div>
     <p class="up-count"><button type="button" class="linkbtn" data-a="upcoming">Upcoming Updates and Release Dates</button></p>${reportLinkHTML()}`,
     {
       cls: "win-updates",
       onOpen(w) {
-        /* one page a day (the owner's: "make it to where it shows the day ... I can't scroll through all of this"):
-           every version of that day on it, newest first */
+        /* one page a day, a Version (the owner's: "make it to where it shows the day ... I can't scroll through all
+           of this"): every deployment of that day on it, newest first */
         const days = [];
         for (const u of UPDATES) {
           const d = days[days.length - 1];
@@ -3814,24 +3825,20 @@ export function openUpdates() {
         const show = (n) => {
           i = Math.max(0, Math.min(days.length - 1, n));
           const d = days[i],
-            a = d.list[d.list.length - 1].version,
-            b = d.list[0].version;
+            ver = days.length - i; // (the first day is Version 1)
           w.querySelector(".up-ver").textContent = d.date;
-          w.querySelector(".up-date").textContent =
-            a === b ? `Version ${a}` : `Versions ${a} to ${b}`;
+          w.querySelector(".up-date").textContent = `Version ${ver}`;
           w.querySelector(".up-name").textContent = "";
           const body = w.querySelector(".up-body");
           body.innerHTML = d.list
             .map(
               (u) =>
-                `<h3 class="up-vh">Version ${u.version}: ${esc(u.title)}</h3>` +
+                `<h3 class="up-vh">Deployment ${u.deployment}: ${esc(u.title)}</h3>` +
                 list("new", "New", u.news) +
-                list("fix", "Fixed", u.fixed),
+                list("fix", "Fixes", u.fixed),
             )
             .join("");
           body.scrollTop = 0; // each day starts at its top
-          w.querySelector(".up-count").textContent =
-            `Day ${i + 1} of ${days.length}`;
           w.querySelector('[data-d="1"]').disabled = i === days.length - 1;
           w.querySelector('[data-d="-1"]').disabled = i === 0;
         };
