@@ -15669,9 +15669,12 @@ body:has(> .win-back) .screen > .cabin-end,
    menu, or any menu or window in sandbox", on a computer and a phone) */
 .l4-shopping .l4-hud,
 .l4-shopping .l4-pts,
-.l4-shopping .l4-end {
+.l4-shopping .l4-end,
+.l4-shopping .l4-map,
+.l4-shopping .l4-parts {
   visibility: hidden;
-} /* (while it's open, "Round N" and my points make way for it: it shows my points itself) */
+} /* (while it's open, "Round N" and my points make way for it: it shows my points itself; the minimap and my jerry cans
+     too, which sat over its first rows and its edge: UI never overlaps) */
 .l4-shop-pts {
   margin-left: auto;
   font-family: "Lilita One", sans-serif;
