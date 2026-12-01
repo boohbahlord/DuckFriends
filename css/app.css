@@ -15708,12 +15708,17 @@ body:has(> .win-back) .screen > .cabin-end,
   font-size: calc(1rem * var(--ts));
   color: #f4e7b0;
 }
+/* what he sells: each gun's own picture as the weapons bar shows it, a little smaller (64% of the orb inside its rim,
+   about 28px; the bar's on a computer 32px), a pistol its pixels alone (gunart.js shopPic), never squeezed into a small
+   slot (the owner's, Dec 1 22:18Z: "use the actual picture as is inside those little circles ... just shrunken down a
+   little") */
 .l4-up.l4-buyw {
-  grid-template-columns: 2.2rem 1fr 6.4rem;
+  --orb: 3rem;
+  grid-template-columns: var(--orb) 1fr 6.4rem;
 }
-.l4-buyw .l4orb {
-  width: 2.2rem;
-  height: 2.2rem;
+.l4-buyw :is(.l4-up-ic, .l4orb) {
+  width: var(--orb);
+  height: var(--orb);
 }
 /* on a computer his window is wider and shows what he sells in 2 columns, scrolling down as a page; a phone keeps one
    (the owner's, Nov 29 02:44Z) */

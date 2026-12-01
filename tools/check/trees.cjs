@@ -176,7 +176,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
       .filter((z) => placed.has(z.i))
       .map((z) => [z.x, z.y]);
   });
-  if (got.n < 50) fail("Downpour's trees: only " + got.n);
+  if (got.n < 25) fail("Downpour's trees: only " + got.n); // (a forest still: 31 since the owner's "less trees", Dec 1)
   if (got.bad.length)
     fail(
       got.bad.length +

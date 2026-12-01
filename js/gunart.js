@@ -101,6 +101,16 @@ const slotPic = (svg, ppd) => {
     y = Math.floor((S - h) / 2);
   return svg.replace(/viewBox="[^"]+"/, `viewBox="${-x} ${-y} ${S} ${S}"`);
 };
+/* a pistol in the merchant's circle (l4ddart.js orbHTML): its own picture with no slot round it, each of its pixels a whole
+   number of screen pixels, as many as fit SHOP_PX across (css: .l4-buyw .l4orb, its picture about that wide) */
+const SHOP_PX = 28;
+const shopPic = (svg, rows) => {
+  const n = Math.max(1, Math.floor(SHOP_PX / rows[0].length));
+  return svg.replace(
+    "<svg ",
+    `<svg style="width:${rows[0].length * n}px;height:${rows.length * n}px" `,
+  );
+};
 /* where a gun's barrel ends in its picture, [across, down] as parts of its width and height, and its height over its
    width: in the pixels, the top run of the far right column that has any (a magazine tube or a rod under the barrel
    is never the bore), so the shot's flash, smoke and glow come out of the muzzle (game.js) */
@@ -124,6 +134,7 @@ const pixelGun = (px, ppd = 64) => {
   return {
     held: svg,
     icon: pistol ? slotPic(svg, ppd) : iconOf(svg, 0.8, true),
+    shop: pistol ? shopPic(svg, rows) : undefined,
     w: rows[0].length / ppd,
     tip: muzzleOf(rows),
   };

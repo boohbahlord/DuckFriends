@@ -2599,7 +2599,7 @@ function shopFill(s, ctx) {
             price = stockPrice(s, p, w, kit),
             was = saleOn(s) ? `<s>${stockPrice(null, p, w, kit)}</s> ` : "",
             off = price <= 0 || (have && !again) || pts < price; // (0: grenades, I have them all)
-          return `<li class="l4-up l4-buyw" data-item="${w}"><i class="l4-up-ic">${orbHTML(w)}</i><span class="l4-up-t"><b>${weaponName(w)}${n > 1 ? ` <span class="l4-up-n">x${n}</span>` : ""}</b><small>${kindWord(w)}</small>${statLineOf(w) ? `<small class="l4-up-s">${statLineOf(w)}</small>` : ""}</span><button type="button" class="btn small ${have && !again ? "" : "yellow"} l4-up-buy" data-buy="${w}"${off ? " disabled" : ""}>${price <= 0 ? "Full" : have && !again ? "Owned" : was + price}</button></li>`;
+          return `<li class="l4-up l4-buyw" data-item="${w}"><i class="l4-up-ic">${orbHTML(w, true)}</i><span class="l4-up-t"><b>${weaponName(w)}${n > 1 ? ` <span class="l4-up-n">x${n}</span>` : ""}</b><small>${kindWord(w)}</small>${statLineOf(w) ? `<small class="l4-up-s">${statLineOf(w)}</small>` : ""}</span><button type="button" class="btn small ${have && !again ? "" : "yellow"} l4-up-buy" data-buy="${w}"${off ? " disabled" : ""}>${price <= 0 ? "Full" : have && !again ? "Owned" : was + price}</button></li>`;
         })
         .join("")
     : '<li class="l4-up l4-sold">Sold out</li>';
@@ -2648,7 +2648,7 @@ function crateFill(s, ctx) {
         .map(esc) // (the names come over the network: never markup)
         .map(
           (x, i) =>
-            `<li class="l4-up l4-buyw" data-item="${x}"><i class="l4-up-ic">${orbHTML(x)}</i><span class="l4-up-t"><b>${weaponName(x)}</b><small>${kindWord(x)}</small>${statLineOf(x) ? `<small class="l4-up-s">${statLineOf(x)}</small>` : ""}</span>${
+            `<li class="l4-up l4-buyw" data-item="${x}"><i class="l4-up-ic">${orbHTML(x, true)}</i><span class="l4-up-t"><b>${weaponName(x)}</b><small>${kindWord(x)}</small>${statLineOf(x) ? `<small class="l4-up-s">${statLineOf(x)}</small>` : ""}</span>${
               !can[i]
                 ? `<button type="button" class="btn small l4-up-buy" data-buy="${x}" disabled>Owned</button>`
                 : `<button type="button" class="btn small yellow l4-up-buy" data-buy="${x}">Take</button>`

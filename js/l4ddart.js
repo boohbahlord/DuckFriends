@@ -595,9 +595,10 @@ export const weaponIcon = (w) =>
   (specialById(w) || {}).icon ||
   "";
 /* a weapon as an orb, glowing in its own color (l4ddrules.js tintOf) or else its slot's (css: .l4orb, blue melee, red
-   ranged, purple special, white grenades) */
-export const orbHTML = (w) =>
-  `<span class="l4orb k-${kindOf(w) || "special"}${tintOf(w) ? " " + tintOf(w) : ""}"><i>${w === "justin" ? justinSVG({ size: 30, shadow: false }) : weaponIcon(w)}</i></span>`; // (the fireplace's 1 in 100: Justin himself)
+   ranged, purple special, white grenades); shop: the merchant's, where a pistol fills it (the owner's, Dec 1 22:18Z: "use
+   the actual picture as is inside those little circles", never the few pixels it was in its slot's square) */
+export const orbHTML = (w, shop = false) =>
+  `<span class="l4orb k-${kindOf(w) || "special"}${tintOf(w) ? " " + tintOf(w) : ""}"><i>${w === "justin" ? justinSVG({ size: 30, shadow: false }) : (shop && GUNS[w]?.shop) || weaponIcon(w)}</i></span>`; // (the fireplace's 1 in 100: Justin himself)
 /* the merchant's upgrades: accuracy (a crosshair), max HP (a green heart), speed (a running arrow), faster reload (a
    bullet in a turning arrow) */
 export const UP_ICONS = {
