@@ -182,6 +182,7 @@ import {
   ducks,
   lowHp,
   badly,
+  doingWell,
   needsCrate,
   pressure,
   zombiesFor,
@@ -1080,6 +1081,7 @@ export function newRound(s, r, now, wait) {
     dp() && Math.random() < BOLT.P
       ? { next: now + wait + rnd(BOLT.FROM, BOLT.TO) }
       : null; // (Downpour: a strike of lightning this round, now and then: boltTick)
+  if (dp()) wildsRound(s, now);
   powerRound(s, r, now, PH);
   s.hang.l4.n = countFor(s, r); // (after the power's set for this round: a dry generator's round counts as dark)
 }
@@ -1492,8 +1494,8 @@ function setUp(s, now) {
   s.shots = [];
   s.hidden = { ...(s.hidden || {}), l4back: {} }; // (the ducks that left this game: what they had, for when they're back)
   players(s).forEach((id, k) => bringBack(s, id, now, k, true));
-  if (dp() || s.options.wildJustin)
-    for (const b of Object.keys(WILD_BREEDS)) helperIn(s, now, b); // (Downpour: Justin is out there, unarmed; the Justin in Duck Cabin setting brings him to the cabin too)
+  if (!dp() && s.options.wildJustin)
+    for (const b of Object.keys(WILD_BREEDS)) helperIn(s, now, b); // (the Justin in Duck Cabin setting brings him to the cabin; Downpour rolls them each round: wildsRound)
   newRound(s, 0, now, 0);
   s.hang.l4 = {
     ...s.hang.l4,
@@ -1835,6 +1837,7 @@ export const WILD_BREEDS = {
       angry: GOD_LINES,
     },
     kill: true,
+    round: 0.25, // (Downpour: the chance he's out there a round, rolled as each starts: the owner's, Dec 1 22:30Z, "It's only a 25% chance")
     coins: true, // (his pocket change, POCKET_CHANGE: only Justin's, the owner's, Nov 23 00:32Z "Ethan ... does not drop pocket change")
   },
   ethan: {
@@ -1843,8 +1846,16 @@ export const WILD_BREEDS = {
     look: () => ({ ...ETHAN, outfit: { ...ETHAN.outfit, ...jerseyOf() } }),
     lines: null,
     kill: false,
+    round: 0.05, // ("And Ethan is only a 5% chance that he spawns on Downpour")
   },
 };
+/* Downpour: as each round starts (round zero's rest too), each of them is out there for it or not, a true random roll of
+   its breed's round chance; one who isn't goes, and one who is comes (if he's not already there) */
+function wildsRound(s, now) {
+  for (const [b, B] of Object.entries(WILD_BREEDS))
+    if (Math.random() < B.round) helperIn(s, now, b);
+    else helperDrop(s, B.id);
+}
 const wildBreedOf = (s, id) =>
   WILD_BREEDS[
     (s && s.players && s.players[id] && s.players[id].breed) || "justin"
@@ -2066,8 +2077,6 @@ export function give(s, id, w, hand0) {
    three line bags, near: { id: 1 } the ducks he greeted standing by him, route: [legs], p: the leg he's on, t: since
    when, tk: his last step } */
 export const MERCH = {
-  MISS: 0.05, // (each rest he didn't come adds this to the next rest's chance: the owner's, Nov 23 00:32Z "a 5% increased chance to show up for every time he doesn't show up")
-  COME: 0.5, // (each rest's chance, round zero's too: the owner's, Nov 18 15:35Z "they come in at the rest phase, and it's a 50% chance that they do. It's not guaranteed")
   BOW: 250,
   PRICES: TIER_PRICES,
   NADE_EACH: 150, // (a grenade a buy, up to ARMS.grenade.most: the owner's, Nov 28 03:28Z, "they buy 1 grenade at a time with a maximum of 4"; Adam's 150)
@@ -2087,14 +2096,10 @@ export const MERCH = {
   ],
   SAFE: [0.03, 0.02],
   MORE_OF: 0.5, // (each thing he has: the chance he has a second, then again a third: the owner's, Nov 19 22:25Z, "there's a 50% chance they sell one more ... and there's another 50% chance that's rolled again to see if they sell 3", for "any item that's sold, whether it be gun or otherwise")
-  /* the director (director.js; the owner's, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtCoUNw94KGwZjNsEiuJRsw8): a rest's chance
-     while some duck is doing badly; who comes is a weighted pick, the one who just came at AGAIN, each one's weight
-     building back up by BUILD each visit he's away, to W (where every one starts) */
-  BAD: 0.9,
+  /* who comes is a weighted pick (the director plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtCoUNw94KGwZjNsEiuJRsw8): the
+     one who just came at AGAIN, each one's weight building back up by BUILD each visit he's away, to W (where every one
+     starts) */
   W: 1,
-  CHAIN: 0.25, // (each one that comes brings another this often, chained)
-  APART: 1500, // (ms: each one after the first sets off this much later …
-  BESIDE: 70, // … and stands this far beside the one before, px, on either side of the first in turn)
   AGAIN: 0.25,
   BUILD: 0.25,
   /* killed, he drops one gun of his stock GUN of the time, and, apart from that, PURSE points PURSE_P of the time */
@@ -2132,7 +2137,7 @@ export const MERCH = {
      behavior's "avoid": Reynolds) */
   ZHIT: 0.5,
   DODGE: 220,
-  /* his criminals (the owner's, Nov 29 02:32Z): GUARDS of them with each merchant, and one more for each player past the
+  /* his criminals (the owner's, Nov 29 02:32Z): up to GUARDS of them with each merchant (guardsRoll), and one more for each player past the
      first (a person: computers never count, the owner's, Nov 30 04:12Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtM9acnQyUTQx5EUeKUFmS8p);
      HIDE of them are simply there by his building, off every screen (as he is in it: wayIn); the rest each set off on
      his own from the fence, SET ms after the merchant, at his own PACE of a merchant's walk, the long way only to his
@@ -2621,42 +2626,23 @@ function crateTake(s, id, a, mx, my, now) {
   addFx(s, { kind: "l4take", by: id, who: [], w: a.what, t: now });
   return true;
 }
-/* a merchant comes, in a rest (round zero's, or between two rounds): half the time, and very likely while some duck
-   is doing badly (the director); each one that comes brings another MERCH.CHAIN of the time, chained (the owner's,
-   Nov 28), and several say "The Merchants have Arrived" */
+/* a merchant comes every rest (round zero's, and between two rounds), never by chance, points or how it's going, and
+   only one at a time: not while one is still here (the owner's, Dec 1 22:18Z "only one merchant at most", 22:26Z "we
+   could just have it to where the merchant arrives every time") */
 function merchantCome(s, now) {
-  const miss = mh(s).miss || 0,
-    p = ducks(s).some(badly) ? MERCH.BAD : MERCH.COME + MERCH.MISS * miss;
-  if (Math.random() >= p) return setMh(s, { miss: miss + 1 });
   if (merchantsOf(s).some((m) => m.st !== "dead")) return; // (not while some are still here)
   s.hang.l4mx = [];
   s.hidden = { ...s.hidden, l4mhx: [] };
-  const came = [];
-  if (!bringMerchant(s, now, 0, came)) return;
-  let n = 1;
-  while (Math.random() < MERCH.CHAIN) {
-    s.hang.l4mx = [...s.hang.l4mx, null];
-    if (!asMerchant(s, n, () => bringMerchant(s, now, n, came))) {
-      s.hang.l4mx = s.hang.l4mx.slice(0, -1);
-      s.hidden = { ...s.hidden, l4mhx: s.hidden.l4mhx.slice(0, n - 1) }; // (his part too: each one's own stays his, never the next one's)
-      break;
-    }
-    n++;
-  }
+  if (!bringMerchant(s, now)) return;
   guardsCome(s);
-  addFx(s, {
-    kind: "l4drop",
-    k: n > 1 ? "merchants" : "merchant",
-    who: [],
-    t: now,
-  }); // ("The Merchant has Arrived" as he sets off, l4dd.js l4Got: the owner's, Nov 23 00:32Z, "as soon as they actually start coming")
+  addFx(s, { kind: "l4drop", k: "merchant", who: [], t: now }); // ("The Merchant has Arrived" as he sets off, l4dd.js l4Got: the owner's, Nov 23 00:32Z, "as soon as they actually start coming")
 }
-/* one merchant on his way in as "the" merchant (the k-th here: his own spot beside the first's), by a weighted pick,
-   not a shuffle: the one who just came is less likely, his weight building back up (MERCH.AGAIN, BUILD). One a player
-   hurt never comes back (merchantHurt's ban). False: nobody left to come */
-function bringMerchant(s, now, k, came) {
+/* the merchant on his way in, by a weighted pick, not a shuffle: the one who just came is less likely, his weight
+   building back up (MERCH.AGAIN, BUILD). One a player hurt never comes back (merchantHurt's ban). False: nobody left to
+   come */
+function bringMerchant(s, now) {
   const h = mh(s),
-    out = [...(h.dead || []), ...(h.ban || []), ...came],
+    out = [...(h.dead || []), ...(h.ban || [])],
     alive = MERCHANTS.map((m) => m.id).filter((id) => !out.includes(id));
   if (!alive.length) return false; // (every one of them killed, shot at, or here)
   const pw = { ...(h.pw || {}) },
@@ -2670,12 +2656,10 @@ function bringMerchant(s, now, k, came) {
     }
   for (const x of alive) pw[x] = Math.min(MERCH.W, wOf(x) + MERCH.BUILD);
   pw[id] = MERCH.AGAIN;
-  came.push(id);
   const [from, route] = wayIn(s);
   const hp = hp0(),
     vn = (h.vn || 0) + 1; // (his visit's number this game: before, it started over at 1 whenever the last one had left)
   setMh(s, {
-    miss: 0,
     vn,
     pw,
     cur: id,
@@ -2688,7 +2672,7 @@ function bringMerchant(s, now, k, came) {
     wn: 0,
     route,
     p: 0,
-    t: now + k * MERCH.APART, // (the next one a little behind)
+    t: now,
     tk: now,
   });
   s.hang.l4m = {
@@ -2703,12 +2687,18 @@ function bringMerchant(s, now, k, came) {
     max: hp,
     w: "",
     sp: 1,
-    k,
     stock: favStock(s, id),
     say: null,
   };
   return true;
 }
+/* how many criminals come with him, by how the players are doing (the director, director.js; the owner's, Dec 1
+   22:26Z: "there isn't always criminals around the merchant, and it might even depend on how well the player is
+   doing"): none while some duck is doing badly; doing well, at least GUARDS' fewest; otherwise maybe none */
+const guardsRoll = (s) =>
+  ducks(s).some(badly)
+    ? 0
+    : rint(doingWell(s) ? MERCH.GUARDS[0] : 0, MERCH.GUARDS[1]);
 /* each merchant that just set off brings his criminals (MERCH.GUARDS): each one another here (s.hang.l4mx) with g his
    merchant's visit and nm his name, on his way in as far as his building's door */
 function guardsCome(s) {
@@ -2729,7 +2719,8 @@ function guardsCome(s) {
     toDoor = inAt < 0 ? legs : legs.slice(0, inAt);
   ms.forEach((m, k) => {
     const h = k ? hx[k - 1] || {} : mh(s),
-      n = rint(...MERCH.GUARDS) + extra;
+      g = guardsRoll(s),
+      n = g ? g + extra : 0;
     for (let j = 1; j <= n; j++) {
       if (!names.length) names = [...CRIM_NAMES];
       const nm = names.splice(rint(0, names.length - 1), 1)[0],
@@ -3248,19 +3239,10 @@ function merchantTick1(s, now) {
     /* his way done (or taking too long): at his spot, or gone; a criminal, where he got to */
     if (m0.st === "in" && m0.g) s.hang.l4m = { ...m0, st: "by" };
     else if (m0.st === "in") {
-      const k = m0.k || 0,
-        sx = BUTLER.x + Math.ceil(k / 2) * (k % 2 ? 1 : -1) * MERCH.BESIDE, // (one after the first: beside him, a side each in turn)
-        at =
-          k &&
-          whereIn(sx, BUTLER.y) === whereIn(BUTLER.x, BUTLER.y) &&
-          standable(sx, BUTLER.y, heightAt(sx, BUTLER.y), 0) &&
-          machineClear(sx, BUTLER.y)
-            ? sx
-            : BUTLER.x; // (never out of his building, never by the Angel machine)
       s.hang.l4m = {
         ...m0,
         st: "here",
-        x: Math.round(at),
+        x: Math.round(BUTLER.x),
         y: Math.round(BUTLER.y),
       };
       // ("The Merchant has Arrived" shows as he sets off now: merchantCome)

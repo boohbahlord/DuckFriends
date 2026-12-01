@@ -1,7 +1,8 @@
 /* I want the director's merchants checked (the owner's, Nov 28; l4ddrules.js merchantCome, favStock, merchantDrops):
-   1. one comes on round zero's rest (every roll held low), and he is the less likely one next time (MERCH.AGAIN);
+   1. one comes on round zero's rest, every roll held low and every roll held high (he comes every rest, never by chance:
+      the owner's, Dec 1 22:26Z), and he is the less likely one next time (MERCH.AGAIN);
    2. his stock is his own: the same again when he comes back, full, plus 1 or 2 bandages for each duck while one is low on health;
-   3. several can come at once (MERCH.CHAIN, every roll held low: all of them), each a different one;
+   3. only one at a time (the owner's, Dec 1 22:18Z: "only one merchant at most"), every roll held low;
    4. he comes in by the chapel's entrance, never a window; shot at, he runs with that duck as his foe;
    5. a zombie's hit takes half of itself and never his last HP: only players kill him (the owner's, Nov 29 02:13Z);
    6. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them;
@@ -18,6 +19,20 @@
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
   const { b, p, errs } = await fakedPage();
+  const high = await p.evaluate(async () => {
+    const R = await import("./js/l4ddrules.js"),
+      rnd = Math.random;
+    Math.random = () => 0.99;
+    const { l4Room } = await import("./tools/check/l4room.js"),
+      room = await l4Room(
+        "H",
+        (r) =>
+          !!R.merchantOf(r.state) ||
+          (r.state.hang && r.state.hang.l4 && r.state.hang.l4.r >= 1),
+      );
+    Math.random = rnd;
+    return !!R.merchantOf(room.state) && room.state.hang.l4.r === 0;
+  });
   const got = await p.evaluate(async () => {
     const R = await import("./js/l4ddrules.js");
     const rnd = Math.random;
@@ -103,7 +118,6 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       .filter((x) => !x.g)
       .map((x) => x.id);
     out.many = ids.length;
-    out.apart = new Set(ids).size === ids.length;
     const bagged = [
       ...Object.values(R.WEAPON_BAGS).flat(),
       ...R.SLOT_BAGS.special,
@@ -253,9 +267,11 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   const bad = (m) =>
     fail("merchants: " + m + " " + JSON.stringify({ ...got, slots: 0 }));
   if (got.err) return bad(got.err);
+  got.high = high;
   if (got.again !== 0.25) bad("the one who came weighs MERCH.AGAIN");
   if (!got.same || !got.back) bad("his own stock, the same when he comes back");
-  if (got.many < 2 || !got.apart) bad("several at once, each a different one");
+  if (got.many !== 1) bad("only one merchant at a time");
+  if (!got.high) bad("he comes on round zero's rest with every roll held high");
   if (!got.door) bad("simply there, or in by the entrance");
   if (!got.stops[0] || got.stops[1] !== 1 || got.stops[2] !== 2)
     bad(
