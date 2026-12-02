@@ -13,7 +13,7 @@
    Also the stats: Genius, Dumbo, Easiest Prompts, Hardest Prompts and Most Jumps, each player's box, and the round's
    questions. */
 import { jumpsTop } from "./awards.js";
-import { esc } from "./ui.js";
+import { esc, setHTML } from "./ui.js";
 import { duckSVG } from "./duck.js";
 import { nameHTML } from "./name.js";
 import { cloudHTML, SECRET } from "./brackets.js";
@@ -290,20 +290,8 @@ export function tvRefresh(root, s, me) {
   const rows = root.querySelector(".tv-rows"),
     sub = root.querySelector(".tv-top .tv-sub");
   if (!rows || !tvQ(s)) return false;
-  const html = rowsHTML(s, me);
-  let redrawn = false;
-  if (rows._html !== html) {
-    rows._html = html;
-    rows.innerHTML = html;
-    redrawn = true;
-  }
-  if (sub) {
-    const h = subHTML(s, me);
-    if (sub._html !== h) {
-      sub._html = h;
-      sub.innerHTML = h;
-    }
-  }
+  let redrawn = setHTML(rows, rowsHTML(s, me)); // (ui.js: the same ducks drawn again aren't a change)
+  if (sub) setHTML(sub, subHTML(s, me));
   const form = root.querySelector("form.tv-ansform");
   if (form && s.tv.sent[me]) {
     form.remove();

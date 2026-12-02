@@ -241,10 +241,10 @@ story.js 205 Story Chain: what the screen
 styles.js 386 duck styles
 svgurl.js 10 a drawing as a data:
 touch.js 284 touch controls on the board
-trivia.js 461 Trivia: what the screen shows
+trivia.js 449 Trivia: what the screen shows
 triviabank.js 499 Trivia's auto questions
 triviarules.js 458 the rules of Trivia
-ui.js 380 small helpers every screen uses
+ui.js 389 small helpers every screen uses
 umaprules.js 72 Made maps: the room's part
 umaps.js 376 Made maps: making them, and
 units.js 12 the game's units, in one

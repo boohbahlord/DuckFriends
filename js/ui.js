@@ -38,14 +38,23 @@ export const esc = (s) =>
         c
       ],
   );
-/* sets a part of the page only when it changed, so a click on it is never lost to a redraw (and the focus stays put) */
+/* what a part of the page shows: its HTML without the numbered ids a drawing gets anew each time (a duck's dk, its face's
+   fc, its eyes, beak, hat: one counter each), so the same ducks drawn again are the same page. Without it every move
+   redrew the Results cards and their pixel ducks went blank a moment each time (the owner's recording, Dec 2 23:18Z) */
+const shownOf = (html) =>
+  html.replace(/(id="|url\(#|href="#)([a-z]+)\d+/gi, "$1$2");
+/* sets a part of the page only when what it shows changed, so a click on it is never lost to a redraw (and the focus
+   stays put). True when it was redrawn */
 export function setHTML(node, html) {
-  if (!node || node._html === html) return;
+  if (!node) return false;
+  const shown = shownOf(html);
+  if (node._html === shown) return false;
   const f = document.activeElement,
     sig = f && f !== document.body && node.contains(f) ? navSig(f) : "";
-  node._html = html;
+  node._html = shown;
   node.innerHTML = html;
   if (sig) refocus(node, sig);
+  return true;
 }
 /* what a button is, so its copy can be found after a redraw: its data-* (not its tip), else its words */
 export function navSig(b) {
