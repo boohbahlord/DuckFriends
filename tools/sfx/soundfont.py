@@ -82,21 +82,6 @@ def vote_tick(sf2):
     return (a * env(len(a), 0.008, 0.03, 0.035)).astype(np.float32)
 
 
-def round_start(sf2):
-    """Dead Ducks Arcade, a new round: far off and hard to make out. A low drone (A, a fifth, a minor ninth and a tritone
-    on slow strings, a choir an octave up, each sliding down a little), wind, and a thin glassy whine high above; it
-    swells for about two seconds and fades over six"""
-    a = play(
-        sf2,
-        [(0, 0, 0, 49, k, 100, 7.5) for k in (33, 40, 46, 51)]
-        + [(0, 1, 0, 52, k, 70, 7.5) for k in (45, 52)]
-        + [(0, 2, 3, 122, 60, 90, 7.5), (0.6, 3, 0, 92, 81, 60, 7.0)],
-        8.5,
-        bend={0: (-6, -55), 1: (8, -45), 3: (0, -100)},
-    )
-    return (a * env(len(a), 2.2, 0.4, 1.6)).astype(np.float32)
-
-
 def nuke_ring(sf2):
     """Dead Ducks Arcade's nuke: the ears ringing after it, as a flashbang leaves them (the owner, Nov 16): two sines
     high up (E7), a few cents apart so the ring beats a little, swelling in fast and dying away over about four
@@ -144,18 +129,6 @@ def cheat_off(sf2):
     return (a * env(len(a), 0.006, 0.3, 0.22)).astype(np.float32)
 
 
-def merchant_in(sf2):
-    """the merchant at his spot, open for business: a little shop bell (a music box), two quick notes (G5, then C6: low, so it never pierces)"""
-    a = play(sf2, [(0, 0, 0, 10, 79, 66, 0.5), (0.12, 0, 0, 10, 84, 60, 0.7)], 1.4)
-    return (a * env(len(a), 0.006, 0.35, 0.3)).astype(np.float32)
-
-
-def merchant_out(sf2):
-    """the merchant running off: the same bell, down and softer (C6, then G5)"""
-    a = play(sf2, [(0, 0, 0, 10, 84, 56, 0.5), (0.12, 0, 0, 10, 79, 50, 0.7)], 1.4)
-    return (a * env(len(a), 0.006, 0.35, 0.3)).astype(np.float32)
-
-
 def tick_of(sf2, key, vel):
     """a quiet tick on a marimba, from silence: 10 ms of nothing, then a soft 8 ms swell in, so its attack never clicks"""
     a = play(sf2, [(0.01, 0, 0, 12, key, vel, 0.08)], 0.4)
@@ -180,12 +153,9 @@ MAKERS = {
     "count_tick": count_tick,
     "count_go": count_go,
     "vote_tick": vote_tick,
-    "round_start": round_start,
     "orb": orb,
     "cheat_on": cheat_on,
     "cheat_off": cheat_off,
-    "merchant_in": merchant_in,
-    "merchant_out": merchant_out,
     "se_run": se_run,
     "se_stop": se_stop,
     "nuke_ring": nuke_ring,

@@ -22,10 +22,6 @@ export const CREDITS = [
   [
     "Sounds",
     [
-      [
-        "Supply helicopter: Lorenzo Sutton, helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX",
-        "CC BY-SA 3.0",
-      ],
       ["Interface, footsteps and jingles: Kenney (kenney.nl)", "CC0"],
       [
         "Zombie groans: artisticdude, Zombies Sound Pack; ArcadeParty, Zombie, Skeleton, Monster Voice Effects (OpenGameArt)",
@@ -33,7 +29,7 @@ export const CREDITS = [
       ],
       ["Gunshots: Still North Media, The Free Firearm Sound Library", "CC0"],
       [
-        "Countdown, round and shop notes: GeneralUser GS SoundFont by S. Christian Collins",
+        "Countdown and other notes: GeneralUser GS SoundFont by S. Christian Collins",
         "GeneralUser GS license",
       ],
       ["Voices: spoken by eSpeak NG", "GPL-3.0"],

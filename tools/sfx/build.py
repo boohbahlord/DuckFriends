@@ -1,6 +1,6 @@
 """Builds the game's sound files (assets/sfx/) from free recordings, offline, once.
 
-Every sound is a real recording (CC0 or public domain; the lobby countdown and the new round are played on the
+Every sound is a real recording (CC0 or public domain; the countdown and the other notes are played on the
 GeneralUser GS SoundFont's recorded instruments). Each is cut to its sound, faded in and out so it starts and ends at
 silence (no pops), given the Medium look (22 kHz, a little 12-bit grit, a small room: the 32-bit era's compressed sound)
 and saved as a small mono MP3, which every browser plays. A sound with a few takes (footsteps) gets one file per take.
@@ -89,7 +89,6 @@ def ui(path, credit=("Kenney, Interface Sounds", KENNEY_IFACE)):
     return one(path, 0.6, credit, room=False, kbps=32)
 
 
-HORDE = ("zombie-1", "zombie-5", "zombie-10", "zombie-15", "zombieDeath1", "zombieYell1", "zombieYell5")
 GUNS = ("Still North Media, The Free Firearm Sound Library", OGA_URL["guns"])
 
 """Each sound: layers [(file, from s, length s, at s in the sound, gain[, low-pass Hz])], and how it's treated:
@@ -108,7 +107,7 @@ Files: "oga:<folder>/<file>" (SOURCES/opengameart.org), "gh:" (SOURCES/github.co
 repositories, their credits in its sources.csv), "wm:" (SOURCES/commons.wikimedia.org), "kn:<path>" (KENNEY),
 "mi:" (SOURCES/miles: sources already shaped for one sound, their credits in its sources.csv), "sf:<maker>"."""
 SOUNDS = {
-    # ---- the lobby countdown (the owner's take B) and Dead Ducks Arcade's new round ----
+    # ---- the lobby countdown (the owner's take B) ----
     "countTick": dict(
         sf="count_tick",
         lp=2600,
@@ -123,11 +122,6 @@ SOUNDS = {
     "voteTick": dict(
         sf="vote_tick",
         lp=2400,
-        credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
-    ),
-    "l4round": dict(
-        sf="round_start",
-        kbps=48,
         credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
     ),
     # everyone's down (Dead Ducks Arcade's ending, both maps): a plain retro game over, four notes falling (I want it
@@ -152,19 +146,6 @@ SOUNDS = {
         room=False,
         kbps=48,
         credit=("Kenney, Music Jingles", "https://kenney.nl/assets/music-jingles"),
-    ),
-    # the supply crate's helicopter (l4ddrules.js crateCome): a real rotor, its steady middle laid end to end for 8 s,
-    # coming in over 6 s to its loudest right over the crate as it drops (it lands DIRECTOR.CRATE.HEAR, 6 s, in: I want
-    # its loudest point there, Nov 28; change both together), then gone over the last 2 s
-    "heli": dict(
-        layers=[("gh:helicopter/osfx_24.wav", 0.6, 1.6, i * 1.35, 1) for i in range(7)],
-        pre="afade=t=in:st=0:d=6:curve=qua,afade=t=out:st=6:d=2:curve=qua,atrim=0:8",
-        room=False,
-        credit=(
-            "Lorenzo Sutton (lorenzosu), helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX",
-            "https://archive.org/details/helicopterRaw_16sec",
-        ),
-        lic="CC BY-SA 3.0",
     ),
     # ---- footsteps: a duck on wood, light and higher; a zombie, slow, heavy and dull ----
     "step": dict(
@@ -708,29 +689,6 @@ SOUNDS = {
         rate=0.92,
         credit=("artisticdude, Zombies Sound Pack", OGA_URL["zombies"]),
     ),
-    # the horde coming (Adam's cue for the walkers turning into a round's zombies after the bell, Nov 28; Left 4 Dead
-    # 2's horde as the model): the CC0 groans and yells, each at three lower pitches (SOURCES/miles/horde), 30 of them
-    # spread over 4 s and louder as they go, so a crowd swells up out of nothing and breaks off
-    "horde": dict(
-        layers=[
-            (
-                f"mi:horde/{HORDE[i % 7]}-{(0.78, 0.88, 0.97)[(i * 2) % 3]}.wav",
-                0,
-                1.2,
-                round(4.0 * i / 30 + 0.05 * ((i * 7) % 5), 3),
-                0.3 + 0.7 * i / 29,
-                1800 + 300 * ((i * 3) % 5),
-            )
-            for i in range(30)
-        ],
-        pre="afade=t=in:st=0:d=3.4:curve=qsin,afade=t=out:st=4.4:d=0.8",
-        lp=3000,
-        kbps=40,
-        credit=(
-            "artisticdude, Zombies Sound Pack; ArcadeParty, Zombie/Skeleton/Monster Voice Effects",
-            OGA_URL["zombies"],
-        ),
-    ),
     # a zombie winding up its swing (the tell, from its wu: l4ddsfx.js): the owner's pick B2 (Nov 21, "More like it,
     # please"), and three CC0 zombie yells shaped like it (SOURCES/miles: slowed, darkened, drawn in to their peak)
     "zwindup": dict(
@@ -743,17 +701,6 @@ SOUNDS = {
             "The owner's pick B2 (made for the game); ArcadeParty, Zombie, Skeleton, Monster Voice Effects",
             OGA_URL["zvoices"],
         ),
-    ),
-    # the merchant arriving at his spot (open for business) and running off: a little shop bell, up, then down
-    "merchantIn": dict(
-        sf="merchant_in",
-        lp=3500,
-        credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
-    ),
-    "merchantOut": dict(
-        sf="merchant_out",
-        lp=3500,
-        credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
     ),
     # Seriat's window: a .se file set running, and stopped, a quiet tick each
     "seRun": dict(
@@ -809,17 +756,6 @@ SOUNDS = {
         sf="cheat_off",
         lp=4000,
         credit=("GeneralUser GS SoundFont (S. Christian Collins)", None),
-    ),
-    # a sale: coins in the hand and a small ding
-    "l4till": dict(
-        layers=[
-            (KR + "handleCoins.ogg", 0, 0.6, 0, 1),
-            (KF + "glass_003.ogg", 0, 0.6, 0.12, 0.45),
-        ],
-        credit=(
-            "Kenney, RPG Audio (handleCoins) and Interface Sounds (glass)",
-            KENNEY_RPG,
-        ),
     ),
     # a drop: a soft chime as it falls from a zombie, a steel-drum jingle when it's taken
     "dropIn": dict(
@@ -1220,39 +1156,6 @@ SOUNDS = {
             "https://freesound.org/people/GiocoSound/sounds/401553/",
         ),
     ),
-    # a part (or a jerry can) picked up: a grab and a little clink
-    "partGot": dict(
-        layers=[
-            (KR + "handleSmallLeather.ogg", 0, 0.4, 0, 1),
-            (KI + "impactMetal_light_002.ogg", 0, 0.3, 0.06, 0.5),
-        ],
-        credit=("Kenney, RPG Audio and Impact Sounds", KENNEY_RPG),
-    ),
-    # a part fitted into the box: set in, latched
-    "partIn": dict(
-        layers=[
-            (KI + "impactPlate_medium_000.ogg", 0, 0.3, 0, 0.8, 2500),
-            (KR + "metalLatch.ogg", 0.03, 0.2, 0.14, 1),
-            (C3, 19.78, 0.15, 0.3, 0.6),
-        ],
-        credit=(
-            "Kenney, Impact Sounds and RPG Audio; LFA, Equipment Clicks III",
-            OGA_URL["clicks3"],
-        ),
-    ),
-    # gas poured in: the cap off, the stream, the can glugging
-    "gasPour": dict(
-        layers=[
-            ("oga:drink/bottle-open-01.flac", 0.25, 0.4, 0, 0.7),
-            ("gh:pour/tap-water-2.opus", 2.5, 1.6, 0.3, 0.8, 2500),
-            ("oga:drink/Drink_01.wav", 0.05, 0.45, 0.6, 0.6, 2000),
-            ("oga:drink/Drink_02.wav", 0, 0.44, 1.15, 0.6, 2000),
-        ],
-        credit=(
-            "Owlish Media, tap water and drinks; qubodup, Liquid bottle drink set (bottle-open-01)",
-            "https://opengameart.org/content/202-more-sound-effects",
-        ),
-    ),
     # ==== batch 7: the Sad Trombone special and fire (the owner, Nov 16 17:44Z) ====
     "trombone": dict(
         sf="sad_trombone",
@@ -1526,25 +1429,6 @@ SOUNDS = {
             "https://freesound.org/people/guyburns/sounds/473815/",
         ),
     ),
-    # Downpour's church bell, at the start of every round: four strikes about 2.12 s apart (Noah's swing follows them)
-    "churchBell": dict(
-        layers=[("gh:church-bell/church_bells.ogg", 0.004, 9.9, 0, 1)],
-        lp=5000,
-        room=False,
-        kbps=48,
-        credit=(
-            "Nox_Sound (CC0, via CDDA-Soundpacks)",
-            "https://freesound.org/people/Nox_Sound/sounds/563885/",
-        ),
-    ),
-    # every zombie down: the last note of our own What the duck? (2:44), a single chime
-    "cleared": dict(
-        layers=[("assets/music/what-the-duck.mp3", 164.008, 3.6, 0, 1)],
-        fin=0.015,
-        room=False,
-        kbps=48,
-        credit=("Duck Friends' own song What the duck? (assets/music)", None),
-    ),
 }
 
 
@@ -1785,7 +1669,7 @@ def main(srcs, kenney, sf2, *only):
             "# Where every sound comes from\n\n"
             "All of them are real recordings, free to use in a game: CC0 1.0 (public domain) unless said otherwise.\n"
             "Each was cut, darkened and made smaller by `tools/sfx/build.py` (the recordings themselves aren't in\n"
-            "the repo). The lobby countdown and the new round are played on the GeneralUser GS SoundFont's recorded\n"
+            "the repo). The countdown and the other notes are played on the GeneralUser GS SoundFont's recorded\n"
             "instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are spoken by eSpeak NG\n"
             "(https://github.com/espeak-ng/espeak-ng, GPL-3.0: only the sound it made is here, none of its code), made by\n"
             "`tools/voices/build.py`.\n\n| Sound | From | License |\n|---|---|---|\n"

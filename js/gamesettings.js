@@ -7,7 +7,14 @@
 import { SB_WORLDS, SB_WORLD_NAMES, sbOnBoard } from "./sandboxrules.js";
 import { esc, openWindow, setHTML } from "./ui.js";
 
-import { modesFor, modeOf, modeName, CABIN_MODES, CATS } from "./modes.js";
+import {
+  modesFor,
+  modeOf,
+  modeName,
+  CABIN_MODES,
+  CATS,
+  isOff,
+} from "./modes.js";
 
 import { modesNow, loadModes } from "./gmodes.js";
 
@@ -649,7 +656,16 @@ export function openGameSettings(R, start = null) {
           }
           if (a && a.dataset.a === "load") {
             const x = slots()[+a.dataset.n];
-            if (x && boss && s.phase === "lobby") send({ ...x.options });
+            if (x && boss && s.phase === "lobby")
+              send(
+                isOff(x.options.mode)
+                  ? {
+                      ...x.options,
+                      mode: OPTIONS_DEFAULT.mode,
+                      map: OPTIONS_DEFAULT.map,
+                    } // (a slot saved on Dead Ducks Arcade, which we took out: the room's default game and map)
+                  : { ...x.options },
+              );
             return;
           }
           if (a && a.dataset.a === "reset" && boss) {

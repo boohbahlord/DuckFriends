@@ -15370,25 +15370,6 @@ body:has(> .win-back) .screen > .cabin-end,
   opacity: 0;
 }
 
-/* the Sale's word, in gold metal letters (l4dd.js l4Got) */
-.l4-got-gold {
-  font-size: 1.3em;
-  letter-spacing: 0.03em;
-  color: #ffd23f;
-  background: linear-gradient(
-    180deg,
-    #fff6c0 0%,
-    #ffd23f 38%,
-    #c98a12 52%,
-    #ffe58a 70%,
-    #b07408 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.04em #5a3a00;
-  filter: drop-shadow(0 0.05em 0 #3a2400) drop-shadow(0 0 0.35em #ffd23f88);
-}
 /* Max Ammo: every hotbar box flashes in its own color, quickly fading (l4dd.js l4Got) */
 .l4-flash {
   animation: l4-flash 0.7s ease-out;

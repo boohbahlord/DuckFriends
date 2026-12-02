@@ -910,7 +910,7 @@ function seeOn(s) {
   const now = clockNow(),
     on = s.hang.l4on || {},
     held = s.hang.l4onl || {}, // (held in a rest: what it has left, l4ddrules.js restClocks)
-    rows = ["kill", "double", "speed", "sale"]
+    rows = ["kill", "double", "speed"]
       .filter((k) => on[k] > now)
       .map((k) => [
         k,
@@ -933,11 +933,9 @@ function seeOn(s) {
 export function l4Got(k) {
   if (!gotEl) return;
   gotEl.innerHTML =
-    k === "sale"
-      ? '<span class="l4-got-gold">Sale</span>' // (in gold metal letters, the owner's, Nov 16)
-      : k === "nuke"
-        ? '<span class="l4-got-nuke">Nuke</span>' // (crimson blood letters that hold still, the owner's, Nov 16)
-        : `<span class="l4-got-ic">${DROP_ICONS[k] || ""}</span>${rainbowHTML(dropName(k) + "!", { seed: DROPS_SEED[k] || 1 })}`;
+    k === "nuke"
+      ? '<span class="l4-got-nuke">Nuke</span>' // (crimson blood letters that hold still, the owner's, Nov 16)
+      : `<span class="l4-got-ic">${DROP_ICONS[k] || ""}</span>${rainbowHTML(dropName(k) + "!", { seed: DROPS_SEED[k] || 1 })}`;
   if (k === "ammo")
     for (const b of document.querySelectorAll(".l4s, .sp-slot")) {
       b.classList.remove("l4-flash");
@@ -1056,7 +1054,6 @@ const DROPS_SEED = {
   nuke: 2,
   speed: 9,
   double: 4,
-  sale: 6,
   coins: 8,
 };
 

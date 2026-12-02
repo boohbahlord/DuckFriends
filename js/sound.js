@@ -35,13 +35,9 @@ export const VOL = {
   countTick: -13,
   countGo: -15,
   voteTick: -25, // (the votes' seconds: very soft)
-  l4round: -14,
   voice: -13, // (the NPCs' voices, every one: voices.js; under the guns)
   revive: -18, // (a duck back up: l4ddsfx.js, Nov 28)
-  heli: -17, // (the supply crate's helicopter, a real rotor recording, Nov 28)
   l4over: -19, // (everyone's down: the game's ending, a plain retro game over, soft, Nov 28)
-  merchantIn: -18, // (the merchant at his spot; merchantOut: running off)
-  merchantOut: -20,
   // moving
   step: -19,
   zstep: -27,
@@ -150,12 +146,9 @@ export const VOL = {
   // a crit's gush of gore, a miss's wispy blip
   gore: -12,
   miss: -20,
-  // the weather (ambience.js): a light rain over Downpour, the wind round the cabin; Downpour's church bell as a round
-  // starts, and the chime once every zombie is down (the last note of What the duck?)
+  // the weather (ambience.js): a light rain over Downpour, the wind round the cabin
   rain: -27,
   wind: -25,
-  churchBell: -13,
-  cleared: -13,
   // the menus: faint
   uiPress: -13,
   uiOn: -23,
@@ -172,13 +165,11 @@ export const VOL = {
   pop: -16,
   boop: -15,
   tileIn: -21, // (stepping onto another tile: faint)
-  // Dead Ducks Arcade: boards, groans, a sale, drops, the flashlight
+  // Downpour: boards, groans, drops, the flashlight
   l4crack: -12,
   l4nail: -14,
   l4groan: -20,
   zwindup: -22, // (a zombie's swing winding up: the tell, quiet; l4ddsfx.js)
-  horde: -16, // (the horde coming: a crowd of groans swelling up, heard everywhere, Nov 28)
-  l4till: -16,
   dropIn: -16,
   dropGot: -12,
   flashOn: -20,
@@ -205,9 +196,6 @@ export const VOL = {
   // the power coming on and going out (Duck Cabin's box and Dead Ducks Arcade's), its parts
   powerUp: -4, // (louder: the owner, Nov 17 18:05Z)
   powerDown: -6,
-  partGot: -14,
-  partIn: -12,
-  gasPour: -14,
   quack: -10, // (real ducks: the Sound special, a duel)
 };
 /* names some callers use for a sound that is another's (Justin's gunshot is the handgun's) */
@@ -256,7 +244,6 @@ const FILES = {
 };
 const GROUPS = {
   justin: VOICED.filter((n) => n.startsWith("v/justin-")), // (his voice: voices.js)
-  merchants: VOICED.filter((n) => !n.startsWith("v/justin-")),
   first: [
     ...["countTick", "countGo", "voteTick", "step", "hop", ...UI],
     ...["done", "bell", "ping", "pop", "boop"],
@@ -277,12 +264,8 @@ const GROUPS = {
   ],
   l4dd: [
     ...[
-      "l4round",
       "l4over",
-      "heli",
       "revive",
-      "merchantIn",
-      "merchantOut",
       "zstep",
       "nuke",
       "nukeRing",
@@ -290,11 +273,10 @@ const GROUPS = {
       "l4nail",
       "l4groan",
       "zwindup",
-      "horde",
     ],
-    ...["l4till", "dropIn", "dropGot", "flashOn", "flashOff"],
-    ...["powerUp", "powerDown", "partGot", "partIn", "gasPour"],
-    ...["climb", "rain", "churchBell", "cleared", ...WORLD],
+    ...["dropIn", "dropGot", "flashOn", "flashOff"],
+    ...["powerUp", "powerDown"],
+    ...["climb", "rain", ...WORLD],
   ],
   cabin: [
     ...WORLD,

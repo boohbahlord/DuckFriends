@@ -42,7 +42,7 @@ color.js 165 choosing a color
 corners.js 94 full screen
 court.js 230 Lawyering: what the screen shows
 courtrules.js 17 the courtroom's seats: Lawyering and
-credits.js 43 the credits
+credits.js 39 the credits
 crowd.js 309 crowds: walkers keep out of
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi
@@ -77,7 +77,7 @@ gamemsg.js 110 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
 gameround.js 551 round
-gamesettings.js 760 Game Settings: the whole screen,
+gamesettings.js 776 Game Settings: the whole screen,
 gameshots.js 136 The bullets in the air,
 gfx.js 8 Low graphics
 gmodes.js 272 Sandbox Phase 6: made game
@@ -109,15 +109,15 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the board
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which key
-l4dd.js 2426 Quacky Zombies on every screen
+l4dd.js 2423 Quacky Zombies on every screen
 l4ddart.js 607 Quacky Zombies' pictures
 l4ddbar.js 314 Quacky Zombies' weapons bar
-l4ddcatalog.js 157 Quacky Zombies: the Butler's Items
-l4dddrops.js 63 Quacky Zombies' drops, drawn
+l4ddcatalog.js 156 Quacky Zombies: the Butler's Items
+l4dddrops.js 55 Quacky Zombies' drops, drawn
 l4ddloot.js 57 Dead Ducks Arcade: what lies
 l4ddmap.js 263 Quacky Zombies' minimap
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 3583 the rules of Quacky Zombies
+l4ddrules.js 3577 the rules of Quacky Zombies
 l4ddsfx.js 448 the zombie maps' sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number
@@ -135,7 +135,7 @@ looksrules.js 60 the duck-look settings' rules
 main.js 163 the start: settings on the
 maps.js 1099 maps: the world behind the
 meters.js 143 the thin bars under my
-modes.js 358 the game modes
+modes.js 359 the game modes
 music.js 588 the music: our own songs,
 musicbar.js 169 the music bar: the song
 name.js 147 fonts and how a player's
@@ -151,7 +151,7 @@ offline.js 45 Single Player's files on the
 online.js 976 online rooms
 othermenu.js 45 Other
 outfits.js 1009 outfits
-outlines.js 414 the outlines
+outlines.js 413 the outlines
 perf.js 91 the frame-rate readout
 phonepad.js 144 phones: the aim-and-attack stick and
 picrop.js 268 cropping a picture: every picture
@@ -178,7 +178,7 @@ rooms.js 256 Play: create a room, and
 router.js 112 screens
 rules.js 1671 the rules of Agree or
 sandbox.js 1348 Sandbox: the key windows
-sandboxrules.js 2033 Sandbox: which map it plays
+sandboxrules.js 2032 Sandbox: which map it plays
 saybubble.js 87 a duck's speech bubble kept
 sbarms.js 124 Sandbox: a made NPC's weapons
 sbaudio.js 211 Sandbox: songs players bring in
@@ -225,10 +225,10 @@ seriatrun.js 1671 Seriat: files that do things
 seriattheme.js 63 Seriat's and the command line's
 seriatwin.js 556 Sandbox: the Seriat window
 settings.js 298 Settings
-sfxlist.js 157 the sound files
+sfxlist.js 146 the sound files
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
-sound.js 908 the game's sounds: real recordings,
+sound.js 890 the game's sounds: real recordings,
 specials.js 837 Specials
 spectate.js 98 Sandbox: watching the others once
 splash.js 71 the start screen: your duck
@@ -253,8 +253,8 @@ upbar.js 69 the green bar on an
 updates.js 3887 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
-voicelist.js 343 the NPCs' voices
-voices.js 30 the NPCs' voices
+voicelist.js 173 the NPCs' voices
+voices.js 11 Justin's voice
 vote.js 265 Vote Mode & Map: the
 voterules.js 323 the lobby's vote for the
 walkgrid.js 83 the walking grid: which 40-px

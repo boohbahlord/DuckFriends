@@ -984,10 +984,10 @@ const bare = (x, y, out, far) =>
    Each round: a 25% chance of one in its first 30 s, and then a 25% chance of a second 30 s after it; and on their own,
    a 5% chance of a Max Ammo in the first minute. When its time comes, the next zombie killed drops it where it fell
    (the owner's, Nov 3); it lies there 30 s (the owner's, Nov 17), into the next round too, and the first duck to walk
-   over it takes it for everyone. Instant Kill, Double Points and Sale last 45 s, Speed Boost a minute (the owner's, Nov
+   over it takes it for everyone. Instant Kill and Double Points last 45 s, Speed Boost a minute (the owner's, Nov
    16). Which drop comes is a shuffle, one bag for the game: each comes once before any comes again, and Max Ammo never
    leaves the bag (the owner's, Nov 16). */
-export const DROPS = ["kill", "nuke", "speed", "double", "sale", "ammo"]; // (Max Ammo, the likeliest, last: the owner's, Nov 18 10:38Z)
+export const DROPS = ["kill", "nuke", "speed", "double", "ammo"]; // (Max Ammo, the likeliest, last: the owner's, Nov 18 10:38Z)
 export const DROP = {
   CHANCE: 0.25,
   IN: 30000, // ms: the first drop, somewhere in the round's first 30 s
@@ -996,7 +996,7 @@ export const DROP = {
   AMMO: 0.05, // the Max Ammo of its own
   AMMO_IN: 60000, // in the round's first minute
   LIFE: 30000, // ms a drop lies there (it stays through a round's end; 30 s: the owner's, Nov 17 13:43Z)
-  FOR: 45000, // ms Instant Kill, Double Points and Sale last, into the next round too (the owner's, Nov 16)
+  FOR: 45000, // ms Instant Kill and Double Points last, into the next round too (the owner's, Nov 16)
   SPEED_FOR: 60000, // ms Speed Boost lasts (the owner's, Nov 4)
   AMMO_W: 1.2, // once a drop comes, Max Ammo is this likely against 1 for each of the others (the owner's, Nov 4)
   REACH: LOOT_REACH, // world px: how near E takes one (l4ddloot.js), and a Sandbox orb is walked over
@@ -1007,7 +1007,6 @@ const DROP_NAMES = {
   nuke: "Nuke",
   speed: "Speed Boost",
   double: "Double Points",
-  sale: "Sale",
   coins: "Pocket Change",
 };
 export const dropName = (k) => DROP_NAMES[k] || k;
@@ -1111,7 +1110,6 @@ function dropTick(s, zs, now) {
     s.hang.l4on = Object.fromEntries(
       Object.entries(on).filter(([, u]) => u > now),
     ); // (what wore off)
-    if (s.hang.l4sale && !s.hang.l4on.sale) s.hang.l4sale = null;
   }
 }
 /* the Nuke: each zombie it kills has a 5% chance of +250 more (the owner's, Nov 4) */
@@ -1136,9 +1134,6 @@ function takeDrop(s, k, by, now, ids, pts = 0) {
     const ad = { ...(s.hang.l4ad || {}) };
     for (const id of ids) ad[id] = Math.max(ad[id] || 0, now + DROP.SPEED_FOR);
     s.hang.l4ad = ad; // (the adrenaline shot's speed, for everyone)
-  } else if (k === "sale") {
-    s.hang.l4on = { ...(s.hang.l4on || {}), sale: now + DROP.FOR };
-    s.hang.l4sale = { used: {} }; // (a new Sale: every half price can be spent again)
   } else if (k === "coins")
     addPts(s, by, pts || POCKET_CHANGE.POINTS); // (a killed merchant's purse: its own, merchantDrops)
   else if (k === "ammo") maxAmmo(s);
@@ -1252,7 +1247,6 @@ function setUp(s, now) {
   s.hang.l4nk = null;
   s.hang.l4on = {};
   if (s.hang.l4onl) s.hang.l4onl = null; // (none held from the last game's rest)
-  s.hang.l4sale = null;
   s.hang.l4bag = [...BAGGED];
   s.hang.l4b = {};
   s.hang.l4f = {};

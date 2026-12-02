@@ -2,7 +2,7 @@
 
 All of them are real recordings, free to use in a game: CC0 1.0 (public domain) unless said otherwise.
 Each was cut, darkened and made smaller by `tools/sfx/build.py` (the recordings themselves aren't in
-the repo). The lobby countdown and the new round are played on the GeneralUser GS SoundFont's recorded
+the repo). The countdown and the other notes are played on the GeneralUser GS SoundFont's recorded
 instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are spoken by eSpeak NG
 (https://github.com/espeak-ng/espeak-ng, GPL-3.0: only the sound it made is here, none of its code), made by
 `tools/voices/build.py`.
@@ -12,10 +12,8 @@ instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are sp
 | countTick | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | countGo | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | voteTick | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
-| l4round | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | l4over | Kenney, Music Jingles — https://kenney.nl/assets/music-jingles | CC0 1.0 |
 | revive | Kenney, Music Jingles — https://kenney.nl/assets/music-jingles | CC0 1.0 |
-| heli | Lorenzo Sutton (lorenzosu), helicopterRaw_16sec, edited by Wuzzy for OpenTTD's OpenSFX — https://archive.org/details/helicopterRaw_16sec | CC BY-SA 3.0 |
 | step | Kenney, Impact Sounds (footstep_wood) — https://kenney.nl/assets/impact-sounds | CC0 1.0 |
 | zstep | Kenney, Impact Sounds (footstep_carpet) — https://kenney.nl/assets/impact-sounds | CC0 1.0 |
 | handgun | Still North Media, The Free Firearm Sound Library (Walther PPQ 9mm) — https://opengameart.org/content/the-free-firearm-sound-library | CC0 1.0 |
@@ -85,10 +83,7 @@ instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are sp
 | l4crack | rubberduck, 100 CC0 metal and wood SFX and 75 CC0 breaking / falling / hit SFX; Independent.nu, 35 wooden cracks, hits, destructions — https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 |
 | l4nail | bart, 68 Workshop Sounds (wood hammering); Kenney, Impact Sounds (impactPlank_medium) — https://opengameart.org/content/68-workshop-sounds | CC0 1.0 |
 | l4groan | artisticdude, Zombies Sound Pack — https://opengameart.org/content/zombies-sound-pack | CC0 1.0 |
-| horde | artisticdude, Zombies Sound Pack; ArcadeParty, Zombie/Skeleton/Monster Voice Effects — https://opengameart.org/content/zombies-sound-pack | CC0 1.0 |
 | zwindup | The owner's pick B2 (made for the game); ArcadeParty, Zombie, Skeleton, Monster Voice Effects — https://opengameart.org/content/zombie-skeleton-monster-voice-effects | CC0 1.0 |
-| merchantIn | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
-| merchantOut | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | seRun | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | seStop | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | sbPlace | Kenney, Impact Sounds (impactSoft_medium) — https://kenney.nl/assets/impact-sounds | CC0 1.0 |
@@ -96,7 +91,6 @@ instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are sp
 | sbOrb | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | cheatOn | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
 | cheatOff | GeneralUser GS SoundFont (S. Christian Collins) | GeneralUser GS license |
-| l4till | Kenney, RPG Audio (handleCoins) and Interface Sounds (glass) — https://kenney.nl/assets/rpg-audio | CC0 1.0 |
 | dropIn | Kenney, Interface Sounds (glass) — https://kenney.nl/assets/interface-sounds | CC0 1.0 |
 | dropGot | Kenney, Music Jingles (steel) — https://kenney.nl/assets/music-jingles | CC0 1.0 |
 | flashOn | Kenney, Interface Sounds (switch) — https://kenney.nl/assets/interface-sounds | CC0 1.0 |
@@ -138,9 +132,6 @@ instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are sp
 | panHit | alienistcog, clang (freesound 124711, from Stendhal); Kenney, RPG Audio (metalPot3) — https://freesound.org/people/alienistcog/sounds/124711/ | CC0 1.0 |
 | powerUp | CogFireStudios, electric motor start (freesound 619835); joe_anderson22, machinery (freesound 392983); Kenney, Impact Sounds (both via CDDA-Soundpacks) — https://freesound.org/s/619835/ | CC0 1.0 |
 | powerDown | GiocoSound, engine stop (freesound 401553, via CDDA-Soundpacks); Kenney, Impact Sounds — https://freesound.org/people/GiocoSound/sounds/401553/ | CC0 1.0 |
-| partGot | Kenney, RPG Audio and Impact Sounds — https://kenney.nl/assets/rpg-audio | CC0 1.0 |
-| partIn | Kenney, Impact Sounds and RPG Audio; LFA, Equipment Clicks III — https://opengameart.org/content/equipment-clicks-iii | CC0 1.0 |
-| gasPour | Owlish Media, tap water and drinks; qubodup, Liquid bottle drink set (bottle-open-01) — https://opengameart.org/content/202-more-sound-effects | CC0 1.0 |
 | angelWork | joe_anderson22, machinery (freesound 392983); Electricity Game Sound Pack (charge, snaploop) — https://opengameart.org/content/electricity-game-sound-pack | CC0 1.0 |
 | angelOrb | JaggedStone, Magic Spell SFX (magical_1); Electricity Game Sound Pack (teleport) — https://opengameart.org/content/magic-spell-sfx | CC0 1.0 |
 | trombone | GeneralUser GS SoundFont (S. Christian Collins), trombone | GeneralUser GS license |
@@ -161,5 +152,3 @@ instruments (its license: LICENSES.md). The NPCs' voices (assets/voices/) are sp
 | miss | Kenney, Interface Sounds (minimize_005) and Digital Audio (highDown) — https://kenney.nl/assets/interface-sounds | CC0 1.0 |
 | rain | Ali@k (CC0, via CDDA-Soundpacks) — https://freesound.org/people/Ali@k/sounds/128907/ | CC0 1.0 |
 | wind | guyburns (CC0, via CDDA-Soundpacks) — https://freesound.org/people/guyburns/sounds/473815/ | CC0 1.0 |
-| churchBell | Nox_Sound (CC0, via CDDA-Soundpacks) — https://freesound.org/people/Nox_Sound/sounds/563885/ | CC0 1.0 |
-| cleared | Duck Friends' own song What the duck? (assets/music) | CC0 1.0 |

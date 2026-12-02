@@ -245,6 +245,7 @@ export const SOLO_MODES = ["hang", "sandbox"];
 /* what is in no list (the votes, Random, Game Settings, Single Player): Sandbox's Downpour world, which was Dead Ducks
    Arcade (the owner's, Dec 2 00:51Z: we give up on the zombie mode and go back to the basics) */
 const OFF = ["l4dd"];
+export const isOff = (id) => OFF.includes(id);
 const LISTED = MODES.filter((m) => !OFF.includes(m.id));
 export const modesFor = (s) =>
   s && s.solo ? LISTED.filter((m) => SOLO_MODES.includes(m.id)) : LISTED;
