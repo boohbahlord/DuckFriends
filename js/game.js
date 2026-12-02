@@ -2870,7 +2870,7 @@ export function step(dt, now) {
     onTree = [1, (geo.tl.h * share) / row.h];
   } // (Trivia: the same speed on the screen in any row, however tall)
   const mul =
-    (sprinting ? SPEED.sprint : 1) * walkOf(s, R.me) * sbWalkOf(s, R.me); // (the lobby's Walking speed; Sandbox: a spawn's or a respawn's speed for me)
+    (sprinting ? SPEED.sprint : 1) * walkOf(s, R.me, now) * sbWalkOf(s, R.me); // (the lobby's Walking speed, a stagger when just hit; Sandbox: a spawn's or a respawn's speed for me)
   const sx = (turned() ? SPEED.px : SPEED.x) * mul * onTree[0],
     sy = (turned() ? SPEED.py : SPEED.y) * mul * onTree[1];
   let [lo, hi] = xBounds();

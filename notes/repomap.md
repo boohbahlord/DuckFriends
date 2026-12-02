@@ -19,7 +19,7 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood: the
-boardfire.js 1255 the board's weapons: hits, shots,
+boardfire.js 1257 the board's weapons: hits, shots,
 boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a board
 botduck.js 90 a computer's duck: a random
@@ -160,7 +160,7 @@ pixelpalette.js 192 the pixel look's colors
 playerinput.js 26 what I ask my duck
 players.js 342 the player menu and the
 pointer.js 54 a computer or a phone
-push.js 131 push and knock-back: one module
+push.js 144 push and knock-back: one module
 pxa.js 669 made by tools/pixel-art.cjs:
 pxbake.js 627 a map's pictures made into
 pxcard.js 259 the player cards' pattern motifs
@@ -263,7 +263,7 @@ who.js 3 who this player is beyond
 wounds.js 500 
 zombiepath.js 187 the zombies' way to the
 zombieroofs.js 360 the zombies' walk over Downpour's
-zombies.js 1233 the zombies: one module for
+zombies.js 1232 the zombies: one module for
 
 ## js/hangout/
 activities.js 25 every Hangout activity, so the

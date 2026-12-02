@@ -30,7 +30,7 @@ import {
   OPTIONS_DEFAULT,
   inWorld,
 } from "./rules.js";
-import { walkOf } from "./push.js";
+import { walkOf, staggerOf } from "./push.js";
 import { voteIds, DICE } from "./voterules.js";
 import { isCounsel, jury, canGiveUp, attCands, attRole } from "./lawrules.js";
 import { SC_WORDS, scWriter, scZones, scCanVote } from "./scrules.js";
@@ -128,7 +128,7 @@ const said = new Set(); // computer + clue turn: its clue is out
 /* a step of a computer's walk toward (x, y); then, there, what it does next */
 function walk(s, id, to, then, now) {
   const p = s.pos[id],
-    step = 0.035,
+    step = 0.035 * staggerOf(s, id, now), // (just hit, in a mode with a stagger: push.js)
     dx = to.x - p.x,
     dy = to.y - p.y,
     d = Math.hypot(dx, dy);
