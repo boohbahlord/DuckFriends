@@ -1063,7 +1063,7 @@ function botsApart(s) {
       if (
         standable(x, y, heightAt(x, y), 0) &&
         walkable(o.x, o.y, x, y) &&
-        Math.abs(floorH(x, y, o.z) - floorH(o.x, o.y, o.z)) < 1 // (never off a roof's edge, nor up onto one)
+        Math.abs(floorH(x, y, o.z) - floorH(o.x, o.y, o.z)) < SAME_FLOOR // (a stair step, but never off a roof's edge nor up onto one)
       ) {
         o.x = x;
         o.y = y;
