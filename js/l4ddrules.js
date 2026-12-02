@@ -2117,7 +2117,10 @@ function strike(
       [by]: ((s.hang.l4kz || {})[by] || 0) + 1,
     };
     const w = !isSb(s) && killLoot(BAGS); // (now and then a weapon or an item where it fell, l4ddloot.js; Sandbox lays its own loot)
-    if (w) layDrop(s, "arm", ...fellAt(s, z), now + 0.5, now + DROP.LIFE, w);
+    if (w) {
+      const [x, y, on] = fellAt(s, z); // (its floor last: layDrop's more)
+      layDrop(s, "arm", x, y, now + 0.5, now + DROP.LIFE, w, on);
+    }
   }
   return z.hp <= 0;
 }
