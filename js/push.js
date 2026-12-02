@@ -56,7 +56,7 @@ export const walkOf = (s, id, now) =>
 export const STAGGER = { ms: 300, k: 0.3 };
 export const staggerK = (until, now) => (until > now ? STAGGER.k : 1);
 export const staggers = (s) => !!modeOf(baseMode(s.options)).stagger;
-export const staggerOf = (s, id, now) => staggerK((s.sg || {})[id], now);
+export const staggerOf = (s, id, now) => staggerK(s.sg && s.sg[id], now);
 /* duck id was just hit: its stagger starts (in a mode that has one) */
 export function stagger(s, id, now) {
   if (staggers(s)) s.sg = { ...s.sg, [id]: Math.round(now + STAGGER.ms) };
