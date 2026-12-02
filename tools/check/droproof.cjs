@@ -118,4 +118,7 @@ const { fail, noErrors, gameOn } = require("./lib.cjs");
     fail("droproof: one on the roof isn't drawn on the roof");
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

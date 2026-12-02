@@ -115,7 +115,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
       fail(`${k} falls by ${v}, not ${g}`);
   if (got.hop.some((a) => !near(a, got.G, 0.05)))
     fail(`a knock's hop falls by ${got.hop}, not ${g}`);
-  if (!(got.carUp < 1 && got.duckUp === 0.9))
+  if (!(got.carUp < 1 && Math.abs(got.duckUp - 0.9) < 1e-9))
     fail(
       `a knock lifts a car ${got.carUp} px, a duck ${got.duckUp} duck sizes`,
     );
@@ -131,4 +131,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
     fail(`a trampoline's bounce falls by ${got.bounce}, not ${g}`);
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

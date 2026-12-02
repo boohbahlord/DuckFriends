@@ -138,4 +138,7 @@ const put = (p, xy) =>
   noErrors(errs);
   console.log("laserline: barrel°, laser off°, laser px:", JSON.stringify(out));
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

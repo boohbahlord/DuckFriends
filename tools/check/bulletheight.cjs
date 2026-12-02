@@ -156,4 +156,7 @@ const { fail, noErrors, gameOn } = require("./lib.cjs");
     fail("bulletheight: my mouse on a zombie doesn't aim at it");
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

@@ -34,4 +34,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     fail("Justin stayed on the map in a round he wasn't rolled in");
   console.log("wildround:", JSON.stringify(got));
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

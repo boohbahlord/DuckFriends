@@ -57,4 +57,7 @@ const { fail, noErrors, gameOn } = require("./lib.cjs");
   if (off) fail("restmusic: with the music at 0 a rest still plays it");
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});

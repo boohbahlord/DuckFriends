@@ -188,7 +188,11 @@ let DIR = null; // (director.js, once a quiet game is on: by then the game's mod
 const noMusic = () => {
   const s = quietGame();
   if (!s) return false;
-  if (!DIR) import("./director.js").then((m) => (DIR = m));
+  if (!DIR)
+    import("./director.js").then(
+      (m) => (DIR = m),
+      () => {},
+    ); // (not loaded yet: quiet till it is)
   return !DIR || !DIR.resting(s, clockNow());
 };
 /* the owner (Nov 17 20:37Z): "the music fades out when the lobby count starts and the is gone by the last two seconds IF

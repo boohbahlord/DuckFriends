@@ -111,4 +111,7 @@ const held = (p) =>
   }
   noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  fail(e);
+  process.exit(1);
+});
