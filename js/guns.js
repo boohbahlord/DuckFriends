@@ -20,7 +20,7 @@ const ITEM_COOL = 750;
    (not overkill), 450 for each, the cast iron pan only 50 ("cast irons is only 50 damage"). At 0% it is gone for good
    and its slot is empty; it is never refilled. One number for each weapon: ARMS'
    dur */
-const MELEE_DUR = 600; // (a starting one, at 25%, deals 150 before it breaks: the owner's, Dec 2 00:56Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtQHbRfS7Ti7mUCz814Bhk6b)
+const MELEE_DUR = 75; // (half again: the owner's, Nov 28 21:10Z, "Melee should have half as much durability", cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk)
 // (a third of 450: the owner's, Nov 23 00:32Z, "make it only a third as much durability on a melee weapon ... just make every melee just have less durability"; the hotbar's percent was right, it went down slowly)
 /* ammo by class (the owner's, Nov 28 20:15Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt6rk2uY45xSdnaNNAneVqfm: "the amount of magazines they have
    would match up to their counterparts ... Maybe rounded down ... the LMG should match the AK-47's amount of ammo ...
@@ -198,7 +198,7 @@ const pistol = (cool, cal, barrel, mag, reload, speed = ARM_SPEED.handgun) => ({
 export const ARMS = {
   knife: {
     kind: "melee",
-    dur: MELEE_DUR,
+    dur: 600, // (a starting one, at 25%, deals 150 before it breaks: the owner's, Dec 2 00:56Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtQHbRfS7Ti7mUCz814Bhk6b)
     cool: ARM_COOL.knife,
     dmg: 1,
     swing: ARM_SWING.knife,

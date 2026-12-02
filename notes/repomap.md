@@ -117,7 +117,7 @@ l4dddrops.js 63 Quacky Zombies' drops, drawn
 l4ddloot.js 57 Dead Ducks Arcade: what lies
 l4ddmap.js 263 Quacky Zombies' minimap
 l4ddrain.js 326 Downpour's rain
-l4ddrules.js 3578 the rules of Quacky Zombies
+l4ddrules.js 3580 the rules of Quacky Zombies
 l4ddsfx.js 448 the zombie maps' sounds
 l4ddwire.js 74 Dead Ducks Arcade online: the
 langname.js 5 the name of Sandbox's number

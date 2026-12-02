@@ -1045,17 +1045,18 @@ const fellAt = (s, z) =>
 function botsApart(s) {
   const bot = (id) => s.players[id] && s.players[id].bot && !isHelper(s, id);
   if (!players(s).some(bot)) return;
-  const live = players(s)
-    .filter((id) => standing(s, id) && s.pos[id].x >= 0)
-    .map((id, i) => {
-      const [x, y] = toPx(s.pos[id]);
-      return { x, y, z: zOf(s.pos[id]), id, i };
-    });
+  const am = s.hang.l4a || {},
+    live = players(s)
+      .filter((id) => standing(s, id) && s.pos[id].x >= 0)
+      .map((id, i) => {
+        const [x, y] = toPx(s.pos[id]);
+        return { x, y, z: zOf(s.pos[id]), id, i };
+      });
   apart(live, "body", {
     rx: RX,
     ry: RY,
     fl: new Map(live.map((o) => [o, o.z])),
-    still: (o) => !bot(o.id),
+    still: (o) => !bot(o.id) || !!(am[o.id] || {}).mk, // (one using a medkit holds still: useTick)
     move(o, dx, dy) {
       const x = o.x + dx,
         y = o.y + dy;
@@ -1074,6 +1075,7 @@ function botsApart(s) {
           ...s.pos[o.id],
           x: +(o.x / W).toFixed(5),
           y: +(o.y / H).toFixed(5),
+          z: o.z - heightAt(x, y) + heightAt(o.x, o.y), // (off a roof's edge: down to the ground under it)
         },
       };
   }
