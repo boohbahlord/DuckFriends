@@ -70,9 +70,13 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     return bad("10 hits that land");
   if (got.hits.some((h) => h.wore !== h.took))
     bad("each hit wears the HP it took off");
-  if (got.hits.some((h) => h.has && parseInt(h.bar0) - parseInt(h.bar) > 1))
+  if (
+    got.hits.some(
+      (h) => h.has && Number.parseInt(h.bar0) - Number.parseInt(h.bar) > 1,
+    )
+  )
     bad("the bar never skips a percent");
-  if (parseInt(got.hits[0].bar0) <= parseInt(got.hits.at(-1).bar))
+  if (Number.parseInt(got.hits[0].bar0) <= Number.parseInt(got.hits.at(-1).bar))
     bad("the bar goes down");
   console.log("wear: " + got.hits.map((h) => h.bar).join(" "));
 })().catch((e) => {
