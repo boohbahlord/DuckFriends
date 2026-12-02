@@ -250,7 +250,7 @@ umaps.js 376 Made maps: making them, and
 units.js 12 the game's units, in one
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on an
-updates.js 3916 Updates
+updates.js 3925 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
 voicelist.js 173 the NPCs' voices
