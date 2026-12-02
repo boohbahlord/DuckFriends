@@ -68,7 +68,7 @@ front.js 153 the front page
 fx.js 1211 the effects, drawn as
 fxart.js 45 the effects' pictures: a
 fxmotion.js 218 how a held weapon
-game.js 4775 the game screen
+game.js 4806 the game screen
 gameact.js 525 the action window and
 gameannounce.js 187 The cloud's words and
 gameboard.js 582 the board: each mode's
@@ -111,7 +111,7 @@ jumps.js 48 the jump counter
 justinmoves.js 43 Justin's moves on the
 keynav.js 204 menus by keyboard
 kitslots.js 68 the walk-around hotbar: which
-l4dd.js 3644 Quacky Zombies on every
+l4dd.js 3628 Quacky Zombies on every
 l4ddangel.js 35 Dead Ducks Arcade's Angel
 l4ddangelui.js 115 Dead Ducks Arcade's Angel
 l4ddart.js 609 Quacky Zombies' pictures

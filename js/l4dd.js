@@ -438,22 +438,6 @@ export function shotStop(s, sh, r, x0, y0, x1, y1) {
   }
   return null;
 }
-/* the zombie drawn under the screen's point (cx, cy), the front one where they overlap: its number, or null (an aimed
-   shot goes for its middle: l4ddrules.js aimRise) */
-export function zombieUnder(cx, cy) {
-  let best = null,
-    by = -Infinity;
-  for (const [i, o] of Z) {
-    if (o.st === 3 || o.el.hidden || !o.body) continue;
-    const r = o.body.getBoundingClientRect();
-    if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) continue;
-    if (r.bottom > by) {
-      by = r.bottom;
-      best = i;
-    }
-  }
-  return best;
-}
 let butler = null,
   onEl = null,
   onSig = "",

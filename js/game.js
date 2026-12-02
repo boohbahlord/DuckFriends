@@ -219,7 +219,13 @@ import { bbMatch, roundName } from "./bbrules.js";
 
 import { mountWorld } from "./hangout/world.js";
 
-import { W as HW, H as HH, floorH, gunWall } from "./hangout/layout.js";
+import {
+  W as HW,
+  H as HH,
+  DUCK as DUCK_W,
+  floorH,
+  gunWall,
+} from "./hangout/layout.js";
 import { aimTarget, aimLine } from "./aimsnap.js";
 
 import { zOf, fallHurt } from "./heights.js";
@@ -335,7 +341,6 @@ import {
   shotStop,
   npcArms,
   npcEl,
-  zombieUnder,
 } from "./l4dd.js";
 
 import { poolUnder, warmPool } from "./bloodpool.js";
@@ -2621,8 +2626,8 @@ export function myThrow(h = me && (me.z || 0)) {
 /* what my mouse is on, for an aimed shot (l4ddrules.js aimRise): the zombie drawn there (ai), else the floor seen there
    (to: from my feet, as myThrow; the floor at or under my feet, so past a roof's edge the ground below it) */
 export function myTarget() {
-  if (!mouse || !me || !R || !isL4dd(R.state)) return null;
-  const ai = zombieUnder(mouse.x, mouse.y);
+  if (!mouse || !me || !R || !isL4dd(R.state) || !world) return null;
+  const ai = zombieUnder();
   if (ai !== null) return { ai };
   let h = me.z || 0,
     to = myThrow(h);
@@ -2632,6 +2637,32 @@ export function myTarget() {
     to = myThrow((h = f));
   }
   return to ? { to } : null;
+}
+/* the zombie my mouse is on, the front one where they overlap: its number, or null. Where the room says it is (its
+   feet, and a duck's height up from them), so every run of the same game finds the same one */
+function zombieUnder() {
+  const board = origin($(".board", S));
+  if (!board) return null;
+  const r = board.getBoundingClientRect(),
+    mx = mouse.x - r.left,
+    my = mouse.y - r.top;
+  let best = null,
+    by = -Infinity;
+  for (const z of zombies(R.state)) {
+    if (z.st === 3) continue;
+    const h = zOf(z, "zombie"),
+      p = { x: z.x / HW, y: z.y / HH },
+      f = world.place(p, h),
+      u = world.place(p, h + DUCK_W),
+      k = (f.top - u.top) / DUCK_W; // (screen px a world px)
+    if (Math.abs(mx - f.left) > 26 * k || my > f.top + 6 * k || my < u.top)
+      continue;
+    if (f.top > by) {
+      by = f.top;
+      best = z.i;
+    }
+  }
+  return best;
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 /* how far my duck has walked another duck back since my last update (push.js walkPush): { id, x, y } in shares of the
