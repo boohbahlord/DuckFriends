@@ -10,7 +10,7 @@
    two songs. No music in Dead Ducks Arcade's rounds (the game itself, not its lobby), only in its rests. The lobby's countdown to
    the start fades the music out, gone by its last 2 seconds, and Vote for game mode and Vote for map have none (the
    owner, Nov 17 20:37Z). What the duck? only comes up
-   in a room whose map is a scary one (Nous Within Kenoma, Shelter Sky & Null), never on a happy map or on the menus.
+   in a room whose map is a scary one (Shelter Sky & Null), never on a happy map or on the menus.
 
    No pops (CLAUDE.md): every file starts and ends at silence; each song has its own level (a gain) that only ever glides,
    from 0 as it starts and to 0 before it stops, set a little ahead of the clock; the music bar's slider glides too. */
@@ -76,7 +76,7 @@ const HAPPY = [
 const SAD = names.filter((n) => !HAPPY.includes(n));
 /* the owner (Nov 16): What the duck? plays on the scarier maps, as a part of the shuffle, and never on a happy one */
 const SCARY_SONGS = ["What the duck?"],
-  SCARY_MAPS = ["nwk", "collage"];
+  SCARY_MAPS = ["collage"];
 /* the owner: no music in Dead Ducks Arcade's rounds, until we figure out what fits them (its rests have it: noMusic) */
 const QUIET = ["l4dd"];
 

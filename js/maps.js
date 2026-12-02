@@ -4,17 +4,15 @@
    Sky: clouds everywhere; the sun sinks for a minute, then the moon comes down from the top and sinks for a minute, and
    the columns glow at night; one cloud carries a random player's duck. Pixel: columns built of wool blocks over a blocky
    world: floating islands (stone, two layers of dirt, grass, sometimes a tree) at different distances, a forest seen
-   from above toward the bottom, and a pixel sunset on the horizon that breathes. Nous Within Kenoma: my book site's
-   page, its burnt amber look on the interface (Cascadia Code) while the map is played, and five variations: Ether's
-   Crossroads' jester's dungeon, and the looks the site gives some of its parts (nwk.js).
+   from above toward the bottom, and a pixel sunset on the horizon that breathes.
    Carnival Night: a Ferris wheel turning on the left, a striped big top on the right, string lights twinkling over
    them; the tiles wear marquee bulbs that chase around their edges, and fireworks go off when the votes are in.
    Rabbit Hole of Ducklings: a psychedelic fractal that keeps falling deeper into itself, morphing and shifting colors.
    Starry Night: the Milky Way and a sky full of stars rolling slowly overhead, twinkling, with shooting stars.
    Shelter Sky & Null: the owner's collage of a black tree and a halftone duck looking up at it (collage.js).
    Euclid's Squares: a mosaic of bright squares by Euclid's rule, shrinking forever into three points (euclid.js).
-   The King's Festival: the page of No. 54 of my book, only the old vellum the letters were written on; the interface
-   takes the Ether & Kenoma look (burnt amber) in the chapter's blackletter while it's played (vellum.js).
+   No map wears my book's look any more (the owner's, Dec 2 00:52Z: every Nous Within Kenoma map, and any map with its
+   theme, removed); a made map and a Sandbox game mode still can (map-is-nwk, css/app.css).
    The host picks the map in the lobby. Duck Cabin is Hangout's own world (hangout/world.js draws it); behind it, only a
    starry night sky, and it is not in the Map window. */
 import { duckSVG } from "./duck.js";
@@ -28,8 +26,6 @@ import SKY from "./pxm/sky.js";
 import { mountWorld } from "./pxmap.js";
 import { collageScene } from "./collage.js";
 import { euclidScene } from "./euclid.js";
-import { vellumScene } from "./vellum.js";
-import { NWK_VARIANTS, isNwk, nwkScene } from "./nwk.js";
 import { seenDuck } from "./looks.js";
 import { isUmap, UMAP_UIS } from "./umaprules.js";
 import { seriatThemeOn } from "./seriattheme.js";
@@ -71,19 +67,9 @@ export const MAPS = [
     "A black tree, a halftone duck looking up at it, swirls and a chain-link net, small squares that fade in and out, and static over it all. It can be black and white.",
   ],
   [
-    "nwk",
-    "Nous Within Kenoma",
-    "The page of the book Nous Within Kenoma: burnt amber on near black, thin black strings and faint static, and the book's look while it's played.",
-  ],
-  [
     "euclid",
     "Euclid's Squares",
     "Bright squares, each the biggest that fits in what's left, shrinking forever into three points.",
-  ],
-  [
-    "vellum",
-    "The King's Festival",
-    "The bare vellum page of an old medieval book, and the Ether & Kenoma look in blackletter while it's played.",
   ],
   [
     "tiles",
@@ -107,11 +93,10 @@ export const GREY_MAP = [
 ];
 /* every variation of a map (owner, Nov 16: "Every variation of any map is at the bottom" of the list): [its id, its
    name, what it is, the map it's a variation of]. Euclid's Squares (Zoom) and Shelter Sky & Null (Black and white) play
-   their map in another form (mapForm); Nous Within Kenoma's are maps of their own (nwk.js) */
+   their map in another form (mapForm) */
 export const MAP_VARIANTS = [
   [...ZOOM_MAP, "euclid"],
   [...GREY_MAP, "collage"],
-  ...NWK_VARIANTS,
 ];
 /* the map a variation belongs to (a map that isn't one: itself) */
 const variantBase = (id) =>
@@ -910,35 +895,30 @@ export const SCENES = {
   board: nightScene,
   rabbit: rabbitScene,
   stars: starsScene,
-  nwk: (layer) => nwkScene(layer, "nwk"),
 };
 
 /* a map's scene in its layer (page: the game's own map, not a preview) */
 function sceneOf(map, layer, s, cur, page = false) {
   if (isUmap(map)) return madeScene(layer, map);
-  return isNwk(map)
-    ? nwkScene(layer, map, page)
-    : map === "sky"
-      ? skyScene(layer, s, cur)
-      : map === "pixel"
-        ? pixelScene(layer)
-        : map === "tiles"
-          ? tilesScene(layer)
-          : map === "carnival"
-            ? carnivalScene(layer)
-            : map === "rabbit"
-              ? rabbitScene(layer)
-              : map === "stars"
-                ? starsScene(layer)
-                : map === "collage"
-                  ? collageScene(layer, s)
-                  : map === "euclid"
-                    ? euclidScene(layer, s)
-                    : map === "vellum"
-                      ? vellumScene(layer)
-                      : map === "cabin"
-                        ? cabinScene(layer)
-                        : nightScene(layer);
+  return map === "sky"
+    ? skyScene(layer, s, cur)
+    : map === "pixel"
+      ? pixelScene(layer)
+      : map === "tiles"
+        ? tilesScene(layer)
+        : map === "carnival"
+          ? carnivalScene(layer)
+          : map === "rabbit"
+            ? rabbitScene(layer)
+            : map === "stars"
+              ? starsScene(layer)
+              : map === "collage"
+                ? collageScene(layer, s)
+                : map === "euclid"
+                  ? euclidScene(layer, s)
+                  : map === "cabin"
+                    ? cabinScene(layer)
+                    : nightScene(layer);
 }
 /* ---------- a made map (umaps.js, umaprules.js): its picture, filling the screen ----------
    The picture is already pixels (UMAP.W × UMAP.H, in the pixel look's colors); it's drawn on a canvas one pixel to a
@@ -1051,7 +1031,7 @@ export function mountMap(layer, s) {
     ];
   layer.className = `map-layer map-${base} map-${map}`;
   layer.dataset.nopx = ""; // (the pixel look: the grid filter does maps, pxdom.js leaves them)
-  document.documentElement.classList.add(...looks); // (map-is-nwk: Nous Within Kenoma's book look; map-is-vellum: The King's Festival's)
+  document.documentElement.classList.add(...looks); // (map-is-nwk: Nous Within Kenoma's book look)
   /* a Sandbox game mode's own look over any map (SB_RULES look): changed in G while it plays, so set again on each paint */
   let extra = [];
   const setLook = (s) => {

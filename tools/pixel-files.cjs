@@ -42,8 +42,6 @@ const TV = ["bath", "board", "ec", "kitten", "rabbit", "stars", "static"];
 const ITEMS = [
   ["maps/rabbit-hole.jpg", 640, 360, "avg"],
   ["maps/starry-night.jpg", 720, 405, "avg"],
-  ["maps/ethers-crossroads.png", 320, 180, "keep"], // (drawn 4 times its size: its own pixels, back at their size)
-  ["maps/vellum.webp", 565, 835, "avg"],
   ["maps/duck-cabin.jpg", 640, 534, "avg"],
   ["maps/downpour.jpg", 640, 360, "avg"],
   ...MODES.map((m) => [`modes/${m}.webp`, 480, 270, "avg"]),
@@ -179,8 +177,7 @@ async function mapPics(page) {
     async ([VOTE, PIC]) => {
       const { VOTE_MAPS } = await import("/js/rules.js");
       const { mapForm } = await import("/js/maps.js");
-      const { isNwk } = await import("/js/nwk.js");
-      const how = (m) => (isNwk(m) ? "still" : "tile");
+      const how = () => "tile";
       return [
         ...[...new Set(VOTE_MAPS.map((id) => mapForm(id).map))].map((m) => [
           `vote/${m}.webp`,

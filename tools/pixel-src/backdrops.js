@@ -22,7 +22,6 @@ export function backdropDrawing(map) {
     return `<image href="${collageURL()}" width="480" height="270" preserveAspectRatio="xMidYMid slice"/>`; // my collage map's real drawing
   if (map === "euclid" || map === "euclidzoom")
     return `<image href="${euclidMiniURL()}" width="480" height="270" preserveAspectRatio="xMidYMid slice"/>`; // Euclid's Squares' real drawing
-  if (map === "vellum") return vellumBackdrop(); // the book page, as it is
   if (map === "tiles")
     return '<defs><pattern id="arttiles" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#fff"/><rect width="60" height="60" fill="#000"/><rect x="60" y="60" width="60" height="60" fill="#000"/></pattern></defs><rect width="480" height="270" fill="url(#arttiles)"/>'; // Tiles' checkerboard, 8 tiles across
   if (map === "rabbit")
@@ -95,10 +94,4 @@ ${cloud(90, 70, 0.5, "#ffffffdd", "#ffffff77")}${cloud(330, 150, 0.55, "#ffffffc
     "<svg ",
     '<svg width="480" height="270" ',
   ); // Night Show
-}
-
-/* The King's Festival's page, 16 : 9: the vellum photograph (already pixels), its edges a little darker */
-function vellumBackdrop() {
-  return `<defs><radialGradient id="vledge" cx=".5" cy=".48" r=".75"><stop offset=".55" stop-color="#462a12" stop-opacity="0"/><stop offset="1" stop-color="#462a12" stop-opacity=".22"/></radialGradient></defs>
-<rect width="480" height="270" fill="#ba966c"/><image href="/assets/px/maps/vellum.webp" width="480" height="270" preserveAspectRatio="xMidYMid slice"/><rect width="480" height="270" fill="url(#vledge)"/>`;
 }

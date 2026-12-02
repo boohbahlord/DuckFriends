@@ -12,8 +12,6 @@ import { esc, openWindow, confirmBox, toast } from "./ui.js";
 import { applyPalette } from "./pixelpalette.js";
 import { cropFile } from "./picrop.js";
 import { UMAP, UMAP_UIS, isUmap } from "./umaprules.js";
-import { MAPS } from "./maps.js";
-import { NWK_VARIANTS } from "./nwk.js";
 import { idbStore, req } from "./idbstore.js";
 import { sbOnBoard } from "./sandboxrules.js";
 
@@ -134,11 +132,15 @@ export async function bringMaps(R) {
 }
 
 /* ---------- the windows ---------- */
-/* the looks: the game's own, the book's, and each of the book's forms (nwk.js) */
+/* the looks: the game's own, the book's, and each of the book's forms (css/app.css map-is-nwk) */
 const LOOK_NAMES = {
   "": "The game's own",
-  nwk: MAPS.find((m) => m[0] === "nwk")[1],
-  ...Object.fromEntries(NWK_VARIANTS.map(([id, name]) => [id, name])),
+  nwk: "Nous Within Kenoma",
+  ec: "Nous within Kenoma: Ether's Crossroads",
+  nwkarch: "Nous within Kenoma: Architectured",
+  nwkten: "Nous within Kenoma: Ten",
+  nwkchalice: "Nous within Kenoma: Chalice",
+  nwkfool: "Nous within Kenoma: the Fool",
 };
 /* Make a map (or change one): its picture, title, description and look. Resolves with the saved map, or null */
 export function makeMap(R, was = null) {

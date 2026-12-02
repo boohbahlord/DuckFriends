@@ -14,9 +14,7 @@ const MAPS = [
   "stars",
   "rabbit",
   "collage",
-  "nwk",
   "euclid",
-  "vellum",
   "tiles",
 ];
 const MODES = ["law", "wyr", "dunce", "vdd", "ddr"];

@@ -37,7 +37,6 @@ const MAPS = [
   ["carnival", "Carnival Night", "carnival", null],
   ["stars", "Starry Night", "stars", null],
   ["collage", "Shelter Sky & Null", "collage", null],
-  ["vellum", "The King's Festival", "vellum", null],
 ];
 
 function serve() {
@@ -150,40 +149,6 @@ async function recordMap(page, how, arg) {
           out.clouds[w] = await one(c, "cloud" + w);
         }
         return { html: JSON.stringify(out), files };
-      }
-      if (how === "vellum") {
-        /* the vellum photograph (already pixels) covering the world, its edges a little darker, as css drew it */
-        const im = new Image();
-        im.src = "/assets/px/maps/vellum.webp";
-        await im.decode();
-        const c = document.createElement("canvas");
-        c.width = W / 2;
-        c.height = H / 2;
-        const x = c.getContext("2d"),
-          k = Math.max(c.width / im.width, c.height / im.height);
-        x.fillStyle = "#ba966c";
-        x.fillRect(0, 0, c.width, c.height);
-        x.imageSmoothingQuality = "high";
-        x.drawImage(
-          im,
-          (c.width - im.width * k) / 2,
-          (c.height - im.height * k) / 2,
-          im.width * k,
-          im.height * k,
-        );
-        const rx = c.width * 0.75,
-          ry = c.height * 0.7; // (css: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, #462a1238 100%))
-        x.translate(c.width / 2, c.height * 0.48);
-        x.scale(1, ry / rx);
-        const gr = x.createRadialGradient(0, 0, 0, 0, 0, rx);
-        gr.addColorStop(0.55, "rgba(70, 42, 18, 0)");
-        gr.addColorStop(1, "rgba(70, 42, 18, 0.22)");
-        x.fillStyle = gr;
-        x.fillRect(-c.width, -c.height * 4, c.width * 2, c.height * 8);
-        return {
-          html: JSON.stringify({ pic: "FILE:vellum" }),
-          files: { vellum: c.toDataURL("image/png") },
-        };
       }
       if (how === "collage") {
         /* the picture as its code draws it on a computer's page, then in the world's pixels: in color and in greys */
@@ -399,7 +364,7 @@ function withGlows(html, glows) {
       }
     for (const k of Object.keys(files))
       if (!process.env.KEEP_PNG) fs.unlinkSync(path.join(dir, k + ".png"));
-    const json = ["sky", "stars", "collage", "vellum"].includes(how),
+    const json = ["sky", "stars", "collage"].includes(how),
       withFiles = glowed.replace(
         /FILE:([\w-]+)/g,
         (_, k) => `assets/px/mapw/${id}/${k}.webp`,
