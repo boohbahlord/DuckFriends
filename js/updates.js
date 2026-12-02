@@ -12,6 +12,19 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v296",
+    deployment: 296,
+    date: "Dec 1, 2026",
+    title: "Back to the party games",
+    news: [
+      "Dead Ducks Arcade is gone: we're going back to the party games. Single Player now opens Hangout.",
+      "For everyone: your gun only tucks back when a wall really touches it, and it turns the way you aim. Recoil spreads your shots but no longer moves the gun or the laser.",
+      "For everyone: everything falls at the same speed: grenades, thrown knives, ducks thrown by blasts and trampoline bounces. Explosions throw ducks up into the air.",
+      "Other on the front page now holds Credits and Download Duck Friends. Credits list each kind once, with its makers under it.",
+      "Updates: each day is a Version, with that day's deployments under it, and what's new and what's fixed listed apart.",
+    ],
+  },
+  {
     id: "v295",
     deployment: 295,
     date: "Nov 30, 2026",
