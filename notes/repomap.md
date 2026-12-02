@@ -42,7 +42,7 @@ color.js 165 choosing a color
 corners.js 94 full screen
 court.js 230 Lawyering: what the screen
 courtrules.js 17 the courtroom's seats: Lawyering
-credits.js 42 the credits
+credits.js 43 the credits
 crowd.js 309 crowds: walkers keep out
 customize.js 1760 Customize: the Armory
 datboi.js 115 here come dat boi

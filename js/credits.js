@@ -4,6 +4,7 @@
    Each heading once, and under it one line for each who made something of it: [heading, [[who and what, its
    license]]] (the owner's, Dec 1 22:18Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtXvXE9d3NcFa3LEdYakrp7U: never the same heading
    over and over). Every sound, one by one: assets/sfx/CREDITS.md */
+/** @type {[string, [string, string][]][]} */
 export const CREDITS = [
   [
     "Weapon sprites",
