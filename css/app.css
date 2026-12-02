@@ -8297,7 +8297,7 @@ html.still .spe-bone .bone-slide {
 }
 :root {
   --board-a: 45%;
-} /* how solid a board's tiles are, on every map */
+} /* how solid a board's tiles are, on every map, till Settings sets mine (Board tiles, settings.js) */
 .wyr-or span {
   font-family: var(--fun);
   font-size: calc(1.2rem * var(--ts));
