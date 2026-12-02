@@ -812,7 +812,7 @@ export const critOf = (w, dr = 0) => {
   const A = ARMS[w];
   if (!A || NO_CRIT.includes(w) || (A.kind !== "melee" && A.kind !== "ranged"))
     return 0;
-  return A.crit ?? CRIT_AT_ONE / perSecond(A);
+  return (A.crit ?? CRIT_AT_ONE / perSecond(A)) / (A.pellets || 1); // (a 12 gauge's spread: each pellet rolls its own, the shot's chance split between them; the owner's, Dec 2 05:33Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtLR7tjpgJEcd8SFea2YczVk)
 };
 /* the weapon a board shot's kind belongs to (rules.js shots: an arrow is the bow's, a pellet the shotgun's) */
 const SHOT_ARM = {
