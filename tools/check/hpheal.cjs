@@ -26,7 +26,7 @@ const EXPECT = {
     [false, 3],
   ],
   "meter-l4dd": ["hang", true, "3", "3"],
-  "meter-sandbox": ["sandbox", true, "4", "4"],
+  "meter-sandbox": ["sandbox", true, "6", "6"],
 };
 (async () => {
   const b = await chromium.launch();

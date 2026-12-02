@@ -12,6 +12,23 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v298",
+    deployment: 298,
+    date: "Dec 2, 2026",
+    title: "Solid party games",
+    news: [
+      "Players have 6 HP in the party games, and there's no laser sight in them.",
+      "On a computer the board is a little bigger, so ducks take less room (not in Story Chain or Trivia). Shots hit ducks where you see them.",
+      "The knife, hammer, axe and sword last much longer. A 12 gauge's crit chance is split across its pellets.",
+      "New setting: Settings > General > Board tiles, how see-through the board's tiles are. The words always stay clear.",
+      "TEST rooms: the computers vote the same game and map as you, and follow you when you change.",
+    ],
+    fixed: [
+      "Shooting a duck no longer makes it blink or vanish for a moment.",
+      "Other players' HP no longer covers Strongly agree, and on a phone the moving tip no longer covers the Vote button.",
+    ],
+  },
+  {
     id: "v297",
     deployment: 297,
     date: "Dec 1, 2026",

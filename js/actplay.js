@@ -558,6 +558,7 @@ export function act_use({ state, s, a, now, me, boss }) {
       ly: p.y,
       ...hang,
       ...(a.dr != null ? { dr: a.dr } : {}), // (an arrow: its draw, bowdraw.js)
+      ...(a.dk > 1 ? { dk: Math.min(1.5, +a.dk) } : {}), // (shot on a computer's bigger board: it hits the ducks as drawn there, boardfire.js shotRoom)
       ...more,
     });
     const [rx, ry] = u,

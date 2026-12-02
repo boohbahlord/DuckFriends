@@ -34,6 +34,7 @@ export const SETTINGS_DEFAULT = {
   jumpsHidden: true, // hide the jump counter and the Justin counter: both on by default (the owner's, Nov 20 21:38Z)
   justinHidden: true,
   uiOpacity: 100, // UI opacity in percent, over everything UI scale covers
+  boardOpacity: 45, // how solid the board's tiles are, in percent, 15 to 100 (the owner's, Dec 2 05:37Z: never fully see-through; their words never fade)
   fpsShow: false, // the frame-rate readout (perf.js), small
   chatFloat: true,
   otherHp: true, // the other players' HP meters, in every mode (a computer)

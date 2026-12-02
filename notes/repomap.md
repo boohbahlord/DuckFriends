@@ -3,7 +3,7 @@ file lines job
 
 ## js/
 account.js 397 the Google account: the profile
-actplay.js 905 a game's actions
+actplay.js 906 a game's actions
 actroom.js 754 the room's actions
 actsb.js 157 Sandbox's windows, saves and maps
 aimsnap.js 39 my shot goes where I
@@ -19,12 +19,12 @@ beaks.js 138 beaks
 below.js 89 darker below
 blast.js 69 explosions: one module
 bloodpool.js 50 a pool of blood: the
-boardfire.js 1252 the board's weapons: hits, shots,
+boardfire.js 1255 the board's weapons: hits, shots,
 boardjustin.js 499 Justin on the boards
 boardzombies.js 131 the zombies on a board
 botduck.js 90 a computer's duck: a random
 botlines.js 188 What the computers write and
-bots.js 1316 computers
+bots.js 1322 computers
 bowdraw.js 102 held to charge: the bow,
 brackets.js 459 Bicker Brackets: what the screen
 brainbuild.js 330 Sandbox: M's Brain builder
@@ -66,13 +66,13 @@ front.js 149 the front page
 fx.js 1211 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 218 how a held weapon and
-game.js 4775 the game screen
+game.js 4789 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
-gameboard.js 582 the board: each mode's board
+gameboard.js 599 the board: each mode's board
 gamedefaults.js 157 the game's own numbers, for
 gamefx.js 709 the board's specials and the
-gamehand.js 550 the hand: the number-key specials,
+gamehand.js 551 the hand: the number-key specials,
 gamemsg.js 110 lines by the chat button:
 gameplace.js 480 where things are put on
 gameready.js 47 
@@ -89,7 +89,7 @@ gstext.js 200 Game Settings: what a setting
 gunart.js 522 every weapon, drawn: one drawing
 gunparts.js 19 the pieces every weapon's drawing
 gunpixels.js 566 the guns a free pack
-guns.js 1018 every weapon's numbers: one sheet
+guns.js 1017 every weapon's numbers: one sheet
 guntuck.js 158 the gun tuck
 hats.js 1003 hats
 heat.js 108 a gun's heat: the spread
@@ -224,7 +224,7 @@ seriathelp.js 566 Seriat's help files
 seriatrun.js 1671 Seriat: files that do things
 seriattheme.js 63 Seriat's and the command line's
 seriatwin.js 556 Sandbox: the Seriat window
-settings.js 298 Settings
+settings.js 302 Settings
 sfxlist.js 146 the sound files
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
@@ -236,7 +236,7 @@ sprintblur.js 54 the sprint's blurred border of
 stamina.js 61 my sprint's stamina, in every
 statrows.js 82 I want one table for
 stats.js 159 stats: a player's stat box
-store.js 250 what this device remembers
+store.js 251 what this device remembers
 story.js 205 Story Chain: what the screen
 styles.js 386 duck styles
 svgurl.js 10 a drawing as a data:
@@ -250,7 +250,7 @@ umaps.js 376 Made maps: making them, and
 units.js 12 the game's units, in one
 unlocks.js 385 things you unlock
 upbar.js 69 the green bar on an
-updates.js 3899 Updates
+updates.js 3916 Updates
 vdd.js 191 Valentine's Duck Date: what the
 vddrules.js 513 the rules of Valentine's Duck
 voicelist.js 173 the NPCs' voices

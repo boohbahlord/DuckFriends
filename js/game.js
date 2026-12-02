@@ -585,6 +585,9 @@ let scene = null; // the map: its world fills the page behind the game
 const placeKey = (s) =>
   [isHang(s), s.options.map, s.mapZoomed, s.mapGreyed].join();
 let placed = "";
+/* each duck's picture last shown (a pixel picture's URL), and the see-through stand-in shown while one is made */
+const shownPic = new Map(),
+  isBlank = (u) => !u || u.startsWith("data:image/gif");
 let lastSend = 0,
   lastSent = "",
   lastBeep = -1,
@@ -753,6 +756,7 @@ function drawMeters(s, board, layer, now) {
   if (now - othersAt > 120) {
     othersAt = now;
     if (!othersBox || othersBox.g !== geo) {
+      box.style.bottom = geo.labelH ? `${Math.round(geo.labelH + 6)}px` : ""; // (over the tiles' names: Agree or Disagree's "Strongly agree")
       const b = box.getBoundingClientRect();
       othersBox = {
         g: geo,
@@ -1071,6 +1075,12 @@ function drawDucks(now = clockNow()) {
         (pixelOn() ? pxSVG(pic, F ? (size * F.w) / 120 : size, "duck") : pic) + // (the pixel look: the same drawing, made into pixels once)
         '<span class="sp-fx gduck-aura"></span>';
       d._pic = d._bodyEl.querySelector("svg.duck, img.px");
+      /* a new wound, a knock-down or a new board: its pixels are made in a moment (pixel.js), and until then the duck as
+         it was last shown, not nothing (the owner's, Dec 2 00:52Z: "They shouldn't become invisible or blink out
+         whenever you shoot them") */
+      const was = shownPic.get(id);
+      if (was && d._pic && isBlank(d._pic.getAttribute("src")))
+        d._pic.src = was;
       if (F && d._pic) {
         d._pic.style.width = `${((F.w / 120) * 100).toFixed(2)}%`;
         d._pic.style.marginLeft = `${((F.x / 120) * 100).toFixed(2)}%`;
@@ -1293,6 +1303,10 @@ function drawDucks(now = clockNow()) {
     let pic = d._pic;
     if (!pic || !d._bodyEl.contains(pic))
       pic = d._pic = d._bodyEl.querySelector("svg.duck, img.px"); // (found again only if its body was redrawn elsewhere)
+    if (pic && pic.tagName === "IMG") {
+      const u = pic.getAttribute("src");
+      if (!isBlank(u)) shownPic.set(id, u);
+    } // (the picture it shows now, for its next look till that's made)
     /* turned toward where it aims (the weapons below set d._tilt each frame, for the next): about its middle */
     const tilt = deadPose ? 0 : d._tilt || 0,
       turn = tilt ? `rotate(${tilt}deg) ${squish}` : squish,
@@ -1967,9 +1981,9 @@ function drawDucks(now = clockNow()) {
         end = e && laserEnd(id, e, hd._rot); // (out of its barrel, along it, as it's drawn this frame)
       if (end) lz.push([e[0], e[1], end[0], end[1]]);
     }
-  /* the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: out of its barrel, along it,
-     to the board's edge */
-  if (!isL4dd(s) && sightOn())
+  /* Sandbox on the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: out of its barrel,
+     along it, to the board's edge. Never in the social games (the owner's, Dec 2 00:51Z: "Laser sight can be hidden") */
+  if (!isL4dd(s) && isSb(s) && sightOn())
     for (const [id, w] of arms) {
       if (id !== R.me || !MUZZLE[w]) continue;
       const hd = heldAll.get(id),

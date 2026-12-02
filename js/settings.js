@@ -109,6 +109,10 @@ export function applySettings() {
     "--uio",
     Math.max(20, Math.min(100, +s.uiOpacity || 100)) / 100,
   );
+  h.style.setProperty(
+    "--board-a",
+    `${Math.max(15, Math.min(100, +s.boardOpacity || 45))}%`,
+  ); // (the board's tiles, on every map: css/app.css .board .col)
   if (fpsWas !== !!s.fpsShow) setPerf((fpsWas = !!s.fpsShow)); // (only when the setting changes, so the command line's fps on still works)
   setCursorSizes(s.mouseSize, s.pointerSize, s.crossSize);
   document.dispatchEvent(new CustomEvent("settings"));
@@ -139,7 +143,7 @@ const PAGES = {
     )}</details></div>
     <div class="sect"><h3>Reading</h3>
       <div class="row">${check("dyslexic", "Dyslexic mode", "Clear letters with more room between letters, words and lines.")}${check("colorblind", "Colorblind mode", "A board every kind of color sight tells apart, with marks in each column.")}</div>
-      <div style="margin-top:.6rem">${slider("textSize", "Text size", 80, 180, 5)}${uiScaleHTML()}${slider("uiOpacity", "UI opacity", 20, 100, 5, "%", 100)}</div></div>
+      <div style="margin-top:.6rem">${slider("textSize", "Text size", 80, 180, 5)}${uiScaleHTML()}${slider("uiOpacity", "UI opacity", 20, 100, 5, "%", 100)}${slider("boardOpacity", "Board tiles", 15, 100, 5, "%", 45)}</div></div>
     <div class="sect"><h3>Chat</h3>
       <div class="row">${check("chatFloat", "Floating messages", "The newest message, and rule changes and silly commands from others, float by the chat button for a moment while the chat is closed.")}</div></div>
     <div class="sect"><h3>Jumps</h3><div class="row">${check("jumpsSci", "Scientific notation", "12,345 shows as 1.23 × 10⁴.")}${check("jumpsHidden", "Hide the jump counter")}${check("justinHidden", "Hide the Justin counter")}</div></div>

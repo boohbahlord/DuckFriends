@@ -389,8 +389,14 @@ function botThink(s, now) {
     const late = now - s.at >= wait + i * 700; // they don't all move on the same instant
     if (s.phase === "countdown") {
       // Vote Mode & Map: each clicks a game or a map (now and then the dice), a few seconds in
-      const vt = s.vt;
-      if (vt && !(vt.votes || {})[id] && now - s.at > 2500 + i * 900) {
+      const vt = s.vt,
+        votes = (vt && vt.votes) || {};
+      if (vt && s.test) {
+        // (a TEST room: each votes what I voted, and again if I change it; the owner's, Dec 2 00:54Z)
+        const mine = people.map((p) => votes[p]).find((v) => v != null);
+        if (mine != null && votes[id] !== mine && now - s.at > 600 + i * 300)
+          out.push({ t: "vote", id, v: mine });
+      } else if (vt && !votes[id] && now - s.at > 2500 + i * 900) {
         const ids = [...voteIds(s, vt.k), DICE];
         out.push({ t: "vote", id, v: ids[hash(id + s.at) % ids.length] });
       }

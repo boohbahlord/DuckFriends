@@ -122,11 +122,11 @@ function justinKilled(s, by, w) {
 /* a player knocked down by another player's weapon: the last few, each numbered, so every device counts its own player's
    kills once (unlocks.js: the shotgun opens at 144 kills, the grenade at 360, and Justin counts too) */
 /* the normal game's HP (every mode but Dead Ducks Arcade): a duck has PHP HP before it plays dead
-   (4: the owner's, Nov 18 16:50Z, "every player in other game modes has 4 hp by default"; it was 6), has them all back
+   (6: the owner's, Dec 2 00:51Z, "increase player health to 6 HP and default for those modes"; it was 4), has them all back
    after PHP_BACK ms without a hit, and gets up with them all. s.php = { id: { n: HP lost, t: the last hit } }. True when the hit only took HP.
    What a hit takes (owner 2026-11-03 17:15Z, not in Quacky Zombies): the hammer, the chair and a grenade 3, the knife 2,
    the rest 1 */
-const PHP = 4;
+const PHP = 6;
 const PHP_BACK = 6000;
 const phpLost = (s, id, now) => {
   const h = (s.php || {})[id];
@@ -805,9 +805,12 @@ function shotCan(s, sh, id, now) {
 /* the first duck in the way of a shot from (sh.lx, sh.ly) to at, within a duck's room of the line: its id, how far
    along (0 … 1) and where, or null (not the shooter, a duck that's down or jumping over it, a ghost, the other side
    of the cabin's walls) */
+/* a duck's room for shot sh: as the shooter sees it (dk: a computer's bigger board, gameboard.js, where a duck is less
+   of it) */
+const shotRoom = (s, sh) =>
+  isHang(s) ? [0.006, 0.012] : boardDuck(s).map((v) => v / (sh.dk || 1));
 function firstDuck(s, sh, at, now) {
-  const hang = isHang(s),
-    [rx, ry] = hang ? [0.006, 0.012] : boardDuck(s),
+  const [rx, ry] = shotRoom(s, sh),
     ux = (at.x - sh.lx) / rx,
     uy = (at.y - sh.ly) / ry,
     len = ux * ux + uy * uy;
@@ -1050,7 +1053,7 @@ function shotHits(s, sh, at, x0, y0, dx, dy, now) {
       const p = s.pos[id],
         P = s.players[id];
       /* the nearest the shot came to the duck this beat, measured in a duck's room (.03 across, .08 deep; Hangout's world is far bigger than a board) */
-      const [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
+      const [rx, ry] = shotRoom(s, sh);
       const ux = dx / rx,
         uy = dy / ry,
         px = (p.x - x0) / rx,
