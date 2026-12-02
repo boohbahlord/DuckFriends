@@ -1,7 +1,7 @@
 /* I want the laser sight fixed to the barrel (the owner's, Nov 30 07:23Z and 07:25Z: "The laser sight never moves by
    itself or apart from the barrel. It is fixed in path out from it"). In Dead Ducks Arcade on Downpour, with the PPK,
    aimed freely, walking along a wall north, east, south and west of my duck (the gun pressed and turned aside: guntuck.js)
-   and just after a shot (it stays put: recoil never moves the gun), and on Agree or Disagree's board with the handgun (its laser sight turned on):
+   and just after a shot (it stays put: recoil never moves the gun) (Agree or Disagree's board shows none, even with L):
    1. my laser sight starts at the drawn gun's muzzle (within 1 px), and a shot never moves the gun (within 0.5 degree);
    2. it runs the way the drawn barrel points (within 1 degree);
    3. my shots go that way too (game.js gunAim, within 1 degree).
@@ -112,7 +112,7 @@ const put = (p, xy) =>
   }
   await p.mouse.up();
   await p.close();
-  /* the board's laser sight: to the board's edge, out of the handgun's barrel */
+  /* the social games' board: no laser sight, even with L (the owner's, Dec 2 00:51Z: "Laser sight can be hidden") */
   p = await b.newPage({ viewport: { width: 1100, height: 700 } });
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
   await gameOn(p, "aod", "night", [
@@ -123,18 +123,14 @@ const put = (p, xy) =>
   ]);
   await p.keyboard.press("Digit1");
   await aim(p, 30);
+  await p.keyboard.press("KeyL");
   await p.waitForTimeout(300);
   if (
-    !(await p.evaluate(
+    await p.evaluate(
       async () => (await import("./js/fx.js")).fxLasersNow().length,
-    ))
+    )
   )
-    await p.keyboard.press("KeyL"); // (the board's laser sight starts off: L turns it on)
-  for (const deg of [30, 160]) {
-    await aim(p, deg);
-    await p.waitForTimeout(300);
-    out["board " + deg] = [judge(`the board, aimed ${deg}°`, await look(p))];
-  }
+    fail("Agree or Disagree's board shows a laser sight");
   noErrors(errs);
   console.log("laserline: barrel°, laser off°, laser px:", JSON.stringify(out));
   await b.close();

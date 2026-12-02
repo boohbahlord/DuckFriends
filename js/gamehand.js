@@ -2,7 +2,7 @@
    Moved out of game.js to keep that file small (a pure move). It imports back from game.js, which imports it. */
 
 import { tucks } from "./guntuck.js";
-import { onBoardPhase } from "./game.js";
+import { onBoardPhase, geo } from "./game.js";
 import {
   R,
   S,
@@ -215,6 +215,7 @@ export function fire(id, rel = false, give = false) {
     ...(rel ? { rel: 1 } : null),
     ...(give ? { give: 1 } : null),
     ...(to ? { to } : null),
+    ...(geo && geo.dk > 1 ? { dk: geo.dk } : null), // (the bigger board I see on a computer: gameboard.js)
     ...on,
   });
   if (bar) setTimeout(() => bar && bar.refresh(), 60); // (the handgun's dots, a cooldown's bar)

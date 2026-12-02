@@ -1066,11 +1066,21 @@ function drawDucks(now = clockNow()) {
         wing,
         grow: true,
       });
-      const F = picFrame(look); // (a thin or sparse cut-out picture, drawn bigger: its box is wider than the duck's)
+      const F = picFrame(look), // (a thin or sparse cut-out picture, drawn bigger: its box is wider than the duck's)
+        was = d._pic && d._pic.tagName === "IMG" && d._pic.getAttribute("src");
       d._bodyEl.innerHTML =
         (pixelOn() ? pxSVG(pic, F ? (size * F.w) / 120 : size, "duck") : pic) + // (the pixel look: the same drawing, made into pixels once)
         '<span class="sp-fx gduck-aura"></span>';
       d._pic = d._bodyEl.querySelector("svg.duck, img.px");
+      /* a new wound or a knock-down: its pixels are made in a moment (pixel.js), and until then the duck as it was, not
+         nothing (the owner's, Dec 2 00:52Z: "They shouldn't become invisible or blink out whenever you shoot them") */
+      if (
+        was &&
+        !was.startsWith("data:image/gif") &&
+        d._pic &&
+        (d._pic.getAttribute("src") || "").startsWith("data:image/gif")
+      )
+        d._pic.src = was;
       if (F && d._pic) {
         d._pic.style.width = `${((F.w / 120) * 100).toFixed(2)}%`;
         d._pic.style.marginLeft = `${((F.x / 120) * 100).toFixed(2)}%`;
@@ -1967,9 +1977,9 @@ function drawDucks(now = clockNow()) {
         end = e && laserEnd(id, e, hd._rot); // (out of its barrel, along it, as it's drawn this frame)
       if (end) lz.push([e[0], e[1], end[0], end[1]]);
     }
-  /* the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: out of its barrel, along it,
-     to the board's edge */
-  if (!isL4dd(s) && sightOn())
+  /* Sandbox on the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: out of its barrel,
+     along it, to the board's edge. Never in the social games (the owner's, Dec 2 00:51Z: "Laser sight can be hidden") */
+  if (!isL4dd(s) && isSb(s) && sightOn())
     for (const [id, w] of arms) {
       if (id !== R.me || !MUZZLE[w]) continue;
       const hd = heldAll.get(id),

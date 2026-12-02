@@ -146,6 +146,9 @@ export const boardHTML = (s) =>
    every board) */
 const SB_BOARD = (s) =>
   `<div class="board sb-board${+s.options.sbTint === 1 ? " sb-tint" : ""}"><div class="cols mgj-cols"><div class="col mgj-field" data-c="0"></div></div><div class="ducks"></div><div class="fxl"></div></div>`;
+/* how much bigger the board is on a computer (a mouse or a trackpad: a touchscreen laptop too) */
+const PC_ROOM = 1.2,
+  PC = matchMedia("(any-pointer: fine)");
 /* the board's measurements, taken again when the window or the docks change */
 export function measure() {
   const board = S && $(".board", S);
@@ -162,20 +165,34 @@ export function measure() {
     r = board.getBoundingClientRect(),
     H = cols.offsetHeight,
     top0 = cols.offsetTop;
-  const size = Math.max(
-    34,
-    Math.min(
-      100,
-      (turned()
-        ? H / 7
-        : isVd(R.state) && portrait()
-          ? board.offsetWidth / 4.4
-          : board.offsetWidth / 7) * 0.62,
-    ),
-  );
+  /* on a computer the board is a little bigger: its ducks take less of it (the owner's, Dec 2 00:52Z: "on PC the board
+     and all the playable sections are a little bit bigger"; not Trivia's rows, nor Story Chain's, measureStory). My
+     shots carry it, so they hit a duck where I see it (actplay.js dk) */
+  const room = PC.matches && !$(".tv-view", board) ? PC_ROOM : 1,
+    size =
+      Math.max(
+        34,
+        Math.min(
+          100,
+          (turned()
+            ? H / 7
+            : isVd(R.state) && portrait()
+              ? board.offsetWidth / 4.4
+              : board.offsetWidth / 7) * 0.62,
+        ),
+      ) / room;
   const label = board.querySelector(".col-name"),
     labelH = turned() ? 0 : label ? label.offsetHeight + 12 : 30;
-  setGeo({ W: r.width, H, top0, size, labelH, left: r.left, top: r.top });
+  setGeo({
+    W: r.width,
+    H,
+    top0,
+    size,
+    labelH,
+    left: r.left,
+    top: r.top,
+    dk: room,
+  });
   /* Who is the Quack?'s tiles: the grid sits where the ducks' feet can reach, so a duck is on the tile it looks to be on */
   const tiles = $(".wq-tiles", board),
     sides = $(".wq-sides", board),

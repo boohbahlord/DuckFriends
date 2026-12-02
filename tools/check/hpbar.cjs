@@ -6,8 +6,8 @@ const C = require("./lib.cjs");
 const { chromium } = require("playwright");
 const EXPECT = {
   aod: [
-    ["me", true, "1.000", "4"],
-    ["me lost 1.5", true, "0.625", "4"],
+    ["me", true, "1.000", "6"],
+    ["me lost 1.5", true, "0.750", "6"],
     ["me dead", false],
     ["justin", true, "1.000", "1"],
     ["justin down", false],

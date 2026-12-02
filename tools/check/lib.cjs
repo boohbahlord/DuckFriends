@@ -27,18 +27,18 @@ const fakedPage = async () => {
   await p.goto(url, { waitUntil: "networkidle" });
   return { b, p, errs };
 };
-/* a game of mode on map with my keys (null: the mode's own), on the screen till its board is up (hand.cjs, ammo.cjs,
+/* a game of mode on map with my keys (null: the mode's own) and that many computers, on the screen till its board is up (hand.cjs, ammo.cjs,
    pellets.cjs); the room is window._r */
-const gameOn = async (p, mode, map, keys = null) => {
+const gameOn = async (p, mode, map, keys = null, computers = 0) => {
   await p.goto(url);
   await p.waitForTimeout(1500);
   await p.evaluate(
-    async ([mode, map, keys]) => {
+    async ([mode, map, keys, computers]) => {
       const st = await import("./js/store.js");
       if (keys) st.profile.duck.keys = keys;
       const r = await (
         await import("./js/net.js")
-      ).createLocalRoom({ name: "T", test: true, computers: 0 });
+      ).createLocalRoom({ name: "T", test: true, computers });
       window._r = r;
       r.send({
         t: "options",
@@ -57,7 +57,7 @@ const gameOn = async (p, mode, map, keys = null) => {
         await new Promise((ok) => setTimeout(ok, 100));
       r.send({ t: "submit", text: "Ducks can fly" }); // (Agree or Disagree: my statement, so its board comes up)
     },
-    [mode, map, keys],
+    [mode, map, keys, computers],
   );
   for (let i = 0; i < 200; i++) {
     const up = await p.evaluate(
