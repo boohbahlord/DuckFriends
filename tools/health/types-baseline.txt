@@ -504,7 +504,6 @@ js/npcs.js TS2554 Expected 0 arguments, but got 3.
 js/npcview.js TS2339 Property 'style' does not exist on type 'ChildNode'.
 js/npcview.js TS2339 Property 'style' does not exist on type 'ChildNode'.
 js/npcview.js TS2339 Property 'style' does not exist on type 'ChildNode'.
-js/othermenu.js TS2339 Property 'map' does not exist on type 'string | string[][]'.
 js/outfits.js TS2339 Property 'some' does not exist on type 'string | string[][]'.
 js/outfits.js TS2538 Type 'string[][]' cannot be used as an index type.
 js/outfits.js TS2538 Type 'string[][]' cannot be used as an index type.
