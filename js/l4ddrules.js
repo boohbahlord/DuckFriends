@@ -128,6 +128,7 @@ import {
   sizeOf,
   liftOn,
   airMs,
+  STAGGER,
 } from "./push.js";
 import { arcOf } from "./zombieroofs.js";
 import { FLAME, flameReach, inCone } from "./flamer.js";
@@ -243,9 +244,8 @@ const invulnOf = (s, id, now) =>
 export const WALK = 380 * 0.6 * 1.05; // world px a second: ducks at 63% of Duck Cabin's walk (world.js SPEED, l4dd.js SPEED: 5% faster than 60%, the owner's, Nov 3), at the Normal Walking speed; every zombie's speed is a share of it
 /* a zombie's speed as a share of the ducks' [slowest, fastest], each zombie its own, in every round: as fast as round 8's
    fastest, or faster (the owner's, Nov 28 01:57Z: "we will make every zombie as fast as they are already on round 8
-   let's say, if not faster"). Hit, it staggers: STAGGER.ms at STAGGER.k of its speed */
-export const Z_SPEED = [0.6, 0.8],
-  STAGGER = { ms: 300, k: 0.3 };
+   let's say, if not faster"). Hit, it staggers: push.js STAGGER */
+export const Z_SPEED = [0.6, 0.8];
 /* the owner's rounds: up to which round, the most on the board at once. The steps come every 4 rounds, not 5 (the
    owner's, Nov 4: 5, 10, 15 and 25 became 4, 8, 12 and 20). How many come: director.js zombiesFor. Their swipes are rounds 1 to
    4's in every round (zombies.js SWIPE) */

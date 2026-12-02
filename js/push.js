@@ -46,8 +46,21 @@ export const immobile = (o) => o.im === true;
 /* the lobby's Walking speed: how much faster or slower than normal every duck walks. The zombies of Quacky Zombies and
    the computers there go by it too, so the zombies stay as fast next to the ducks as the owner set them */
 const WALKS = { slow: 0.6, normal: 1, fast: 1.5 };
-export const walkOf = (s, id) =>
-  (WALKS[s && s.options && s.options.walk] || 1) * walkK(s, id); // (id: a duck, as much slower as it's bigger: walkK)
+export const walkOf = (s, id, now) =>
+  (WALKS[s && s.options && s.options.walk] || 1) *
+  walkK(s, id) * // (id: a duck, as much slower as it's bigger: walkK)
+  (now == null ? 1 : staggerOf(s, id, now)); // (now: just hit, a short stagger)
+/* the stagger: a body just hit walks at STAGGER.k of its speed for STAGGER.ms (Dead Ducks Arcade's zombies, z.sg). A
+   duck staggers only in a mode whose row says so (modes.js stagger: none yet; the owner's, Dec 2 08:50Z, "add the
+   stagger and hide it after testing for future modes"): s.sg, when each duck's ends */
+export const STAGGER = { ms: 300, k: 0.3 };
+export const staggerK = (until, now) => (until > now ? STAGGER.k : 1);
+export const staggers = (s) => !!modeOf(baseMode(s.options)).stagger;
+export const staggerOf = (s, id, now) => staggerK(s.sg && s.sg[id], now);
+/* duck id was just hit: its stagger starts (in a mode that has one) */
+export function stagger(s, id, now) {
+  if (staggers(s)) s.sg = { ...s.sg, [id]: Math.round(now + STAGGER.ms) };
+}
 /* the one push (the owner's, Nov 28 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H: "one physics rule
    for everything, by weight and stats"): a hit gives a push in world px, how far it moves a body of weight 1, and every
    body goes that over its weight (pushOn). A melee hit's: its weapon's knock (guns.js ARMS: a blunt hit hard, a knife

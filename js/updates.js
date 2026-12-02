@@ -12,6 +12,15 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v299",
+    deployment: 299,
+    date: "Dec 2, 2026",
+    title: "Steady results",
+    fixed: [
+      "The ducks on the Results cards no longer blink when their duck moves.",
+    ],
+  },
+  {
     id: "v298",
     deployment: 298,
     date: "Dec 2, 2026",

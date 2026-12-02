@@ -30,7 +30,7 @@ import {
   DUCK,
 } from "./hangout/layout.js";
 import * as GS from "./hangout/stationmap.js";
-import { walkOf, immobile } from "./push.js";
+import { walkOf, immobile, staggerK } from "./push.js";
 import { zOf, heightWay, overlapH } from "./heights.js";
 import { apart, sideSpot, sideDone, fits, leastWay } from "./crowd.js";
 import * as CR from "./crowd.js"; // (the surround: CR.SUR)
@@ -41,7 +41,6 @@ import {
   RX,
   RY,
   CLAW,
-  STAGGER,
   ROOF_BACK,
   hp0,
   ZHATS,
@@ -421,7 +420,7 @@ function walkAll(zs, c) {
         walkOf(s) * // (as much faster or slower as the ducks, by the lobby's Walking speed)
         wetK(z.x, z.y, zOf(z, "zombie")) * // (water: as slow of its own walk as a duck is of its, layout.js)
         (rush && !seenBy(eyes, z.x, z.y) ? 2 : 1) * // (the owner's, Nov 23 00:32Z: "speed up the zombies by twice the amount of speed when they're not on a player screen")
-        (z.sg > now ? STAGGER.k : 1), // (just hit: a short stagger)
+        staggerK(z.sg, now), // (just hit: a short stagger, push.js)
       sp = o && sidesOf(o, z),
       claw = c.claw;
     if (z.st === 0) {
