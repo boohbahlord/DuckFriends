@@ -44,7 +44,8 @@ import {
   coneOf,
   roundAt,
   flyShots,
-  nadeThrow,
+  nadeAim,
+  throwSpeed,
   swingOn,
   swinging,
   swingMisses,
@@ -124,6 +125,8 @@ import { drawFast, cookedOut } from "./bowdraw.js";
 import {
   hOk,
   hLock,
+  shotIn,
+  aimSlope,
   shotFeet,
   SAME_FLOOR,
   zOf,
@@ -141,7 +144,10 @@ import {
   meleePush,
   blastPush,
   sizeOf,
+  liftOn,
+  airMs,
 } from "./push.js";
+import { arcOf } from "./zombieroofs.js";
 import { FLAME, flameReach, inCone } from "./flamer.js";
 import {
   hitWounds,
@@ -182,6 +188,7 @@ import {
   ducks,
   lowHp,
   badly,
+  doingWell,
   needsCrate,
   pressure,
   zombiesFor,
@@ -1080,6 +1087,7 @@ export function newRound(s, r, now, wait) {
     dp() && Math.random() < BOLT.P
       ? { next: now + wait + rnd(BOLT.FROM, BOLT.TO) }
       : null; // (Downpour: a strike of lightning this round, now and then: boltTick)
+  if (dp()) wildsRound(s, now);
   powerRound(s, r, now, PH);
   s.hang.l4.n = countFor(s, r); // (after the power's set for this round: a dry generator's round counts as dark)
 }
@@ -1271,9 +1279,18 @@ function dropSpot(s) {
   }
   return null;
 }
-/* where a zombie fell, or a bare spot near if that's out of reach */
+/* where a thing let go at (x, y), z world px up, comes to rest: the floor under it there, a roof, a car or the ground
+   (layout.js floorH: the highest one at or below it). One rule for every drop, from any height (the owner's, Dec 1
+   22:26Z: "It should sit on top of the object in which is walkable on"). As drop fields: { z } over the ground only */
+export const restOn = (x, y, z) => {
+  const h = floorH(x, y, z);
+  return h > 0 ? { z: Math.round(h) } : {};
+};
+/* where a zombie fell (on the floor it stood on), or a bare spot near if that's out of reach */
 const fellAt = (s, z) =>
-  playable(z.x, z.y) ? [z.x, z.y] : dropSpot(s) || [z.x, z.y];
+  playable(z.x, z.y)
+    ? [z.x, z.y, restOn(z.x, z.y, zOf(z, "zombie"))]
+    : [...(dropSpot(s) || [z.x, z.y]), {}];
 /* the drops due now come down, the old ones go; and what was taken wears off */
 function dropTick(s, L, zs, now, T) {
   if (L.dq && L.dq.length && T >= L.dq[0][0]) {
@@ -1293,7 +1310,8 @@ function dropTick(s, L, zs, now, T) {
       return (
         standing(s, id) &&
         p &&
-        Math.hypot(p.x * W - d.x, p.y * H - d.y) < LOOT_REACH
+        Math.hypot(p.x * W - d.x, p.y * H - d.y) < LOOT_REACH &&
+        nearH(zOf(p), d.z || 0) // (on its floor: one on a roof isn't taken from under it)
       );
     });
     if (!by) continue;
@@ -1305,7 +1323,8 @@ function dropTick(s, L, zs, now, T) {
   const fell = zs.filter((z) => z.st === 3 && T - z.d <= L4.FELL_MS); // (killed in the last second)
   if (L.due && L.due.length && fell.length) {
     const z = fell[Math.floor(Math.random() * fell.length)];
-    layDrop(s, L.due[0], ...fellAt(s, z), now, now + DROP.LIFE);
+    const [x, y, on] = fellAt(s, z);
+    layDrop(s, L.due[0], x, y, now, now + DROP.LIFE, "", on);
     L.due = L.due.slice(1);
   }
   const on = s.hang.l4on || {};
@@ -1322,7 +1341,7 @@ const NUKE_CRIT = 0.05;
 /* E near something on the ground (l4ddloot.js lootAt): a drop for everyone, or a weapon or an item into my slots, as
    one bought (hand: the one in my hand) */
 function pickLoot(s, id, mx, my, hand, now) {
-  const d = lootAt(s, mx, my, now);
+  const d = lootAt(s, mx, my, now, zOf(s.pos[id]));
   if (!d || (d.w && !give(s, id, d.w, hand))) return false;
   s.hang.l4dr = s.hang.l4dr.filter((x) => x !== d);
   if (d.w) addFx(s, { kind: "l4take", by: id, who: [], w: d.w, t: now });
@@ -1492,8 +1511,8 @@ function setUp(s, now) {
   s.shots = [];
   s.hidden = { ...(s.hidden || {}), l4back: {} }; // (the ducks that left this game: what they had, for when they're back)
   players(s).forEach((id, k) => bringBack(s, id, now, k, true));
-  if (dp() || s.options.wildJustin)
-    for (const b of Object.keys(WILD_BREEDS)) helperIn(s, now, b); // (Downpour: Justin is out there, unarmed; the Justin in Duck Cabin setting brings him to the cabin too)
+  if (!dp() && s.options.wildJustin)
+    for (const b of Object.keys(WILD_BREEDS)) helperIn(s, now, b); // (the Justin in Duck Cabin setting brings him to the cabin; Downpour rolls them each round: wildsRound)
   newRound(s, 0, now, 0);
   s.hang.l4 = {
     ...s.hang.l4,
@@ -1835,6 +1854,7 @@ export const WILD_BREEDS = {
       angry: GOD_LINES,
     },
     kill: true,
+    round: 0.25, // (Downpour: the chance he's out there a round, rolled as each starts: the owner's, Dec 1 22:30Z, "It's only a 25% chance")
     coins: true, // (his pocket change, POCKET_CHANGE: only Justin's, the owner's, Nov 23 00:32Z "Ethan ... does not drop pocket change")
   },
   ethan: {
@@ -1843,8 +1863,16 @@ export const WILD_BREEDS = {
     look: () => ({ ...ETHAN, outfit: { ...ETHAN.outfit, ...jerseyOf() } }),
     lines: null,
     kill: false,
+    round: 0.05, // ("And Ethan is only a 5% chance that he spawns on Downpour")
   },
 };
+/* Downpour: as each round starts (round zero's rest too), each of them is out there for it or not, a true random roll of
+   its breed's round chance; one who isn't goes, and one who is comes (if he's not already there) */
+function wildsRound(s, now) {
+  for (const [b, B] of Object.entries(WILD_BREEDS))
+    if (Math.random() < B.round) helperIn(s, now, b);
+    else helperDrop(s, B.id);
+}
 const wildBreedOf = (s, id) =>
   WILD_BREEDS[
     (s && s.players && s.players[id] && s.players[id].breed) || "justin"
@@ -2066,8 +2094,6 @@ export function give(s, id, w, hand0) {
    three line bags, near: { id: 1 } the ducks he greeted standing by him, route: [legs], p: the leg he's on, t: since
    when, tk: his last step } */
 export const MERCH = {
-  MISS: 0.05, // (each rest he didn't come adds this to the next rest's chance: the owner's, Nov 23 00:32Z "a 5% increased chance to show up for every time he doesn't show up")
-  COME: 0.5, // (each rest's chance, round zero's too: the owner's, Nov 18 15:35Z "they come in at the rest phase, and it's a 50% chance that they do. It's not guaranteed")
   BOW: 250,
   PRICES: TIER_PRICES,
   NADE_EACH: 150, // (a grenade a buy, up to ARMS.grenade.most: the owner's, Nov 28 03:28Z, "they buy 1 grenade at a time with a maximum of 4"; Adam's 150)
@@ -2087,14 +2113,10 @@ export const MERCH = {
   ],
   SAFE: [0.03, 0.02],
   MORE_OF: 0.5, // (each thing he has: the chance he has a second, then again a third: the owner's, Nov 19 22:25Z, "there's a 50% chance they sell one more ... and there's another 50% chance that's rolled again to see if they sell 3", for "any item that's sold, whether it be gun or otherwise")
-  /* the director (director.js; the owner's, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtCoUNw94KGwZjNsEiuJRsw8): a rest's chance
-     while some duck is doing badly; who comes is a weighted pick, the one who just came at AGAIN, each one's weight
-     building back up by BUILD each visit he's away, to W (where every one starts) */
-  BAD: 0.9,
+  /* who comes is a weighted pick (the director plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtCoUNw94KGwZjNsEiuJRsw8): the
+     one who just came at AGAIN, each one's weight building back up by BUILD each visit he's away, to W (where every one
+     starts) */
   W: 1,
-  CHAIN: 0.25, // (each one that comes brings another this often, chained)
-  APART: 1500, // (ms: each one after the first sets off this much later …
-  BESIDE: 70, // … and stands this far beside the one before, px, on either side of the first in turn)
   AGAIN: 0.25,
   BUILD: 0.25,
   /* killed, he drops one gun of his stock GUN of the time, and, apart from that, PURSE points PURSE_P of the time */
@@ -2118,9 +2140,11 @@ export const MERCH = {
     handgun: { reach: 600, ms: 1600, miss: 0.6, dmg: 0.3 },
   },
   FOE_FAR: 900, // (world px: he lets a duck this far off be, and runs)
-  /* selling, he walks about his building (Downpour's chapel), never further than r from his spot, a few seconds at each
-     place, at k of his walk; he stands still while a duck is by him */
+  ARMED: 4000, // (ms his weapon stays in his hand after he fires with no foe: l4dd.js npcArms)
+  /* selling, he walks among his building's set spots (Downpour; on the Cabin never further than r from his spot), a few
+     seconds at each place, at k of his walk; he stands still while a duck is by him */
   WANDER: { r: 260, ms: [2500, 6000], k: 0.5, clear: 200 }, // (clear: world px he keeps from the entrance and every window)
+  OPEN: 400, // (world px: how far each way he looks for open ground to face, standing)
   /* a duck as near as he sells (the shop's reach, atMerchant): he stops where he is and greets it, and while any duck
      is by him he says another line every CHAT ms (the owner's, Nov 30 04:25Z) */
   GREET: SHOP_REACH * 2,
@@ -2132,7 +2156,7 @@ export const MERCH = {
      behavior's "avoid": Reynolds) */
   ZHIT: 0.5,
   DODGE: 220,
-  /* his criminals (the owner's, Nov 29 02:32Z): GUARDS of them with each merchant, and one more for each player past the
+  /* his criminals (the owner's, Nov 29 02:32Z): up to GUARDS of them with each merchant (guardsRoll), and one more for each player past the
      first (a person: computers never count, the owner's, Nov 30 04:12Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtM9acnQyUTQx5EUeKUFmS8p);
      HIDE of them are simply there by his building, off every screen (as he is in it: wayIn); the rest each set off on
      his own from the fence, SET ms after the merchant, at his own PACE of a merchant's walk, the long way only to his
@@ -2279,7 +2303,7 @@ const doorOf = () => {
    owner's, Nov 30 04:25Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtJ4yKB69ymesQ3b3kgZt5fo) */
 export function wayIn(s) {
   syncMap();
-  const to = [BUTLER.x, BUTLER.y];
+  const to = [homeOf().x, homeOf().y];
   if (!dp()) return farWay();
   const eyes = players(s)
       .filter((id) => s.pos[id] && s.pos[id].x >= 0)
@@ -2312,7 +2336,7 @@ const hiddenBy = (unseen) =>
   );
 /* the long way in, from the fence nearest his building's entrance */
 function farWay() {
-  const to = [BUTLER.x, BUTLER.y];
+  const to = [homeOf().x, homeOf().y];
   if (!dp()) {
     const o = openingById("stairs");
     return [
@@ -2508,17 +2532,20 @@ function bandagesCome(s, now) {
       );
   if (!low.length || isSb(s) || rolled) return;
   low.forEach((d) => {
-    const [x, y] = toPx(s.pos[d.id]); // (world px)
+    const [x, y] = toPx(s.pos[d.id]), // (world px)
+      z = zOf(s.pos[d.id]);
     for (let i = 0, n = Math.random() < B.ONE ? 1 : 2; i < n; i++) {
-      const bx = x + (i ? B.BY : -B.BY) * (n - 1); // (two: one each side of it)
+      const bx = x + (i ? B.BY : -B.BY) * (n - 1), // (two: one each side of it)
+        at = standable(bx, y, floorH(bx, y, z), 0) ? bx : x;
       layDrop(
         s,
         "arm",
-        standable(bx, y, heightAt(bx, y), 0) ? bx : x,
+        at,
         y,
         now + i,
         now + DROP.LIFE,
         "bandage",
+        restOn(at, y, z),
       );
     }
   });
@@ -2621,42 +2648,23 @@ function crateTake(s, id, a, mx, my, now) {
   addFx(s, { kind: "l4take", by: id, who: [], w: a.what, t: now });
   return true;
 }
-/* a merchant comes, in a rest (round zero's, or between two rounds): half the time, and very likely while some duck
-   is doing badly (the director); each one that comes brings another MERCH.CHAIN of the time, chained (the owner's,
-   Nov 28), and several say "The Merchants have Arrived" */
+/* a merchant comes every rest (round zero's, and between two rounds), never by chance, points or how it's going, and
+   only one at a time: not while one is still here (the owner's, Dec 1 22:18Z "only one merchant at most", 22:26Z "we
+   could just have it to where the merchant arrives every time") */
 function merchantCome(s, now) {
-  const miss = mh(s).miss || 0,
-    p = ducks(s).some(badly) ? MERCH.BAD : MERCH.COME + MERCH.MISS * miss;
-  if (Math.random() >= p) return setMh(s, { miss: miss + 1 });
   if (merchantsOf(s).some((m) => m.st !== "dead")) return; // (not while some are still here)
   s.hang.l4mx = [];
   s.hidden = { ...s.hidden, l4mhx: [] };
-  const came = [];
-  if (!bringMerchant(s, now, 0, came)) return;
-  let n = 1;
-  while (Math.random() < MERCH.CHAIN) {
-    s.hang.l4mx = [...s.hang.l4mx, null];
-    if (!asMerchant(s, n, () => bringMerchant(s, now, n, came))) {
-      s.hang.l4mx = s.hang.l4mx.slice(0, -1);
-      s.hidden = { ...s.hidden, l4mhx: s.hidden.l4mhx.slice(0, n - 1) }; // (his part too: each one's own stays his, never the next one's)
-      break;
-    }
-    n++;
-  }
+  if (!bringMerchant(s, now)) return;
   guardsCome(s);
-  addFx(s, {
-    kind: "l4drop",
-    k: n > 1 ? "merchants" : "merchant",
-    who: [],
-    t: now,
-  }); // ("The Merchant has Arrived" as he sets off, l4dd.js l4Got: the owner's, Nov 23 00:32Z, "as soon as they actually start coming")
+  addFx(s, { kind: "l4drop", k: "merchant", who: [], t: now }); // ("The Merchant has Arrived" as he sets off, l4dd.js l4Got: the owner's, Nov 23 00:32Z, "as soon as they actually start coming")
 }
-/* one merchant on his way in as "the" merchant (the k-th here: his own spot beside the first's), by a weighted pick,
-   not a shuffle: the one who just came is less likely, his weight building back up (MERCH.AGAIN, BUILD). One a player
-   hurt never comes back (merchantHurt's ban). False: nobody left to come */
-function bringMerchant(s, now, k, came) {
+/* the merchant on his way in, by a weighted pick, not a shuffle: the one who just came is less likely, his weight
+   building back up (MERCH.AGAIN, BUILD). One a player hurt never comes back (merchantHurt's ban). False: nobody left to
+   come */
+function bringMerchant(s, now) {
   const h = mh(s),
-    out = [...(h.dead || []), ...(h.ban || []), ...came],
+    out = [...(h.dead || []), ...(h.ban || [])],
     alive = MERCHANTS.map((m) => m.id).filter((id) => !out.includes(id));
   if (!alive.length) return false; // (every one of them killed, shot at, or here)
   const pw = { ...(h.pw || {}) },
@@ -2670,12 +2678,10 @@ function bringMerchant(s, now, k, came) {
     }
   for (const x of alive) pw[x] = Math.min(MERCH.W, wOf(x) + MERCH.BUILD);
   pw[id] = MERCH.AGAIN;
-  came.push(id);
   const [from, route] = wayIn(s);
   const hp = hp0(),
     vn = (h.vn || 0) + 1; // (his visit's number this game: before, it started over at 1 whenever the last one had left)
   setMh(s, {
-    miss: 0,
     vn,
     pw,
     cur: id,
@@ -2688,7 +2694,7 @@ function bringMerchant(s, now, k, came) {
     wn: 0,
     route,
     p: 0,
-    t: now + k * MERCH.APART, // (the next one a little behind)
+    t: now,
     tk: now,
   });
   s.hang.l4m = {
@@ -2703,12 +2709,18 @@ function bringMerchant(s, now, k, came) {
     max: hp,
     w: "",
     sp: 1,
-    k,
     stock: favStock(s, id),
     say: null,
   };
   return true;
 }
+/* how many criminals come with him, by how the players are doing (the director, director.js; the owner's, Dec 1
+   22:26Z: "there isn't always criminals around the merchant, and it might even depend on how well the player is
+   doing"): none while some duck is doing badly; doing well, at least GUARDS' fewest; otherwise maybe none */
+const guardsRoll = (s) =>
+  ducks(s).some(badly)
+    ? 0
+    : rint(doingWell(s) ? MERCH.GUARDS[0] : 0, MERCH.GUARDS[1]);
 /* each merchant that just set off brings his criminals (MERCH.GUARDS): each one another here (s.hang.l4mx) with g his
    merchant's visit and nm his name, on his way in as far as his building's door */
 function guardsCome(s) {
@@ -2729,7 +2741,8 @@ function guardsCome(s) {
     toDoor = inAt < 0 ? legs : legs.slice(0, inAt);
   ms.forEach((m, k) => {
     const h = k ? hx[k - 1] || {} : mh(s),
-      n = rint(...MERCH.GUARDS) + extra;
+      g = guardsRoll(s),
+      n = g ? g + extra : 0;
     for (let j = 1; j <= n; j++) {
       if (!names.length) names = [...CRIM_NAMES];
       const nm = names.splice(rint(0, names.length - 1), 1)[0],
@@ -2946,9 +2959,11 @@ function merchantDrops(s, m, now) {
       now,
       now + DROP.LIFE,
       guns[rint(0, guns.length - 1)],
+      restOn(m.x, m.y, zOf(m)),
     );
   if (Math.random() < MERCH.PURSE_P)
     layDrop(s, "coins", m.x + 30, m.y, now, now + DROP.LIFE, "", {
+      ...restOn(m.x + 30, m.y, zOf(m)),
       pts: MERCH.PURSE,
     });
 }
@@ -3010,7 +3025,7 @@ function merchantFire(s, m0, now) {
   if (!w) return false;
   const F = MERCH.FIGHT[w];
   setMh(s, { stab: now, sms: F.ms }); // (the wait after a swing or a shot is that weapon's, as his bar shows it)
-  addFx(s, {
+  const n = addFx(s, {
     kind: "l4mstab",
     v: m0.v, // (which one: several can be here)
     by: m0.foe || "",
@@ -3021,8 +3036,16 @@ function merchantFire(s, m0, now) {
     x: m0.x,
     y: m0.y,
   });
-  s.hang.l4m = { ...merchantOf(s), f: tx < m0.x ? -1 : 1 };
-  if (Math.random() < F.miss) {
+  s.hang.l4m = {
+    ...merchantOf(s),
+    f: tx < m0.x ? -1 : 1,
+    arm: w,
+    aim: [Math.round(tx), Math.round(ty)],
+    at: now,
+  }; // (what he has in hand and where it points, drawn as a player's: l4dd.js npcArms)
+  const miss = Math.random() < F.miss;
+  if (w === "handgun") npcShot(s, m0, tx, ty, miss, n, now);
+  if (miss) {
     if (w === "handgun")
       addFx(s, { kind: "l4miss", who: [], t: now, x: tx, y: ty }); // (missed: over it, as a miss on a zombie)
   } else if (fp) {
@@ -3048,6 +3071,35 @@ function merchantFire(s, m0, now) {
     store(s, zs, true);
   }
   return true;
+}
+/* his handgun's round, seen as a player's (the owner's, Dec 1 22:18Z: "whenever they have guns, they are used like the
+   players use their guns"; "nor did I see their projectiles"): out of his gun at a player's bullet speed toward what he
+   shot at, ending on it when it hit, flying on past it when it missed. His roll above has already hit or missed, so it
+   is only seen: l4Shots flies it to its end and it hits nothing */
+export const npcId = (m) => "npc" + m.v;
+function npcShot(s, m, tx, ty, miss, n, now) {
+  const v = ARMS.handgun.speed * FASTER,
+    d = Math.hypot(tx - m.x, ty - m.y) || 1;
+  s.shots = [
+    ...(s.shots || []),
+    {
+      n,
+      by: npcId(m),
+      npc: 1,
+      w: "handgun",
+      k: "bullet",
+      x0: m.x / W,
+      y0: m.y / H,
+      vx: +((((tx - m.x) / d) * v) / W).toFixed(5),
+      vy: +((((ty - m.y) / d) * v) / H).toFixed(5),
+      t: now,
+      lx: m.x / W,
+      ly: m.y / H,
+      hz: Math.round(zOf(m)),
+      hin: inCabin(m.x, m.y) ? 1 : 0,
+      life: miss ? SHOT_LIFE : Math.round((d / v) * 1000),
+    },
+  ];
 }
 /* fighting where he can't run: at his foe when he can reach him, else after him (by the zombies' field when there's
    something in the way), never out of his building; he runs once his foe is down, gone or far off */
@@ -3200,16 +3252,18 @@ function merchantTick1(s, now) {
       now,
       h,
       MERCH.PATROL,
-      roundChapel,
-      (x, y) =>
-        !mInside(x, y) &&
-        outside(m0.x, m0.y, x, y) &&
-        merchantsOf(s).every(
-          (o) =>
-            o === m0 ||
-            !o.g ||
-            Math.hypot(o.x - x, o.y - y) > MERCH.PATROL.apart,
-        ),
+      spotBy(
+        roundChapel,
+        (x, y) =>
+          !mInside(x, y) &&
+          outside(m0.x, m0.y, x, y) &&
+          merchantsOf(s).every(
+            (o) =>
+              o === m0 ||
+              !o.g ||
+              Math.hypot(o.x - x, o.y - y) > MERCH.PATROL.apart,
+          ),
+      ),
     ); // (else he strolls round it, outside, never to a spot by another criminal)
     return void setMh(s, { tk: now });
   }
@@ -3248,20 +3302,11 @@ function merchantTick1(s, now) {
     /* his way done (or taking too long): at his spot, or gone; a criminal, where he got to */
     if (m0.st === "in" && m0.g) s.hang.l4m = { ...m0, st: "by" };
     else if (m0.st === "in") {
-      const k = m0.k || 0,
-        sx = BUTLER.x + Math.ceil(k / 2) * (k % 2 ? 1 : -1) * MERCH.BESIDE, // (one after the first: beside him, a side each in turn)
-        at =
-          k &&
-          whereIn(sx, BUTLER.y) === whereIn(BUTLER.x, BUTLER.y) &&
-          standable(sx, BUTLER.y, heightAt(sx, BUTLER.y), 0) &&
-          machineClear(sx, BUTLER.y)
-            ? sx
-            : BUTLER.x; // (never out of his building, never by the Angel machine)
       s.hang.l4m = {
         ...m0,
         st: "here",
-        x: Math.round(at),
-        y: Math.round(BUTLER.y),
+        x: Math.round(homeOf().x),
+        y: Math.round(homeOf().y),
       };
       // ("The Merchant has Arrived" shows as he sets off now: merchantCome)
     } else s.hang.l4m = null;
@@ -3346,9 +3391,10 @@ function dodged(s, m, aim) {
     w = Math.hypot(wx, wy) || 1;
   return [m.x + (wx / w) * 60, m.y + (wy / w) * 60];
 }
-/* selling with nobody by him: he walks about his building near his spot (MERCH.WANDER), standing a while at each place,
-   away from the entrance and the windows (the owner's, Nov 28) and the Angel machine; his criminals stroll the same way
-   round it outside (W0 MERCH.PATROL, where: outside) */
+/* selling with nobody by him: he walks among his building's set spots (Downpour's MERCH_SPOTS, toward the chapel's front;
+   the owner's, Dec 1 22:18Z), standing a while at each; on the Cabin, anywhere near his spot away from the entrance and
+   the windows (the owner's, Nov 28) and the Angel machine. His criminals stroll the same way round it outside (W0
+   MERCH.PATROL, their own pick). Every one stands facing the more open way, never a wall */
 const inHis = (qx, qy) =>
   Math.hypot(qx - BUTLER.x, qy - BUTLER.y) <= MERCH.WANDER.r &&
   mInside(qx, qy) &&
@@ -3356,43 +3402,63 @@ const inHis = (qx, qy) =>
     (o) => Math.hypot(o.x - qx, o.y - qy) < MERCH.WANDER.clear,
   ) &&
   machineClear(qx, qy);
-const byHim = (r) => ({
-    x0: BUTLER.x - r,
-    y0: BUTLER.y - r,
-    x1: BUTLER.x + r,
-    y1: BUTLER.y + r,
-  }),
-  roundChapel = {
-    x0: GS.CHAPEL.x0 - MERCH.PATROL.r,
-    y0: GS.CHAPEL.y0 - MERCH.PATROL.r,
-    x1: GS.CHAPEL.x1 + MERCH.PATROL.r,
-    y1: GS.CHAPEL.y1 + MERCH.PATROL.r,
-  }; // (where each picks his spots: his near his spot, his criminals' round his chapel)
+/* can he walk there from m0 and stand? (both ways: walkable leaves out its last 30 px, a pew's end there) */
+const goesTo = (m0, qx, qy) =>
+  walkable(m0.x, m0.y, qx, qy) &&
+  standable(qx, qy, heightAt(qx, qy), 0) &&
+  walkable(qx, qy, m0.x, m0.y);
+/* a stroll's next spot anywhere in box where it may be (walkgrid.js; one try a beat), or null */
+const spotBy = (box, where) => (m0) =>
+  spotIn(Math.random, (qx, qy) => where(qx, qy) && goesTo(m0, qx, qy), {
+    ...box,
+    tries: 1,
+  });
+/* where a merchant comes to and strolls: Downpour's set spots, or near the Cabin's Butler */
+const homeOf = () => (dp() ? GS.MERCH_SPOTS[0] : BUTLER);
+function hisSpot(m0) {
+  if (!dp())
+    return spotBy(
+      {
+        x0: BUTLER.x - MERCH.WANDER.r,
+        y0: BUTLER.y - MERCH.WANDER.r,
+        x1: BUTLER.x + MERCH.WANDER.r,
+        y1: BUTLER.y + MERCH.WANDER.r,
+      },
+      inHis,
+    )(m0);
+  const can = GS.MERCH_SPOTS.filter(
+      (p) => Math.hypot(p.x - m0.x, p.y - m0.y) > 14 && goesTo(m0, p.x, p.y),
+    ),
+    p = can[Math.floor(Math.random() * can.length)];
+  return p ? [p.x, p.y] : null;
+}
+const roundChapel = {
+  x0: GS.CHAPEL.x0 - MERCH.PATROL.r,
+  y0: GS.CHAPEL.y0 - MERCH.PATROL.r,
+  x1: GS.CHAPEL.x1 + MERCH.PATROL.r,
+  y1: GS.CHAPEL.y1 + MERCH.PATROL.r,
+}; // (where his criminals pick their spots: round his chapel)
+/* how far he could walk from (x, y) to side d (1 east, -1 west), up to MERCH.OPEN world px */
+function openTo(x, y, d) {
+  let t = 0;
+  while (t < MERCH.OPEN && walkable(x, y, x + d * (t + 50), y)) t += 20;
+  return t;
+}
 /** @param {{ r: number, ms: number[], k: number }} [W0] */
-function merchantWander(
-  s,
-  m0,
-  now,
-  h,
-  W0 = MERCH.WANDER,
-  box = byHim(W0.r),
-  where = inHis,
-) {
+function merchantWander(s, m0, now, h, W0 = MERCH.WANDER, pick = hisSpot) {
   const dt = Math.min(0.35, Math.max(0.05, (now - (h.tk || now - 200)) / 1000));
   let to = h.wt;
   const there = !!to && Math.hypot(to[0] - m0.x, to[1] - m0.y) < 14;
-  if (there && !h.wn) return setMh(s, { wn: now + rint(...W0.ms) }); // (his stand starts as he gets there)
+  if (there && !h.wn) {
+    /* his stand starts as he gets there, turned the more open way (a tie: as he was) */
+    const e = openTo(m0.x, m0.y, 1),
+      w = openTo(m0.x, m0.y, -1);
+    if (e !== w) s.hang.l4m = { ...m0, f: e > w ? 1 : -1 };
+    return setMh(s, { wn: now + rint(...W0.ms) });
+  }
   if (there && now < h.wn) return; // (standing still till it's over)
   if (!to || there) {
-    const q = spotIn(
-      Math.random,
-      (qx, qy) =>
-        where(qx, qy) &&
-        walkable(m0.x, m0.y, qx, qy) &&
-        standable(qx, qy, heightAt(qx, qy), 0) &&
-        walkable(qx, qy, m0.x, m0.y), // (both ways: walkable leaves out its last 30 px, a pew's end there)
-      { ...box, tries: 1 },
-    ); // (walkgrid.js: every stroll's next spot; one try a beat)
+    const q = pick(m0);
     if (!q) return; // (a wall or a pew between, or not where he keeps to: another try next beat)
     to = [Math.round(q[0]), Math.round(q[1])];
     setMh(s, { wt: to, wn: 0 });
@@ -3812,51 +3878,49 @@ export function l4Use(s, a, now) {
   else if (what === "laser") laser(s, id, m, px, py, dx, dy, hz, now);
   else if (what === "flamer") flame(s, id, m, px, py, dx, dy, hz, now);
   else {
-    const shot = (k, ux, uy, v, more) => ({
-      n,
-      by: id,
-      w: what,
-      k,
-      x0: p.x,
-      y0: p.y,
-      vx: +((ux * v) / W).toFixed(5),
-      vy: +((uy * v) / H).toFixed(5),
-      t: now,
-      lx: p.x,
-      ly: p.y,
-      hz,
-      hin: inCabin(px, py) ? 1 : 0,
-      ...more,
-    });
+    const sl = what === "dagger" ? undefined : aimRise(s, a, px, py, hz), // (a dagger falls its own way)
+      shot = (k, ux, uy, v, more) => ({
+        n,
+        by: id,
+        w: what,
+        k,
+        x0: p.x,
+        y0: p.y,
+        vx: +((ux * v) / W).toFixed(5),
+        vy: +((uy * v) / H).toFixed(5),
+        t: now,
+        lx: p.x,
+        ly: p.y,
+        hz,
+        hin: inCabin(px, py) ? 1 : 0,
+        ...(sl !== undefined ? { sl } : {}),
+        ...more,
+      });
     if (what === "grenade" || what === "glauncher" || A.breaks) {
       const g = what !== "glauncher",
-        to =
-          Array.isArray(a.to) &&
-          a.to.length === 2 &&
-          a.to.every((v) => Number.isFinite(v) && Math.abs(v) < 4) // (shares of the map from my feet: never past a few maps, so it stays a real spot)
-            ? [a.to[0] * W, a.to[1] * H]
-            : null, // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
+        to = spotTo(a), // (a computer's throw: to where the mouse is, the owner's, Nov 29 03:41Z; else its full way)
         d = to ? Math.hypot(...to) : A.far,
         aimed = !!to && d > 1, // (the mouse on my own feet: no spot to aim at, the launcher fires its full way)
         far = g ? d : aimed ? Math.min(A.far, d) : A.far, // (the grenade launcher's round to the mouse too, never past its range: the owner's, Nov 29 20:06Z)
-        T = g ? NADE.T : (far / A.speed) * 1000, // (its range, guns.js far, at its speed)
-        [tx, ty] = aimed ? [to[0] / d, to[1] / d] : [dx, dy];
+        [tx, ty] = aimed ? [to[0] / d, to[1] / d] : [dx, dy],
+        { T, arc } = nadeAim(
+          tx,
+          ty,
+          far,
+          g ? throwSpeed() : A.speed,
+          now,
+          [W, H],
+          g,
+        ); // (thrown, a lob as hard as reaches the spot; launched, at its own muzzle speed on the lower arc: the one gravity)
       s.shots = [
         ...(s.shots || []),
         shot(shotKind(what), 0, 0, 0, {
-          ...nadeThrow(
-            tx,
-            ty,
-            far,
-            T,
-            g ? NADE.PEAK : NADE.LPEAK,
+          ...arc,
+          end:
             A.breaks || (!g && aimed)
               ? now + T // (it breaks where it lands; a launched round aimed at the mouse bursts there)
               : now +
-                  (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
-            now,
-            [W, H],
-          ),
+                (g ? NADE.FUSE - Math.min(NADE.FUSE, a.dr || 0) : NADE.LFUSE),
         }),
       ]; // (a map's grenade: an arc that turns back off what's taller, and goes off when its fuse ends, weaponuse.js nadeFly)
     } else if (A.pellets) {
@@ -3884,6 +3948,26 @@ export function l4Use(s, a, now) {
   if (!down && m.lm && m.lm[what] && m.lm[what].b) emptyBreaks(s, id, m, what);
   s.hang.l4a = { ...s.hang.l4a, [id]: m };
   return true;
+}
+/* where my mouse is, from my feet (a.to: shares of the map, never past a few maps, so it stays a real spot), world px */
+const spotTo = (a) =>
+  Array.isArray(a.to) &&
+  a.to.length === 2 &&
+  a.to.every((v) => Number.isFinite(v) && Math.abs(v) < 4)
+    ? [a.to[0] * W, a.to[1] * H]
+    : null;
+/* an aimed shot's rise (heights.js aimSlope, the owner's, Dec 1 22:30Z), from my feet at hz at (px, py): toward the
+   zombie my mouse is on (a.ai), or a body standing on the floor I see under it (a.to: the floor there at or under my
+   feet). None (aimed by keys or a phone's stick): it flies flat, and the first one it meets sets its height */
+function aimRise(s, a, px, py, hz) {
+  const z =
+    Number.isInteger(a.ai) &&
+    zombies(s).find((o) => o.i === a.ai && o.st !== 3);
+  if (z) return aimSlope(hz, zOf(z, "zombie"), Math.hypot(z.x - px, z.y - py));
+  const to = spotTo(a);
+  if (!to) return undefined;
+  const [x, y] = [px + to[0], py + to[1]];
+  return aimSlope(hz, floorH(x, y, hz + 1), Math.hypot(...to));
 }
 /* Sandbox's loot, Breaks when empty (plan Loot 3: "when its ammo or count reaches 0, the item breaks and leaves the
    hotbar, its slot empty ... It looks and sounds the same as a melee weapon breaking"): kit m, weapon w just used */
@@ -4653,19 +4737,32 @@ export function zombieHit(s, z, dmg, ux, uy, px, now, T) {
 /* melee knockback (the owner's, Nov 18 15:25Z: "Every melee has slight knockback EVEN to players AND especially to
    zombies EVEN WHILE THEY ARE ALIVE ... Fireaxe has more knockback and the hammer has most knockback"): push.js */
 /* a zombie, alive or dead, pushed by px world px along (ux, uy) (a way), over its weight (push.js pushOn), a few px at a
-   time, stopping where it can't stand (a wall, furniture, a step too high) */
-function knockZ(s, z, ux, uy, px) {
+   time, stopping where it can't stand (a wall, furniture, a step too high). up: the hit's lift (duck sizes, push.js
+   liftOn): one on its feet thrown a px or more high flies there on the one gravity's arc, in the air as long as that
+   height takes (a jump, st 8, every screen drawing it: zombieroofs.js jumpZ), and lands on its feet (zombies.js) */
+function knockZ(s, z, ux, uy, px, up = 0) {
   const u = Math.hypot(ux, uy) || 1,
     far = pushOn(s, "zombie", z, px),
     n = Math.max(1, Math.ceil(far / 8)),
-    h = heightAt(z.x, z.y);
-  [z.x, z.y] = pushAlong(
-    [z.x, z.y],
-    n,
-    (i, [x, y]) => [x + (ux * far) / u / n, y + (uy * far) / u / n],
-    ([x, y]) => zOk(x, y, h),
-    ([x, y]) => [Math.round(x), Math.round(y)],
-  ); // (one loop for every push: push.js)
+    h = heightAt(z.x, z.y),
+    [x1, y1] = pushAlong(
+      [z.x, z.y],
+      n,
+      (i, [x, y]) => [x + (ux * far) / u / n, y + (uy * far) / u / n],
+      ([x, y]) => zOk(x, y, h),
+      ([x, y]) => [Math.round(x), Math.round(y)],
+    ), // (one loop for every push: push.js)
+    lift = z.st === 2 ? liftOn(s, "zombie", z, up) : 0,
+    L = Math.hypot(x1 - z.x, y1 - z.y);
+  if (lift * DUCK < 1 || L < 1) {
+    [z.x, z.y] = [x1, y1];
+    return;
+  }
+  const v = Math.round(L / (airMs(lift) / 1000));
+  z.j = [z.x, z.y, x1, y1, h, heightAt(x1, y1), 0, v, ...arcOf(L, v, 0.5)];
+  z.st = 8;
+  z.n = 0;
+  z.kn = 1;
 }
 /* the shots in the air (instead of rules.js' moveShots here): walls and furniture stop them, a zombie stops a bullet
    or an arrow (a crit now and then doubles it), a grenade goes off where it lands or where a wall stops it */
@@ -4709,7 +4806,11 @@ export const shotArm = (sh) =>
       : sh.k === "pellet"
         ? "shotgun"
         : "handgun";
-export const shotWalled = (sh, x, y) => walled(x, y, shotFeet(sh));
+export const shotWalled = (sh, x, y) => {
+  const sx = sh.x0 * W,
+    sy = sh.y0 * H;
+  return walled(x, y, shotFeet(sh, x, y, sx, sy)) || shotIn(sh, x, y, sx, sy); // (an aimed one also stops in the ground, or a roof, it goes into: heights.js)
+};
 /* may a shot from my duck (feet at hz, at (px, py)) hit zombie z? Only with nothing solid between us: the one rule
    (layout.js slabBetween, the owner's, Nov 17 20:02Z); the walls on the way are the shot's own walk */
 const canShoot = (z, px, py, hz) =>
@@ -4777,12 +4878,13 @@ export function l4Shots(s, now) {
     for (let k = 1; k <= steps && !gone; k++) {
       const x = x0 + ((x1 - x0) * k) / steps,
         y = y0 + ((y1 - y0) * k) / steps;
-      if (walled(x, y, shotFeet(sh))) {
+      if (shotWalled(sh, x, y)) {
         gone = true;
         endX = x;
         endY = y;
         break;
       } // (a wall taller than the shot: heights.js)
+      if (sh.npc) continue; // (a merchant's or a criminal's: only seen, npcShot)
       const w = shotArm(sh),
         A = ARMS[w],
         big = w === "chair" ? chairReach(sh.sc) : 1, // (the chair: as far as its picture, chair.js)
@@ -4997,8 +5099,10 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
           mark(s, z, "g0"); // (every chunk, cuts and big holes: l4ddart.js)
           gore.push([Math.round(z.x), Math.round(z.y)]);
         } // (its ring's damage, a crit twice: blast.js)
-        if (z.st === 2 || z.st === 3)
-          knockZ(s, z, n.dx, n.dy, blastPush(s, n.o).px); // (thrown away from it, a body too: push.js)
+        if (z.st === 2 || z.st === 3) {
+          const B = blastPush(s, n.o);
+          knockZ(s, z, n.dx, n.dy, B.px, B.h); // (thrown away from it, and up, a body too: push.js)
+        }
         return alive;
       },
     ],
@@ -5012,7 +5116,6 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
         const B = blastPush(s, n.o),
           [qx, qy] = toPx(s.pos[id]);
         shovePx(s, id, n.dx, n.dy, B.px, now, inCabin(qx, qy) ? 1 : 0, {
-          ms: 650,
           h: B.h,
           l: 0,
         }); // (every duck in it thrown, higher the nearer the middle: push.js; its HP only the thrower's, below)
@@ -5027,7 +5130,7 @@ function boom(s, sh, bx, by, zs, T, now, wide = 1, bz = null, fz = null) {
       (j) => wildDown(s, j, sh.by, now, "grenade", true, DEATH),
     ], // (Justin out there with no weapon: all his HP, torn apart, headless and burnt, wounds.js DEATH; no jump dodges it: the owner's, Nov 17 20:37Z)
     (near) => {
-      if (dp()) carsBlast(s, near, bx, by); // (Downpour's cars: pushed, carpush.js)
+      if (dp()) carsBlast(s, near, bx, by, now); // (Downpour's cars: pushed, and up, carpush.js)
     },
     [
       () =>

@@ -106,6 +106,7 @@ import {
   buysAgain,
   merchantOf,
   merchantsOf,
+  npcId,
   nearestMerchant,
   merchantKey,
   slotFor,
@@ -412,11 +413,12 @@ export function shotStop(s, sh, r, x0, y0, x1, y1) {
     bx = x1 * W,
     by = y1 * H,
     steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 12)),
-    q = { hz: sh.hz }; // (its height, kept here: the shot itself is the room's state)
+    q = { hz: sh.hz, sl: sh.sl, lh: undefined }; // (its height, kept here: the shot itself is the room's state)
   for (let k = 1; k <= steps; k++) {
     const x = ax + ((bx - ax) * k) / steps,
       y = ay + ((by - ay) * k) / steps;
     if (shotWalled(sh, x, y)) return { x: x / W, y: y / H, i: -1 };
+    if (sh.npc) continue; // (a merchant's or a criminal's: it ends where the rules end it, l4ddrules.js npcShot)
     for (const [i, o] of Z) {
       if (
         o.st === 3 ||
@@ -914,7 +916,15 @@ function seeDrops(s) {
     el.className = "l4-drop k-" + d.k;
     el.innerHTML = d.w ? orbHTML(d.w) : `<i>${DROP_ICONS[d.k] || ""}</i>`; // (a weapon or an item a zombie left: its orb)
     layer.append(el);
-    D.set(d.n, { el, n: d.n, kind: d.k, x: d.x, y: d.y, until: d.until });
+    D.set(d.n, {
+      el,
+      n: d.n,
+      kind: d.k,
+      x: d.x,
+      y: d.y,
+      z: d.z || 0,
+      until: d.until,
+    }); // (z: the floor it lies on, a roof too: l4ddrules.js restOn)
   }
 }
 /* the supply crate, landed (the rules' crateTick): a wooden box on the gas station's roof, its front's foot at the box's
@@ -1098,13 +1108,11 @@ export function l4Got(k) {
   gotEl.innerHTML =
     k === "merchant"
       ? '<span class="l4-got-merchant">The Merchant has Arrived</span>' // (the owner's words, Nov 18 13:46Z; small and red in Dead Ducks Arcade's own look, never party letters: Nov 30 04:25Z)
-      : k === "merchants"
-        ? '<span class="l4-got-merchant">The Merchants have Arrived</span>' // (several at once: the owner's, Nov 28)
-        : k === "sale"
-          ? '<span class="l4-got-gold">Sale</span>' // (in gold metal letters, the owner's, Nov 16)
-          : k === "nuke"
-            ? '<span class="l4-got-nuke">Nuke</span>' // (crimson blood letters that hold still, the owner's, Nov 16)
-            : `<span class="l4-got-ic">${DROP_ICONS[k] || ""}</span>${rainbowHTML(dropName(k) + "!", { seed: DROPS_SEED[k] || 1 })}`;
+      : k === "sale"
+        ? '<span class="l4-got-gold">Sale</span>' // (in gold metal letters, the owner's, Nov 16)
+        : k === "nuke"
+          ? '<span class="l4-got-nuke">Nuke</span>' // (crimson blood letters that hold still, the owner's, Nov 16)
+          : `<span class="l4-got-ic">${DROP_ICONS[k] || ""}</span>${rainbowHTML(dropName(k) + "!", { seed: DROPS_SEED[k] || 1 })}`;
   if (k === "ammo")
     for (const b of document.querySelectorAll(".l4s, .sp-slot")) {
       b.classList.remove("l4-flash");
@@ -1114,8 +1122,7 @@ export function l4Got(k) {
   gotEl.classList.remove("on", "nuke", "merchant");
   void gotEl.offsetWidth;
   gotEl.classList.add("on");
-  if (k === "merchant" || k === "merchants" || k === "help")
-    gotEl.classList.add("merchant"); // (3 s, then a 1 s fade: css l4-got-merchant)
+  if (k === "merchant" || k === "help") gotEl.classList.add("merchant"); // (3 s, then a 1 s fade: css l4-got-merchant)
   if (k === "nuke") {
     gotEl.classList.add("nuke");
     nukeScreen(gotEl);
@@ -1337,11 +1344,10 @@ function stamp() {
   return (STAMP = c);
 }
 /* where duck id points its flashlight, on the floor: [dx, dy] (to the right when it doesn't say) */
-function aimOf(s, id, ctx, given = null) {
+function aimOf(s, id, ctx) {
   const pos = s.pos[id],
     aim =
-      given ||
-      (id === ctx.me ? ctx.duck() && ctx.duck().aim : pos && [pos.ax, pos.ay]);
+      id === ctx.me ? ctx.duck() && ctx.duck().aim : pos && [pos.ax, pos.ay];
   let dx = aim && aim[0] !== undefined ? aim[0] * W : 0,
     dy = aim && aim[1] !== undefined ? aim[1] * H : 0;
   if (Math.hypot(dx, dy) < 1e-6) [dx, dy] = [1, 0];
@@ -1368,10 +1374,11 @@ function inBeam(x, y, inside) {
   }
   return false;
 }
-/* a gun's laser sight (owner, Nov 16): where it ends on the screen, [x, y] css px, at the end of duck id's flashlight
-   along aim, the way its gun points (game.js gunAim; a wall stops it, as it stops the light); null when that duck's
-   light is off, it's down or a ghost */
-export function laserEnd(id, aim) {
+/* a gun's laser sight (owner, Nov 16): where it ends on the screen, [x, y] css px, from its muzzle at from (screen)
+   straight along its barrel at angle ang (screen, rad), stopped by a wall as the light is or at the end of duck id's
+   flashlight; null when that duck's light is off, it's down or a ghost. Its spot on the floor is found back from the
+   screen, but its end is always on that straight line (the owner's, Nov 30 07:25Z: "fixed in path out from it") */
+export function laserEnd(id, from, ang) {
   const ctx = CTX,
     s = ctx && ctx.state();
   if (!s || !s.hang || !s.pos[id] || !up(s, id) || (s.hang.l4f || {})[id])
@@ -1379,11 +1386,26 @@ export function laserEnd(id, aim) {
   const Wd = ctx.world,
     a = Wd.at(id);
   if (!a || !seenFrom(a.x, a.y, Wd.inside, a.z)) return null;
-  const [dx, dy] = aimOf(s, id, ctx, aim),
-    l = Math.hypot(dx, dy),
-    d = rayTo(a.x, a.y, dx / l, dy / l, CONE.far),
-    e = Wd.toScreen(a.x + (dx / l) * d, a.y + (dy / l) * d, a.z + 26);
-  return [e.left, e.top];
+  const z = a.z + 26,
+    o = Wd.toScreen(a.x, a.y, z),
+    X = Wd.toScreen(a.x + 1, a.y, z),
+    Y = Wd.toScreen(a.x, a.y + 1, z),
+    [xx, xy, yx, yy] = [
+      X.left - o.left,
+      X.top - o.top,
+      Y.left - o.left,
+      Y.top - o.top,
+    ],
+    det = xx * yy - yx * xy;
+  if (!det) return null;
+  const back = (u, v) => [(yy * u - yx * v) / det, (-xy * u + xx * v) / det], // (a screen step, on the floor)
+    sx = Math.cos(ang),
+    sy = Math.sin(ang),
+    [mx, my] = back(from[0] - o.left, from[1] - o.top),
+    [wx, wy] = back(sx, sy),
+    l = Math.hypot(wx, wy),
+    d = rayTo(a.x + mx, a.y + my, wx / l, wy / l, CONE.far) / l; // (on the screen)
+  return [from[0] + sx * d, from[1] + sy * d];
 }
 /* other ducks' names show only while a flashlight (anyone's but their own) reaches them (the owner's, Nov 16; the CSS
    puts them small over the head, and always shows them on a phone, which has no flashlight). beams: [id, x, y, angle,
@@ -1568,8 +1590,8 @@ function paint(now, ctx) {
   }
   /* the drops glow on the floor */
   for (const o of D.values()) {
-    if (!seenFrom(o.x, o.y, Wd.inside)) continue;
-    const p = Wd.toScreen(o.x, o.y, 30),
+    if (!seenFrom(o.x, o.y, Wd.inside, o.z)) continue;
+    const p = Wd.toScreen(o.x, o.y, o.z + 30),
       r = DROP_LIGHT.r * sc;
     if (on(p.left * q, p.top * q, r))
       holes.push([p.left * q, p.top * q, r, DROP_LIGHT.k]);
@@ -1956,6 +1978,41 @@ function drawMerchants(ctx, t) {
     }
   butler = list.length ? MDRAWN.get(list[0].v).butler : null;
 }
+/* the merchants' and the criminals' weapons in hand, for game.js to draw with the players' own code (the owner's, Dec 1
+   22:18Z: "you should be able to see their guns, where they're pointing ... And you only see them whenever they're
+   provoked or attacked. Criminals will show their guns outwards that they're carrying regardless"): [id, weapon, pos],
+   pos as a duck's in shares of the world, aiming (ax, ay) at his foe, else at what he last fired at, else the way he
+   faces. A merchant's shows while he has a foe (provoked) or for MERCH.ARMED ms after he fires at a zombie; none while
+   he is hidden or dead */
+export function npcArms(s, now) {
+  const out = [];
+  for (const m of merchantsOf(s)) {
+    const o = MDRAWN.get(m.v),
+      at = o && o.mAt;
+    if (!at || !o.butler || o.butler.el.hidden || m.st === "dead") continue;
+    const w =
+      m.g || m.foe
+        ? m.arm || "handgun"
+        : now - (m.at ?? -Infinity) < MERCH.ARMED && m.arm;
+    if (!w || m.st === "jump") continue;
+    const fp = m.foe && s.pos[m.foe],
+      [tx, ty] = fp
+        ? [fp.x * W, fp.y * H]
+        : m.aim || [at.x + (m.f < 0 ? -100 : 100), at.y];
+    out.push([
+      npcId(m),
+      w,
+      { x: at.x / W, y: at.y / H, ax: (tx - at.x) / W, ay: (ty - at.y) / H },
+    ]);
+  }
+  return out;
+}
+/* the one whose weapon that is: his element, as a duck's (game.js reads its depth, _zi) */
+export const npcEl = (id) => {
+  for (const o of MDRAWN.values())
+    if (o.src && npcId(o.src) === id) return o.butler && o.butler.el;
+  return null;
+};
 function drawMerchant(ctx, t, m) {
   const s = ctx.state(),
     Wd = ctx.world,
@@ -2047,6 +2104,7 @@ function drawMerchant(ctx, t, m) {
     butler.el.style.zIndex = dead
       ? bodyZ(mAt.x, mAt.y, z) // (dead: under every duck, layout.js)
       : Math.round(sortY(mAt.x, mAt.y, z)) + 10;
+    butler.el._zi = +butler.el.style.zIndex; // (his weapon goes at his depth when something is drawn over him: game.js)
   }
   pxPic(butler, butler.body.firstChild, 64 * sc, butler.bh * sc);
   if (butler.k !== sc) {
@@ -2870,7 +2928,13 @@ function holdTarget(pos, ctx) {
       best = { kind: "board", o: o.id, d, n };
   }
   if (best) return best;
-  const lt = lootAt(s, pos.x, pos.y, clockNow()); // (a weapon or an item on the ground: E takes it; a special drop is walked over, l4ddloot.js)
+  const lt = lootAt(
+    s,
+    pos.x,
+    pos.y,
+    clockNow(),
+    (ctx.world.at(me) || {}).z || 0,
+  ); // (a weapon or an item on the ground: E takes it; a special drop is walked over, l4ddloot.js)
   if (lt && lt.w) return { kind: "take", do: "pick", d: 0, w: lt.w, k: lt.k };
   const pt =
     pwTarget(pos, s, NEAR) || // (the power box, on the balcony: l4ddpowerui.js)
@@ -3394,8 +3458,8 @@ activity({
     /* the drops, blinking in their last seconds; and the seconds left on what's on */
     const tn = clockNow();
     for (const o of D.values()) {
-      const p = Wd.toScreen(o.x, o.y, 0),
-        unseen = !seenFrom(o.x, o.y, Wd.inside),
+      const p = Wd.toScreen(o.x, o.y, o.z),
+        unseen = !seenFrom(o.x, o.y, Wd.inside, o.z),
         onCam = Wd.onView(p.left - 40, p.top - 80, 80, 100),
         hide = unseen || !onCam;
       if (o.el.hidden !== hide) o.el.hidden = hide;
@@ -3405,7 +3469,7 @@ activity({
       if (o.tr !== tr) {
         o.tr = tr;
         o.el.style.transform = tr;
-        o.el.style.zIndex = Math.round(sortY(o.x, o.y, 0)) + 10;
+        o.el.style.zIndex = Math.round(sortY(o.x, o.y, o.z)) + 10;
       }
       if (o.k !== sc) {
         o.k = sc;

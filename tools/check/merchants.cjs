@@ -1,7 +1,8 @@
 /* I want the director's merchants checked (the owner's, Nov 28; l4ddrules.js merchantCome, favStock, merchantDrops):
-   1. one comes on round zero's rest (every roll held low), and he is the less likely one next time (MERCH.AGAIN);
+   1. one comes on round zero's rest, every roll held low and every roll held high (he comes every rest, never by chance:
+      the owner's, Dec 1 22:26Z), and he is the less likely one next time (MERCH.AGAIN);
    2. his stock is his own: the same again when he comes back, full, plus 1 or 2 bandages for each duck while one is low on health;
-   3. several can come at once (MERCH.CHAIN, every roll held low: all of them), each a different one;
+   3. only one at a time (the owner's, Dec 1 22:18Z: "only one merchant at most"), every roll held low;
    4. he comes in by the chapel's entrance, never a window; shot at, he runs with that duck as his foe;
    5. a zombie's hit takes half of itself and never his last HP: only players kill him (the owner's, Nov 29 02:13Z);
    6. killed, he drops a purse of MERCH.PURSE points (every roll held low), and the duck that takes it gets them;
@@ -18,6 +19,20 @@
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
   const { b, p, errs } = await fakedPage();
+  const high = await p.evaluate(async () => {
+    const R = await import("./js/l4ddrules.js"),
+      rnd = Math.random;
+    Math.random = () => 0.99;
+    const { l4Room } = await import("./tools/check/l4room.js"),
+      room = await l4Room(
+        "H",
+        (r) =>
+          !!R.merchantOf(r.state) ||
+          (r.state.hang && r.state.hang.l4 && r.state.hang.l4.r >= 1),
+      );
+    Math.random = rnd;
+    return !!R.merchantOf(room.state) && room.state.hang.l4.r === 0;
+  });
   const got = await p.evaluate(async () => {
     const R = await import("./js/l4ddrules.js");
     const rnd = Math.random;
@@ -98,12 +113,84 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       const m2 = R.merchantOf(t);
       out.stops = [m1.x === B.x && m1.y === B.y, n1, (m2.say && m2.say.n) || 0];
     }
+    /* 4: alone, he strolls among the chapel's set spots toward its front (never the bottom-right corner), each clear
+       of the entrance and the windows and in a straight walk of another; he stands facing the more open way */
+    {
+      const Z = await import("./js/zombies.js"),
+        LY = await import("./js/hangout/layout.js"),
+        S = GS.MERCH_SPOTS,
+        C = GS.CHAPEL,
+        holes = [
+          { x: (GS.CHAPEL_DOOR.a + GS.CHAPEL_DOOR.b) / 2, y: C.y0 },
+          ...GS.BOARDED.filter((o) => o.id.startsWith("ch-")).map((o) => ({
+            x: o.at,
+            y: (o.a + o.b) / 2,
+          })),
+        ],
+        go = (a, b) =>
+          Z.walkable(a.x, a.y, b.x, b.y) && Z.walkable(b.x, b.y, a.x, a.y),
+        seen = new Set([0]);
+      for (let k = 0; k < S.length; k++)
+        S.forEach((a, i) => {
+          if (seen.has(i)) S.forEach((b, j) => go(a, b) && seen.add(j));
+        });
+      out.spots = {
+        clear: S.every((p) =>
+          holes.every(
+            (o) => Math.hypot(o.x - p.x, o.y - p.y) >= R.MERCH.WANDER.clear,
+          ),
+        ),
+        joined: seen.size === S.length,
+        front: S.every((p) => p.y < (C.y0 + C.y1) / 2),
+      };
+      const t = JSON.parse(JSON.stringify(s));
+      t.hang.l4mx = [];
+      t.hidden.l4mhx = [];
+      t.hang.l4m = {
+        ...R.merchantOf(t),
+        st: "here",
+        x: S[0].x,
+        y: S[0].y,
+        say: null,
+      };
+      t.hidden.l4mh = { ...t.hidden.l4mh, near: {}, chat: 0, wt: null, wn: 0 };
+      for (const id of t.seat)
+        if (t.pos[id])
+          t.pos[id] = { ...t.pos[id], x: 100 / LY.W, y: 100 / LY.H };
+      const open = (x, y, d) => {
+        let q = 0;
+        while (q < R.MERCH.OPEN && Z.walkable(x, y, x + d * (q + 50), y))
+          q += 20;
+        return q;
+      };
+      let tn = now + 60000,
+        stood = 0,
+        off = 0,
+        wall = 0,
+        corner = 0;
+      const at = new Set();
+      for (let k = 0; k < 2000; k++) {
+        R.merchantTick(t, (tn += 200));
+        const m3 = R.merchantOf(t),
+          h3 = t.hidden.l4mh;
+        if (!(h3.wn > tn) || h3.stood === h3.wn) continue; // (once each stand)
+        t.hidden.l4mh = { ...h3, stood: h3.wn };
+        stood++;
+        const i = S.findIndex((p) => Math.hypot(p.x - m3.x, p.y - m3.y) < 15);
+        if (i < 0) off++;
+        else at.add(i);
+        const e = open(m3.x, m3.y, 1),
+          w = open(m3.x, m3.y, -1);
+        if ((m3.f > 0 ? e : w) < (m3.f > 0 ? w : e)) wall++;
+        if (m3.x > (C.x0 + C.x1) / 2 && m3.y > (C.y0 + C.y1) / 2) corner++;
+      }
+      out.stroll = { stood, off, wall, corner, at: at.size };
+    }
     out.again = h.pw[m.id];
     const ids = R.merchantsOf(s)
       .filter((x) => !x.g)
       .map((x) => x.id);
     out.many = ids.length;
-    out.apart = new Set(ids).size === ids.length;
     const bagged = [
       ...Object.values(R.WEAPON_BAGS).flat(),
       ...R.SLOT_BAGS.special,
@@ -253,9 +340,11 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   const bad = (m) =>
     fail("merchants: " + m + " " + JSON.stringify({ ...got, slots: 0 }));
   if (got.err) return bad(got.err);
+  got.high = high;
   if (got.again !== 0.25) bad("the one who came weighs MERCH.AGAIN");
   if (!got.same || !got.back) bad("his own stock, the same when he comes back");
-  if (got.many < 2 || !got.apart) bad("several at once, each a different one");
+  if (got.many !== 1) bad("only one merchant at a time");
+  if (!got.high) bad("he comes on round zero's rest with every roll held high");
   if (!got.door) bad("simply there, or in by the entrance");
   if (!got.stops[0] || got.stops[1] !== 1 || got.stops[2] !== 2)
     bad(
@@ -282,6 +371,22 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     !(got.patrol.closest >= 0.95)
   )
     bad("his criminals stroll round his chapel outside, never in each other");
+  if (!got.spots.clear || !got.spots.joined || !got.spots.front)
+    bad(
+      "his set spots: toward the chapel's front, clear of the entrance and windows, each a walk from another: " +
+        JSON.stringify(got.spots),
+    );
+  if (
+    got.stroll.stood < 8 ||
+    got.stroll.off ||
+    got.stroll.wall ||
+    got.stroll.corner ||
+    got.stroll.at < 4
+  )
+    bad(
+      "alone, he strolls among his set spots, never the bottom-right corner, facing the more open way: " +
+        JSON.stringify(got.stroll),
+    );
   if (!got.zkill) bad("a zombie kills a criminal: gone, no body");
   if (!got.mad) bad("a player kills a criminal: the merchant turns on him");
   if (!got.slotsOk)

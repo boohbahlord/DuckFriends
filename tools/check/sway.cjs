@@ -5,8 +5,8 @@
       for every gun that spreads (the double rifle and the sawed-off spread so wide that a walk's sway is under half a
       tick: theirs move out only sprinting);
    2. a weapon with no cone (the knife, the grenade launcher) keeps them in;
-   3. my shots and my laser sight have one way to go, gunAim (my aim, swayed, raised or knocked aside), and the old
-      laser-only and tuck-only turns are gone.
+   3. my shots go along my gun as it's drawn (gunAim) and my laser sight out of its barrel along it (laserline.cjs
+      checks the angles), and the old laser-only and tuck-only turns are gone.
    Run: node tools/check/run.mjs sway */
 const C = require("./lib.cjs");
 const fs = require("fs");
@@ -56,7 +56,7 @@ const { chromium } = require("playwright");
     game = src("game.js"),
     hand = src("gamehand.js"),
     one =
-      /laserEnd\(\s*id,\s*gunAim\(\(\) => mySway\)/.test(game) &&
+      /laserEnd\(id, e, hd\._rot\)/.test(game) &&
       /tucks\(id\) \? gunAim\(\) : myAim\(\)/.test(hand) &&
       !/tuckAim|function swayed/.test(game + hand);
   const ok =

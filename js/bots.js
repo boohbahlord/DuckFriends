@@ -78,6 +78,7 @@ import { ANGEL } from "./l4ddangel.js";
 import { powerOn } from "./l4ddpower.js";
 import { gunsIn, itemsIn } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
+import { zOf } from "./heights.js";
 import { sbOrbFor } from "./sbloot.js";
 import {
   isVd,
@@ -944,7 +945,7 @@ export function l4Bot(s, id, now, out) {
   const p = s.pos[id],
     h = s.hang;
   if (!p || !h || !h.l4 || h.l4.over || !l4Up(s, id)) return;
-  if (lootAt(s, p.x * W, p.y * H, now))
+  if (lootAt(s, p.x * W, p.y * H, now, zOf(p)))
     out.push({ t: "hang", k: "l4", do: "pick", id }); // (on something on the ground: E, as a player presses it, l4ddloot.js)
   if (isHelper(s, id)) return justinBot(s, id, now, out); // (the fireplace's Justin: his own, better brain)
   const wait = h.l4.wait;

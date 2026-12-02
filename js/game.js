@@ -197,7 +197,7 @@ import {
   counselBounds,
 } from "./rules.js";
 
-import { walkOf, strengthOf, walkPush } from "./push.js";
+import { walkOf, strengthOf, walkPush, hopAt } from "./push.js";
 
 import { isSudo } from "./roomrules.js";
 
@@ -219,7 +219,13 @@ import { bbMatch, roundName } from "./bbrules.js";
 
 import { mountWorld } from "./hangout/world.js";
 
-import { W as HW, H as HH, floorH } from "./hangout/layout.js";
+import {
+  W as HW,
+  H as HH,
+  DUCK as DUCK_W,
+  floorH,
+  gunWall,
+} from "./hangout/layout.js";
 import { aimTarget, aimLine } from "./aimsnap.js";
 
 import { zOf, fallHurt } from "./heights.js";
@@ -306,9 +312,16 @@ import {
   healComing,
   nvLook,
   nvOn,
-  walled,
 } from "./l4ddrules.js";
-import { tuckFrame, tuckFired, tuckGone, tuckRest, tucks } from "./guntuck.js";
+import {
+  tuckFrame,
+  tuckBack,
+  tuckFired,
+  tuckGone,
+  tuckRest,
+  tucks,
+} from "./guntuck.js";
+import { hash } from "./random.js";
 import { zombies } from "./zombies.js";
 import { GRENADE as NADE_KEY } from "./kitslots.js";
 import { cooks, charges, drawOf } from "./bowdraw.js";
@@ -326,6 +339,8 @@ import {
   laserEnd,
   l4ZBoxes,
   shotStop,
+  npcArms,
+  npcEl,
 } from "./l4dd.js";
 
 import { poolUnder, warmPool } from "./bloodpool.js";
@@ -520,8 +535,6 @@ import { isNpc, npcDown } from "./npcshared.js";
 
 import {
   sway,
-  kick,
-  kickOf,
   jitter,
   shake,
   shakeBoard,
@@ -922,8 +935,11 @@ function drawDucks(now = clockNow()) {
   const liftOf = (id, pos) =>
     (hang ? world.lift(id, pos) : jumpZ(pos, now) * size) +
     (kbT(id) && !kbT(id)[0].f
-      ? 4 * (kbT(id)[0].h || KB_HOP) * kbT(id)[1] * (1 - kbT(id)[1]) * size
-      : 0) + // (f: walked back, on its feet: boardfire.js walkShove)
+      ? hopAt(
+          kbT(id)[0].h ?? KB_HOP,
+          now - kbT(id)[0].t - (kbT(id)[0].l ?? KB_LAND),
+        ) * size
+      : 0) + // (f: walked back, on its feet: boardfire.js walkShove; its hop on the one gravity's arc: push.js)
     podLift(s, id, now) * size +
     (seated(s, id) ? SEAT_LIFT * size : 0); // how high over its ground a duck is drawn (Duncelation: the dunce on its podium; Valentine's Duck Date: on its chair)
   if (s.phase === "bracket") panTree(posOf(R.me));
@@ -1753,7 +1769,10 @@ function drawDucks(now = clockNow()) {
   const handed = new Set(),
     heldEls = fxl._held || (fxl._held = new Map()),
     lowLayer = hang && ducksLayer(board);
-  myTuck = 0;
+  myTurn = 0;
+  if (hang && isL4dd(s))
+    for (const [id, w, pos] of npcArms(s, now))
+      arms.push([id, w, pos, null, false]); // (the merchants' and the criminals', drawn as a player's: l4dd.js npcArms)
   for (const [id, w, pos, duck, mine] of arms) {
     const c = bodyAt(id, pos, now),
       sh = shows[id] && now < shows[id].until ? shows[id] : null;
@@ -1766,7 +1785,7 @@ function drawDucks(now = clockNow()) {
     // (the board's place from its last measuring: no layout read in the frame)
     else if (sh && (!pos.w || mine)) dir = toScreen(sh.ax, sh.ay);
     else if (pos.ax !== undefined) dir = toScreen(pos.ax, pos.ay);
-    const dk = duckEl(id),
+    const dk = duckEl(id) || npcEl(id),
       ang =
         dir && Math.hypot(dir[0], dir[1]) > 1
           ? Math.atan2(dir[1], dir[0])
@@ -1846,8 +1865,8 @@ function drawDucks(now = clockNow()) {
               ? 50
               : 50 - 120 * Math.min(1, (u - 0.5) / 0.3);
     }
-    /* the owner's motion (fxmotion.js): it sways as its duck walks and jumps, kicks back with each shot, jitters on
-       adrenaline */
+    /* the owner's motion (fxmotion.js): it sways as its duck walks and jumps, jitters on adrenaline. A shot never moves
+       it (the owner's, Dec 1 22:30Z: recoil only spreads the shots, the gun and its laser sight stay put) */
     const zl = liftOf(id, pos),
       [sw, sx, sy] = sway(
         id,
@@ -1860,12 +1879,11 @@ function drawDucks(now = clockNow()) {
         ang,
         left,
       ),
-      [kr, kb] = kickOf(id, now, ds, left),
       [jr, jx, jy] = jitter(adren(s, id, now), ds);
     const sa = mine ? swayNow() : sw, // (mine: my aim's own sway, so the gun points where my shots go: myAim)
       hx = c.left + sx + jx,
       hy = c.top + sy + jy,
-      reach = (w === "hammer" ? hs : ds) * out - kb,
+      reach = (w === "hammer" ? hs : ds) * out,
       tk = tuckFrame(
         id,
         w,
@@ -1880,21 +1898,18 @@ function drawDucks(now = clockNow()) {
               now,
               ang + sa,
               tipReach(w, reach, ds),
-              left,
               mine && !!trigger,
             )
           : tuckWorld(null, id, pos, hx, hy, ds, now),
-      ), // (against a wall, a zombie or a duck: raised, or knocked aside; guntuck.js)
-      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + kr + jr + tk;
-    if (mine) {
-      myTuck = tk;
-      mySway = sa;
-    }
-    const turnTr = `rotate(${rot.toFixed(3)}rad) translateX(${reach.toFixed(1)}px) scaleY(${left ? -1 : 1})`;
+      ), // (against a wall, a zombie or a duck: slid back along its aim, then turned aside; guntuck.js)
+      rot = ang + ((left ? -1 : 1) * turn * Math.PI) / 180 + sa + jr + tk,
+      held = reach - tuckBack(id); // (its reach, slid back: its muzzle with it, so nothing leaves from inside a wall)
+    if (mine) myTurn = sa + jr + tk; // (my shots go along my barrel as it's drawn: gunAim)
+    const turnTr = `rotate(${rot.toFixed(3)}rad) translateX(${held.toFixed(1)}px) scaleY(${left ? -1 : 1})`;
     /* where its barrel ends on the board (gunart.js muzzleAt): a shot's flash and smoke come out of there (fx.js), its
        barrel's glow (barrelheat.js), its bullets, the laser sight and the Laser Rifle's beam */
-    h._end = muzzleAt(w, hx, hy, rot, reach, ds, left);
-    h._aim = [c.left, c.top, (mine ? ang + sa : ang) + tk]; // (where it aims from, and which way: the board's laser sight; mine swaying with my aim, the others' already in their aim; raised or knocked, as the gun: guntuck.js)
+    h._end = muzzleAt(w, hx, hy, rot, held, ds, left);
+    h._rot = rot; // (and the way its barrel points: the laser sight goes on along it)
     h.classList.toggle(
       "thrown-now",
       (w === "dagger" || w === "grenade") && !!sh && now < sh.until - 500,
@@ -1916,7 +1931,7 @@ function drawDucks(now = clockNow()) {
           c.top + ds * 0.7,
           dk._zi,
         ),
-      home = low ? lowLayer : fxl,
+      home = low ? dk.parentNode : fxl, // (its duck's own layer: the ducks', or the props' for a merchant)
       zi = low ? String(dk._zi) : "",
       gone = !!(hang && dk && (dk._hid || dk._olOnly));
     if (h.parentNode !== home) home.append(h);
@@ -1940,7 +1955,7 @@ function drawDucks(now = clockNow()) {
       tuckRest(id); // (put away: down and still, but its last shot is kept)
     }
   armedView(arms, s, now, (aimSway.a * Math.PI) / 180); // (a weapon in my hand: the mouse is a crosshair over the board, its ticks out with my heat and my sway: heat.js)
-  /* the shots fired since last frame: a flash and smoke at the barrel's end, its kick, my screen's shake (fx.js,
+  /* the shots fired since last frame: a flash and smoke at the barrel's end, my screen's shake (fx.js,
      fxmotion.js); a shotgun's pellets are one shot */
   const went = new Set(),
     heldAll = fxl._held || new Map();
@@ -1950,7 +1965,7 @@ function drawDucks(now = clockNow()) {
     if (!MUZZLE[gun] || went.has(sh.by + "/" + sh.t)) continue;
     went.add(sh.by + "/" + sh.t);
     const hd = heldAll.get(sh.by),
-      hs = heatShake(s, sh.by, armOfShot(gun), now), // (a hot gun kicks and shakes up to 30% more: heat.js)
+      hs = heatShake(s, sh.by, armOfShot(gun), now), // (a hot gun shakes up to 30% more: heat.js)
       e = hd && heldOn(hd, fxl) && hd._end;
     if (e) fxMuzzle(e[0], e[1], e[2], gun);
     else {
@@ -1959,44 +1974,39 @@ function drawDucks(now = clockNow()) {
         : place(shotAt(sh, 0), 0, 1);
       fxMuzzle(a0.left, a0.top - size * 0.45, Math.atan2(sh.vy, sh.vx), gun);
     }
-    kick(sh.by, gun, now, hs);
     heatUp(sh.by, gun); // (the LMG's barrel heats up as it keeps firing: barrelheat.js)
     if (sh.by === R.me) shake(MUZZLE[gun].shake * hs);
     vibrate(shooterBody(sh.by), VIB[gun]); // (the firing duck's drawing, in rhythm with the fire rate)
   }
   /* Dead Ducks Arcade: the laser sights, out of each gun to the end of its flashlight (l4dd.js), never the bow's. I only
-     see my own laser sight, never another duck's or Justin's (the owner's, Nov 16) */
+     see my own laser sight, never another duck's or Justin's (the owner's, Nov 16). It's fixed to the barrel: out of its
+     muzzle, straight along it, so it only moves when the gun moves (the owner's, Nov 30 07:23Z and 07:25Z: "The laser
+     sight never moves by itself or apart from the barrel. It is fixed in path out from it") */
   const lz = [];
   if (isL4dd(s) && sightOn())
     for (const [id, w] of arms) {
       if (id !== R.me || !MUZZLE[w]) continue;
       const hd = heldAll.get(id),
         e = hd && heldOn(hd, fxl) && hd._end,
-        end =
-          e &&
-          laserEnd(
-            id,
-            gunAim(() => mySway),
-          ); // (along my gun, out of its barrel, as it's drawn this frame)
+        end = e && laserEnd(id, e, hd._rot); // (out of its barrel, along it, as it's drawn this frame)
       if (end) lz.push([e[0], e[1], end[0], end[1]]);
     }
-  /* the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: on through where it aims
-     (my mouse) to the board's edge */
+  /* the board: the same laser sights (the owner's, Nov 16), with no flashlight to end in: out of its barrel, along it,
+     to the board's edge */
   if (!isL4dd(s) && sightOn())
     for (const [id, w] of arms) {
       if (id !== R.me || !MUZZLE[w]) continue;
       const hd = heldAll.get(id),
-        e = hd && heldOn(hd, fxl) && hd._end,
-        A = hd && hd._aim;
-      if (!e || !A) continue;
-      const ux = Math.cos(A[2]),
-        uy = Math.sin(A[2]),
+        e = hd && heldOn(hd, fxl) && hd._end;
+      if (!e) continue;
+      const ux = Math.cos(hd._rot),
+        uy = Math.sin(hd._rot),
         t = Math.min(
-          ux > 0 ? (geo.W - A[0]) / ux : ux < 0 ? -A[0] / ux : Infinity,
-          uy > 0 ? (geo.H - A[1]) / uy : uy < 0 ? -A[1] / uy : Infinity,
+          ux > 0 ? (geo.W - e[0]) / ux : ux < 0 ? -e[0] / ux : Infinity,
+          uy > 0 ? (geo.H - e[1]) / uy : uy < 0 ? -e[1] / uy : Infinity,
         );
       if (t > 0 && t < Infinity)
-        lz.push([e[0], e[1], A[0] + ux * t, A[1] + uy * t]);
+        lz.push([e[0], e[1], e[0] + ux * t, e[1] + uy * t]);
     }
   fxLasers(lz);
   heatDraw(heldAll, fxl, size);
@@ -2376,15 +2386,14 @@ export function boomShake(at, wide) {
 /* what a gun in duck id's hand at (hx, hy) on the screen can knock into (guntuck.js tuckFrame's o), around its hand:
    the other ducks and the zombies near it; the walls; the swings just made near it. Made in the same object and lists
    every frame (nothing new in the frame loop); s null: only the clock (no gun in hand) */
-let myTuck = 0, // (my gun's tuck and knock now, rad: my shots and my laser sight go that way, gunAim)
-  mySway = 0; // (and its sway, as this frame drew it)
+let myTurn = 0; // (my gun off my aim as this frame drew it, rad: its sway, jitter and its turn aside at a wall)
 let zSeen = { s: null, now: 0, list: [] }; // (the zombies this frame)
 const TW = {
     now: 0,
     ang: 0,
     len: 0,
     unit: 0,
-    left: false,
+    coin: 0,
     held: false,
     str: 1,
     bodies: [],
@@ -2399,18 +2408,38 @@ const TW = {
     wx: 0,
     wy: 0,
     z: 0,
+    zb: 0,
     ax: [0, 0, 0, 0],
     det: 0,
   };
-const wallAt = (x, y) => {
+/* the spot on the floor under (x, y) px off the hand, along the barrel */
+const floorX = (x, y) => {
   const W0 = WALL,
-    [xx, xy, yx, yy] = W0.ax,
-    dx = W0.hx + x - W0.c0x,
-    dy = W0.foot + y - W0.c0y;
-  return walled(
-    W0.wx + ((yy * dx - yx * dy) / W0.det) * HW,
-    W0.wy + ((-xy * dx + xx * dy) / W0.det) * HH,
-    W0.z,
+    [, , yx, yy] = W0.ax;
+  return (
+    W0.wx +
+    ((yy * (W0.hx + x - W0.c0x) - yx * (W0.foot + y - W0.c0y)) / W0.det) * HW
+  );
+};
+const floorY = (x, y) => {
+  const W0 = WALL,
+    [xx, xy] = W0.ax;
+  return (
+    W0.wy +
+    ((-xy * (W0.hx + x - W0.c0x) + xx * (W0.foot + y - W0.c0y)) / W0.det) * HH
+  );
+};
+const BACK = 6; // px: a face is a rise more than a step within this far back along the barrel (layout.js gunWall)
+const wallAt = (x, y) => {
+  const l = Math.hypot(x, y),
+    k = l > BACK ? 1 - BACK / l : 0;
+  return gunWall(
+    floorX(x, y),
+    floorY(x, y),
+    floorX(x * k, y * k),
+    floorY(x * k, y * k),
+    WALL.z,
+    WALL.zb,
   );
 };
 function tuckWorld(
@@ -2423,7 +2452,6 @@ function tuckWorld(
   now,
   ang = 0,
   len = 0,
-  left = false,
   held = false,
 ) {
   const o = TW,
@@ -2433,7 +2461,9 @@ function tuckWorld(
   o.ang = ang;
   o.len = len;
   o.unit = ds;
-  o.left = left;
+  /* a tie's way (the owner's, Nov 30 07:00Z: "true random"): a new 50-50 each time, from the room's shared clock in
+     half seconds when its gun first presses (guntuck.js reads it only then), so every screen draws the same side */
+  o.coin = hash(`${id} ${Math.floor(now / 500)}`);
   o.held = held;
   o.str = s ? strengthOf(s, id, now) : 1;
   o.wall = null;
@@ -2457,6 +2487,7 @@ function tuckWorld(
     W0.wx = pos.x * HW;
     W0.wy = pos.y * HH;
     W0.z = zOf(pos);
+    W0.zb = W0.z + (ds * 0.45 * HH) / ax[3]; // (the barrel's height: the hand's, over its feet)
     W0.hx = hx;
     W0.foot = hy + ds * 0.45; // (the barrel over the ground: its spot is at the duck's feet's height)
     if (zSeen.s !== s || zSeen.now !== now)
@@ -2466,7 +2497,7 @@ function tuckWorld(
         const a = world.place({ x: zb.x / HW, y: zb.y / HH }, 0);
         B.push(a.left - hx, a.top - ds * 0.45 - hy, r, 1);
       }
-    const c0 = world.place({ x: pos.x, y: pos.y }, 0); // (its feet on flat ground, as axes())
+    const c0 = world.place({ x: pos.x, y: pos.y }, W0.z); // (its feet where they stand, on a car or a roof as well)
     W0.c0x = c0.left;
     W0.c0y = c0.top;
     if (W0.det) o.wall = wallAt;
@@ -2565,23 +2596,20 @@ function aimTurned(turn, idle = null) {
 /* my aim, swaying as I move: my flashlight, and the aim the others see */
 export const myAim = () => aimTurned(swayNow);
 /* where my gun points now (the owner's, Nov 30 04:07Z: the sway moves the gun, and the laser sight comes out of its
-   barrel): my aim, swayed, then raised or knocked aside (guntuck.js), the turn my gun is drawn with (rot, above).
-   My shots and my laser sight go this way, so they always go where the gun points, with no aim yet too: the gun's
-   drawn swayed then as well */
-export const gunAim = (sway = swayNow) => {
-  const t = () => sway() + myTuck;
-  return aimTurned(t, t);
-};
+   barrel): my aim turned as my gun was last drawn (rot, above: swayed, jittered, turned aside at a wall,
+   guntuck.js). My shots go this way, along the barrel and its laser sight, with no aim yet too */
+const drawnTurn = () => myTurn;
+export const gunAim = () => aimTurned(drawnTurn, drawnTurn);
 /* where my throw lands on a computer (a grenade, a Molotov, a smoke grenade, the grenade launcher's round, Nov 29
    20:06Z): the mouse's spot on the ground, in shares of the board from my duck's feet (the owner's, Nov 29 03:41Z: "only
    on where your mouse is placed"); null without a mouse aim (a phone, the arrow keys: their throw goes its full way) */
-export function myThrow() {
+export function myThrow(h = me && (me.z || 0)) {
   if (!geo || !me || !mouse || keyAim || phoneAim() || !world) return null;
   if (!isL4dd(R.state)) return null;
   const board = origin($(".board", S));
   if (!board) return null;
   const r = board.getBoundingClientRect(),
-    f = world.place({ x: me.x, y: me.y }, me.z || 0),
+    f = world.place({ x: me.x, y: me.y }, h), // (the spot on the floor at height h under the mouse)
     [xx, xy, yx, yy] = axes(),
     det = xx * yy - yx * xy,
     w = swayNow(),
@@ -2594,6 +2622,47 @@ export function myThrow() {
     +((yy * dx - yx * dy) / det).toFixed(4),
     +((-xy * dx + xx * dy) / det).toFixed(4),
   ];
+}
+/* what my mouse is on, for an aimed shot (l4ddrules.js aimRise): the zombie drawn there (ai), else the floor seen there
+   (to: from my feet, as myThrow; the floor at or under my feet, so past a roof's edge the ground below it) */
+export function myTarget() {
+  if (!mouse || !me || !R || !isL4dd(R.state) || !world) return null;
+  const ai = zombieUnder();
+  if (ai !== null) return { ai };
+  let h = me.z || 0,
+    to = myThrow(h);
+  for (let k = 0; k < 2 && to; k++) {
+    const f = floorH((me.x + to[0]) * HW, (me.y + to[1]) * HH, (me.z || 0) + 1);
+    if (Math.abs(f - h) < 2) break;
+    to = myThrow((h = f));
+  }
+  return to ? { to } : null;
+}
+/* the zombie my mouse is on, the front one where they overlap: its number, or null. Where the room says it is (its
+   feet, and a duck's height up from them), so every run of the same game finds the same one */
+function zombieUnder() {
+  const board = origin($(".board", S));
+  if (!board) return null;
+  const r = board.getBoundingClientRect(),
+    mx = mouse.x - r.left,
+    my = mouse.y - r.top;
+  let best = null,
+    by = -Infinity;
+  for (const z of zombies(R.state)) {
+    if (z.st === 3) continue;
+    const h = zOf(z, "zombie"),
+      p = { x: z.x / HW, y: z.y / HH },
+      f = world.place(p, h),
+      u = world.place(p, h + DUCK_W),
+      k = (f.top - u.top) / DUCK_W; // (screen px a world px)
+    if (Math.abs(mx - f.left) > 26 * k || my > f.top + 6 * k || my < u.top)
+      continue;
+    if (f.top > by) {
+      by = f.top;
+      best = z.i;
+    }
+  }
+  return best;
 }
 const STILL_MS = 600; // ms between my duck's updates on a Poor connection while it stands still (moving: 220)
 /* how far my duck has walked another duck back since my last update (push.js walkPush): { id, x, y } in shares of the

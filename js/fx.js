@@ -10,6 +10,8 @@ import { gridPx } from "./pixel.js";
 import { applyPalette } from "./pixelpalette.js";
 import { sfx } from "./sound.js";
 import { withLooks } from "./guns.js";
+import { GRAVITY } from "./gamedefaults.js";
+import { DUCK } from "./hangout/layoutbase.js";
 
 const NONE = 255;
 const MAX = 2000, // (particles at most: the oldest give way; on Low graphics half of them, LOW_MAX)
@@ -126,6 +128,7 @@ export function fxOrigin(x, y) {
 export function fxLasers(list) {
   lasers = list;
 }
+export const fxLasersNow = () => lasers; // (what the laser check reads: tools/check/laserline.cjs)
 
 /* ---------- making particles ---------- */
 /* far off my screen: more than two ducks past its edge (the owner's, Nov 18 14:20Z: "draw a little bit off the screen
@@ -418,7 +421,7 @@ export function fxBurst(x, y, h, n, chunks = 0, body = "") {
 /* a gun going off at its barrel's end (x, y, on the screen, `ang` the way it points). Each gun has its own flash and
    smoke (owner 2026-11-16): reach, the flash's length in ducks; cone, how wide it fans out (narrow and long for the
    sniper, a wide spray for the shotgun); n, its pixels; core, the size of the hot pixels in the middle; smoke, its
-   puffs; puff, their size; drift, how far they travel; shake and kick, the screen's shake and the gun's recoil
+   puffs; puff, their size; drift, how far they travel; shake, the screen's shake
    (fxmotion.js). Weaker and smaller guns get the least; the sniper, the LMG and the shotgun the most. More for
    the big guns (the owner's, Nov 17 11:07Z: "LMG, Sniper, especially chain gun, shotguns somewhat, and high caliber
    weapons in general SHOULD shake the screen more"): the LMG fires fast enough that it builds up while held, the
@@ -433,7 +436,6 @@ export const MUZZLE = withLooks({
     puff: 3,
     drift: 0.5,
     shake: 0.1,
-    kick: 0.45,
   },
   smg: {
     reach: 0.5,
@@ -444,7 +446,6 @@ export const MUZZLE = withLooks({
     puff: 3,
     drift: 0.5,
     shake: 0.08,
-    kick: 0.3,
   },
   tommy: {
     reach: 0.5,
@@ -455,7 +456,6 @@ export const MUZZLE = withLooks({
     puff: 3,
     drift: 0.5,
     shake: 0.08,
-    kick: 0.3,
   },
   ump: {
     reach: 0.5,
@@ -466,7 +466,6 @@ export const MUZZLE = withLooks({
     puff: 3,
     drift: 0.5,
     shake: 0.08,
-    kick: 0.3,
   },
   revolver: {
     reach: 0.7,
@@ -477,7 +476,6 @@ export const MUZZLE = withLooks({
     puff: 4,
     drift: 0.6,
     shake: 0.4,
-    kick: 0.9,
   },
   ak: {
     reach: 0.85,
@@ -488,7 +486,6 @@ export const MUZZLE = withLooks({
     puff: 4,
     drift: 0.7,
     shake: 0.2,
-    kick: 0.55,
   },
   burst: {
     reach: 0.8,
@@ -499,7 +496,6 @@ export const MUZZLE = withLooks({
     puff: 4,
     drift: 0.7,
     shake: 0.14,
-    kick: 0.5,
   },
   slug: {
     reach: 1.1,
@@ -510,8 +506,7 @@ export const MUZZLE = withLooks({
     puff: 6,
     drift: 0.8,
     shake: 0.75, // (as the sniper's: the owner's, Nov 18 13:46Z)
-    kick: 1.5,
-  }, // (the double barrel: the biggest flash and kick of all)
+  }, // (the double barrel: the biggest flash of all)
   shotgun: {
     reach: 0.7,
     cone: 1.1,
@@ -521,7 +516,6 @@ export const MUZZLE = withLooks({
     puff: 5,
     drift: 0.6,
     shake: 0.45,
-    kick: 1,
   },
   lmg: {
     reach: 0.95,
@@ -532,7 +526,6 @@ export const MUZZLE = withLooks({
     puff: 5,
     drift: 0.7,
     shake: 0.18, // (as much as the AK-47 held down, never more: it fires every 100 ms to the AK-47's 110; the owner's, Nov 18 15:18Z)
-    kick: 0.5,
   },
   sniper: {
     reach: 1.4,
@@ -543,7 +536,6 @@ export const MUZZLE = withLooks({
     puff: 5,
     drift: 0.9,
     shake: 0.75,
-    kick: 1.2,
   },
   laser: {
     reach: 0.45,
@@ -554,7 +546,6 @@ export const MUZZLE = withLooks({
     puff: 3,
     drift: 0.4,
     shake: 0, // (no shake and no recoil: the owner's, Nov 17 17:41Z, "laser gun doesnt make player vibrate nor has recoil")
-    kick: 0,
     ink: [17, 16, 16], // (red, not a gun's yellow: its middle, then out)
   }, // (the Laser Rifle: a small red flash at its lens, no smoke)
   glauncher: {
@@ -566,7 +557,6 @@ export const MUZZLE = withLooks({
     puff: 6,
     drift: 0.4,
     shake: 0.35,
-    kick: 1.1,
   },
 });
 /* each shot's flash of light round the gun's end, for the dark (l4dd.js): [x, y (as fxMuzzle's), r (px), when]; a
@@ -922,7 +912,7 @@ export function fxSparks(x, y, h, n = 2) {
 }
 
 /* ---------- each frame: move and draw ---------- */
-const G = 7.5; // (gravity, in ducks a second, each second)
+const G = GRAVITY / DUCK; // (the one gravity, gamedefaults.js: in ducks a second, each second)
 export function fxFrame(now = performance.now()) {
   if (!cv) return;
   if (low && last && now - last < 30) return; // (Low: 30 times a second)

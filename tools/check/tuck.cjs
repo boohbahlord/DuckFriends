@@ -1,11 +1,11 @@
-/* I want the gun tuck checked (guntuck.js; the owner's, Nov 29 11:16Z to 19:14Z):
-   1. a wall at the barrel while firing: it stays down; a second after the last shot it goes up; the trigger held, with
-      gaps between shots, counts as firing; a shot counts from when it was fired, never from when it reached my screen;
-   2. up, it can fire and stays up while the wall's there; the wall gone, it comes down at once;
-   3. dead weight: the LMG comes down slower than the pistol, and quicker for a stronger duck (adrenaline's 1.25: its
-      dead weight's drag over 1.25, push.js strengthOf);
-   4. a duck at the barrel only knocks it aside, away from its side, and it springs back; a zombie there raises it;
-   5. a melee weapon never tucks; a wall in a doorway (one side) turns it toward the open side.
+/* I want the gun tuck checked (guntuck.js; the owner's, Nov 29 and Nov 30 06:52Z to 07:00Z): never tipped up, it
+   1. slides back along its aim as far as a wall (or a body) is in the way, up to its limit by its weight group (a
+      pistol's half its length, a rifle's a quarter), and out again once it's clear;
+   2. pressed past that, it turns aside, a flow and never a snap: by the vectors, the signed angle between its aim and
+      the wall's normal (the aim clockwise of it: clockwise; else the other way). Not while firing (the trigger held);
+   3. a tie (within 0.01 degrees of dead on) is a coin; 0.1 degrees off dead on is not a tie;
+   4. dead weight: the LMG slides back slower than the pistol, quicker for a stronger duck (adrenaline's 1.25);
+   5. clear again, it turns back; a melee weapon never moves.
    Run: node tools/check/run.mjs tuck */
 const C = require("./lib.cjs");
 const { chromium } = require("playwright");
@@ -18,7 +18,7 @@ const { chromium } = require("playwright");
   await p.waitForTimeout(1000);
   const got = await p.evaluate(async () => {
     const T = await import("./js/guntuck.js");
-    const out = {};
+    const r3 = (v) => Math.round(v * 1000) / 1000;
     const run = (id, w, ms, o, from = 0) => {
       let a = 0;
       for (let t = from; t <= from + ms; t += 16)
@@ -27,102 +27,104 @@ const { chromium } = require("playwright");
           ang: 0,
           len: 60,
           unit: 50,
-          left: false,
+          coin: 0.3,
           bodies: [],
           wall: null,
           ...o,
         });
-      return [a, T.tuckU(id)]; // (its angle, how far up)
+      return [r3(a), r3(T.tuckBack(id))]; // (turned aside, rad; slid back, px)
     };
-    const wallAt = (x) => x > 50; // (a wall 50 px out, the barrel 60 long)
-    /* 1 */
-    T.tuckFired("a", 0);
-    out.firing = run("a", "m4", 900, { wall: wallAt })[1];
-    out.later = run("a", "m4", 800, { wall: wallAt }, 916)[1];
-    out.held = run("b", "m4", 3000, { wall: wallAt, held: true })[1];
-    /* 2 */
-    T.tuckFired("a", 1800);
-    out.firesUp = run("a", "m4", 300, { wall: wallAt }, 1732)[1];
-    out.cleared = run("a", "m4", 600, {}, 2048)[1];
-    /* 1b: a shot that reached my screen late counts from when it was fired, and an older one never undoes it */
-    run("late", "m4", 0, {}, 0);
-    T.tuckFired("late", 600);
-    T.tuckFired("late", 200); // (an older shot, seen after)
-    out.lateAt = [
-      run("late", "m4", 1300, { wall: wallAt }, 16)[1], // (to 1316: under a second since 600, though past one since 200)
-      run("late", "m4", 800, { wall: wallAt }, 1332)[1], // (on to 2132: a second since 600 is long past)
-    ];
+    const at =
+      (k, x0 = 40) =>
+      (x, y) =>
+        x > x0 + k * y; // (a wall's face x0 px out, leaning k: + its top end farther)
+    const out = {};
+    /* 1: the barrel 60 px, its reach 60 (only what really touches it: the owner's, Dec 1 22:26Z) */
+    out.pistol = run("p", "glock", 1000, { wall: at(0, 50) }); // (10 px in the way, its limit 30)
+    out.rifle = run("r", "m4", 1000, { wall: at(0.2, 30) }, 0); // (30 px in the way, its limit 15: it turns too)
+    out.clear = run("r", "m4", 1500, {}, 1016);
+    /* 2: the face leaning one way, then the other */
+    out.cw = run("cw", "m4", 600, { wall: at(0.2) })[0];
+    out.ccw = run("ccw", "m4", 600, { wall: at(-0.2) })[0];
+    out.firing = run("f", "m4", 600, { wall: at(0.2), held: true });
+    out.early = run("e", "m4", 48, { wall: at(0.2) })[0]; // (three frames in: only begun)
     /* 3 */
-    const downIn = (id, w, str) => {
-      run(id, w, 2000, { wall: wallAt }, 0);
-      for (let t = 2016; t < 5000; t += 16)
-        if (
-          (T.tuckFrame(id, w, {
-            now: t,
-            ang: 0,
-            len: 60,
-            unit: 50,
-            bodies: [],
-            str,
-          }),
-          T.tuckU(id) === 0)
-        )
-          return t - 2016;
+    out.tie = [
+      run("t1", "m4", 600, { wall: at(0), coin: 0.3 })[0],
+      run("t2", "m4", 600, { wall: at(0), coin: 0.7 })[0],
+      run("t3", "m4", 600, { wall: at(0.0001), coin: 0.3 })[0], // (0.006 degrees: a tie still)
+    ];
+    out.near = [
+      run("n1", "m4", 600, { wall: at(0.002), coin: 0.3 })[0], // (0.11 degrees: clockwise, whatever the coin)
+      run("n2", "m4", 600, { wall: at(-0.002), coin: 0.7 })[0],
+    ];
+    /* 4: ms to slide all the way back */
+    const backIn = (id, w, str) => {
+      for (let t = 0; t < 3000; t += 16) {
+        T.tuckFrame(id, w, {
+          now: t,
+          ang: 0,
+          len: 60,
+          unit: 50,
+          bodies: [],
+          wall: at(0, 10),
+          held: true,
+          str,
+        });
+        if (T.tuckBack(id) >= 60 * (w === "lmg" ? 0.2 : 0.5) - 1e-6) return t;
+      }
       return 1e9;
     };
-    out.pistolDown = downIn("p", "glock");
-    out.lmgDown = downIn("l", "lmg");
-    out.lmgStrong = downIn("ls", "lmg", 1.25);
-    /* 4: a duck just under the barrel's line (screen y down: on its right) */
-    const duck = { bodies: [40, 10, 16, 0], held: true }; // (firing: knocked, not tucked)
-    out.knock = run("k", "m4", 150, duck)[0];
-    out.back = run("k", "m4", 1500, {}, 166)[0];
-    out.duckOnly = run("k2", "m4", 2000, { bodies: [40, 10, 16, 0] })[1];
-    out.zombie = run("z", "m4", 2000, { bodies: [40, 10, 16, 1] })[1];
-    out.duckAndWall = run("dw", "m4", 2000, {
-      bodies: [20, 2, 16, 0],
-      wall: wallAt,
-    })[1]; // (a duck at the barrel never hides the wall behind it)
+    out.pistolBack = backIn("pb", "glock");
+    out.lmgBack = backIn("lb", "lmg");
+    out.lmgStrong = backIn("ls", "lmg", 1.25);
     /* 5 */
-    out.melee = run("m", "knife", 3000, { wall: wallAt })[0];
-    out.door = run("d", "m4", 200, {
-      held: true,
-      wall: (x, y) => x > 40 && y < 2, // (the frame up the screen from it, at its line)
-    })[0];
+    out.home = run("cw", "m4", 1500, {}, 616)[0];
+    out.duck = run("d", "m4", 600, { bodies: [56, 0, 16, 0] })[1]; // (a duck's body at the barrel: slid back too)
+    out.melee = run("m", "knife", 1000, { wall: at(0) });
     return out;
   });
   console.log(JSON.stringify(got));
-  if (got.firing !== 0) C.fail("tucked while firing: " + got.firing);
-  if (got.later !== 1) C.fail("not tucked a second after firing: " + got.later);
-  if (got.held !== 0) C.fail("tucked with the trigger held: " + got.held);
-  if (got.lateAt.join() !== "0,1")
-    C.fail("a late shot doesn't count from its own time: " + got.lateAt);
-  if (got.firesUp !== 1)
-    C.fail("came down when fired while up: " + got.firesUp);
-  if (got.cleared !== 0) C.fail("didn't come down with room: " + got.cleared);
-  if (!(got.lmgDown > got.pistolDown * 1.5))
-    C.fail(
-      "the LMG isn't slower down: " + got.lmgDown + " vs " + got.pistolDown,
-    );
-  const k = got.lmgStrong / got.lmgDown, // (110 ms times 1 + 18 x 0.15 / 1.25, over 1 + 18 x 0.15: 0.854)
+  const f = (ok, m) => ok || C.fail(m + ": " + JSON.stringify(got));
+  f(
+    got.pistol[1] === 10 && got.pistol[0] === 0,
+    "the pistol didn't slide back just out of the wall, unturned",
+  );
+  f(
+    got.rifle[1] === 15 && got.rifle[0] > 0,
+    "the rifle didn't slide back to its limit, then turn",
+  );
+  f(
+    got.clear[1] === 0 && got.clear[0] === 0,
+    "clear, it didn't come out and turn back",
+  );
+  f(got.cw > 0.05 && got.ccw < -0.05, "it didn't turn by the vectors");
+  f(
+    got.firing[0] === 0 && got.firing[1] === 15,
+    "while firing it didn't slide back only",
+  );
+  f(
+    got.early > 0 && got.early < got.cw / 4,
+    "it snapped instead of turning bit by bit",
+  );
+  f(
+    got.tie[0] < 0 && got.tie[1] > 0 && got.tie[2] < 0,
+    "a tie isn't the coin's",
+  );
+  f(
+    got.near[0] > 0 && got.near[1] < 0,
+    "0.1 degrees off dead on counted as a tie",
+  );
+  f(got.lmgBack > got.pistolBack * 1.5, "the LMG doesn't slide back slower");
+  const k = got.lmgStrong / got.lmgBack,
     kw = (1 + (18 * 0.15) / 1.25) / (1 + 18 * 0.15);
-  if (!(Math.abs(k - kw) < 0.05))
-    C.fail(
-      "a stronger duck's LMG doesn't come down quicker by its strength: " +
-        [got.lmgStrong, got.lmgDown],
-    );
-  if (!(got.knock < -0.02 && got.knock > -0.7))
-    C.fail("a duck at the barrel didn't knock it up and away: " + got.knock);
-  if (!(Math.abs(got.back) < 0.01)) C.fail("didn't spring back: " + got.back);
-  if (got.duckOnly !== 0)
-    C.fail("a duck at the barrel raised it: " + got.duckOnly);
-  if (got.zombie !== 1)
-    C.fail("a zombie at the barrel didn't raise it: " + got.zombie);
-  if (got.duckAndWall !== 1)
-    C.fail("a duck at the barrel hid the wall: " + got.duckAndWall);
-  if (got.melee !== 0) C.fail("a knife tucked: " + got.melee);
-  if (!(got.door > 0.02))
-    C.fail("not turned toward the open side in a doorway: " + got.door);
+  f(
+    Math.abs(k - kw) < 0.08,
+    "a stronger duck's LMG isn't quicker by its strength",
+  );
+  f(Math.abs(got.home) < 0.01, "it didn't turn back once clear");
+  f(got.duck > 0, "a duck at the barrel didn't slide it back");
+  f(got.melee.join() === "0,0", "a knife moved");
   C.noErrors(errs);
   await b.close();
 })().catch((e) => {

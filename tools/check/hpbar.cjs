@@ -34,6 +34,10 @@ const PLAY = {
     await q.goto(C.url);
     await q.waitForTimeout(1500);
     await q.evaluate(async (o) => {
+      for (const B of Object.values(
+        (await import("./js/l4ddrules.js")).WILD_BREEDS,
+      ))
+        B.round = 1; // (Justin out every round: this checks his bar, not his odds)
       const r = await (
         await import("./js/net.js")
       ).createLocalRoom({ name: "T", test: true, computers: 1 });

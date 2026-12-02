@@ -24,6 +24,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
     window.__fake = true;
     window.__now = 1.8e12;
     window.__seed(1);
+    for (const B of Object.values(R.WILD_BREEDS)) B.round = 1; // (Justin and Ethan out every round: this checks them, not their odds)
     for (let n = 0; n < 30; n++) {
       const r = net.createLocalRoom({ name: "E", test: true, computers: 0 });
       r.close();

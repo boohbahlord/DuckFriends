@@ -14,6 +14,7 @@ import {
   myAim,
   gunAim,
   myThrow,
+  myTarget,
   sendMove,
   world,
 } from "./game.js";
@@ -205,12 +206,12 @@ export function fire(id, rel = false, give = false) {
     );
     return;
   }
-  const [ax, ay] = tucks(id) ? gunAim() : myAim(), // (a gun: the shot goes where it points, swayed, raised or knocked aside, guntuck.js; anything else, where I aim)
-    to =
+  const [ax, ay] = tucks(id) ? gunAim() : myAim(), // (a gun: the shot goes where it points, swayed, turned aside at a wall, guntuck.js; anything else, where I aim)
+    lob =
       ARMS[id] &&
-      (ARMS[id].kind === "grenade" || ARMS[id].breaks || id === "glauncher")
-        ? myThrow()
-        : null; // (a throw, or the grenade launcher's round: where my mouse is)
+      (ARMS[id].kind === "grenade" || ARMS[id].breaks || id === "glauncher"),
+    to = lob ? myThrow() : null, // (a throw, or the grenade launcher's round: where my mouse is)
+    on = !lob && ARMS[id] && ARMS[id].kind === "ranged" ? myTarget() : null; // (a shot: what my mouse is on, its height the shot's aim)
   R.send({
     t: "use",
     what: id,
@@ -221,6 +222,7 @@ export function fire(id, rel = false, give = false) {
     ...(rel ? { rel: 1 } : null),
     ...(give ? { give: 1 } : null),
     ...(to ? { to } : null),
+    ...on,
   });
   if (bar) setTimeout(() => bar && bar.refresh(), 60); // (the handgun's dots, a cooldown's bar)
 }

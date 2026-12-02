@@ -19,7 +19,8 @@
      pk  [{ n, k ("can"), x, y, z (where it's drawn: on the sink, the counter or the couch), px, py (where a duck takes
            it), r (its gas, in quarter cans) }]: what lies about to be taken
    s.hidden.l4seen { zombie: 1 }: the dead ones already rolled for a jerry can. */
-import { PROPS, layoutVariant } from "./hangout/layout.js";
+import { PROPS, layoutVariant, floorH, heightAt } from "./hangout/layout.js";
+import { nearH, zOf } from "./heights.js";
 import * as GS from "./hangout/stationmap.js";
 /* Downpour (Dead Ducks Arcade's second map, the owner's Nov 16 23:15Z): the generator's power box east of the gas
    station, off as the game starts, with no gas, as on every map (the owner's, Nov 28 04:58Z; it ran from the start
@@ -193,6 +194,9 @@ export function powerRound(s, r, now, h) {
     }
   }
 }
+/* one laid on a shelf, the counter or the couch (a part's spot up off the floor: taken from the floor in front), not on
+   a floor it fell on */
+export const shelved = (o) => !!(o.at && o.z);
 /* a jerry can laid down to be found (it counts as this round's) */
 function lay(s, o) {
   const n = s.hang.pw.n + 1;
@@ -221,7 +225,7 @@ export function powerTick(s, zs, now, ids, h) {
       r: canRounds(),
       x: Math.round(x),
       y: Math.round(y),
-      z: 0,
+      z: Math.round(floorH(x, y, zOf(z, "zombie")) - heightAt(x, y)), // (on the floor it fell on, a roof too: l4ddrules.js restOn)
       px: x,
       py: y,
     });
@@ -234,13 +238,14 @@ export function powerTick(s, zs, now, ids, h) {
   for (const o of pk) {
     const room = GAS_MAX - (s.hang.pw.gas || 0);
     if (room <= 0) break; // (the row is full: it stays where it lies)
-    const far = o.z ? PW.TAKE_SPOT : PW.TAKE,
+    const far = shelved(o) ? PW.TAKE_SPOT : PW.TAKE,
       by = ids.find((id) => {
         const p = s.pos[id];
         return (
           p &&
           h.standing(s, id) &&
-          Math.hypot(p.x * h.W - o.px, p.y * h.H - o.py) < far
+          Math.hypot(p.x * h.W - o.px, p.y * h.H - o.py) < far &&
+          (shelved(o) || nearH(zOf(p), o.z + heightAt(o.x, o.y))) // (one on a roof: taken on the roof)
         );
       });
     if (!by) continue;

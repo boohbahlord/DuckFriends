@@ -15,6 +15,8 @@ import {
   isHang,
   logLine,
   playing,
+  KB_MS,
+  KB_HOP,
 } from "./rules.js";
 
 import {
@@ -32,6 +34,8 @@ import {
   pushAlong,
   sizeOf,
   walkPush,
+  liftOn,
+  airMs,
 } from "./push.js";
 
 import { jumpDodges } from "./jump.js";
@@ -234,8 +238,10 @@ function playerKilled(s, by, id, w) {
 /* a duck knocked flying (a melee hit, a grenade): a push of px world px (push.js) along (ux, uy), a direction in duck
    lengths, over its weight, as far as it goes before a wall, a tree or the edge (Hangout: only on its side of the
    cabin's walls), or the board's edge.
-   pos.kb = { t, x, y: where it was, d: how far it went (world px) } lets every screen draw it; a grenade's adds ms (how long it flies), h (how high)
-   and l: 0 (it falls at once, not when a swing gets there) */
+   pos.kb = { t, x, y: where it was, d: how far it went (world px), h: how high it's thrown (duck sizes: the hit's lift,
+   KB_HOP or a grenade's, over its weight, push.js liftOn), ms: how long it slides (as long as it's in the air by the one
+   gravity, push.js airMs, and no shorter than KB_MS) } lets every screen draw it; a grenade's or a Giant's adds l: 0 (it
+   falls at once, not when a swing gets there) */
 /* a shove counted in world px (the maps' own): px world px whichever way (ux, uy: a way in world px), in shove's duck
    lengths */
 export function shovePx(s, id, ux, uy, px, now, side, more) {
@@ -245,6 +251,7 @@ export function shovePx(s, id, ux, uy, px, now, side, more) {
 }
 export function shove(s, id, ux, uy, px, now, side, more = {}) {
   const far = pushOn(s, "duck", id, px) / DUCK, // (in duck lengths, over its weight: a bigger duck is moved less far, push.js)
+    h = +liftOn(s, "duck", id, more.h ?? KB_HOP).toFixed(3), // (as high, over its weight squared)
     [rx, ry] = isHang(s) ? [0.006, 0.012] : boardDuck(s);
   slide(
     s,
@@ -253,7 +260,7 @@ export function shove(s, id, ux, uy, px, now, side, more = {}) {
     uy * far * ry,
     now,
     side,
-    more,
+    { ...more, h, ms: Math.max(KB_MS, airMs(h)) },
     Math.ceil(far * 3),
   );
 }
@@ -610,7 +617,7 @@ export function blast(s, sh, x, y, now, o = {}) {
           B.px,
           now,
           side,
-          { ms: 650, h: B.h, l: 0 },
+          { h: B.h, l: 0 },
         );
         hit.push(id);
       },

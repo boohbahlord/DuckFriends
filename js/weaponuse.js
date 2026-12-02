@@ -6,7 +6,7 @@
    8f-3, flight: the shots in the air, one loop (flyShots).
    8f-4, melee: a swing's life, the pan's miss and the knock-back as data (ARMS knock). */
 import { ARMS } from "./guns.js";
-import { NADE } from "./gamedefaults.js";
+import { NADE, GRAVITY } from "./gamedefaults.js";
 import { DUCK } from "./hangout/layoutbase.js"; // (the leaf, not units.js: this file runs in node checks too, tools/check/gate.cjs)
 
 /* full auto: the shots can come a little bunched over the network, so they may come this share of the wait early */
@@ -85,8 +85,8 @@ export const FLAT = {
 /* ---------- a map's grenade, thrown or launched (NADE; the director plan, Nov 28) ----------
    The leg it is on, from sh.tb ms: from (x0, y0) (shares) at (vx, vy) (shares a second) across, from zb world px over
    sh.hz at vz px a second up, g px a second² down. nadeAt: where it is at `now`, { x, y (shares), z (world px over
-   sh.hz) }: every screen draws it from here (boardfire.js shotAt), the host flies it (nadeFly). A throw (nadeThrow):
-   T ms to go `far` world px over an arc `peak` duck heights high, from the hand, going off at `end` */
+   sh.hz) }: every screen draws it from here (boardfire.js shotAt), the host flies it (nadeFly). A throw or a launch
+   (nadeAim): from the hand at speed v toward a spot `far` world px away on the ground, by the one gravity */
 export const nadeAt = (sh, now) => {
   const u = Math.max(0, now - sh.tb) / 1000;
   return {
@@ -95,21 +95,37 @@ export const nadeAt = (sh, now) => {
     z: sh.zb + sh.vz * u - (sh.g * u * u) / 2,
   };
 };
-export function nadeThrow(ux, uy, far, T, peak, end, now, [w, h]) {
-  const s = T / 1000,
-    up = peak * DUCK,
+/* the hardest a grenade (or anything thrown) leaves the hand, world px a second: as fast as takes it NADE.REACH on flat
+   ground at its best angle */
+export const throwSpeed = () => Math.sqrt(GRAVITY * NADE.REACH);
+/* the way out of the hand (ux, uy), `far` world px to a spot on the ground, falling by the one gravity (gamedefaults.js
+   GRAVITY: everything falls as a duck's jump does, the owner's, Dec 1 22:18Z), the textbook projectile from the hand's
+   height zb down to the ground. Launched at its muzzle speed v: the lower of the two angles that reach the spot,
+   tan θ = (v² − √(v⁴ − g(g·far² − 2·zb·v²))) / (g·far). Thrown (lob): up at 45 degrees, as hard as reaches the spot,
+   v² = g·far² / (zb + far), at most v. A spot past its longest reach: 45 degrees at v, it lands where that reach ends.
+   { arc: the shot's own fields, T: ms till it comes down on the ground (its fuse may end sooner or later) } */
+export function nadeAim(ux, uy, far, v, now, [w, h], lob = false) {
+  const g = GRAVITY,
     zb = NADE.HAND * DUCK,
-    r = Math.sqrt((up - zb) / up),
-    top = (r * s) / (1 + r), // (up from the hand to its top, then down to the ground at T: textbook projectile)
-    g = (2 * up) / (s - top) ** 2;
+    d = Math.max(1, far),
+    q = v ** 4 - g * (g * d * d - 2 * zb * v * v),
+    a =
+      q >= 0 && !lob
+        ? Math.atan((v * v - Math.sqrt(q)) / (g * d))
+        : Math.PI / 4,
+    s = lob ? Math.min(v, Math.sqrt((g * d * d) / (zb + d))) : v,
+    vh = s * Math.cos(a),
+    vz = s * Math.sin(a);
   return {
-    tb: now,
-    vx: +((ux * far) / s / w).toFixed(6),
-    vy: +((uy * far) / s / h).toFixed(6),
-    zb: Math.round(zb),
-    vz: Math.round(g * top),
-    g: Math.round(g),
-    end,
+    T: Math.round(((vz + Math.sqrt(vz * vz + 2 * g * zb)) / g) * 1000),
+    arc: {
+      tb: now,
+      vx: +((ux * vh) / w).toFixed(6),
+      vy: +((uy * vh) / h).toFixed(6),
+      zb: Math.round(zb),
+      vz: Math.round(vz),
+      g: Math.round(g),
+    },
   };
 }
 /* the host's beat for one: from where it got to (sh.ts) to now, 20 ms a step. Something taller than it where it goes

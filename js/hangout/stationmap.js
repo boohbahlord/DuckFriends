@@ -348,6 +348,17 @@ export const HOOD = {
   y1: 2190,
 };
 export const PRIEST = { x: 2550, y: 5360 };
+/* where a merchant strolls in the chapel: toward its front by the entrance, easy to get to, out in the open and never
+   the bottom-right corner (the owner's, Dec 1 22:18Z); each clear of the entrance and the windows, and each in a straight
+   walk of another. The first is where he comes to: either side of the way in, the aisle's head, down the aisle, the gap
+   where a left pew is missing */
+export const MERCH_SPOTS = [
+  { x: 1917, y: 3883 },
+  { x: 2683, y: 3883 },
+  { x: 2300, y: 4000 },
+  { x: 2300, y: 4420 },
+  { x: 1950, y: 4310 },
+];
 export const ANGEL = { x: 2250, y: 5717 }; // (against the chapel's south wall: its front on the wall's inside face)
 export const START = { x: 2600, y: 1600 };
 /* the dead (the owner's, Nov 17 12:28Z; stationart.js corpse): a dead duck in the chapel's aisle (Justin stops by him:
@@ -1369,7 +1380,7 @@ for (const o of [
 for (const o of [PRIEST, ANGEL, START, CARS, PUMPS, CANOPY, FALLEN]) scaled(o);
 for (const o of [DUMPSTER, PALLETS, TURNED]) scaled(o);
 for (const o of [BODY_AT, SOLDIER, FLARE, TROOPER]) scaled(o);
-for (const o of [PART_SPOTS, PUMP_E, LINE_SPOTS]) scaled(o);
+for (const o of [PART_SPOTS, PUMP_E, LINE_SPOTS, MERCH_SPOTS]) scaled(o);
 GS_W *= K;
 GS_H *= K;
 FENCE_H *= K;

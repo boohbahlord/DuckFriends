@@ -17,11 +17,11 @@
      its top rate: one Barrett shot was full heat);
    - a shot flies off its aim by up to its widest cone times the heat it found (none on the first shot): the widest cone
      is HEAT.CONE (15°, the owner's pick, Nov 22 13:02Z) for each point of its recoil score (guns.js recoilOf), the
-     bow HEAT.BOW; the grenade launcher kicks but never spreads (the owner's pick, the same card), and the dagger and
+     bow HEAT.BOW; the grenade launcher never spreads (the owner's pick, the same card), and the dagger and
      the grenades have no recoil, so they never change;
    - sprinting spreads it HEAT.RUN more (as the heat does, from the first shot);
    - my crosshair's four ticks sit close round its dot when cool, a little see-through, and move out with my heat and
-     my aim's sway (crossTicks, pixel.js crossLevel); the gun's kick and my screen's shake grow by up to HEAT.SHAKE (30%) at full heat.
+     my aim's sway (crossTicks, pixel.js crossLevel); my screen's shake grows by up to HEAT.SHAKE (30%) at full heat.
    Where it lives: s.heat { "id weapon": [heat, ms] } (the host's, so every screen draws the same), its heat just after
    the shot fired at ms. Why its own file: one rule for every mode's guns (the boards, Mad God Justin, Sandbox and Dead
    Ducks Arcade) and for what my screen shows of it */
@@ -57,8 +57,8 @@ const spreadOf = (s, id, w, now) =>
     heatOf(s, id, w, now) +
       (s && s.pos && s.pos[id] && s.pos[id].sp ? HEAT.RUN : 0),
   ) * steady(s, id, now);
-/* recoil control: the same kick moves a stronger duck's aim less, over its strength (push.js strengthOf: adrenaline's
-   1.25 holds it to 0.8 of its spread, kick and shake) */
+/* recoil control: the same recoil spreads a stronger duck's shots less, over its strength (push.js strengthOf: adrenaline's
+   1.25 holds it to 0.8 of its spread and shake) */
 const steady = (s, id, now) => 1 / strengthOf(s, id, now);
 /* duck id fires weapon w at now, n rounds (a burst's: all of them unless told): its aim [x, y] (in u: a board's units
    of one duck each way, as the board isn't square) turned by a roll within its cone at the heat it found, and its heat
@@ -85,7 +85,7 @@ export function spreadAim(
     [c, si] = [Math.cos(a), Math.sin(a)];
   return [(x * c - y * si) * u[0], (x * si + y * c) * u[1]];
 }
-/* how much more a shot of weapon w by duck id kicks and shakes, now: 1 … 1 + HEAT.SHAKE (less on adrenaline: steady) */
+/* how much more a shot of weapon w by duck id shakes my screen, now: 1 … 1 + HEAT.SHAKE (less on adrenaline: steady) */
 export const heatShake = (s, id, w, now) =>
   coneOf(w) && w !== "bow"
     ? (1 + HEAT.SHAKE * heatOf(s, id, w, now)) * steady(s, id, now)

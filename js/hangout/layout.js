@@ -961,6 +961,32 @@ export function standable(x, y, z, up = STEP, from = null, zombie = false) {
     (b) => !(from && hits(b, from[0], from[1])) && !b.pass,
   );
 }
+/* how high what stands at (x, y) reaches, for feet at z: the floor there (z), a car's top where it's solid all the way
+   down (its deck: its side, its glass), or the top of a solid that stops a walk (solidsAt); past the map's edge, its
+   fence, all the way up */
+function topAt(x, y, z) {
+  if (
+    variant === "l4gs"
+      ? x < 0 || x > W || y < 0 || y > H
+      : x < EDGE || x > W - EDGE || y < EDGE || y > H - EDGE
+  )
+    return Infinity;
+  let t = z;
+  if (variant === "l4gs")
+    for (const d of SOLID_DECKS)
+      if (onDeck(d, x, y)) t = Math.max(t, deckH(d, x, y));
+  for (const b of solidsAt(x, y, z)) if (!b.pass) t = Math.max(t, b.top);
+  return t;
+}
+/* does a held gun's barrel touch something at (x, y), held at height zb over feet at z, coming from (bx, by) a few px
+   back along it (guntuck.js, game.js tuckWorld)? Only a face that rises above the barrel there, more than a step
+   since (bx, by): a slope or a step a duck walks up (a car's windshield, stairs, the plank) never moves the gun, and
+   nothing lower than the barrel touches it (the owner's, Dec 1 22:26Z: "slopes don't actually stop your gun from
+   pointing where you want it to, ever", "a wall actually has to be physically touching a gun") */
+export function gunWall(x, y, bx, by, z, zb) {
+  const t = topAt(x, y, z);
+  return t > zb && t - topAt(bx, by, z) > STEP;
+}
 /* the second map's boarded holes: a duck never gets through one while a board is up (zombies do, once the boards are
    down: l4ddrules.js); once the zombies have torn every board down, it walks through (the director plan, Nov 28).
    setTornDown(ids): those holes, from the state (l4ddrules.js tornDown, every action) */
