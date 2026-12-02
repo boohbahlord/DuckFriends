@@ -170,7 +170,9 @@ import {
   zFloor,
   duckFloor,
   setZWall,
+  walkable,
 } from "./zombies.js";
+import { apart } from "./crowd.js";
 
 /* what Sandbox lends these rules (sbcabin.js): npc(s, by, x, y, now, w, rx, ry, from, hit) puts a shot or a swing at
    (x, y) into its NPCs there (hit: a swing's list, each in reach once; none: a shot, the first, true if it landed) */
@@ -1036,6 +1038,46 @@ const fellAt = (s, z) =>
   playable(z.x, z.y)
     ? [z.x, z.y, restOn(z.x, z.y, zOf(z, "zombie"))]
     : [...(dropSpot(s) || [z.x, z.y]), {}];
+/* the computer ducks never stand in each other or in a player's duck or Justin (crowd.js apart, body: the owner's,
+   Nov 30 04:12Z: only the zombies stand in each other). The players' ducks and Justin walk their own way and never
+   give way (still); the computers' are walked here on the host, so they were the same each step and stood on one spot
+   together. One moves only where it can stand and walk to, and two a floor apart are never in each other's way */
+function botsApart(s) {
+  const bot = (id) => s.players[id] && s.players[id].bot && !isHelper(s, id);
+  if (!players(s).some(bot)) return;
+  const live = players(s)
+    .filter((id) => standing(s, id) && s.pos[id].x >= 0)
+    .map((id, i) => {
+      const [x, y] = toPx(s.pos[id]);
+      return { x, y, z: zOf(s.pos[id]), id, i };
+    });
+  apart(live, "body", {
+    rx: RX,
+    ry: RY,
+    fl: new Map(live.map((o) => [o, o.z])),
+    still: (o) => !bot(o.id),
+    move(o, dx, dy) {
+      const x = o.x + dx,
+        y = o.y + dy;
+      if (standable(x, y, heightAt(x, y), 0) && walkable(o.x, o.y, x, y)) {
+        o.x = x;
+        o.y = y;
+      }
+    },
+  });
+  for (const o of live) {
+    const [x, y] = toPx(s.pos[o.id]);
+    if (bot(o.id) && (o.x !== x || o.y !== y))
+      s.pos = {
+        ...s.pos,
+        [o.id]: {
+          ...s.pos[o.id],
+          x: +(o.x / W).toFixed(5),
+          y: +(o.y / H).toFixed(5),
+        },
+      };
+  }
+}
 /* the drops due now come down, the old ones go; and what was taken wears off */
 function dropTick(s, zs, now) {
   const was = s.hang.l4dr || [],
@@ -3361,6 +3403,7 @@ function l4Tick(s, now) {
       return true;
     }
   }
+  botsApart(s); // (the computer ducks never on one spot)
   const zs = zombies(s),
     L2 = { ...s.hang.l4 };
   /* the zombies walk, tear boards down, climb in, swipe: at every duck standing, Justin out there too (the owner's,

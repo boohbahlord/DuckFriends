@@ -797,38 +797,38 @@
  },
  "sb-avoid": {
   "beats": 900,
-  "digest": "1wdyz0e",
+  "digest": "1lq9o2z",
   "every": [
    "15stblh",
-   "gyfus1",
-   "11fz8pr",
-   "1pbdyw1",
-   "1wxhffi",
-   "86vo65",
-   "684cw1",
-   "1736u31",
-   "1jddqss",
-   "lurgsn",
-   "yvzfb4",
-   "1de9d0r",
-   "1vmc7cm",
-   "nhabqx",
-   "1v795ip",
-   "cz345e",
-   "1h5h4dz",
-   "17s3hvs"
+   "1i4iprk",
+   "9dfxw",
+   "ijkar8",
+   "1i2wht2",
+   "ijpr1t",
+   "1uxut1h",
+   "142cz86",
+   "6afjs3",
+   "16y1vh8",
+   "3hke52",
+   "fhl5o5",
+   "17ljcsk",
+   "1ojnwf3",
+   "1cwke89",
+   "12yr5y6",
+   "mjzvkn",
+   "11eony0"
   ],
   "seen": {
    "phases": {
     "hang": 900
    },
    "came": "Justin",
-   "swipes": 3,
+   "swipes": 21,
    "shots": 0,
    "boardZombiesPeak": 0,
-   "sandboxMapNpcsPeak": 6,
+   "sandboxMapNpcsPeak": 3,
    "zombies": 0,
-   "sandboxNpcs": "gun gun gun gun gun gun"
+   "sandboxNpcs": "gun gun gun"
   }
  },
  "bots-justin": {
