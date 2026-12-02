@@ -21,8 +21,6 @@ async function play(p, spare) {
       room.send({ t: "tick", id: room.me });
     }
     (await import("./js/l4ddrules.js")).helperOut(room.state);
-    room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] };
-    room.state.hidden = { ...room.state.hidden, l4mhx: [] };
     const s = room.state,
       id = s.seat.find((i) => i !== room.me && i.startsWith("b-") && s.pos[i]),
       at = [1545, 977], // (open ground north of the gas station)

@@ -98,7 +98,6 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
         mode: "l4dd",
         map: "downpour",
         botWait: 1,
-        wildJustin: 0,
       },
     });
     (await import("./js/router.js")).go("lobby", r);

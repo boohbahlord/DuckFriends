@@ -4,7 +4,7 @@
    1. let go on the gas station's roof, or above it, it rests on the roof; on a car's roof, on the car; inside, under
       the roof, on the floor; off the edges, on the ground (l4ddrules.js restOn: layout.js floorH, one rule);
    2. one on the roof is taken on the roof, never from the floor under it (l4ddloot.js lootAt);
-   3. it is drawn on the roof (l4dd.js), and a jerry can a zombie drops on the roof lies on the roof too (l4ddpower.js).
+   3. it is drawn on the roof (l4dd.js).
    Run: node tools/check/run.mjs droproof */
 const { chromium } = require("playwright");
 const { fail, noErrors, gameOn } = require("./lib.cjs");
@@ -17,7 +17,6 @@ const { fail, noErrors, gameOn } = require("./lib.cjs");
   const got = await p.evaluate(async () => {
     const R = await import("./js/l4ddrules.js"),
       LT = await import("./js/l4ddloot.js"),
-      PW = await import("./js/l4ddpower.js"),
       L = await import("./js/hangout/layout.js"),
       GS = await import("./js/hangout/stationmap.js"),
       S = GS.STATION,
@@ -41,31 +40,7 @@ const { fail, noErrors, gameOn } = require("./lib.cjs");
     };
     out.fromFloor = !!LT.lootAt(s, cx, cy, 0, 0);
     out.fromRoof = !!LT.lootAt(s, cx, cy, 0, top);
-    /* 3: a jerry can from a zombie killed on the roof */
-    const r = window._r,
-      st = r.state,
-      rnd = Math.random;
-    st.hang = {
-      ...st.hang,
-      l4: { ...st.hang.l4, r: 3 },
-      pw: { ...st.hang.pw, cr: 0 },
-      pk: [],
-    };
-    st.hidden = { ...st.hidden, l4seen: {} };
-    Math.random = () => 0;
-    const LH = await import("./js/hangout/layoutheights.js"),
-      k = GS.DECKS.indexOf(LH.deckAt(cx, cy, top)); // (a zombie up on a roof keeps that roof: zombieroofs.js deckOf)
-    PW.powerTick(st, [{ st: 3, i: 77, x: cx, y: cy, k }], 0, [], {
-      playable: () => true,
-      dropSpot: () => null,
-      standing: () => true,
-      W: L.W,
-      H: L.H,
-      addFx: () => 0,
-    });
-    Math.random = rnd;
-    const can = (st.hang.pk || []).find((o) => o.k === "can");
-    out.can = can ? can.z + L.heightAt(can.x, can.y) : null;
+    const st = window._r.state;
     /* drawn: a drop on the roof, where the world shows the roof at that spot */
     st.hang = {
       ...st.hang,
@@ -112,8 +87,6 @@ const { fail, noErrors, gameOn } = require("./lib.cjs");
     fail(
       "droproof: one on the roof is taken from the floor under it, or not on the roof",
     );
-  if (got.can !== got.top)
-    fail("droproof: a jerry can a zombie drops on the roof isn't on the roof");
   if (!(Math.abs(got.drawn - 1) < 0.02))
     fail("droproof: one on the roof isn't drawn on the roof");
   noErrors(errs);

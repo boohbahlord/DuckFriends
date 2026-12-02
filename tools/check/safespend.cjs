@@ -9,10 +9,7 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   const got = await p.evaluate(async () => {
     const R = await import("./js/l4ddrules.js"),
       { l4Room } = await import("./tools/check/l4room.js");
-    const room = await l4Room(
-      "K",
-      (r) => r.state.hang?.l4?.r >= 1 && !r.state.hang.l4.wait,
-    );
+    const room = await l4Room("K", (r) => !!r.state.hang?.l4, 1, 0); // (no zombies: nothing else takes the other duck down)
     const me = room.me,
       bot = room.state.seat.find(
         (id) => id !== me && !R.isWild(room.state, id),
@@ -55,10 +52,6 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     };
     const run = (ms, until) => {
       for (let t = 0; t < ms && !until(); t += 200) {
-        room.state.hang.l4 = {
-          ...room.state.hang.l4,
-          made: room.state.hang.l4.n,
-        };
         window.__now += 200;
         room.send({ t: "tick", id: me });
       }

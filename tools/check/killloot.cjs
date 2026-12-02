@@ -1,7 +1,7 @@
 /* I want what lies on the ground in Dead Ducks Arcade checked (K16, js/l4ddloot.js; the owner's, Nov 21 18:27Z: "a 0.01%
    chance that a zombie drops a weapon ... a 0.01% additional chance they drop certain items ... based on the slot's
    chances"; "You only pick them up by clicking E / Same for any loot on the ground now"):
-   1. killLoot gives a weapon 0.01% of the time and an item 0.01% (a million rolls), each from the merchants' bags;
+   1. killLoot gives a weapon 0.01% of the time and an item 0.01% (a million rolls), each from the loot bags;
    2. a special drop at my feet (Max Ammo, for everyone) is taken by standing on it, with no Take button (the owner's,
       Nov 28: no E for special drops);
    3. a weapon a zombie left goes into my slots with E;
@@ -57,7 +57,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
         mode: "l4dd",
         map: "cabin",
         botWait: 1,
-        wildJustin: 0,
       },
     });
     (await import("./js/router.js")).go("lobby", r);
@@ -123,7 +122,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
       Z = await import("./js/zombies.js"),
       { W, H } = await import("./js/hangout/layout.js");
     L.KILL.ARM = 1;
-    r.send({ t: "hang", k: "l4", do: "endturn", on: true }); // (I'm ready too: the zombies come)
+    await (await import("./tools/check/l4room.js")).zombiesIn(r, 8); // (zombies come only from spawns now)
     for (let i = 0; i < 480; i++) {
       const d = (r.state.hang.l4dr || []).find((q) => q.k === "arm");
       if (d)

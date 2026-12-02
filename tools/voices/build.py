@@ -144,11 +144,7 @@ def save(parts, tmp, mp3):
 
 def main(lines_json):
     L = json.load(open(lines_json))
-    voices = {"justin": L["justin"]}
-    for v in BABBLE:
-        voices[v] = L["merchants"]["all"]
-    for who, v in YORUBA.items():
-        voices[who] = [t for t in L["merchants"][who] if has_tones(t)]
+    voices = {"justin": L["justin"]}  # (the merchants' babble and Yoruba voices went with Dead Ducks Arcade, Dec 2)
     tmp = tempfile.mkdtemp()
     data = os.path.join(tmp, "espeak-ng-data")
     src = subprocess.run(["espeak-ng", "--version"], capture_output=True, text=True).stdout.split("Data at: ")[1].strip()

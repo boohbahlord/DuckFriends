@@ -91,11 +91,8 @@ export const STAT_MODES = [
   ["dunce", "Duncelation"],
   ["vdd", "Valentine's Duck Date"],
   ["trivia", "Trivia"],
-  ["l4dd", "Dead Ducks Arcade"],
-  ["l4r16", "Round 16 Start"], // (Quacky Zombies with the Round 16 Start setting: its own stats, the owner's)
 ];
-/* which stats a game counts toward: its mode's (Round 16 Start's stay as they were: no game starts past round 1 since
-   Nov 29) */
+/* which stats a game counts toward: its mode's */
 export const statMode = (s) => (s && s.options && s.options.mode) || "aod";
 export function cleanStats(o) {
   const out = {},
@@ -115,7 +112,6 @@ export function cleanStats(o) {
       titles: n(x.titles),
       argued: n(x.argued),
       gave: n(x.gave),
-      kills: n(x.kills), // (Dead Ducks Arcade: zombies killed)
     };
   }
   return out;

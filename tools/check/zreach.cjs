@@ -20,7 +20,6 @@ const INIT = fs.readFileSync(
 );
 const BEATS = 360,
   MS = 350, // (a slow phone's heartbeat: the crowd got stuck there first, zclimb.cjs)
-  ROUND = 8,
   STILL = 60, // (heartbeats)
   REACH = 1.5, // (room, duck lengths: at my duck, clawing; 1 is touching)
   RING = 3; // (the zombies that get to my duck at least: the ring touching it holds 3 to 5)
@@ -31,7 +30,7 @@ async function play(b, errs, where) {
   await p.addInitScript(INIT);
   await p.goto(url, { waitUntil: "networkidle" });
   const r = await p.evaluate(
-    async ({ where, BEATS, MS, ROUND, STILL, REACH }) => {
+    async ({ where, BEATS, MS, STILL, REACH }) => {
       const net = await import("./js/net.js"),
         { botActions } = await import("./js/bots.js"),
         L = await import("./js/hangout/layout.js"),
@@ -58,10 +57,8 @@ async function play(b, errs, where) {
       });
       room.send({ t: "start" });
       for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
+      await (await import("./tools/check/l4room.js")).zombiesIn(room, 12); // (zombies come only from spawns now)
       (await import("./js/l4ddrules.js")).helperOut(room.state);
-      /* and no merchants or criminals: the zombies chase them on purpose (zombies.js), and here only my duck counts */
-      room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] };
-      room.state.hidden = { ...room.state.hidden, l4mhx: [] };
       /* where my duck stands: a deck's middle (its height), a spot on the ground, or where it started */
       let spot, z;
       const me0 = room.state.pos[room.me];
@@ -109,17 +106,6 @@ async function play(b, errs, where) {
             l4p: { ...s.hang.l4p, [room.me]: JSON.parse(hp0) },
           };
         }
-        if (s.hang.l4 && s.hang.l4.wait && !(s.hang.l4.wait.v || {})[room.me])
-          room.send({
-            t: "hang",
-            k: "l4",
-            do: "endturn",
-            on: true,
-            id: room.me,
-          });
-        const l4 = s.hang.l4;
-        if (l4 && !l4.wait && l4.r < ROUND)
-          s.hang = { ...s.hang, l4: { ...l4, r: ROUND } };
         beat();
         for (const q of Z.zombies(room.state)) {
           const t = seen.get(q.i) || [];
@@ -178,7 +164,7 @@ async function play(b, errs, where) {
         z: Math.round(z),
       };
     },
-    { where, BEATS, MS, ROUND, STILL, REACH },
+    { where, BEATS, MS, STILL, REACH },
   );
   await p.close();
   return r;
@@ -223,7 +209,6 @@ const SPOTS = [
         mode: "l4dd",
         map: "downpour",
         botWait: 1,
-        wildJustin: 0,
       },
     });
     (await import("./js/router.js")).go("lobby", r);
@@ -236,13 +221,13 @@ const SPOTS = [
       const r = window._r,
         s = r.state;
       if (document.body.dataset.screen !== "game" || !s.hang) return null;
-      if (s.hang.l4 && s.hang.l4.wait && !(s.hang.l4.wait.v || {})[r.me])
-        r.send({ t: "hang", k: "l4", do: "endturn", on: true, id: r.me });
       const { actsOf } = await import("./js/hangout/registry.js"),
         Z = await import("./js/zombies.js"),
+        { zombiesIn } = await import("./tools/check/l4room.js"),
         GS = await import("./js/hangout/stationmap.js"),
-        a = actsOf(s).find((x) => x.crowd),
-        z = Z.zombies(s).find((o) => o.st === 2);
+        a = actsOf(s).find((x) => x.crowd);
+      if (s.hang.l4 && !Z.zombies(s).length) await zombiesIn(r, 4); // (zombies come only from spawns now)
+      const z = Z.zombies(s).find((o) => o.st === 2);
       if (!a || !z) return null;
       /* held still, so where my screen draws it (gliding to where the host says, a heartbeat behind: l4dd.js, which my
          duck's crowd reads) is where the host has it: a zombie walking (twice as fast off every screen) was drawn up to a

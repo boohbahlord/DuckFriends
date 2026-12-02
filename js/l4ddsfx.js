@@ -1,20 +1,18 @@
-/* ---------- Dead Ducks Arcade's sounds ----------
+/* ---------- the zombie maps' sounds (Sandbox on Downpour) ----------
    What the owner asked for (Nov 4): footsteps for the ducks and quieter ones for the zombies, paced to how fast each
-   moves; a board nailed up and a board torn off; the Butler's sale as a cash register; a new round's sound, a faint, far-off, eerie swell that fades away; and the zombie ducks' groans, heard but
-   not too often, a close group of them counting as one. Since Nov 16 each is a real recording (sound.js; the owner:
-   "very quiet for ducks, even far quieter for zombies"); the boards, the sale and the groans are silent until
-   their recordings come in the next batch.
+   moves; a board nailed up and a board torn off; and the zombie ducks' groans, heard but not too often, a close group
+   of them counting as one. Since Nov 16 each is a real recording (sound.js; the owner: "very quiet for ducks, even far
+   quieter for zombies").
 
-     l4Hear(s, ctx)        on every new state: the boards, a sale, a new round, where the zombies are going
+     l4Hear(s, ctx)        on every new state: the boards, the drops, where the zombies are going
      l4Steps(dt, ctx)      every frame: the footsteps and the groans
      boardSteps(s), sbSteps(ctx)   every frame: Sandbox's NPCs', on the board and on a world (below)
 
    Each fades with its distance from my duck (sound.js), and the voices are capped (here a few footsteps and groans at
    once at most). */
 import { play, loadSounds } from "./sound.js";
-import { BELL } from "./gamedefaults.js";
 import { heightAt, layoutVariant } from "./hangout/layout.js";
-import { OPENINGS, BUTLER, ptsOf } from "./l4ddrules.js";
+import { OPENINGS } from "./l4ddrules.js";
 import { zombiesOf } from "./zombies.js";
 import { groundAt, stepOf } from "./ground.js";
 
@@ -59,35 +57,25 @@ function allow(k, ms, most, now, who) {
   a.push({ t: now, who });
   return true;
 }
-/* Downpour's church bell (sound.js "churchBell"), rung as each round starts: its four strikes, s after it starts
-   (Noah's bell swings on these: bellStrikes()) */
-let bellAt = 0; // performance.now() when the bell last started
-export const bellStrikes = () =>
-  bellAt ? BELL.map((t) => bellAt + t * 1000) : null;
 let st = null;
 function fresh() {
   return {
     brd: null,
-    pts: {},
-    r: -1,
     ducks: new Map(),
     z: new Map(),
     zAt: 0,
-    fx: -1,
     drops: null,
     flash: null,
-    clr: -1,
     first: true,
   };
 }
 export function l4Reset() {
   st = fresh();
   loadSounds("l4dd"); // (its own sounds, fetched as the mode starts)
-  loadSounds("merchants"); // (the merchants' voices, and Justin's, who can come out here: voices.js)
   loadSounds("justin");
 }
 
-/* the state's news: boards up and down, a sale, a new round, the zombies' new spots */
+/* the state's news: boards up and down, the drops, the zombies' new spots */
 export function l4Hear(s, ctx) {
   if (!st) st = fresh();
   const h = s.hang,
@@ -104,38 +92,6 @@ export function l4Hear(s, ctx) {
         play("l4nail", { x: o.x, y: o.y });
   }
   st.brd = { ...brd };
-  /* a sale: the rules' l4buy (ammo or a gun, anywhere: B) rings where the buyer stands; anything else bought by the
-     Butler (his upgrades) is someone's points going down near him */
-  const rang = new Set();
-  if (st.fx < 0) st.fx = s.fxN || 0;
-  if ((s.fxN || 0) > st.fx) {
-    for (const f of s.fx || [])
-      if (f.n > st.fx && f.kind === "l4buy") {
-        const a = ctx.world.at(f.by);
-        play("l4till", a ? { x: a.x, y: a.y } : {});
-        rang.add(f.by);
-      } else if (f.n > st.fx && f.kind === "l4heli")
-        play("heli"); // (the supply crate's helicopter, heard everywhere: the rules' crateCome)
-      else if (f.n > st.fx && f.kind === "l4horde")
-        play("horde"); // (the rest's walkers join the round: the rules' round tick)
-      else if (f.n > st.fx && f.kind === "l4thud")
-        play("thud", { x: f.x, y: f.y }); // (the supply crate lands: the rules' crateTick)
-    st.fx = s.fxN || 0;
-  }
-  for (const id of s.seat || []) {
-    const n = ptsOf(s, id),
-      was = st.pts[id],
-      a = ctx.world.at(id);
-    if (
-      was !== undefined &&
-      n < was &&
-      !rang.has(id) &&
-      a &&
-      Math.hypot(a.x - BUTLER.x, a.y - BUTLER.y) < 320
-    )
-      play("l4till", { x: BUTLER.x, y: BUTLER.y });
-    st.pts[id] = n;
-  }
   /* a drop falling from a zombie: a chime where it lies (not the first look at the game) */
   const drops = h.l4dr || [];
   if (st.drops)
@@ -162,50 +118,10 @@ export function l4Hear(s, ctx) {
     if (!st.first) play("break", a ? { x: a.x, y: a.y } : {});
     st.brk = brk.n;
   }
-  /* everyone's down: the game's ending, on both maps (not the new round's swell, not the bell: the owner, Nov 19), and
-     only once (not for a game already over as I first look) */
+  /* everyone's out of lives: the game's ending, and only once (not for a game already over as I first look) */
   if (L && L.over && st.over !== L.over.at) {
     if (!st.first) play("l4over");
     st.over = L.over.at;
-  }
-  /* the merchant: a little shop bell as he gets to his spot, the same bell down as he runs off; from where he stands */
-  if (h.l4m !== st.mA || h.l4mx !== st.mB) {
-    // (nothing to hear unless one of them changed)
-    [st.mA, st.mB] = [h.l4m, h.l4mx];
-    const mst = {}; // (each one here, by his visit: several can be)
-    for (const mc of [h.l4m, ...(h.l4mx || [])]) {
-      if (!mc) continue;
-      mst[mc.v] = mc.st;
-      if (
-        mc.st !== (st.mst || {})[mc.v] &&
-        !st.first &&
-        !mc.g && // (his criminals ring no bell)
-        (mc.st === "here" || mc.st === "out")
-      )
-        play(mc.st === "here" ? "merchantIn" : "merchantOut", {
-          x: mc.x,
-          y: mc.y,
-        });
-    }
-    st.mst = mst;
-  }
-  /* a new round (not the first look at the game, nor once it's over) */
-  if (L && L.r !== st.r) {
-    if (st.r >= 0 && L.r > st.r && L.r > 0 && !L.over) {
-      play("l4round"); // (everywhere alike: no x, y)
-      if (layoutVariant() === "l4gs" && play("churchBell"))
-        bellAt = performance.now(); // (Downpour: the church bell rings the round in, the owner's, Nov 17 12:28Z)
-    }
-    st.r = L.r;
-  }
-  /* every zombie of the round down (all of them came, none left standing): one chime, the last note of What the duck?
-     (the owner's, Nov 17 12:28Z) */
-  if (L && L.r > 0 && L.n > 0 && L.made >= L.n && st.clr !== L.r) {
-    const up = zombiesOf(s).some((z) => z.st !== 3);
-    if (!up) {
-      if (!st.first) play("cleared"); // (not for a round already done as I first look)
-      st.clr = L.r;
-    }
   }
   /* a duck back up: revived by a friend, a medkit or its Safe Keeping (down, then up with HP: the rules' l4p), a rising
      jingle where it stands, mine full (the owner's, Nov 28: a sound "that matches the act of being revived") */

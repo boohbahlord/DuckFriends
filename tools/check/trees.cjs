@@ -122,10 +122,8 @@ const { url, fail, noErrors } = require("./lib.cjs");
     });
     room.send({ t: "start" });
     for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
+    await (await import("./tools/check/l4room.js")).zombiesIn(room, 12); // (zombies come only from spawns now)
     (await import("./js/l4ddrules.js")).helperOut(room.state);
-    /* and no merchants or criminals: the zombies chase them on purpose (zombies.js), and here only my duck counts */
-    room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] };
-    room.state.hidden = { ...room.state.hidden, l4mhx: [] };
     const spot = [2160, 1050], // (where the owner stood: by the east wall's south end, west of the tree)
       from = [
         [2330, 980],
@@ -156,8 +154,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
         if (hp0 === null) hp0 = hp;
         s.hang = { ...s.hang, l4p: { ...s.hang.l4p, [room.me]: hp0 } };
       }
-      if (s.hang.l4 && s.hang.l4.wait && !(s.hang.l4.wait.v || {})[room.me])
-        room.send({ t: "hang", k: "l4", do: "endturn", on: true, id: room.me });
       const zs = Z.zombies(room.state);
       let put = false;
       for (const z of zs)

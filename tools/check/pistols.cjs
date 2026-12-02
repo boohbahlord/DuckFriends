@@ -15,38 +15,13 @@ const WANT = {
 (async () => {
   const { b, p, errs } = await fakedPage();
   const got = await p.evaluate(async (ids) => {
-    const net = await import("./js/net.js"),
-      R = await import("./js/l4ddrules.js"),
+    const R = await import("./js/l4ddrules.js"),
       Lay = await import("./js/hangout/layout.js"),
       { ARMS, GUN_NAMES } = await import("./js/guns.js"),
       { GUNS } = await import("./js/gunart.js");
     Lay.useMode("l4dd", "downpour");
-    window.__fake = true;
-    window.__now = 1.8e12;
-    const room = net.createLocalRoom({ name: "P", test: true, computers: 0 });
-    room.send({
-      t: "options",
-      options: {
-        modePick: "host",
-        mapPick: "host",
-        mode: "l4dd",
-        map: "downpour",
-        botWait: 1,
-        wildJustin: 0,
-      },
-    });
-    room.send({ t: "start" });
-    for (let k = 0; k < 600; k++) {
-      const L = room.state.hang && room.state.hang.l4,
-        w = L && L.wait;
-      if (w)
-        for (const id of room.state.seat)
-          if (!(w.v || {})[id])
-            room.send({ t: "hang", k: "l4", do: "endturn", on: true, id });
-      if (L && !L.wait && room.state.hang.zp) break;
-      window.__now += 100;
-      room.send({ t: "tick", id: room.me });
-    }
+    const { l4Room } = await import("./tools/check/l4room.js");
+    const room = await l4Room("P", (r) => !!r.state.hang.zp, 0, 1);
     const s = room.state,
       me = room.me,
       out = {
@@ -55,7 +30,6 @@ const WANT = {
         revolver: ARMS.revolver.all,
         bag: R.WEAPON_BAGS.pistol,
       };
-    s.hang.l4 = { ...s.hang.l4, n: 999 };
     for (const w of ids) {
       const A = ARMS[w];
       out.rows[w] = {

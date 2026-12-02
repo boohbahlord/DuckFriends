@@ -21,10 +21,7 @@ export function killLoot(bags) {
 }
 /* one thing from the bags: an item (item true), else a weapon from the special and weapon bags by their odds; item left
    out, an item as often as a merchant's bags give one (odds.item: the supply crate, l4ddrules.js crateTick) */
-export function bagLoot(
-  { odds, slot, weapon },
-  item = Math.random() < odds.item,
-) {
+function bagLoot({ odds, slot, weapon }, item = Math.random() < odds.item) {
   if (item) return anyOf(slot.item);
   if (Math.random() < odds.special) return anyOf(slot.special);
   return anyOf(weapon[anyOf(Object.keys(weapon))]); // (each weapon bag as likely)

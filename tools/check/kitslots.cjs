@@ -69,7 +69,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
         mode: "l4dd",
         map: "cabin",
         botWait: 1,
-        wildJustin: 0,
       },
     });
     (await import("./js/router.js")).go("lobby", r);

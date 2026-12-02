@@ -42,13 +42,10 @@ const { url, fail, noErrors } = require("./lib.cjs");
     window.__seed(1);
     const beat = () => {
       window.__now = now += 200;
-      const w =
-        room.state.hang && room.state.hang.l4 && room.state.hang.l4.wait;
-      if (w && !(w.v || {})[room.me])
-        room.send({ t: "hang", k: "l4", do: "endturn", on: true, id: room.me }); // (on to the round)
       room.send({ t: "tick", id: room.me });
     };
     for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
+    await (await import("./tools/check/l4room.js")).zombiesIn(room, 12); // (zombies come only from spawns now)
     for (
       let k = 0;
       k < 400 && Z.zombies(room.state).filter((z) => z.st !== 3).length < 3;

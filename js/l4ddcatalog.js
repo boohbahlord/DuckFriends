@@ -2,31 +2,15 @@
    Every item in this mode, each in its own category (melee, guns, specials, grenades, the drops and the Angel machine's upgrades): a
    row with its picture and name, and a tap or a click opens what it does and its numbers (the owner's, Nov 4). The
    numbers come from the rules (l4ddrules.js), so they stay right when the rules change. */
-import {
-  BURN,
-  SLOT_BAGS,
-  SHOP,
-  DROPS,
-  weaponName,
-  dropName,
-  priceOf,
-  WEAPON_BAGS,
-  merchantPrice,
-  MERCH,
-  missOf,
-} from "./l4ddrules.js";
+import { BURN, weaponName, missOf } from "./l4ddrules.js";
 import {
   ARMS,
-  kindOf,
-  POOL,
   critOf,
   recoilOf,
   recoilWord,
   caliberOf,
   barrelOf,
 } from "./guns.js";
-import { orbHTML, UP_ICONS } from "./l4ddart.js";
-import { DROP_ICONS } from "./l4dddrops.js";
 import { charges } from "./bowdraw.js";
 
 /* what each one does, in a line */
@@ -156,44 +140,11 @@ function stats(w) {
     if (A.ms) out.push(["Lasts", secs(A.ms)]);
     if (A.dmg) out.push(["Damage", A.dmg]);
   }
-  /* a merchant: bandages always, anything in his bags maybe */
-  if (w === "bandage") out.push(["Every merchant sells it", merchantPrice(w)]);
-  else if (
-    [
-      ...Object.values(SLOT_BAGS),
-      ...Object.values(WEAPON_BAGS),
-      MERCH.COMMON,
-      ["safekeep"],
-    ].some((b) => b.includes(w))
-  )
-    out.push(["A merchant may sell it", merchantPrice(w)]);
   return out;
 }
 
-const row = (ic, name, say, list, item = "") =>
-  `<li${item ? ` data-item="${item}"` : ""}><details class="l4-cat-it"><summary><i class="l4-up-ic">${ic}</i><b>${name}</b></summary><div class="l4-cat-body"><p>${say}</p>${
-    list.length
-      ? `<dl>${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`
-      : ""
-  }</div></details></li>`;
-
-const weaponRow = (w) =>
-  row(orbHTML(w), weaponName(w), SAY[w] || "", stats(w), w);
 /* what one does, in a line (a game message as it's switched to: l4ddbar.js) */
 export const noteOf = (w) => SAY[w] || "";
-/* a weapon's numbers in one line for the merchant's list: damage, rate, caliber and barrel, and its recoil as a word (only a gun that has recoil) */
-export const statLineOf = (w) => {
-  const m = Object.fromEntries(stats(w));
-  return [
-    m.Damage && `Damage ${m.Damage}`,
-    m.Rate,
-    m.Caliber &&
-      [m.Caliber, m.Barrel && `${m.Barrel} barrel`].filter(Boolean).join(", "),
-    m.Recoil && `Recoil ${m.Recoil}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-};
 /* an item's card, the popup held I shows over it: its name, what it does and its numbers (the same rows as the Items tab) */
 export const itemCardHTML = (w) =>
   ARMS[w] || w === "grenade"
@@ -204,46 +155,3 @@ export const itemCardHTML = (w) =>
           : "";
       })()}`
     : "";
-
-/* the whole tab: a heading and a list for each category */
-export function catalogHTML() {
-  const all = [...POOL, "grenade"],
-    of = (k) => all.filter((w) => kindOf(w) === k);
-  const cats = [
-    ["Melee", of("melee").map(weaponRow)],
-    ["Guns", of("ranged").map(weaponRow)],
-    ["Specials", of("special").map(weaponRow)],
-    ["Grenades", of("grenade").map(weaponRow)],
-    [
-      "Drops",
-      DROPS.map((k) =>
-        row(
-          `<span class="l4-cat-drop">${DROP_ICONS[k] || ""}</span>`,
-          dropName(k),
-          SAY[k] || "",
-          [],
-        ),
-      ),
-    ],
-    [
-      "Upgrades",
-      SHOP.map((it) =>
-        row(UP_ICONS[it.id], it.name, it.what, [
-          ["Most", isFinite(it.most) ? it.most : "No limit"],
-          [
-            it.most > 1 ? "Prices" : "Price",
-            Array.from({ length: isFinite(it.most) ? it.most : 3 }, (_, n) =>
-              priceOf(it.id, n),
-            ).join(", ") + (isFinite(it.most) ? "" : ", …"),
-          ],
-        ]),
-      ),
-    ],
-  ];
-  return cats
-    .map(
-      ([h, rows]) =>
-        `<h4 class="l4-shop-h">${h}</h4><ul class="l4-cat">${rows.join("")}</ul>`,
-    )
-    .join("");
-}

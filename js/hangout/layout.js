@@ -674,15 +674,6 @@ GS.roofHolesIn(ALL); // (the map's props wait in ALL till useMode turns to it)
 export const SOLIDS = [];
 const CELL = 200,
   grid = new Map();
-/* Dead Ducks Arcade's supply crate, landed (l4ddrules.js crateSolid): a box b { x0, y0, x1, y1 (world px), z0 (its
-   bottom), top } that stops everything from its bottom up, or null; gives back the one before */
-let crate = null;
-export function setCrateBlock(b) {
-  const was = crate;
-  crate = b && { id: "crate", kind: "crate", roof: 0, fy: FOOT, ...b };
-  makeSolids();
-  return was;
-}
 function makeSolids() {
   SOLIDS.length = 0;
   grid.clear();
@@ -702,7 +693,7 @@ function makeSolids() {
         car: p.car, // (Downpour's car i, or its glass: carClear)
         fy: p.fy ?? FOOT, // (how near feet get to it north and south: a fence seen face on, right up to its line)
       });
-  if (crate) SOLIDS.push(crate);
+
   for (const b of SOLIDS)
     for (
       let i = Math.floor((b.x0 - FOOT) / CELL);

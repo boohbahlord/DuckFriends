@@ -1,12 +1,10 @@
 /* I want the owner's Nov 29 items checked (cmsg_01LTpp6fzv8sfYUR5KoHADKtVTg7sySvEBgLjGuJCCQ3jg and
    cmsg_01LTpp6fzv8sfYUR5KoHADKt6brB96PYHzbK3Ku9jHLeNT; l4ddrules.js l4Use, painFade, adClock, medkitTick, molotov,
-   smokeOut; zombies.js mapClaw, inSmoke; director.js): Painkillers fill a duck's HP at once, and what they gave fades
-   one HP every ARMS.painkiller.fade ms, not in a rest; in a rest a zombie's swipe does DIRECTOR.REST_CLAW of its
-   damage; a Molotov breaks where it lands and lights the zombies there and the ground; the director gives a duck
-   DIRECTOR.Z zombies a round times its share (health times the square root of its firepower, kept to DIRECTOR.SHARE),
-   and no spike while a duck is weak; in a smoke grenade's cloud no zombie swipes at me; the right button uses a bandage
+   smokeOut; zombies.js mapClaw, inSmoke): Painkillers fill a duck's HP at once, and what they gave fades one HP every
+   ARMS.painkiller.fade ms; a zombie's swipe hurts; a Molotov breaks where it lands and lights the zombies there and the
+   ground; in a smoke grenade's cloud no zombie swipes at me; the right button uses a bandage
    on the teammate I aim at; a medkit heals after ARMS.medkit.takes standing still, and a step puts it away unused; an
-   adrenaline shot's clock stops in a rest, and so do Instant Kill's, Double Points' and Speed Boost's (a Sale's goes on); the M1 Garand reloads only when empty; the P90 and MP7 hit under the 9mm MP5, fast,
+   adrenaline shot and Double Points last their time; the M1 Garand reloads only when empty; the P90 and MP7 hit under the 9mm MP5, fast,
    through nothing; the double rifle's shots go through; the FAL is slower than the AK-47 and hits harder. Run: node tools/check/run.mjs items */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
@@ -14,19 +12,14 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   const got = await p.evaluate(async () => {
     const R = await import("./js/l4ddrules.js"),
       Z = await import("./js/zombies.js"),
-      D = await import("./js/director.js"),
       LY = await import("./js/hangout/layout.js"),
-      { DIRECTOR } = await import("./js/gamedefaults.js"),
+      { TEAM } = await import("./js/gamedefaults.js"),
       { ARMS } = await import("./js/guns.js"),
-      AM = await import("./js/ammo.js"),
-      { l4Room } = await import("./tools/check/l4room.js");
+      { l4Room, oneZombie } = await import("./tools/check/l4room.js");
     const room = await l4Room(
         "PK",
         (r) =>
-          r.state.hang &&
-          r.state.hang.l4 &&
-          r.state.hang.l4.r >= 1 &&
-          window.__now >= r.state.hang.l4.t0,
+          r.state.hang && r.state.hang.l4 && window.__now >= r.state.hang.l4.t0,
       ),
       me = room.me,
       s = () => room.state,
@@ -83,7 +76,6 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     }
     s().pos[me] = { ...s().pos[me], x: ox / LY.W, y: oy / LY.H, z: 0 };
     Z.store(s(), [], false);
-    s().hang.l4 = { ...s().hang.l4, n: 999, os: 0, owe: 0 }; // (the round goes on)
     /* Painkillers at a quarter of its HP */
     s().hang.l4p = {
       ...s().hang.l4p,
@@ -95,37 +87,22 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     out.spent = (R.kitOf(s(), me).am.painkiller || [0])[0];
     tick(ARMS.painkiller.fade * 2 + 100);
     out.faded = most - hp(); // (2 HP)
-    /* in a rest, the fade waits */
-    const t0 = s().hang.l4.t0;
-    s().hang.l4 = { ...s().hang.l4, t0: window.__now + 60000 };
-    const inRest = hp();
-    tick(ARMS.painkiller.fade * 2);
-    out.rested = inRest - hp();
-    /* and between rounds, End turn's wait */
-    s().hang.l4 = { ...s().hang.l4, t0, wait: { r: 99, v: {} } };
-    tick(ARMS.painkiller.fade * 2);
-    out.waited = inRest - hp();
-    s().hang.l4 = { ...s().hang.l4, wait: null };
-    tick(ARMS.painkiller.fade + 100);
-    out.again = inRest - hp(); // (the fade goes on where it stopped)
-    /* in that rest, a swipe does REST_CLAW of its damage */
-    const z = Object.assign(Z.newZombie(s(), s().hang.l4, 0, []), {
+    /* a swipe hurts */
+    const z = Object.assign(await oneZombie(room), {
       x: ox + 30,
       y: oy,
       st: 2,
       hp: 3,
     });
     keep.add(z.i);
-    const swipe = (rest) => {
-      s().hang.l4 = { ...s().hang.l4, t0: rest ? window.__now + 60000 : t0 };
+    const swipe = () => {
       s().hang.l4p = { ...s().hang.l4p, [me]: { hp: most, at: 0 } };
       Z.store(s(), [{ ...z }], false);
       for (let k = 0; k < 40 && hp() >= most; k++) tick(100);
       return most - hp();
     };
-    out.claw = [swipe(false), swipe(true)];
+    out.claw = swipe();
     /* a Molotov thrown east, a zombie behind where it lands: it breaks there, and the zombie walks into the fire */
-    s().hang.l4 = { ...s().hang.l4, t0 };
     s().hang.l4p = { ...s().hang.l4p, [me]: { hp: most, at: 0 } };
     const far = ARMS.grenade.far;
     keep.add(77);
@@ -222,36 +199,22 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     }
     out.mateMoved = [R.l4Hp(s(), mate), (R.kitOf(s(), me).am.medkit || [0])[0]];
     s().pos[me] = { ...s().pos[me], x: ox / LY.W };
-    /* an adrenaline shot's clock stops in a rest */
+    /* an adrenaline shot lasts its time, and Double Points its */
     give("adrenaline");
     room.send({ t: "use", what: "adrenaline", ax: 1, ay: 0, face: 1 });
     const fast = () => ((s().hang.l4ad || {})[me] || 0) > window.__now;
-    tick(ARMS.adrenaline.ms / 2);
-    s().hang.l4 = { ...s().hang.l4, wait: { r: 99, v: {} } };
-    tick(ARMS.adrenaline.ms);
-    const inRest2 = fast();
-    s().hang.l4 = { ...s().hang.l4, wait: null };
-    tick(ARMS.adrenaline.ms / 2 - 500);
+    tick(ARMS.adrenaline.ms - 500);
     const still = fast();
     tick(1000);
-    out.ad = [inRest2, still, fast()];
-    /* Double Points' clock stops in a rest too; a Sale's goes on (the owner's, Nov 30 04:18Z) */
+    out.ad = [still, fast()];
     {
       const FOR = R.DROP.FOR,
         on = (k) => ((s().hang.l4on || {})[k] || 0) > window.__now;
-      s().hang.l4on = {
-        double: window.__now + FOR,
-        sale: window.__now + FOR,
-      };
-      tick(FOR / 2);
-      s().hang.l4 = { ...s().hang.l4, wait: { r: 99, v: {} } };
-      tick(FOR);
-      const rest = [on("double"), on("sale")];
-      s().hang.l4 = { ...s().hang.l4, wait: null };
-      tick(FOR / 2 - 1000);
+      s().hang.l4on = { double: window.__now + FOR };
+      tick(FOR - 1000);
       const after = on("double");
       tick(2000);
-      out.drops = [...rest, after, on("double")];
+      out.drops = [after, on("double")];
     }
     /* the M1 Garand reloads only when its clip is empty */
     const gk = R.kitOf(s(), me);
@@ -358,12 +321,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     const cut = R.kitOf(s(), me).rw;
     tick(one * 2);
     out.shell = [sh1, sh2, cut, R.kitOf(s(), me).am.shotgun[0]];
-    /* a zombie's points times teamOf^DIRECTOR.TEAM in fives, the rest kept (the owner's, Nov 29 03:45Z); the prices
-       rise with the points earned a duck, never fall (03:32Z) */
+    /* a zombie's points times teamOf^TEAM in fives, the rest kept (the owner's, Nov 29 03:45Z) */
     const ps = JSON.parse(JSON.stringify(s()));
     ps.hang.l4pt = { [me]: 0 };
     ps.hang.l4pc = {};
-    ps.hang.l4ern = null;
     ps.seat = [me]; // (just me: the computer duck is a teammate too)
     R.zPts(ps, me, 10);
     const solo = R.ptsOf(ps, me);
@@ -376,39 +337,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       R.zPts(ps, me, 10);
       two.push(R.ptsOf(ps, me) - b0);
     }
-    const up = R.priceUp(ps);
-    for (let i = 0; i < 4; i++) {
-      ps.players["zz" + i] = { ...ps.players[me] };
-      ps.pos["zz" + i] = { ...ps.pos[me] };
-      ps.seat.push("zz" + i);
-    }
-    R.zPts(ps, me, 5);
-    out.pts = [solo, two, up, R.priceUp(ps), ps.hang.l4ern.n];
-    /* the director: one duck's share */
-    const st = JSON.parse(JSON.stringify(s())),
-      mine = () => D.ducks(st).find((d) => d.id === me);
-    st.hang.l4p[me] = { hp: R.maxHp(st, me), at: 0 };
-    const kit = R.kitOf(st, me);
-    st.hang.l4a[me] = {
-      ...kit,
-      sl: ["", "ppk", "", ""],
-      am: { ppk: AM.fullAmmo("ppk") },
-    };
-    out.ppk = mine().share;
-    st.hang.l4a[me] = { ...kit, sl: ["", "", "", ""], am: {} };
-    out.none = mine().share;
-    st.hang.l4a[me] = {
-      ...kit,
-      sl: ["", "m14", "ak", ""],
-      am: { m14: AM.fullAmmo("m14"), ak: AM.fullAmmo("ak") },
-    };
-    out.rich = mine().share;
-    st.hang.l4p[me] = { hp: R.maxHp(st, me) * 0.2, at: 0 };
-    out.weak = mine().share;
-    const none = { seat: [], players: {}, pos: {}, hang: {} }; // (no duck to read: one duck's)
-    out.z = [1, 2, 99].map((r) => D.zombiesFor(none, r));
-    out.spike = D.spikeOk(st);
-    out.D = DIRECTOR;
+    out.pts = [solo, two];
+    out.TEAM = TEAM;
     window.__fake = false;
     /* a grenade's own blast takes the painkillers' HP first, like a hit */
     const self = R.hpTo({ hp: 3, pk: { n: 2, t: 0 } }, 2);
@@ -423,18 +353,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   noErrors(errs);
   if (process.env.SHOW) console.log(JSON.stringify(got));
   const bad = (m) => fail("items: " + m + " " + JSON.stringify(got));
-  const D = got.D;
   if (got.full[0] !== got.full[1] || got.spent !== 0)
     bad("Painkillers: full HP at once, one used");
   if (Math.abs(got.faded - 2) > 0.05) bad("it fades one HP a fade");
-  if (got.rested !== 0 || got.waited !== 0 || !(got.again > 0))
-    bad("in a rest, the fade waits, then goes on");
-  if (
-    !(got.claw[0] >= 0.6) ||
-    !(got.claw[1] >= 0.6 * D.REST_CLAW - 0.01) ||
-    !(got.claw[1] <= D.REST_CLAW + 0.01)
-  )
-    bad("in a rest, a swipe does REST_CLAW of its damage");
+  if (!(got.claw >= 0.6)) bad("a swipe hurts");
   if (!got.flew || !got.lit || !got.ground || got.boom)
     bad("a Molotov breaks, lights the zombie and the ground, no blast");
   if (!got.cloud || got.smoke[0] !== 0 || !(got.smoke[1] > 0))
@@ -454,10 +376,9 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     bad("a step while my medkit works on a teammate: put away, not used");
   if (got.moved[0] !== 1 || got.moved[1] !== 1)
     bad("a step while the medkit works: put away, not used");
-  if (!got.ad[0] || !got.ad[1] || got.ad[2])
-    bad("an adrenaline shot's clock stops in a rest");
-  if (JSON.stringify(got.drops) !== "[true,false,true,false]")
-    bad("Double Points' clock stops in a rest, a Sale's goes on");
+  if (!got.ad[0] || got.ad[1]) bad("an adrenaline shot lasts its time");
+  if (JSON.stringify(got.drops) !== "[true,false]")
+    bad("Double Points lasts its time");
   if (got.garand[0] || !got.garand[1])
     bad("the M1 Garand reloads only when it's empty");
   const g = got.guns;
@@ -472,19 +393,6 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
   if (!(g.drifle.pierce > 1)) bad("the double rifle's shots go through");
   if (!(g.fal.cool > g.ak.cool) || !(g.fal.dmg[1] > g.ak.dmg[1]))
     bad("the FAL: slower than the AK-47, harder hits");
-  if (Math.abs(got.ppk - Math.max(D.SHARE[0], 1)) > 0.01)
-    bad("full health and a full PPK: share 1");
-  if (got.none !== D.SHARE[0]) bad("no guns: the floor");
-  if (!(got.rich > got.ppk) || got.rich > D.SHARE[1])
-    bad("more firepower: more share, kept to the top");
-  if (!(got.weak < got.rich)) bad("less health: less share");
-  if (
-    got.z[0] !== D.Z.FIRST ||
-    got.z[1] !== D.Z.FIRST + D.Z.STEP ||
-    got.z[2] !== D.Z.MOST
-  )
-    bad("zombies per duck: FIRST, +STEP a round, up to MOST");
-  if (got.spike) bad("no spike while a duck is weak");
   if (got.self[0] !== 2 || got.self[1] !== 1 || got.self[2] !== null)
     bad("a loss of HP takes the painkillers' HP first");
   const [tg, g1, gt1, g2, gt2, most] = got.throws;
@@ -516,15 +424,9 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     );
   if (got.shell[0] !== 3 || got.shell[1] !== 4 || got.shell[2] !== "")
     bad("shell by shell: +1 a wait, a shot stops it");
-  const [solo, two, up, up2, earnedN] = got.pts;
-  if (solo !== 10 || two.join() !== "10,15,15")
+  const [solo, two] = got.pts;
+  if (got.TEAM !== 0.5 || solo !== 10 || two.join() !== "10,15,15")
     bad("points: times teamOf^TEAM, in fives, the rest kept");
-  if (
-    Math.abs(up - (1 + 50 / 2 / D.PRICE_D)) > 1e-3 ||
-    up2 < up ||
-    !(earnedN > 50)
-  )
-    bad("prices: up with points earned a duck, never down");
 })().catch((e) => {
   console.error(e);
   process.exit(1);

@@ -48,7 +48,6 @@ const gameOn = async (p, mode, map, keys = null) => {
           mode,
           map,
           botWait: 1,
-          wildJustin: 0,
         },
       });
       (await import("./js/router.js")).go("lobby", r);

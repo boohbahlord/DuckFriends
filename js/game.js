@@ -17,7 +17,7 @@
    Hangout walks around Duck Cabin instead of a board: the world (hangout/world.js) draws it, follows my duck with its
    camera and works out how it stands and falls; this file only hands it the keys, the stick and the taps, and puts its
    one context button where the Vote button goes. */
-import { meterOn } from "./flymeter.js";
+
 import { speak } from "./voices.js";
 import {
   bbMarks,
@@ -82,7 +82,6 @@ import {
   downNow,
   fire,
   graceLeft,
-  graceLeftMs,
   graceOf,
   handBars,
   heard,
@@ -265,7 +264,6 @@ import {
   hasKey,
   colorsOf,
   momentHTML,
-  confettiRain,
   heldPicHTML,
   warmHands,
   heldBoxHTML,
@@ -305,7 +303,6 @@ import {
   inHand,
   swims as l4Swims,
   BURN,
-  weaponName,
   wildCrying,
   isWild,
   GIVES,
@@ -338,9 +335,6 @@ import {
   sprintLeft,
   laserEnd,
   l4ZBoxes,
-  shotStop,
-  npcArms,
-  npcEl,
 } from "./l4dd.js";
 
 import { poolUnder, warmPool } from "./bloodpool.js";
@@ -458,12 +452,7 @@ import {
   anyWord,
 } from "./quackrules.js";
 
-import {
-  quackBoardHTML,
-  refreshTiles,
-  quackLines,
-  secretCardHTML,
-} from "./quack.js";
+import { quackBoardHTML, refreshTiles, secretCardHTML } from "./quack.js";
 
 import {
   isDn,
@@ -488,12 +477,6 @@ import { hpOf, hpBarOf } from "./hpmath.js";
 // (after l4ddart.js: Noah's note on an old import cycle)
 
 import { pwCodes, goreFree, woundLook } from "./wounds.js";
-
-import { hatLayers, HAT_TOP } from "./hats.js";
-
-import { faceLayer } from "./faces.js";
-
-import { beakSVG } from "./beaks.js";
 
 import { isVd, seated, seatOf, turnedDown, vdTileAt } from "./vddrules.js";
 
@@ -522,12 +505,8 @@ import {
   fxFrame,
   fxHitAt,
   fxImpact,
-  fxBurst,
-  fxSpurt,
   fxMuzzle,
   fxLasers,
-  fxKnock,
-  fxEye,
   MUZZLE,
 } from "./fx.js";
 
@@ -554,7 +533,7 @@ import {
   stopped,
 } from "./gameshots.js";
 
-import { announce, pause, say, stopSays } from "./gameannounce.js";
+import { announce, stopSays } from "./gameannounce.js";
 
 export { bloodBurst, neckSpray, stopped } from "./gameshots.js";
 
@@ -1770,9 +1749,6 @@ function drawDucks(now = clockNow()) {
     heldEls = fxl._held || (fxl._held = new Map()),
     lowLayer = hang && ducksLayer(board);
   myTurn = 0;
-  if (hang && isL4dd(s))
-    for (const [id, w, pos] of npcArms(s, now))
-      arms.push([id, w, pos, null, false]); // (the merchants' and the criminals', drawn as a player's: l4dd.js npcArms)
   for (const [id, w, pos, duck, mine] of arms) {
     const c = bodyAt(id, pos, now),
       sh = shows[id] && now < shows[id].until ? shows[id] : null;
@@ -1785,7 +1761,7 @@ function drawDucks(now = clockNow()) {
     // (the board's place from its last measuring: no layout read in the frame)
     else if (sh && (!pos.w || mine)) dir = toScreen(sh.ax, sh.ay);
     else if (pos.ax !== undefined) dir = toScreen(pos.ax, pos.ay);
-    const dk = duckEl(id) || npcEl(id),
+    const dk = duckEl(id),
       ang =
         dir && Math.hypot(dir[0], dir[1]) > 1
           ? Math.atan2(dir[1], dir[0])
@@ -3642,7 +3618,7 @@ function openPause() {
     ${R && isHang(R.state) && isSudo(R.state, R.me) ? '<button type="button" class="btn yellow" data-a="lobby">Everyone back to the lobby</button>' : ""}
     <button type="button" class="btn red" data-a="leave">Leave game</button></div>${uiScaleHTML()}
     <p class="small dim" style="margin-top:.8rem">The game keeps going while this is open.</p>
-    <p class="small pause-counts"><span>Jumps <b>${fmtJumps(profile.jumps)}</b></span><span>Justin kills <b>${fmtJumps(profile.justinKills)}</b></span><span>Kills <b>${fmtJumps(Object.values(profile.stats || {}).reduce((n, x) => n + ((x && x.kills) || 0), 0))}</b></span></p>`,
+    <p class="small pause-counts"><span>Jumps <b>${fmtJumps(profile.jumps)}</b></span><span>Justin kills <b>${fmtJumps(profile.justinKills)}</b></span></p>`,
     {
       cls: "win-small",
       onOpen: (w, close) => {
@@ -4197,13 +4173,7 @@ function autoPress(e) {
   autoDid = true;
   if (cooks(hand.held) && drawHold(hand.held, true)) return; // (a grenade: cooked while held, gamehand.js; the left button never charges a melee or the bow)
   holdTrigger(() => {
-    if (
-      !R ||
-      !repeats(hand.held) ||
-      !onBoardPhase() ||
-      (isL4dd(R.state) && meterOn()) // (a Flyer holds me: one strike a click; only in Quacky Zombies, whose frames clear it)
-    )
-      return 0;
+    if (!R || !repeats(hand.held) || !onBoardPhase()) return 0;
     fire(hand.held);
     return Math.max(60, coolFor(hand.held) / grCool(R.state, R.me)); // (Sandbox: a group's Cooldown speed)
   });
@@ -4215,10 +4185,9 @@ function l4Press(e) {
     return;
   const w = heldNow();
   if (!onBoardPhase() || !aimHere(e)) return;
-  if (meterOn()) return void fire(w || "wing"); // (nothing in hand: my wing. A Flyer holds me: one strike on its meter a click, flymeter.js)
   if (cooks(w) && drawHold(w, true)) return; // (gamehand.js)
   holdTrigger(() => {
-    if (!R || !isL4dd(R.state) || meterOn()) return 0; // (a Flyer took hold while I held the button: one strike a click from now)
+    if (!R || !isL4dd(R.state)) return 0;
     const w = heldNow() || "wing"; // (nothing in hand: my wing, guns.js)
     fire(w);
     return Math.max(60, l4Cool(R.state, R.me, w));

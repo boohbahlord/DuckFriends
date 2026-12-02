@@ -255,21 +255,12 @@ export const jerseyOf = (rand = Math.random) =>
 /* the shadow duck: all black, only its eyes catch a little light */
 const SHADOW = { color: "#0c0c12" };
 /* Justin's Butler: a pale grey-white duck in a suit and bow tie, with a monocle (he deals at the blackjack table) */
-export const BUTLER = {
+const BUTLER = {
   color: "#e4e2dc",
   face: { id: "monocle" },
   outfit: { id: "tux" },
 };
-/* Downpour's Priest (he does the Butler's job in the chapel): an old pale duck in a black cassock with the Roman collar,
-   little round glasses */
-export const PRIEST = {
-  color: "#e9e4d6",
-  face: { id: "glasses" },
-  outfit: { id: "priest" },
-};
 export const justinSVG = (o = {}) => duckSVG(JUSTIN, { title: "Justin", ...o });
-export const priestSVG = (o = {}) =>
-  duckSVG(PRIEST, { title: "The Priest", ...o });
 export const butlerSVG = (o = {}) =>
   duckSVG(BUTLER, { title: "Justin's Butler", ...o });
 export const shadowSVG = (o = {}) =>

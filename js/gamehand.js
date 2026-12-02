@@ -1,6 +1,6 @@
 /* ---------- the hand: the number-key specials, firing, reloading, the wheel and the aim keys ----------
    Moved out of game.js to keep that file small (a pure move). It imports back from game.js, which imports it. */
-import { meterOn, meterStrike } from "./flymeter.js";
+
 import { tucks } from "./guntuck.js";
 import { onBoardPhase } from "./game.js";
 import {
@@ -56,14 +56,7 @@ import {
 } from "./hotpick.js";
 import { ammoBar, stackBars, noReload, drawBar } from "./meters.js";
 
-import {
-  isL4dd,
-  downArm,
-  slotsOf,
-  l4Cool,
-  kitOf,
-  throwOf,
-} from "./l4ddrules.js";
+import { isL4dd, downArm, slotsOf, l4Cool, kitOf } from "./l4ddrules.js";
 import { GRENADE, slotOfPick, kitKeys } from "./kitslots.js";
 
 import { ARMS, BOARD_WEAPONS, THROWS, AUTO, kindOf } from "./guns.js";
@@ -218,7 +211,7 @@ export function fire(id, rel = false, give = false) {
     face: ax < 0 ? -1 : 1,
     ax,
     ay,
-    ...(meterOn() ? { fm: meterStrike() } : null), // (a Flyer holds me: a strike on its meter, flymeter.js)
+
     ...(rel ? { rel: 1 } : null),
     ...(give ? { give: 1 } : null),
     ...(to ? { to } : null),

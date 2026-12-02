@@ -29,11 +29,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
         ]),
         hits: {},
       };
-    const room = await l4Room(
-      "C",
-      (r) =>
-        r.state.hang?.l4?.r >= 1 &&
-        Z.zombies(r.state).some((z) => z.st !== 3 && !z.wk),
+    const room = await l4Room("C", (r) =>
+      Z.zombies(r.state).some((z) => z.st !== 3),
     );
     const me = room.me,
       at = [2600, 2000], // (open ground by the road, north of the cars)

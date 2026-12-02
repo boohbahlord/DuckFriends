@@ -27,7 +27,6 @@ const { chromium } = require("playwright");
         mode: "l4dd",
         map: "downpour",
         botWait: 1,
-        wildJustin: 0,
       },
     });
     (await import("./js/router.js")).go("lobby", r);

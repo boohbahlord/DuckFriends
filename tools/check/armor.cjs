@@ -1,7 +1,7 @@
 /* I want armor checked (the owner's, Nov 28; wounds.js armorHit, gamedefaults.js ARMOR): a helmet turns a crit into
    "Deflected" but not a .50's or a heavy melee's; SWAT gear takes half of a hit and half of a blast, and turns every
-   crit away; a zombie's armor reads from its look (an army or a motorcycle helmet, SWAT), and Brah's motorcycle helmet
-   counts. Run: node tools/check/run.mjs armor */
+   crit away; a zombie's armor reads from its look (an army or a motorcycle helmet, SWAT).
+   Run: node tools/check/run.mjs armor */
 const { chromium } = require("playwright");
 const { url, fail, noErrors } = require("./lib.cjs");
 (async () => {
@@ -13,7 +13,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
   const got = await p.evaluate(async () => {
     const W = await import("./js/wounds.js"),
       R = await import("./js/l4ddrules.js"),
-      M = await import("./js/merchants.js"),
       Z = await import("./js/zombies.js"),
       z = (h, o, arm) => Z.zArmor([1, 0, 0, 0, 0, h, o, 0, arm]);
     return {
@@ -29,7 +28,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
       moto: z(-1, -1, R.Z_BREED.moto),
       fire: z(R.ZHATS.indexOf("fire"), -1, 0),
       swatZ: z(R.ZHATS.indexOf("helmet"), 9, R.Z_BREED.swat),
-      brah: W.helmeted(M.merchantLook(M.merchantById("brah"))),
     };
   });
   const is = (k, want) =>
@@ -49,7 +47,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
   is("moto", "helmet");
   is("fire", "helmet");
   is("swatZ", "swat");
-  is("brah", true);
   noErrors(errs, "armor");
   await b.close();
 })();

@@ -17,10 +17,7 @@ const NADE_FUSE = 3500; // (gamedefaults.js NADE.FUSE)
       { ARMS } = await import("./js/guns.js"),
       { nadeAt } = await import("./js/weaponuse.js"),
       { l4Room } = await import("./tools/check/l4room.js");
-    const room = await l4Room(
-        "G1",
-        (r) => r.state.hang && r.state.hang.l4 && r.state.hang.l4.r >= 1,
-      ),
+    const room = await l4Room("G1", (r) => !!(r.state.hang && r.state.hang.l4)),
       me = room.me,
       { W, H } = LY, // (Downpour's size, once the room is on it)
       tick = (ms, each) => {

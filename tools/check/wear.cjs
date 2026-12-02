@@ -1,7 +1,7 @@
 /* I want a melee weapon's wear to stick (the owner's, Nov 28 21:10Z: the knife "was at 25% forever ... then went down
    to 23% ... without actually ever seeing 24%"): in Dead Ducks Arcade on Downpour, 10 knife hits on 5 HP zombies each
    take the HP they took off the knife's wear (wearDown), no more and no less, and the bar's percent under the knife
-   (l4ddbar.js count) changes with every hit. Every roll held at 0.5, the clock faked. Run: node tools/check/run.mjs wear */
+   (l4ddbar.js count) never skips a percent and goes down. Every roll held at 0.5, the clock faked. Run: node tools/check/run.mjs wear */
 const { fail, noErrors, fakedPage } = require("./lib.cjs");
 (async () => {
   const { b, p, errs } = await fakedPage();
@@ -11,11 +11,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       LY = await import("./js/hangout/layout.js"),
       BAR = await import("./js/l4ddbar.js"),
       { l4Room } = await import("./tools/check/l4room.js");
-    const room = await l4Room(
-      "W",
-      (r) =>
-        r.state.hang?.l4?.r >= 1 &&
-        Z.zombies(r.state).some((z) => z.st !== 3 && !z.wk),
+    const room = await l4Room("W", (r) =>
+      Z.zombies(r.state).some((z) => z.st !== 3),
     );
     const me = room.me,
       at = [2600, 2000], // (open ground by the road, north of the cars)
@@ -73,8 +70,10 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
     return bad("10 hits that land");
   if (got.hits.some((h) => h.wore !== h.took))
     bad("each hit wears the HP it took off");
-  if (got.hits.some((h) => h.has && h.bar === h.bar0))
-    bad("the bar changes with every hit");
+  if (got.hits.some((h) => h.has && parseInt(h.bar0) - parseInt(h.bar) > 1))
+    bad("the bar never skips a percent");
+  if (parseInt(got.hits[0].bar0) <= parseInt(got.hits.at(-1).bar))
+    bad("the bar goes down");
   console.log("wear: " + got.hits.map((h) => h.bar).join(" "));
 })().catch((e) => {
   console.error(e);

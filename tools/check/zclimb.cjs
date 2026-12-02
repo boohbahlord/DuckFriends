@@ -53,6 +53,7 @@ async function play(b, errs, o) {
     });
     room.send({ t: "start" });
     for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
+    await (await import("./tools/check/l4room.js")).zombiesIn(room, 12); // (zombies come only from spawns now)
     /* the ducks out there (Justin, Ethan) run about the ground and the zombies go after them, off the canopy's way (two
        of them took 49 of 72 off it): this checks the way up to a player, so they leave */
     (await import("./js/l4ddrules.js")).helperOut(room.state);
@@ -85,11 +86,7 @@ async function play(b, errs, o) {
         if (hp0 === null) hp0 = { ...l4p, hp: 1e6 }; // (more than a beat's claws can take: since the crowd touches, six at once downed it in one slow beat, and nobody up there sends them off the edge)
         s.hang = { ...s.hang, l4p: { ...s.hang.l4p, [room.me]: hp0 } };
       }
-      if (s.hang.l4 && s.hang.l4.wait && !(s.hang.l4.wait.v || {})[room.me])
-        room.send({ t: "hang", k: "l4", do: "endturn", on: true, id: room.me });
       if (r6) {
-        const L = s.hang.l4;
-        if (L && !L.wait && L.r < 6) s.hang = { ...s.hang, l4: { ...L, r: 6 } };
         const zs = Z.zombies(room.state);
         for (const z of zs)
           if (z.st < 3 && !(was[z.i] >= 0)) {

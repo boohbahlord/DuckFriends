@@ -81,7 +81,6 @@
       import "../js/specials.js";
       import "../js/l4ddart.js";
       import { LOOKS, BEAM } from "../js/laserart.js";
-      import { angelic } from "../js/powerart.js";
       const NAMES = { laser: "The laser gun" };
       /* the beam, the fire pixels and the steam, drawn over a picture of the gun at its tip */
       const extra = (svg, tip, kind) => {
@@ -151,7 +150,6 @@
           ["Firing, warming up", extra(look(0.35), look.tip, "fire")],
           ["Firing, hot", extra(look(0.7), look.tip, "fire")],
           ["Overheated", extra(look(1, true), look.tip, "over")],
-          ["Angelic", angelic(look(0))],
         ];
         for (const [t, svg] of cells) {
           const d = document.createElement("div");
