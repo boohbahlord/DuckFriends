@@ -77,7 +77,7 @@ import { FLAME as FLAMER, flameRate, band } from "./flamer.js";
 
 import { low } from "./gfx.js";
 
-import { kick, shake, vibrate, VIB } from "./fxmotion.js";
+import { shake, vibrate, VIB } from "./fxmotion.js";
 import { heatShake } from "./heat.js";
 import { gameMsg } from "./gamemsg.js";
 
@@ -588,8 +588,7 @@ export function playFx(f) {
     fxl.append(n);
     setTimeout(() => n.remove(), BEAM.ms + 40);
     fxMuzzle(x0, y0, ang, kind);
-    const hs = heatShake(s, f.by, kind, now); // (a hot gun kicks and shakes up to 30% more: heat.js)
-    kick(f.by, kind, now, hs);
+    const hs = heatShake(s, f.by, kind, now); // (a hot gun shakes up to 30% more: heat.js)
     vibrate(shooterBody(f.by), VIB[kind]);
     if (f.by === R.me) shake(MUZZLE[kind].shake * hs);
     /* the beam went through every zombie on its line: each bleeds as it loses its HP (fx.js fxHitAt), and smokes and

@@ -10,6 +10,7 @@
      ...) by walking over it (the owner's, Nov 28: l4ddrules.js dropTick).
      Computers press E too when they stand on one (bots.js). */
 import { anyOf } from "./random.js";
+import { nearH } from "./heights.js";
 export const KILL = { ARM: 0.0001, ITEM: 0.0001 };
 export const REACH = 70; // world px: how near E takes one (and how near a Sandbox orb is walked over, l4ddrules.js DROP.REACH)
 /* what a zombie just killed leaves (bags: SLOT_BAGS and WEAPON_BAGS): a weapon, an item or "" (one roll for both) */
@@ -46,13 +47,14 @@ export function layDrop(s, k, x, y, n, until, w = "", more = {}) {
     },
   ];
 }
-/* the nearest drop E takes from (x, y) in world px, or null */
-export function lootAt(s, x, y, now) {
+/* the nearest drop E takes from (x, y) in world px, feet z up (on its floor: one on a roof isn't taken from under it),
+   or null */
+export function lootAt(s, x, y, now, z = 0) {
   let best = null,
     bd = REACH;
   for (const d of (s.hang && s.hang.l4dr) || []) {
     const e = Math.hypot(d.x - x, d.y - y);
-    if (now < d.until && e < bd) [best, bd] = [d, e];
+    if (now < d.until && e < bd && nearH(z, d.z || 0)) [best, bd] = [d, e];
   }
   return best;
 }

@@ -12,6 +12,10 @@ const { url, fail, noErrors } = require("./lib.cjs");
   await p.waitForTimeout(2500);
   await p.evaluate(async () => {
     (await import("./js/gamedefaults.js")).POCKET_CHANGE.CHANCE = 1;
+    for (const B of Object.values(
+      (await import("./js/l4ddrules.js")).WILD_BREEDS,
+    ))
+      B.round = 1; // (Justin out every round: this checks his coins, not his odds)
     const r = await (
       await import("./js/net.js")
     ).createLocalRoom({ name: "T", test: true, computers: 1 });

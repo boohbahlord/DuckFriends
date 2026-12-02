@@ -24,6 +24,10 @@ const INIT = path.resolve(__dirname, "../npc-golden/init.js"),
       window.__fake = true;
       window.__now = 1.8e12;
       window.__seed(seed);
+      for (const B of Object.values(
+        (await import("./js/l4ddrules.js")).WILD_BREEDS,
+      ))
+        B.round = 1; // (Justin out every round: this checks his walk, not his odds)
       const r = net.createLocalRoom({ name: "J", test: true, computers: 0 });
       r.close();
       const beat = () => {

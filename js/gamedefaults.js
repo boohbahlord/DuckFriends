@@ -4,6 +4,18 @@
    every game mode by default." So a number he gives for the whole game lives here, and every mode reads it from here;
    a mode that must differ says so where it reads it. No imports, so the rules and the screen can both read it. */
 
+/* one elevation: the gas station's roof over the ground (world px; the owner's, Nov 21 14:06Z). Heights the owner
+   gives in elevations are times this (heights.js) */
+export const ELEV = 108;
+/* a duck's jump (jump.js): 0.3 of an elevation high (the owner's, Nov 21 10:48 AM ET), JUMP_T seconds in the air; and
+   the one gravity everything that falls falls by, the jump's own (8 × its height over its time squared, world px a
+   second², about 10.5 duck heights): ducks, zombies and the Flyer, grenades and the launcher's rounds, what's knocked
+   up, gore (the owner's, Dec 1 22:18Z: "Anything that falls in the game falls at the same rate"; 22:30Z: "Anything that
+   falls should obey the gravity in the game, including the flyer") */
+export const JUMP_UP = 0.3 * ELEV;
+export const JUMP_T = 0.62;
+export const GRAVITY = (8 * JUMP_UP) / JUMP_T ** 2;
+
 /* sprint (Nov 20 18:46Z: "make it 1.25 times faster ... we can do 5 seconds ... it refills 50% slower, the sprint meter
    does, after you've used it"; 18:27Z: "sprint has to be all the way up before you can use it again") */
 export const SPRINT = {
@@ -24,19 +36,19 @@ export const CHARGE = { TIMES: 2, SHAKE: [0.04, 0.22] };
 /* grenades on the maps (weaponuse.js nadeFly; the director plan, Nov 28, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H):
    held, its pin is out and its fuse runs FUSE ms, my meter white, yellow from YELLOW of it, red from RED; let go, it's
    thrown, and it goes off when its fuse ends: in the hand, in the air or on the ground (so it can be cooked). Thrown,
-   it goes its range (guns.js far) in T ms over an arc PEAK duck heights high, from HAND up: over whatever is lower than
-   it and through the trees' crowns; what's taller (a wall, a car, a building) turns it back with KEEP of its speed (a
-   light thing off a heavy one), and a floor under it stops it. The grenade launcher's: its range (guns.js far, at its
-   speed) over an arc LPEAK high, over a crowd, its fuse LFUSE ms from the shot */
+   it's lobbed from the hand (HAND duck heights up) at 45 degrees as hard as reaches the spot, by the one gravity
+   (weaponuse.js nadeAim), at most as hard as takes it REACH world px on flat ground (the grenade launcher's range,
+   about a computer screen's half width); a spot past that, it lands where its reach ends. Over whatever is lower than it and
+   through the trees' crowns; what's taller (a wall, a car, a building) turns it back with KEEP of its speed (a light
+   thing off a heavy one), and a floor under it stops it. The grenade launcher's round: the same, at its own muzzle
+   speed (guns.js speed), never past its range (far), its fuse LFUSE ms from the shot */
 export const NADE = {
   FUSE: 3500, // (the owner's, Nov 29 02:50Z: "the grenade should go down to, let's say, 3.5 seconds cook time")
   YELLOW: 0.5,
   RED: 0.8,
-  T: 900,
-  PEAK: 1.5,
+  REACH: 760,
   HAND: 0.45,
   KEEP: 0.5,
-  LPEAK: 3,
   LFUSE: 3000,
 };
 
@@ -246,7 +258,7 @@ export const SPECIAL_Z = {
     hp: 5,
     /* its leap and hold (zombies.js flyerStep): it leaps at a duck on its floor up to `leap` duck rooms away, at `fly`
        px/s, up to `up` px over the line, rising the first `peak` of the way (fast, then slowing) and falling the rest
-       (slow, then as a falling body); on a duck it rides `ride` px up, bites `dmg` HP every `bite` ms ("every 0.25
+       by the one gravity (zombieroofs.js arcOf: a short leap is a lower hop); on a duck it rides `ride` px up, bites `dmg` HP every `bite` ms ("every 0.25
        seconds ... for 0.1-0.2 damage") and tugs it `pull.px` px a random way every `pull.ms` ms, `pull.horde` of the
        way toward the zombies ("a tiny bias towards the horde"); thrown off or missing, it waits `rest` ms */
     leap: 6,
@@ -268,11 +280,12 @@ export const SPECIAL_Z = {
   /* the Giant (zombies.js giantStep, giantHit; the owner's 03:28Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtLgUjArf16XwsJeAqka2pZ7).
      size: its look's size (the stand-in, the biggest a zombie is, till the owner picks 1.52x or 2x). Its hit throws a
      duck `knock` world px (push.js, over the duck's weight; a grenade's edge is 307: "to a ridiculous extent"), `lift`
-     duck sizes high, for `ms`; a swing in `grab` is a pick-up and a throw instead, `throw` px and `tlift` high. The
+     duck sizes high over its weight squared, falling back by the one gravity (push.js liftOn, airMs); a swing in `grab` is a pick-up and a throw instead, `throw` px and `tlift` high. The
      zombies its swing reaches take a claw and `zknock` px; the ones in its way are shoved aside (crowd.js: it never
      gives way). It climbs `climb` times as fast and steps up `up` px (half an elevation, heights.js ELEV 108). Every
      `toss.every` ms at most it throws a zombie beside it (within `toss.by` duck rooms) at a duck `toss.near` to
-     `toss.far` rooms off, flying `toss.fly` px/s, `toss.up` px over the line; landing on the duck it claws it and shoves
+     `toss.far` rooms off, flying `toss.fly` px/s on a thrown body's arc (the one gravity: as high as that speed and
+     way make it); landing on the duck it claws it and shoves
      it `toss.knock` px. Next to a car (`car.near` px) with a duck past it (up to `car.far` px on, `car.wide` px off the
      line), it tries, `car.chance` of the times (once each `car.every` ms), to knock the car at it: the car slides
      `car.far` px at `car.speed` px/s and every duck it hits takes a claw and `car.knock` px. The throws' and the car's
@@ -288,7 +301,6 @@ export const SPECIAL_Z = {
     size: 1,
     knock: 700,
     lift: 1.5,
-    ms: 700,
     grab: 0.25,
     throw: 1000,
     tlift: 2.5,
@@ -301,7 +313,6 @@ export const SPECIAL_Z = {
       near: 3,
       far: 10,
       fly: 420,
-      up: 90,
       knock: 200,
     },
     car: {

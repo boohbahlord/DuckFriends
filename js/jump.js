@@ -5,18 +5,19 @@
    heights) and longer. game.js draws and lands it, world.js follows it over steps and edges, and the rules ask whether
    a duck in the middle of one dodges. */
 import { DUCK } from "./hangout/layout.js";
-import { ELEV, airWay } from "./heights.js";
+import { airWay } from "./heights.js";
+import { JUMP_UP, JUMP_T } from "./gamedefaults.js";
 
 /* how high a duck jumps: 0.3 of an elevation (the owner's, Nov 21 10:48 AM ET: "we'll make it to where ducks can jump
-   0.3 elevation high"), JUMP_UP world px: anything up to that high a duck can jump onto */
-const JUMP_ELEV = 0.3;
-const JUMP_UP = JUMP_ELEV * ELEV;
-export const JUMP = { T: 0.62, H: JUMP_UP / DUCK }; // seconds in the air; apex in duck heights
-const BOUNCE_H = 1.35; // (the trampoline's bounces keep the timing they had: a bounce tb high lasts T * sqrt(tb / this))
-/* a duck's jump: the one arc; Hangout's trampoline bounces higher (pos.tb) */
+   0.3 elevation high"), JUMP_UP world px: anything up to that high a duck can jump onto (gamedefaults.js, with the one
+   gravity it makes) */
+export const JUMP = { T: JUMP_T, H: JUMP_UP / DUCK }; // seconds in the air; apex in duck heights
+/* a duck's jump: the one arc; Hangout's trampoline bounces higher (pos.tb), each bounce on the one gravity too (the
+   owner's, Dec 1 22:30Z: "Anything that falls should obey the gravity in the game"): tb duck heights high, so in the air
+   T * sqrt(tb / H) */
 export const jumpCfg = (pos) => {
   if (pos && pos.tb > 0)
-    return { T: JUMP.T * Math.sqrt(pos.tb / BOUNCE_H), H: pos.tb }; // Hangout's trampoline: a bounce tb duck heights high
+    return { T: JUMP.T * Math.sqrt(pos.tb / JUMP.H), H: pos.tb }; // Hangout's trampoline: a bounce tb duck heights high
   return JUMP;
 };
 /* head room (the owner's, Nov 21 14:52Z: a duck is about 0.6 of an elevation tall, and a jump stops when its head hits a
@@ -66,13 +67,7 @@ const DODGE_OFF = 0.26;
 /* a jump dodges attacks, but not in its first and its last 26% (DODGE_OFF): I want a dodge timed, not a jump held as a shield (it
    was the first and last fifth; the dodge a fifth shorter: the owner's, Nov 29 01:49Z).
    T: its length in ms (a trampoline's bounce is longer; Dead Ducks Arcade counts a plain jump's, l4ddrules.js dodging) */
-export function jumpDodges(
-  p,
-  now,
-  T = p && p.tb > 0
-    ? JUMP.T * 1000 * Math.sqrt(p.tb / BOUNCE_H)
-    : JUMP.T * 1000,
-) {
+export function jumpDodges(p, now, T = jumpCfg(p).T * 1000) {
   if (!p || !p.j) return false;
   T *= 2 * bump(p.hr, jumpCfg(p).H); // (a bumped jump is shorter: so is its dodge)
   const end = p.j + T;

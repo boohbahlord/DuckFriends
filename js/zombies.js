@@ -117,6 +117,7 @@ import {
   chaseDeck,
   dropOff,
   FALL,
+  arcOf,
 } from "./zombieroofs.js";
 /* the most zombies a round in all, every player counted (l4ddrules.js zombiesFor; was 400); Sandbox keeps its NPCs alive
    under it too (sbspawn.js) */
@@ -147,7 +148,7 @@ export const zOk = (x, y, z, up = STEP) =>
    heartbeat before, so a zombie forgot its way up the moment it chose it (the owner's, Nov 17 19:11Z: "WHY THE FUCK ARE
    ZOMBIES NOT COMMITTING ON WALL CLIMBS EVEN WHEN IM STILL ON THE SAME FUCKING ROOF!!!") */
 const KEEP =
-  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw ru hw".split(
+  "cm k fl wp j jp jc jx nj sp dm wk wt wd wn lt lw li ws sr sx hu na hd sg tc fy fc fh gt gc gk tw ru hw kn".split(
     " ",
   ); // (gt, gc, gk: till when the Giant waits to throw a zombie, and to try a car, and the car it knocked: giantStep; tw: a zombie it threw; fy, fc, fh: a Flyer's hold on a duck, till when it waits to leap, and its held duck's last strike at it: flyerStep, l4ddrules.js flyHit; ws: which way it goes round a Sandbox wall, sandboxrules.js sbWallGo; sp, dm: a Sandbox spawn's zombie, its spawn and its damage: sbspawn.js; hd, sg, tc: the way it faces, till when it staggers, how many it touches: steer)
 // (sr, sx, hu, na: its spot round its duck, the one it gave up, since when it is held up, the way up it gave up: crowd.js SUR)
@@ -453,7 +454,16 @@ function flyerStep(z, c, fly) {
   if (!q) return false;
   z.st = 8;
   z.n = 0;
-  z.j = [z.x, z.y, ...q.xy, h, q.zz, 0, F.fly, F.up]; // (at its speed along the line, j[7]; its height, j[8])
+  z.j = [
+    z.x,
+    z.y,
+    ...q.xy,
+    h,
+    q.zz,
+    0,
+    F.fly,
+    ...arcOf(Math.hypot(q.xy[0] - z.x, q.xy[1] - z.y), F.fly, F.peak, F.up),
+  ]; // (at its speed along the line, j[7]; its top, j[8], and where along it, j[9]: zombieroofs.js arcOf)
   return true;
 }
 /* a Flyer's leap ends: on a duck there that nothing holds, it holds on (every screen hears it, and that duck's hand goes
@@ -524,7 +534,16 @@ function giantStep(z, c, zs) {
   z.gt = c.now + GT.toss.every;
   z.a = c.T; // (its swing, seen on every screen)
   z.dir = Math.round(Math.atan2(q.xy[1] - z.y, q.xy[0] - z.x) * 100);
-  o.j = [o.x, o.y, ...q.xy, zOf(o, "zombie"), q.zz, 0, GT.toss.fly, GT.toss.up]; // (the Flyer's flight: zombieroofs.js jumpZ)
+  o.j = [
+    o.x,
+    o.y,
+    ...q.xy,
+    zOf(o, "zombie"),
+    q.zz,
+    0,
+    GT.toss.fly,
+    ...arcOf(Math.hypot(q.xy[0] - o.x, q.xy[1] - o.y), GT.toss.fly, 0.5),
+  ]; // (thrown: a falling body's arc all the way, zombieroofs.js jumpZ)
   o.st = 8;
   o.n = 0;
   o.tw = 1;
@@ -564,7 +583,7 @@ function giantHit(q, z, c, zs) {
     ux,
     uy,
     grab ? GT.throw : GT.knock,
-    { ms: GT.ms, h: grab ? GT.tlift : GT.lift, l: 0 },
+    { h: grab ? GT.tlift : GT.lift, l: 0 },
   ]);
 }
 /* car i's box now, world px (carpush.js: s.hang.cars, its way from where the map put it) */
@@ -603,7 +622,7 @@ function giantCar(z, c) {
         q.xy[1] < y1 + 12
       ) {
         hit.push(q.id);
-        c.claw(q, z, [ux, uy, GT.car.knock, { ms: GT.ms, h: GT.lift, l: 0 }]);
+        c.claw(q, z, [ux, uy, GT.car.knock, { h: GT.lift, l: 0 }]);
       }
     if (moved < 1 || left - moved < 1) delete z.gk;
     else z.gk = [i, ux, uy, left - moved, hit];
@@ -1200,13 +1219,14 @@ function walkAll(zs, c) {
         continue;
       } // (a duck on the plank in its way: it stops there and claws at it)
       if (walkTo(z, x1, y1, (fall || (walk ? v : JUMP.speed)) * dt)) {
-        if (z.j[8] && fly) {
+        if (z.j[8] && fly && !z.kn) {
           (z.tw ? tossLand : flyerLand)(z, c, fly);
           continue;
         } // (the Flyer's leap, or a zombie the Giant threw)
         const fell = h1 < canopyDeck().h - 1;
         z.st = fell ? 2 : 7;
         z.n = 0;
+        delete z.kn; // (a knock's flight: down on its feet, l4ddrules.js knockZ)
         if (fell) delete z.k;
         else z.k = GS.DECKS.indexOf(canopyDeck());
         delete z.j;

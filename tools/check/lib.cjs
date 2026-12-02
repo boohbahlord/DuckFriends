@@ -69,6 +69,13 @@ const gameOn = async (p, mode, map, keys = null) => {
     if (up) break;
     await p.waitForTimeout(300);
   }
+  /* and the loading veil gone: on a busy machine it's still up then, and a click lands on it (the hand check's "a click
+     didn't fire the ppk", Nov 30) */
+  for (let i = 0; i < 200; i++) {
+    if (!(await p.evaluate(() => !!document.querySelector(".veil[data-on]"))))
+      break;
+    await p.waitForTimeout(300);
+  }
   await p.waitForTimeout(1500);
 };
 module.exports = { url, fail, noErrors, fakedPage, gameOn };

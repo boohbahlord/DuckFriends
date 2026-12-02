@@ -74,7 +74,8 @@ import {
 
 import { hangJoin, hangLeft } from "./hangout/rules.js";
 
-import { useMode } from "./hangout/layout.js";
+import { useMode, DUCK as DUCK_PX } from "./hangout/layout.js";
+import { GRAVITY } from "./gamedefaults.js";
 import { carsAt } from "./carpush.js";
 
 import { helperOut, tornDown, crateSolid } from "./l4ddrules.js";
@@ -733,13 +734,16 @@ export const DUCK_PELLET_LIFE = Math.round((1400 * 0.3 * FASTER) / PELLET_V),
   PELLET_SPREAD = 0.34;
 export const SHOT_SPEED = boardSpeed("handgun") * FASTER; // the handgun special's bullet: board widths a second (slow enough to see, and to jump over)
 /* the thrown dagger: across the board at DAGGER_SPEED (board widths a second) while its height (in duck sizes) rises
-   from the beak and falls: z = DAGGER_Z + DAGGER_UP·t − DAGGER_G·t²/2; it hits ducks only at their height, then falls
-   on down off the screen */
+   from the beak and falls by the one gravity (gamedefaults.js GRAVITY, in duck sizes; the owner's, Dec 1 22:30Z):
+   z = DAGGER_Z + DAGGER_UP·t − DAGGER_G·t²/2, never higher than DAGGER_TOP, under a duck's head, so everything in its
+   way is hit; it hits ducks only at their height, then falls on down off the screen. Thrown flat and fast, as a real
+   throw is: its speed (armspeed.js) lands it as far off as it went before (Adam, Dec 1) */
 export const DAGGER_SPEED = boardSpeed("dagger") * FASTER,
   DAGGER_Z = 0.45,
-  DAGGER_UP = 1.2,
-  DAGGER_G = 2.2,
-  DAGGER_LIFE = 4500; // (it never flies over a duck's head: everything in its way is hit)
+  DAGGER_TOP = 0.78,
+  DAGGER_G = GRAVITY / DUCK_PX,
+  DAGGER_UP = Math.sqrt(2 * DAGGER_G * (DAGGER_TOP - DAGGER_Z)),
+  DAGGER_LIFE = 4500;
 export const daggerZ = (t) => DAGGER_Z + DAGGER_UP * t - (DAGGER_G * t * t) / 2; // (t in seconds)
 /* the board's grenade: thrown GRENADE_FAR duck lengths the way it aims, the maps' own grenade otherwise (actplay.js,
    weaponuse.js nadeThrow) */

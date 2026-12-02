@@ -13269,6 +13269,23 @@ html.moving .hp.hang-shimmer {
 .win-updates {
   width: min(30rem, 100%);
 }
+/* Other: only as wide as its buttons, and they sit in its middle (the owner's, Dec 1: no dead space beside them) */
+.win-other {
+  width: min(22rem, 100%);
+}
+.win-other .front-btns {
+  margin: 0.6rem auto 0;
+}
+/* Credits: each heading once, its makers indented under it */
+.cr-sub {
+  margin: 0.15rem 0 0.5rem;
+  padding-left: 1.2rem;
+  list-style: circle;
+}
+.cr-sub li {
+  margin: 0.15rem 0;
+  font-size: calc(0.9rem * var(--ts));
+}
 .win .up-title {
   font-size: calc(2rem * var(--ts));
   text-align: center;
@@ -14802,11 +14819,15 @@ html.still:not(.low) .l4z.dead.nuked {
   margin-top: 0.8rem;
 }
 /* between rounds: End turn (Ready before round 1) under my points, and a line of what it waits for */
-.l4-end {
-  position: absolute;
-  top: calc(
+/* where the Ready / End turn button's top is (a drop's name between rounds goes under it: .l4-waiting .l4-got) */
+.l4-board {
+  --l4-end-top: calc(
     1.4rem + clamp(1.7rem, 4.6vw, 2.8rem) + clamp(1rem, 2.6vw, 1.45rem)
   );
+}
+.l4-end {
+  position: absolute;
+  top: var(--l4-end-top);
   left: 50%;
   transform: translateX(-50%);
   z-index: 31000;
@@ -14823,8 +14844,8 @@ html.still:not(.low) .l4z.dead.nuked {
 /* on a phone the exit vote button at the top left reaches into the middle, so the button starts 1rem lower (never
    beside it; the board's --ui-top margin stays) */
 @media (max-width: 700px) {
-  .l4-end {
-    top: calc(
+  .l4-board {
+    --l4-end-top: calc(
       2.4rem + clamp(1.7rem, 4.6vw, 2.8rem) + clamp(1rem, 2.6vw, 1.45rem)
     );
   }
@@ -14868,8 +14889,12 @@ html.phone-land .l4-end {
   text-shadow: 0 0.06em 0.2em #000;
 }
 .l4-waiting .l4-got {
-  top: calc(32% + 2rem);
-} /* (a drop taken between rounds: its name below the button) */
+  top: calc(var(--l4-end-top) + 4.6rem);
+} /* (a drop taken between rounds, or the merchant come: its name just under the Ready button and its line, high over
+     my duck, never on it: the owner's, Dec 1 22:26Z, "a little bit higher, not just right on top of the duck") */
+html.phone-land .l4-waiting .l4-got {
+  top: 22%;
+} /* (a phone on its side: the button is at the bottom, so the name goes where a drop's always does) */
 /* my sprint: a thin dark mana-blue bar under my name, gone while it's full */
 .l4-sprint {
   position: absolute;

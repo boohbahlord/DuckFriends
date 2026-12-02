@@ -1,8 +1,9 @@
 /* ---------- Download Duck Friends (the front page's button, under Updates, where My Other Website was: the owner's,
    Nov 28, his book site is down and he couldn't find how to download the game) ----------
-   I want installing to be one press from the main menu. Chrome and Edge offer the install once the page qualifies
+   I want installing to be one press from the menu. Chrome and Edge offer the install once the page qualifies
    (manifest.webmanifest, sw.js): I keep that offer and show it when the button is pressed. Where the browser makes no
-   offer (Safari, Firefox, or already installed) the button says how instead. Inside the installed app it's hidden. */
+   offer (Safari, Firefox, or already installed) the button says how instead. It lives under Other (othermenu.js, the
+   owner's, Dec 1 22:18Z); inside the installed app it says it's installed already. */
 import { inApp } from "./corners.js";
 import { toast } from "./ui.js";
 
@@ -18,7 +19,7 @@ addEventListener("appinstalled", () => {
 
 export const installBtnHTML = () =>
   inApp()
-    ? ""
+    ? '<button type="button" class="btn big ghost site-btn" data-a="install" disabled>Download<small>Installed already</small></button>' // (inside the app it stays in its place, so it's never missing: it just says so)
     : '<button type="button" class="btn big ghost site-btn" data-a="install">Download<small>Duck Friends</small></button>';
 
 export async function install() {
