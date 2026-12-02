@@ -1060,7 +1060,11 @@ function botsApart(s) {
     move(o, dx, dy) {
       const x = o.x + dx,
         y = o.y + dy;
-      if (standable(x, y, heightAt(x, y), 0) && walkable(o.x, o.y, x, y)) {
+      if (
+        standable(x, y, heightAt(x, y), 0) &&
+        walkable(o.x, o.y, x, y) &&
+        Math.abs(floorH(x, y, o.z) - floorH(o.x, o.y, o.z)) < 1 // (never off a roof's edge, nor up onto one)
+      ) {
         o.x = x;
         o.y = y;
       }
@@ -1075,7 +1079,6 @@ function botsApart(s) {
           ...s.pos[o.id],
           x: +(o.x / W).toFixed(5),
           y: +(o.y / H).toFixed(5),
-          z: o.z - heightAt(x, y) + heightAt(o.x, o.y), // (off a roof's edge: down to the ground under it)
         },
       };
   }
