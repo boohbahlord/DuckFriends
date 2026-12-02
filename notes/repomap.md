@@ -66,7 +66,7 @@ front.js 149 the front page
 fx.js 1211 the effects, drawn as pixels
 fxart.js 45 the effects' pictures: a duck
 fxmotion.js 218 how a held weapon and
-game.js 4788 the game screen
+game.js 4789 the game screen
 gameact.js 525 the action window and the
 gameannounce.js 187 The cloud's words and what
 gameboard.js 599 the board: each mode's board
@@ -224,7 +224,7 @@ seriathelp.js 566 Seriat's help files
 seriatrun.js 1671 Seriat: files that do things
 seriattheme.js 63 Seriat's and the command line's
 seriatwin.js 556 Sandbox: the Seriat window
-settings.js 298 Settings
+settings.js 302 Settings
 sfxlist.js 146 the sound files
 shared.js 497 Sandbox Phase 7: Shared, the
 slices.js 31 long work cut into slices
@@ -236,7 +236,7 @@ sprintblur.js 54 the sprint's blurred border of
 stamina.js 61 my sprint's stamina, in every
 statrows.js 82 I want one table for
 stats.js 159 stats: a player's stat box
-store.js 250 what this device remembers
+store.js 251 what this device remembers
 story.js 205 Story Chain: what the screen
 styles.js 386 duck styles
 svgurl.js 10 a drawing as a data:

@@ -32,10 +32,10 @@ function place() {
     ? `${Math.round(Math.max(8, innerWidth - (side ? r.left - 8 : r.right)))}px`
     : "auto";
   /* over the chat button and the keys' words by it, however many lines they take (nothing overlaps: the owner's rule),
-     and on a phone over the weapons beside it too (their caption included) */
+     and on a phone over the weapons beside it too (their caption included) and the Vote button's row over them */
   let top = on ? r.top : innerHeight;
   for (const e of document.querySelectorAll(
-    on && !side ? ".hints, .sp-phone:not(.gone), .sp-cap" : ".hints",
+    on && !side ? ".hints, .sp-phone:not(.gone), .sp-cap, .act-row" : ".hints",
   ))
     top = Math.min(top, e.getBoundingClientRect().top || top);
   watch();
