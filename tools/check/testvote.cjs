@@ -43,4 +43,7 @@ const { chromium } = require("playwright");
   for (const m of got) C.fail(m);
   C.noErrors(errs);
   await b.close();
-})();
+})().catch((e) => {
+  C.fail(e);
+  process.exit(1);
+});
