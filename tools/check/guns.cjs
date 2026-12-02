@@ -6,8 +6,7 @@
      gun's ammo (ammo.js), the NPCs' (Sandbox's lists and reach), and
      the feel (headshot odds, the kick's vibration, the swing and fire speeds);
    - specials: each one's entry in the specials list (the picker), its icon as the hotbar and Customize show it;
-   - drawings: each weapon in the hand, its icon, its bullet and trace, as drawings and as pixels;
-   - the Items page (Dead Ducks Arcade's catalog).
+   - drawings: each weapon in the hand, its icon, its bullet and trace, as drawings and as pixels.
    Each part has its own hash in tools/check/guns.json, so a failure says which part changed. After a change I meant:
      PIN=1 node tools/check/run.mjs guns */
 const fs = require("fs"),
@@ -43,7 +42,6 @@ const INIT = fs.readFileSync(
           () => import("./js/l4ddguns.js"),
         ), // (l4ddguns.js before there was one drawing)
         AR = await import("./js/l4ddart.js"),
-        CA = await import("./js/l4ddcatalog.js"),
         KS = await import("./js/kitslots.js").catch(() => ({})), // (the kit's slots: kitslots.js since K2c, l4ddrules.js' before)
         { steadyText } = await import("./js/pxdom.js");
       /* the numbers' sheet: guns.js since there is one (ARMS and kindOf were l4ddrules.js') */
@@ -183,7 +181,6 @@ const INIT = fs.readFileSync(
           ),
         ),
       );
-      out.catalog = hash(steadyText(CA.catalogHTML()));
       return { out, n: ids.length };
     })
     .catch((e) => ({ err: String(e).slice(0, 300) }));

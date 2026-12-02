@@ -208,6 +208,8 @@ const MODES = [
     cabinHome: true, // (Duck Cabin is its own map, where its ghosts and Duck Cabin's Justin live)
     tip: "No rounds, no winners, no pressure: hang out in Duck Cabin. Piano, couches, chalk, a pool, soccer, until you all go back to the lobby. It can only be played on the Duck Cabin map.",
   },
+  /* Sandbox's world on Downpour (sandboxrules.js SB_WORLDS, baseMode): Dead Ducks Arcade's rules without its rounds,
+     never a game of its own since the owner's Dec 2 00:51Z (cmsg_01LTpp6fzv8sfYUR5KoHADKt9KvBc3X3X5G24qShJNpBNk) */
   {
     id: "l4dd",
     push: { melee: 1 }, // (a melee hit pushes its weapon's knock in world px, not the board's 5.76 times: push.js)
@@ -217,19 +219,8 @@ const MODES = [
     downMs: 1000, // (its default: half a second longer than 0.5 s, the owner 2026-11-03 17:15Z)
     hp: "maps", // (its HP: the zombie maps', l4ddrules.js; Sandbox on its maps too, baseMode)
     cat: "special",
-    name: "Dead Ducks Arcade",
-    stats: {
-      title: "Dead Ducks Arcade",
-      rows: [
-        ["Games", "games"],
-        ["Rounds cleared", "rounds"],
-        ["Best round", "titles", "best"],
-        ["Zombies killed", "kills"],
-        ["Jumps", "jumps"],
-      ],
-    },
-    inRandom: false, // (never from Random: Sandbox never ends; Quacky Zombies is vote-only, the owner's, Nov 19 19:53Z)
-    tip: "Zombie ducks are coming, round after round. Revive each other and see how long you last. It plays on the Downpour map.",
+    name: "Downpour",
+    inRandom: false,
   },
   {
     id: "sandbox",
@@ -241,7 +232,7 @@ const MODES = [
 ];
 /* what a mode's all-time stats show, for the Stats window and the shell's totalstats alike (one table, js/statrows.js
    reads it): a title and rows of [label, the key kept in the profile, how to show it] (no how = a plain number) */
-export const statsOf = (m) => modeOf(m === "l4r16" ? "l4dd" : m).stats;
+export const statsOf = (m) => modeOf(m).stats;
 export const modeOf = (id) => MODES.find((m) => m.id === id) || MODES[0];
 /* the room's game's name: a made game mode's own (Sandbox, gmodes.js), else its mode's */
 export const modeName = (s) =>
@@ -251,14 +242,14 @@ export const modeName = (s) =>
 /* Single Player (the owner's, Nov 18): the room on the device with no internet plays only these, and everything that
    lists the games (the votes, Random, Game Settings) lists only these there */
 export const SOLO_MODES = ["hang", "sandbox"];
-/* games taken out of every list (the votes, Random, Game Settings, Single Player): Dead Ducks Arcade (the owner's,
-   Dec 2 00:51Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt9KvBc3X3X5G24qShJNpBNk: we give up on the zombie mode and go back to the
-   basics; its code goes next) */
+/* what is in no list (the votes, Random, Game Settings, Single Player): Sandbox's Downpour world, which was Dead Ducks
+   Arcade (the owner's, Dec 2 00:51Z: we give up on the zombie mode and go back to the basics) */
 const OFF = ["l4dd"];
+export const isOff = (id) => OFF.includes(id);
 const LISTED = MODES.filter((m) => !OFF.includes(m.id));
 export const modesFor = (s) =>
   s && s.solo ? LISTED.filter((m) => SOLO_MODES.includes(m.id)) : LISTED;
-export const CABIN_MODES = ["hang", "l4dd"]; // (Duck Cabin's own games: picking one picks the map)
+export const CABIN_MODES = ["hang"]; // (Duck Cabin's own games: picking one picks the map)
 /* the three kinds of game on the Game Settings screen's Game mode page. Duck Cabin's own games sit with the others
    (Hangout with the social games, Quacky Zombies by Mad God Justin with the special ones); the Map page's Duck Cabin
    row lists them on their own */
@@ -355,11 +346,6 @@ ${[
 <circle cx="25" cy="5" r="3" fill="#ffe9a8" stroke="#1c1c28" stroke-width="1"/><rect x="2" y="20" width="26" height="3" rx="1.5" fill="#37a046" stroke="#1c1c28" stroke-width="1"/>
 <path d="M4 21L15 3L26 21Z" fill="#a85a26" stroke="#1c1c28" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.5 21L15 9.5L21.5 21Z" fill="#6e3a17" stroke="#1c1c28" stroke-width="1"/>
 <rect x="12.6" y="14" width="4.8" height="7" rx="1" fill="#ffd23f" stroke="#1c1c28" stroke-width="1"/></svg>`,
-  l4dd: (m, size) =>
-    `<svg viewBox="0 0 30 24" width="${size}" height="${size * 0.8}" role="img" aria-label="${esc(m.name)}">
-<ellipse cx="14" cy="14.4" rx="10.6" ry="8.6" fill="#3f7a34" stroke="#1c1c28" stroke-width="1.2"/><path d="M23.6 14.6l5 1.2-5 2.4z" fill="#b06a1e" stroke="#1c1c28" stroke-width=".9" stroke-linejoin="round"/>
-<path d="M16 9.6l3.6 3.6M19.6 9.6L16 13.2" stroke="#1c1c28" stroke-width="1.5" stroke-linecap="round"/><path d="M8.4 18.4c2.4 1.4 5.6 1.4 8 .2" stroke="#1c1c28" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-<path d="M3 3.4l3.4 4.2M6.6 2.4l.4 4.6M1.6 7.4l4 1.4" stroke="#c0182b" stroke-width="1.3" stroke-linecap="round"/></svg>`,
   sandbox: (m, size) =>
     `<svg viewBox="0 0 30 24" width="${size}" height="${size * 0.8}" role="img" aria-label="${esc(m.name)}">
 <path d="M2 12H28V21.4C28 22.3 27.3 23 26.4 23H3.6C2.7 23 2 22.3 2 21.4Z" fill="#e8c27a" stroke="#1c1c28" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 12C6 9.6 9.4 10.8 13 12C17 13.2 22 9.8 28 12" fill="#f4d998" stroke="#1c1c28" stroke-width="1.1" stroke-linejoin="round"/>

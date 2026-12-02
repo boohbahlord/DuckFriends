@@ -3,7 +3,7 @@
    own). Why its own file: it is the walk over one kind of ground, as zombiepath.js is the ways over the map, and
    zombies.js had grown past the 1,500 lines a file may have (tools/health/metrics.mjs). Moved as it was, unchanged */
 import * as GS from "./hangout/stationmap.js";
-import { SPECIAL_Z, GRAVITY } from "./gamedefaults.js";
+import { GRAVITY } from "./gamedefaults.js";
 import {
   heightAt,
   deckH,
@@ -198,7 +198,7 @@ export const jumpZ = (z) => {
         ((z.x - x0) * dx + (z.y - y0) * dy) / (dx * dx + dy * dy || 1),
       ),
     );
-  if (z.j[8]) return h0 + (h1 - h0) * u + z.j[8] * flight(u, z.j[9]); // (the Flyer's leap, or a thrown one: zombies.js flyerStep, arcOf)
+  if (z.j[8]) return h0 + (h1 - h0) * u + z.j[8] * flight(u, z.j[9]); // (a thrown one: arcOf)
   if (z.j[7]) return h0 + (h1 - h0) * u * u; // (a fall: faster as it goes, dropOff)
   return (
     h0 +
@@ -208,22 +208,17 @@ export const jumpZ = (z) => {
       : (GRAVITY / 2) * ((dx * dx + dy * dy) / JUMP.speed ** 2) * u * (1 - u))
   ); // (a body from h0 to h1 in the time the way takes at its speed, falling by the one gravity: textbook projectile)
 };
-/* the Flyer's height over its leap's line at u (0 to 1 along it), its top 1: it rises the first SPECIAL_Z.flyer.peak of
-   the way, fast and slowing, and comes down the rest, slow and speeding up as a falling body does (the owner's, Nov 28:
-   "their jump and flight accelerate fast while their fall accelerates downward into normal fall speed") */
+/* a thrown body's height over its line at u (0 to 1 along it), its top 1: it rises the first p of the way, slowing, and
+   comes down the rest, speeding up as a falling body does */
 const flight = (u, p) =>
   u < p ? 1 - (1 - u / p) ** 2 : 1 - ((u - p) / (1 - p)) ** 2;
-/* a leap's top over its line and where along it that top is (0 to 1), its way down a falling body's by the one gravity
-   (gamedefaults.js GRAVITY; the owner's, Dec 1 22:30Z: "Anything that falls should obey the gravity in the game,
-   including the flyer"): L world px along at v px a second. Thrown (rise 0.5), the whole way is a falling body's, up and
-   down. The Flyer (rise: its peak) flies up, then falls, at most `up` px high: a short leap, a lower hop */
-export function arcOf(L, v, rise, up = Infinity) {
-  const down = Math.min((1 - rise) * L, v * Math.sqrt((2 * up) / GRAVITY));
-  return [
-    Math.round((GRAVITY / 2) * (down / v) ** 2 * 10) / 10,
-    L > 0 ? +(1 - down / L).toFixed(3) : rise,
-  ];
-}
+/* a throw's top over its line and where along it that top is (half way): the whole way a falling body's by the one
+   gravity (gamedefaults.js GRAVITY; the owner's, Dec 1 22:30Z: "Anything that falls should obey the gravity in the
+   game"), up and down: L world px along at v px a second */
+export const arcOf = (L, v) => [
+  Math.round((GRAVITY / 2) * (L / 2 / v) ** 2 * 10) / 10,
+  0.5,
+];
 /* a zombie stepping off a roof's edge, or into a hole in it, falls to what's under it and is seen falling, never put
    there at once (the owner's, Nov 28 04:30Z): as a jump (st 8) whose height drops as a falling body's does, from where
    it is to the ground FALL.out px on along (nx, ny), going on at the speed that takes as long as the fall (z.j[7], px a

@@ -578,15 +578,6 @@ export const BY_MODE = {
       d: "A player never defends a take they wrote. Write your own overrides this.",
     },
   ],
-  l4dd: [
-    {
-      k: "wildJustin",
-      n: "Justin in Duck Cabin",
-      c: ON_OFF,
-      cat: "rules",
-      d: "On: Justin is out in Duck Cabin too, as he is on Downpour. He never has a weapon, and zombies go for him. Downpour always has him.",
-    },
-  ],
   vdd: [
     {
       k: "vdTime",

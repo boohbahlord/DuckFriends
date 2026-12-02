@@ -78,7 +78,7 @@ import { useMode, DUCK as DUCK_PX } from "./hangout/layout.js";
 import { GRAVITY } from "./gamedefaults.js";
 import { carsAt } from "./carpush.js";
 
-import { helperOut, tornDown, crateSolid } from "./l4ddrules.js";
+import { helperOut, tornDown } from "./l4ddrules.js";
 
 import { ARMS, GUN_BREEDS, BOARD_GUNS, PISTOLS } from "./guns.js";
 import { magKey } from "./ammo.js";
@@ -184,7 +184,7 @@ export const OPTIONS_DEFAULT = {
   ghostBusy: 1, // 1: no ghost from a duck busy with an activity (chalk, piano, guestbook, cards, a seat …): it just gets up
   justin: 0, // 1: Duck Cabin's Justin walks the boards too, as a joke (js/boardjustin.js); he never counts
   freeRoam: 0, // 1: no answer lock and no talk-it-over step; ducks roam until the turn ends
-  map: "board", // board | sky | pixel | carnival | stars | rabbit | collage | euclid | ec | vellum | tiles | cabin (Duck Cabin: only for its own games, the Cabin ones)
+  map: "board", // board | sky | pixel | carnival | stars | rabbit | collage | euclid | tiles | cabin (Duck Cabin: only for its own games, the Cabin ones)
   mapPick: "vote", // "" (the host's map) | vote (Vote for Map, part of Vote Mode & Map) | random: settled when the game starts
   modesOff: [], // the game modes left out of Random and Vote Mode & Map (Game Settings → Modes in Random & Vote)
   modePick: "vote", // "" (the host's game) | vote (Vote for Game Mode: Vote Mode & Map is on by default, owner 2026-11-04) | random (a new game every round)
@@ -228,7 +228,6 @@ export const OPTIONS_DEFAULT = {
   rainbowDucks: 0, // … Rainbow Ducks (with hideLooks only): the seven rainbow colors and a brown Justin-costume duck, dealt at random
   voteColor: 0, // Vote colors: 1 = a duck takes the color of the tile it stands on (never with Rainbow Ducks)
   tagColor: 0, // … Change player tag color: 1 = the name tag takes the vote color too
-  wildJustin: 1, // Quacky Zombies: 1 = Justin is out in Duck Cabin too, unarmed, as on Downpour (the owner's, Nov 17; Downpour always has him). On by default: the owner's, Nov 17 20:02Z, "he spawns in cabin now by default the same, without a weapon and cannot get a weapon"
   vdTime: 60, // Valentine's Duck Date: seconds a date's timer runs once The Date starts it: 0 (off, no timer button), 60, 90, 120
   tvWrite: 210, // Trivia: seconds to write the questions: 120, 210, 300 or 0 (no limit)
   tvMulti: 1, // … Multiple answers: 1 = a question can have several right answers (never all); 0 = exactly one
@@ -1270,13 +1269,12 @@ export function reduce(state, a, now = Date.now()) {
   }
   return s;
 }
-/* the map as state s has it: its mode's, its cars, its boarded holes torn down, the landed crate. Every action's first
+/* the map as state s has it: its mode's, its cars, its boarded holes torn down. Every action's first
    step, and a screen's each time the host's state comes in (online.js rebuild), so walking agrees with what's there */
 export function syncWorld(state) {
-  useMode(baseMode(state.options)); // (Duck Cabin as the room's mode has it, or Dead Ducks Arcade's Downpour, or Sandbox on one of them: hangout/layout.js)
+  useMode(baseMode(state.options)); // (Duck Cabin as the room's mode has it, or Downpour for Sandbox on it: hangout/layout.js)
   carsAt(state); // (Downpour's cars where the state has them: carpush.js)
   tornDown(state); // (and its boarded holes with every board down, which a duck walks through: l4ddrules.js)
-  crateSolid(state); // (Dead Ducks Arcade's supply crate, landed: a box nothing walks through)
 }
 function reduceStep(state, a, now) {
   syncWorld(state);

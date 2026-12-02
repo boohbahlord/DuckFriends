@@ -10,7 +10,7 @@
    two songs. No music in Dead Ducks Arcade's rounds (the game itself, not its lobby), only in its rests. The lobby's countdown to
    the start fades the music out, gone by its last 2 seconds, and Vote for game mode and Vote for map have none (the
    owner, Nov 17 20:37Z). What the duck? only comes up
-   in a room whose map is a scary one (Nous Within Kenoma, Shelter Sky & Null), never on a happy map or on the menus.
+   in a room whose map is a scary one (Shelter Sky & Null), never on a happy map or on the menus.
 
    No pops (CLAUDE.md): every file starts and ends at silence; each song has its own level (a gain) that only ever glides,
    from 0 as it starts and to 0 before it stops, set a little ahead of the clock; the music bar's slider glides too. */
@@ -76,8 +76,8 @@ const HAPPY = [
 const SAD = names.filter((n) => !HAPPY.includes(n));
 /* the owner (Nov 16): What the duck? plays on the scarier maps, as a part of the shuffle, and never on a happy one */
 const SCARY_SONGS = ["What the duck?"],
-  SCARY_MAPS = ["nwk", "collage"];
-/* the owner: no music in Dead Ducks Arcade's rounds, until we figure out what fits them (its rests have it: noMusic) */
+  SCARY_MAPS = ["collage"];
+/* the owner: no music in a game on the zombie maps (Sandbox on Downpour), as there was none in its rounds */
 const QUIET = ["l4dd"];
 
 /* 100% music: under the game. The songs' files are about 7 dB louder than the old songs were made, so this keeps them as
@@ -180,21 +180,7 @@ const quietGame = () => {
     ? s
     : null;
 };
-/* the owner's (Dec 1 22:18Z): in a rest the room's songs come back, fading in slowly as the rest starts and out quickly
-   as it ends (or as everyone readies up and cuts it short). REST_IN: the slow glide's time constant (s; most of the way
-   up in about 3 of them) */
-const REST_IN = 2.5;
-let DIR = null; // (director.js, once a quiet game is on: by then the game's modules are all loaded)
-const noMusic = () => {
-  const s = quietGame();
-  if (!s) return false;
-  if (!DIR)
-    import("./director.js").then(
-      (m) => (DIR = m),
-      () => {},
-    ); // (not loaded yet: quiet till it is)
-  return !DIR || !DIR.resting(s, clockNow());
-};
+const noMusic = () => !!quietGame();
 /* the owner (Nov 17 20:37Z): "the music fades out when the lobby count starts and the is gone by the last two seconds IF
    it is counting or delayed to couunt", and "in the vote game mode and vote map section there is no music now" */
 const COUNT_GONE = 2000; // ms before the countdown's end the music is gone by
@@ -489,7 +475,7 @@ function sync() {
   } else stop();
   if (ac && playing) {
     if (counting()) countFade();
-    else level(quietGame() ? REST_IN : 0.15);
+    else level(0.15);
   }
 }
 /* browsers hold all sound until the page is first used, and which event counts differs (a finger's tap only counts once

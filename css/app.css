@@ -4356,28 +4356,6 @@ html.moving .cl-sq {
 .map-euclid .law-mid {
   background: color-mix(in srgb, #000 var(--board-a), transparent);
 }
-/* The King's Festival (vellum.js): only the vellum, its edges a little darker, as on the book's page; tiles as
-   see-through as on every map, names on dark plates */
-.scene.vellum {
-  background: #ba966c;
-} /* (its page: a pixel file, vellum.js) */
-.map-vellum .col {
-  border-right-color: #2b1d1440;
-  box-shadow: inset 0 0 0 0.06rem #2b1d1455;
-}
-.map-vellum .col-name {
-  position: relative;
-  color: #ffad4d;
-  background: #0e0904d9;
-  border-radius: 0.2rem;
-  padding: 0.1rem 0.45rem;
-  text-shadow: none;
-}
-.map-vellum .wyr-or,
-.map-vellum .bb-vs,
-.map-vellum .law-mid {
-  background: color-mix(in srgb, #120904 var(--board-a), transparent);
-}
 /* Carnival Night: the world (pixel files), marquee tiles, fireworks (drawn in the world's pixels: js/maps.js) */
 .scene.carnival {
   background: #0d0722;
@@ -6047,11 +6025,7 @@ html.still .tmeter i {
   margin: 0;
   font-weight: 700;
 }
-.l4-up-s {
-  display: block;
-  font-size: calc(0.72rem * var(--ts));
-  opacity: 0.8;
-}
+
 /* the player menu (hold Tab, or 👥): cards with connection bars and tags */
 .pmenu {
   position: fixed;
@@ -9598,117 +9572,6 @@ html.moving .sc-typing {
   }
 }
 
-/* ---------- Nous Within Kenoma: my book site's page (nwk.js draws it as pixels, its ground is under it) ---------- */
-.scene.nwk {
-  background: #0e0904;
-}
-/* Ether's Crossroads, Nous Within Kenoma's variation: the jester's dungeon under the book's static and strings */
-.ec-stage {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100cqw, 177.78cqh);
-  aspect-ratio: 16 / 9;
-  transform: translate(-50%, -50%);
-}
-.ec-stage img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  user-select: none;
-}
-.ec-flame {
-  position: absolute;
-  display: block;
-}
-.ec-flame svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 0 0.25rem #ffb34799);
-}
-.ecf {
-  opacity: 0;
-}
-.ecf0 {
-  opacity: 1;
-}
-html.moving .ecf {
-  animation: ecflame var(--d, 0.8s) steps(1) infinite;
-}
-html.moving .ecf0 {
-  animation-delay: 0s;
-}
-html.moving .ecf1 {
-  animation-delay: calc(var(--d, 0.8s) / -3);
-}
-html.moving .ecf2 {
-  animation-delay: calc(var(--d, 0.8s) / -1.5);
-}
-@keyframes ecflame {
-  0% {
-    opacity: 1;
-  }
-  33.3% {
-    opacity: 0;
-  }
-}
-.ec-glow {
-  position: absolute;
-  width: 7%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    #ffcf7a99,
-    #ff9a3a40 45%,
-    transparent
-  );
-  pointer-events: none;
-  opacity: 0.75;
-  will-change: opacity, transform;
-}
-.ec-glow.big {
-  width: 22%;
-  background: radial-gradient(
-    closest-side,
-    #ffcf7a80,
-    #ff9a3a33 40%,
-    transparent
-  );
-}
-html.moving .ec-glow {
-  animation: ecglow 2.3s ease-in-out infinite;
-}
-@keyframes ecglow {
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  18% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(1.05);
-  }
-  31% {
-    opacity: 0.62;
-  }
-  47% {
-    opacity: 0.85;
-    transform: translate(-50%, -50%) scale(0.97);
-  }
-  63% {
-    opacity: 0.74;
-  }
-  80% {
-    opacity: 0.92;
-    transform: translate(-50%, -50%) scale(1.03);
-  }
-}
-.nwk-px,
 .made-px {
   position: absolute;
   left: 0;
@@ -9735,25 +9598,10 @@ html.moving .ec-glow {
 html.moving .mm-rabbit {
   animation: rhspin 40s linear infinite;
 }
-.map-nwk .col {
-  border-right-color: #00000040;
-}
-.map-nwk .col-name {
-  color: #f0d1a4;
-  background: #120904cc;
-  border-radius: 0.2rem;
-  padding: 0.1rem 0.45rem;
-  text-shadow: none;
-}
-.map-nwk .wyr-or,
-.map-nwk .bb-vs {
-  background: color-mix(in srgb, #120904 var(--board-a), transparent);
-}
 
-/* the Ether & Kenoma look while the map is played (and on The King's Festival, the book page, in its blackletter): burnt amber, Cascadia Code Extra Light, square corners, thin rules.
+/* the Ether & Kenoma look (a made map's or a Sandbox game mode's): burnt amber, Cascadia Code Extra Light, square corners, thin rules.
    Player names, prompts and seeds keep each player's own font (they set it on themselves). */
-html.map-is-nwk,
-html.map-is-vellum {
+html.map-is-nwk {
   --bg: #150c06;
   --panel: #23150c;
   --panel2: #1b110a;
@@ -9766,7 +9614,7 @@ html.map-is-vellum {
 }
 /* Nous Within Kenoma (owner, Nov 16): my book site's colors; since Nov 17 its terminal's (the amber of its site.css
    html.crt, the owner: "it should also be the same for the Nous Within Kenoma maps"). Each variation takes the colors
-   the site gives its parts (map-is-nwk stays on under them, nwk.js) */
+   the site gives its parts (map-is-nwk stays on under them) */
 html.map-is-nwk {
   --bg: #1a0f04;
   --panel: #1f1205;
@@ -9852,7 +9700,7 @@ html.map-is-nwkfool {
   --nk-hi: #ffffff;
   --nk-tube: #0d0d0d;
 }
-/* Chalice: the page's colors breathe in turns (nwk.js sets --ch-ground, --ch-text and --ch-accent on the page), the
+/* Chalice: the page's colors (--ch-ground, --ch-text and --ch-accent: their still values), the
    letters a light opposite of the page, the buttons and lines the letters' accent */
 html.map-is-nwkchalice {
   --bg: var(--ch-ground, #29171a);
@@ -9904,23 +9752,17 @@ html.map-is-nwk body {
 } /* (on body: the font setting sits on html. The book's terminal letters: the end of this file) */
 html.map-is-nwk .game h1,
 html.map-is-nwk .game h2,
-html.map-is-nwk .win h2,
-html.map-is-vellum .game h1,
-html.map-is-vellum .game h2,
-html.map-is-vellum .win h2 {
+html.map-is-nwk .win h2 {
   color: var(--nk-h1, #ff9a4a);
   text-shadow: 0 0 12px var(--nk-h1g, #c2581c80);
   font-weight: 400;
 }
 html.map-is-nwk .game h3,
-html.map-is-nwk .win h3,
-html.map-is-vellum .game h3,
-html.map-is-vellum .win h3 {
+html.map-is-nwk .win h3 {
   color: var(--nk-h3, #9cc7b9);
   font-weight: 400;
 }
-html.map-is-nwk .btn,
-html.map-is-vellum .btn {
+html.map-is-nwk .btn {
   background: linear-gradient(var(--nk-b1, #96461a), var(--nk-b2, #6a2e0f));
   border: 1px solid var(--nk-bb, #e8994d);
   color: var(--nk-bt, #fbe4c4);
@@ -9930,21 +9772,16 @@ html.map-is-vellum .btn {
   font-weight: 400;
 }
 html.map-is-nwk .btn:hover,
-html.map-is-nwk .btn:focus-visible,
-html.map-is-vellum .btn:hover,
-html.map-is-vellum .btn:focus-visible {
+html.map-is-nwk .btn:focus-visible {
   background: linear-gradient(var(--nk-bh1, #ac531e), var(--nk-bh2, #7e3713));
 }
 html.map-is-nwk .btn.ghost,
-html.map-is-nwk .iconbtn,
-html.map-is-vellum .btn.ghost,
-html.map-is-vellum .iconbtn {
+html.map-is-nwk .iconbtn {
   background: var(--nk-well, #140c06cc);
   border: 1px solid var(--nk-gb, #78512e);
   color: var(--ink);
 }
-html.map-is-nwk .mbar,
-html.map-is-vellum .mbar {
+html.map-is-nwk .mbar {
   background: var(--nk-well, #140c06cc);
   border: 1px solid var(--nk-gb, #78512e);
   box-shadow: none;
@@ -9952,15 +9789,10 @@ html.map-is-vellum .mbar {
 html.map-is-nwk .btn.green,
 html.map-is-nwk .btn.red,
 html.map-is-nwk .btn.purple,
-html.map-is-nwk .btn.yellow,
-html.map-is-vellum .btn.green,
-html.map-is-vellum .btn.red,
-html.map-is-vellum .btn.purple,
-html.map-is-vellum .btn.yellow {
+html.map-is-nwk .btn.yellow {
   border-color: var(--nk-bb, #e8994d);
 }
-html.map-is-nwk .btn:disabled,
-html.map-is-vellum .btn:disabled {
+html.map-is-nwk .btn:disabled {
   opacity: 0.5;
 }
 html.map-is-nwk .panel,
@@ -9977,22 +9809,7 @@ html.map-is-nwk .jumps-slot,
 html.map-is-nwk #jumps,
 html.map-is-nwk .pmenu,
 html.map-is-nwk .votebox,
-html.map-is-nwk kbd,
-html.map-is-vellum .panel,
-html.map-is-vellum .question,
-html.map-is-vellum .win,
-html.map-is-vellum .dock-panel,
-html.map-is-vellum .statbox,
-html.map-is-vellum .award,
-html.map-is-vellum .who-chip,
-html.map-is-vellum .tile,
-html.map-is-vellum .toast,
-html.map-is-vellum .ctx,
-html.map-is-vellum .jumps-slot,
-html.map-is-vellum #jumps,
-html.map-is-vellum .pmenu,
-html.map-is-vellum .votebox,
-html.map-is-vellum kbd {
+html.map-is-nwk kbd {
   border-width: 1px;
   border-color: var(--line);
   border-radius: 0.2rem;
@@ -10002,22 +9819,15 @@ html.map-is-nwk .panel,
 html.map-is-nwk .question,
 html.map-is-nwk .win,
 html.map-is-nwk .dock-panel,
-html.map-is-nwk .statbox,
-html.map-is-vellum .panel,
-html.map-is-vellum .question,
-html.map-is-vellum .win,
-html.map-is-vellum .dock-panel,
-html.map-is-vellum .statbox {
+html.map-is-nwk .statbox {
   background: var(--nk-plate, #23150cea);
 }
-html.map-is-nwk .question::before,
-html.map-is-vellum .question::before {
+html.map-is-nwk .question::before {
   border-width: 1px;
   border-color: var(--line);
   background: var(--panel);
 }
-html.map-is-nwk .pod-title,
-html.map-is-vellum .pod-title {
+html.map-is-nwk .pod-title {
   background: var(--nk-plate, #23150cea);
   border: 1px solid var(--line);
   border-radius: 0.2rem;
@@ -10025,54 +9835,41 @@ html.map-is-vellum .pod-title {
   box-shadow: 0 0 1rem #000a;
   max-width: 100%;
 } /* the thin letters on a plate, off the bricks */
-html.map-is-nwk .cols,
-html.map-is-vellum .cols {
+html.map-is-nwk .cols {
   border-width: 1px;
   border-color: var(--line);
   border-radius: 0.2rem;
   box-shadow: 0 0 1rem #000a;
 }
-html.map-is-nwk .tile[aria-pressed="true"],
-html.map-is-vellum .tile[aria-pressed="true"] {
+html.map-is-nwk .tile[aria-pressed="true"] {
   background: linear-gradient(var(--nk-b1, #96461a), var(--nk-b2, #6a2e0f));
   color: var(--nk-bt, #fbe4c4);
   border-color: var(--nk-bb, #e8994d);
 }
 html.map-is-nwk .timer,
 html.map-is-nwk .gbar .round,
-html.map-is-nwk .gbar .phase,
-html.map-is-vellum .timer,
-html.map-is-vellum .gbar .round,
-html.map-is-vellum .gbar .phase {
+html.map-is-nwk .gbar .phase {
   font-family: var(--font);
 }
-html.map-is-nwk .gbar .phase,
-html.map-is-vellum .gbar .phase {
+html.map-is-nwk .gbar .phase {
   color: var(--nk-h1, #ff9a4a);
   text-shadow: 0 0 10px var(--nk-h1g, #c2581c70);
 }
-html.map-is-nwk .lord-say,
-html.map-is-vellum .lord-say {
+html.map-is-nwk .lord-say {
   font-weight: 400;
   text-shadow:
     0 0 0.5rem #000,
     0 0.1rem 0 #000;
 }
 html.map-is-nwk .game .gbar,
-html.map-is-nwk .game .bbar,
-html.map-is-vellum .game .gbar,
-html.map-is-vellum .game .bbar {
+html.map-is-nwk .game .bbar {
   background: var(--nk-bar, #120904c4);
   border-color: var(--soft);
 }
 html.map-is-nwk input:not([type]),
 html.map-is-nwk input[type="text"],
 html.map-is-nwk textarea,
-html.map-is-nwk select,
-html.map-is-vellum input:not([type]),
-html.map-is-vellum input[type="text"],
-html.map-is-vellum textarea,
-html.map-is-vellum select {
+html.map-is-nwk select {
   background: var(--nk-field, #120904);
   border-width: 1px;
   border-color: var(--nk-gb, #78512e);
@@ -10080,208 +9877,18 @@ html.map-is-vellum select {
   color: var(--ink);
 }
 html.map-is-nwk .seed-box,
-html.map-is-nwk .seed-disc,
-html.map-is-vellum .seed-box,
-html.map-is-vellum .seed-disc {
+html.map-is-nwk .seed-disc {
   border-width: 1px;
 }
-html.map-is-nwk .tmeter i,
-html.map-is-vellum .tmeter i {
+html.map-is-nwk .tmeter i {
   background: linear-gradient(
     90deg,
     var(--nk-b1, #96461a),
     var(--nk-bb, #e8994d)
   );
 }
-html.map-is-nwk .tmeter i,
-html.map-is-vellum .tmeter i {
+html.map-is-nwk .tmeter i {
   animation: none;
-}
-
-/* The King's Festival takes the Ether & Kenoma look above, in the colors of my book site's burnt amber (owner
-   2026-11-06: the burnt amber look, following what the book site does: near-black like an amber terminal, amber
-   letters, a burnt orange accent, dark hairlines; source/theme/site.css :root there), in the chapter's blackletter
-   (Grenze Gotisch) for every letter. Dyslexic mode keeps its clear letters,
-   and players their own fonts on names and prompts. Meters and keys in the same amber; the HP blocks the game's
-   heart red. */
-html.map-is-vellum {
-  --bg: #0e0904;
-  --panel: #170e06;
-  --panel2: #090502;
-  --ink: #ffad4d;
-  --dim: #d9893a;
-  --line: #3d2410;
-  --soft: #2a180a;
-}
-html.map-is-vellum .game h1,
-html.map-is-vellum .game h2,
-html.map-is-vellum .win h2,
-html.map-is-vellum .gbar .phase {
-  color: #ff8a1f;
-  text-shadow: none;
-}
-html.map-is-vellum .game h3,
-html.map-is-vellum .win h3 {
-  color: #ffc070;
-}
-html.map-is-vellum .btn,
-html.map-is-vellum .tile[aria-pressed="true"] {
-  background: #ff8a1f;
-  border: 1px solid #ff8a1f;
-  color: #0e0904;
-  box-shadow: none;
-}
-html.map-is-vellum .btn:hover,
-html.map-is-vellum .btn:focus-visible {
-  background: #ffc070;
-  border-color: #ffc070;
-}
-html.map-is-vellum .btn.green,
-html.map-is-vellum .btn.red,
-html.map-is-vellum .btn.purple,
-html.map-is-vellum .btn.yellow {
-  border-color: #ff8a1f;
-}
-html.map-is-vellum .btn.ghost,
-html.map-is-vellum .iconbtn,
-html.map-is-vellum .mbar {
-  background: #0e0904e0;
-  border: 1px solid #3d2410;
-  color: #ff8a1f;
-}
-html.map-is-vellum .btn.ghost:hover,
-html.map-is-vellum .iconbtn:hover {
-  border-color: #ffc070;
-  color: #ffc070;
-}
-html.map-is-vellum .panel,
-html.map-is-vellum .question,
-html.map-is-vellum .win,
-html.map-is-vellum .dock-panel,
-html.map-is-vellum .statbox,
-html.map-is-vellum .pod-title {
-  background: #170e06f0;
-}
-html.map-is-vellum .panel,
-html.map-is-vellum .question,
-html.map-is-vellum .win,
-html.map-is-vellum .dock-panel,
-html.map-is-vellum .statbox,
-html.map-is-vellum .award,
-html.map-is-vellum .who-chip,
-html.map-is-vellum .tile,
-html.map-is-vellum .toast,
-html.map-is-vellum .ctx,
-html.map-is-vellum .jumps-slot,
-html.map-is-vellum #jumps,
-html.map-is-vellum .pmenu,
-html.map-is-vellum .votebox,
-html.map-is-vellum kbd,
-html.map-is-vellum .pod-title,
-html.map-is-vellum .question::before,
-html.map-is-vellum .cols {
-  border-color: #3d2410;
-}
-html.map-is-vellum .question::before {
-  background: #170e06;
-}
-html.map-is-vellum .game .gbar,
-html.map-is-vellum .game .bbar {
-  background: #0e0904e6;
-  border-color: #3d2410;
-}
-html.map-is-vellum input:not([type]),
-html.map-is-vellum input[type="text"],
-html.map-is-vellum textarea,
-html.map-is-vellum select {
-  background: #090502;
-  border-color: #3d2410;
-  color: #ffad4d;
-}
-html.map-is-vellum .tmeter {
-  background: #090502;
-  border-color: #3d2410;
-}
-html.map-is-vellum .tmeter i {
-  background: linear-gradient(90deg, #d9893a, #ff8a1f);
-}
-html.map-is-vellum:not(.dys) body {
-  font-weight: 500;
-  --font: "Grenze Gotisch", "Old English Text MT", serif;
-  --fun: "Grenze Gotisch", "Old English Text MT", serif;
-} /* (on body: the font setting sits on html) */
-html.map-is-vellum .hk,
-html.map-is-vellum .l4s {
-  border-radius: 0.2rem;
-  border: 1px solid #3d2410;
-  background: #0e0904d0;
-}
-html.map-is-vellum .hk b {
-  color: #d9893a;
-}
-html.map-is-vellum .hk.on {
-  border-color: #ff8a1f;
-  background: #ff8a1f40;
-  box-shadow: 0 0 0.5rem #ff8a1f70;
-}
-html.map-is-vellum .hk.on::after {
-  background: #ff8a1f;
-  box-shadow: 0 0 0.25rem #ff8a1f;
-}
-html.map-is-vellum .sp-slot {
-  border-radius: 0.2rem;
-  border-width: 1px;
-}
-html.map-is-vellum .sp-slot[class*="k-"] {
-  background: color-mix(in srgb, var(--c) 30%, #0e0904d9);
-}
-html.map-is-vellum .sp-slot[class*="k-"].mid {
-  background: color-mix(in srgb, var(--c) 52%, #0e0904cc);
-  border-color: #ff8a1f;
-}
-html.map-is-vellum .hpm-bar {
-  background: linear-gradient(#ffc070, #ff8a1f 50%, #b8560f);
-  border-color: #0e0904;
-  border-radius: calc(var(--h) * 0.12);
-  box-shadow:
-    inset 0 calc(var(--h) * 0.07) 0 #ffe0b060,
-    0 0 0.5rem #ff8a1f40;
-}
-html.map-is-vellum .hpm-blocks {
-  background: #120904;
-  border-color: #120904;
-  border-radius: calc(var(--h) * 0.06);
-}
-html.map-is-vellum .hpm-blocks i {
-  border-radius: 0;
-}
-html.map-is-vellum .hpm-blocks i::before {
-  background: linear-gradient(#e0473f 0 20%, #b3191f 20% 66%, #7a0f14 66%);
-}
-html.map-is-vellum .hpm-badge > circle:nth-of-type(2) {
-  fill: #ff8a1f;
-}
-html.map-is-vellum .hpm-badge > circle:nth-of-type(3) {
-  fill: #170e06;
-  stroke: #0e0904;
-}
-html.map-is-vellum .hpm-badge > circle:nth-of-type(4) {
-  fill: #2a180a;
-}
-html.map-is-vellum .hpm-badge > path:nth-of-type(2) {
-  fill: #c8202a;
-  stroke: #4a0a0e;
-}
-html.map-is-vellum .hpm-stam {
-  background: #120904;
-  border-color: #120904;
-  border-radius: 0.1rem;
-}
-html.map-is-vellum .hpm-stam i {
-  background: linear-gradient(#ffc070, #d9893a);
-}
-html.map-is-vellum .hpm-stam.tired i {
-  background: #6a5040;
 }
 
 /* Bicker Brackets: the cards still being written light up, apart from what was already written */
@@ -10447,9 +10054,7 @@ html.map-is-vellum .hpm-stam.tired i {
 .map-carnival .law-mid {
   background: color-mix(in srgb, #1a0b2e var(--board-a), transparent);
 }
-.map-nwk .law-mid {
-  background: color-mix(in srgb, #120904 var(--board-a), transparent);
-}
+
 .law-board .ducks {
   z-index: 2;
 }
@@ -14723,34 +14328,8 @@ html.still:not(.low) .l4z.dead.nuked {
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.12);
   opacity: 0.6; /* (more see-through: the owner's, Nov 16) */
 }
-.l4-hud {
-  position: absolute;
-  top: calc(0.75rem + clamp(1rem, 2.6vw, 1.45rem));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 31000;
-  pointer-events: none;
-  will-change: transform; /* (a layer of its own: the board's shake moved it by parts of a pixel, and its words were drawn again at each one) */
-  font-family: "Lilita One", sans-serif;
-  font-size: clamp(1rem, 2.6vw, 1.45rem);
-  line-height: 1;
-  color: #dc143c;
-  white-space: nowrap;
-  -webkit-text-stroke: 0.07em #2a0408;
-  paint-order: stroke fill;
-} /* (under my points, in their size and font: the owner's, Nov 23 00:32Z) */
-.l4-rline {
-  display: block;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.l4-rline.on {
-  opacity: 1;
-}
-.l4-rline.gone {
-  opacity: 0;
-  transition-duration: 2s;
-} /* (roundline.js: in, 12 s, then slowly away; "Rest phase" stays) */
+
+/* (roundline.js: in, 12 s, then slowly away; "Rest phase" stays) */
 /* the end box (the owner's, Nov 19 19:27Z): "that box should be a lot more transparent ... the words inside of it and its
    information isn't transparent at all", not at the center of the screen on a computer ("maybe it can be bigger on PC"),
    "make it to where it doesn't show up instantly. It only shows up like 3 seconds after": no dark backdrop, so my dead
@@ -14818,38 +14397,6 @@ html.still:not(.low) .l4z.dead.nuked {
   gap: 0.5rem;
   margin-top: 0.8rem;
 }
-/* between rounds: End turn (Ready before round 1) under my points, and a line of what it waits for */
-/* where the Ready / End turn button's top is (a drop's name between rounds goes under it: .l4-waiting .l4-got) */
-.l4-board {
-  --l4-end-top: calc(
-    1.4rem + clamp(1.7rem, 4.6vw, 2.8rem) + clamp(1rem, 2.6vw, 1.45rem)
-  );
-}
-.l4-end {
-  position: absolute;
-  top: var(--l4-end-top);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 31000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  width: max-content;
-  max-width: calc(100% - 2rem);
-}
-.l4-end[hidden] {
-  display: none;
-}
-/* on a phone the exit vote button at the top left reaches into the middle, so the button starts 1rem lower (never
-   beside it; the board's --ui-top margin stays) */
-@media (max-width: 700px) {
-  .l4-board {
-    --l4-end-top: calc(
-      2.4rem + clamp(1.7rem, 4.6vw, 2.8rem) + clamp(1rem, 2.6vw, 1.45rem)
-    );
-  }
-}
 /* a phone on its side, in a game: Jumps in the very middle of the screen, the context button (Sit, Use, ... kept in
    its place unseen when nothing is near: hangout/world.js buttonHTML) to its left, and as much room left empty on its
    right, so the button's place never pushes Jumps over (the owner's, Nov 18 15:18Z: "the jump cpunt not being in the
@@ -14867,34 +14414,8 @@ html.phone-land .game .bbar .bbar-c > .gact {
 html.phone-land .game .bbar .bbar-c > .jumps-slot {
   grid-column: 2;
 }
-/* a phone on its side: the Ready / End turn button in the bottom middle of the board, just above Jumps (the owner's,
-   Nov 18 15:18Z: "the ready button on mobile should be in the bottom middle of the screen WHEN it's in horizontal") */
-html.phone-land .l4-end {
-  top: auto;
-  bottom: 4.2rem; /* (the board runs under the bottom row: the button sits just over Jumps, never on it) */
-}
-.l4-end .btn {
-  font-size: 1rem;
-  padding: 0.4rem 1rem;
-}
-.l4-end-n {
-  margin-left: 0.3em;
-  opacity: 0.75;
-  font-size: 0.85em;
-}
-.l4-end-say {
-  font-size: 0.85rem;
-  color: #f4e7b0;
-  text-align: center;
-  text-shadow: 0 0.06em 0.2em #000;
-}
-.l4-waiting .l4-got {
-  top: calc(var(--l4-end-top) + 4.6rem);
-} /* (a drop taken between rounds, or the merchant come: its name just under the Ready button and its line, high over
-     my duck, never on it: the owner's, Dec 1 22:26Z, "a little bit higher, not just right on top of the duck") */
-html.phone-land .l4-waiting .l4-got {
-  top: 22%;
-} /* (a phone on its side: the button is at the bottom, so the name goes where a drop's always does) */
+
+/* (a phone on its side: the button is at the bottom, so the name goes where a drop's always does) */
 /* my sprint: a thin dark mana-blue bar under my name, gone while it's full */
 .l4-sprint {
   position: absolute;
@@ -15069,71 +14590,7 @@ html.moving .l4-ammo.rl {
 .l4-heat.off {
   opacity: 0;
 }
-/* a Flyer holding my duck: its meter under the bars (flymeter.js, the owner's, Nov 28): black, a red line sweeping it,
-   a white line flashing where to strike, the Flyer's HP in its middle; the slot box and the heat meter step aside */
-.l4-fly {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + max(0.62rem, var(--bt, 0rem)));
-  translate: calc(-50% + var(--fx, 0px)) 0; /* (--fx: kept on the board, l4dd.js flyLight) */
-  --hpw: 2.3rem; /* (the Flyer's HP, in its own end: the lines never cover it) */
-  width: 9rem;
-  height: 1.15rem;
-  background: #0b0b0f;
-  border: 0.1rem solid #000;
-  box-shadow: 0 0 0 0.08rem #fff5;
-  overflow: hidden;
-  transition: opacity 0.2s;
-}
-.l4-fly.off {
-  opacity: 0;
-}
-.l4-fly b {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 0.26rem;
-  translate: -50% 0;
-  z-index: 1;
-}
-.l4-fly .w {
-  left: calc(var(--hpw) + var(--w, 0.5) * (100% - var(--hpw)));
-  background: #fff;
-  box-shadow: 0 0 0 0.08rem #000;
-}
-html.moving .l4-fly .w {
-  animation: l4-fly-blink 0.24s steps(1) infinite;
-}
-.l4-fly .r {
-  left: calc(var(--hpw) + var(--r, 0) * (100% - var(--hpw)));
-  background: #ff2d3a;
-  box-shadow: 0 0 0 0.08rem #000;
-  z-index: 2;
-}
-.l4-fly em {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--hpw);
-  display: grid;
-  place-items: center;
-  border-right: 0.08rem solid #3a3c46;
-  font: 700 0.62rem/1 var(--font, inherit);
-  font-style: normal;
-  color: #ff8a90;
-}
-.l4-fly.hit {
-  background: #3a0d12;
-}
-@keyframes l4-fly-blink {
-  50% {
-    opacity: 0.55;
-  }
-}
-.flying .l4-peek,
-.flying .l4-heat,
-.l4z.riding .l4z-hp {
-  display: none;
-}
+
 .l4-heat i {
   width: 0.4rem;
   height: 0.24rem;
@@ -15599,10 +15056,7 @@ html.moving .l4-heat.hot::after {
   color: #ffd23f;
   font-weight: inherit;
 }
-/* Downpour: the trooper's body gone from round 12, his pool of blood left (l4ddrules.js troopTick) */
-.trooper-gone .gs-trooper {
-  display: none;
-}
+
 /* Justin's blood, spreading under him once he's down (l4dd.js seePool); placed at its middle */
 .l4-jpool {
   position: absolute;
@@ -15661,13 +15115,7 @@ html.moving .l4-heat.hot::after {
       inset 0 -0.3rem 0.5rem #0006;
   }
 }
-/* Justin's Butler's shop: the guestbook's page; each upgrade a row (its picture, name, what it does, how many bought,
-   the price); his words at the bottom */
-.hang-book.l4-shop {
-  bottom: auto;
-  height: auto;
-  max-height: calc(100% - 1.2rem);
-} /* (as tall as its rows: no empty page under them) */
+/* (as tall as its rows: no empty page under them) */
 /* the secret in the bathroom: Justin bending to the bowl, a bite at a time */
 .l4-egg .hang-npc-body img {
   transform-origin: 50% 100%;
@@ -15681,290 +15129,13 @@ html.moving .l4-heat.hot::after {
 /* (each :has() looks only where those pieces live: the shop on the world's board, a window on the page, a dock's panel
    or the players list on the game's screen. Written as a search of the whole page, as they were, they were 59% of the
    page's style matching in Downpour, every time the jump pad or Exit Downpour restyled: A2, Nov 22) */
-.screen:has(> .gmain > * > .l4-shopping) .tpad,
-.screen:has(> .gmain > * > .l4-shopping) .cabin-end,
 body:has(> .win-back) .screen > .cabin-end,
 .screen:has(> * > .dock-panel:not([hidden]), > .pmenu:not([hidden]))
   > .cabin-end {
   visibility: hidden;
 } /* (on a phone the jump and aim buttons step aside for it: they sat over its last row; Exit Cabin too: it sat on its
      tabs) */
-/* (and Exit Downpour / Leave Sandbox / End Cabin hide while the text chat, the terminal, the pause menu, the players list or
-   any window is open: the owner, Nov 21, "that exit downpour shouldn't be in the way when i open text chat, terminal, pause
-   menu, or any menu or window in sandbox", on a computer and a phone) */
-.l4-shopping .l4-hud,
-.l4-shopping .l4-pts,
-.l4-shopping .l4-end {
-  visibility: hidden;
-} /* (while it's open, "Round N" and my points make way for it: it shows my points itself) */
-.l4-shop-pts {
-  margin-left: auto;
-  font-family: "Lilita One", sans-serif;
-  font-size: calc(1.05rem * var(--ts));
-  color: #f4e7b0;
-  white-space: nowrap;
-}
-.l4-shop-pts b {
-  color: #ffd23f;
-  font-weight: inherit;
-}
-.l4-shop-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.l4-shop-list ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-/* his guns, under the upgrades: no level dots, a wider button (Buy 190, Refill 40) */
-.l4-shop-h {
-  margin: 0.3rem 0 0;
-  font-family: "Lilita One", sans-serif;
-  font-weight: 400;
-  font-size: calc(1rem * var(--ts));
-  color: #f4e7b0;
-}
-.l4-up.l4-buyw {
-  grid-template-columns: 2.2rem 1fr 6.4rem;
-}
-.l4-buyw .l4orb {
-  width: 2.2rem;
-  height: 2.2rem;
-}
-/* on a computer his window is wider and shows what he sells in 2 columns, scrolling down as a page; a phone keeps one
-   (the owner's, Nov 29 02:44Z) */
-@media (min-width: 700px) {
-  html.keyboard .hang-book.l4-shop {
-    width: min(46rem, 70%);
-  }
-  html.keyboard .l4-shop-list ul.l4-shop-guns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.l4-up {
-  display: grid;
-  grid-template-columns: 2.2rem 1fr auto 4.2rem;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 0.7rem;
-  background: var(--panel2);
-  border: 0.13rem solid var(--soft);
-}
-.l4-up-ic {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-}
-.l4-up-ic svg {
-  width: 100%;
-  height: 100%;
-}
-.l4-up-t {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.15;
-}
-.l4-up-t b {
-  font-size: calc(1rem * var(--ts));
-}
-.l4-up-t small {
-  color: var(--dim);
-  font-size: calc(0.8rem * var(--ts));
-}
-/* how many of it the merchant has, after its name */
-.l4-up-n {
-  color: var(--dim);
-  font-size: 0.85em;
-}
-.l4-up-lv {
-  display: flex;
-  gap: 0.2rem;
-}
-.l4-up-lv i {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: #0006;
-  box-shadow: inset 0 0 0 0.08rem #ffd23f88;
-}
-.l4-up-lv i.on {
-  background: #ffd23f;
-}
-.l4-up-buy {
-  width: 100%;
-  justify-content: center;
-  position: relative; /* (its hold's stripe: .holding) */
-  overflow: hidden;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-/* its two tabs: the shop, and every item in this mode, each category under its heading; a tap on an item opens what
-   it does and its numbers (l4ddcatalog.js) */
-.l4-shop-tabs {
-  margin: 0;
-}
-.l4-cat {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.l4-cat-it {
-  border-radius: 0.7rem;
-  background: var(--panel2);
-  border: 0.13rem solid var(--soft);
-}
-.l4-cat-it > summary {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.3rem 0.5rem;
-  cursor: pointer;
-  list-style: none;
-  font-size: calc(1rem * var(--ts));
-}
-.l4-cat-it > summary::-webkit-details-marker {
-  display: none;
-}
-.l4-cat-it > summary::after {
-  content: "+";
-  margin-left: auto;
-  font-weight: 700;
-  color: var(--dim);
-}
-.l4-cat-it[open] > summary::after {
-  content: "–";
-}
-.l4-cat-it .l4orb {
-  width: 2.2rem;
-  height: 2.2rem;
-}
-.l4-cat-drop {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-}
-.l4-cat-drop svg {
-  width: 100%;
-  height: 100%;
-}
-.l4-cat-body {
-  padding: 0 0.6rem 0.5rem 3.25rem;
-  font-size: calc(0.85rem * var(--ts));
-}
-.l4-cat-body p {
-  margin: 0 0 0.3rem;
-}
-.l4-cat-body dl {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.15rem 0.8rem;
-}
-.l4-cat-body dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.l4-cat-body dt {
-  color: var(--dim);
-}
-.l4-cat-body dd {
-  margin: 0;
-  font-weight: 700;
-  color: #ffd23f;
-  text-align: right;
-}
-.l4-shop-say {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.1rem 0.2rem 0;
-  font-size: calc(0.92rem * var(--ts));
-  color: var(--ink);
-}
-.l4-shop-me {
-  flex: none;
-  width: 2.5rem;
-}
-.l4-shop-me svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-/* the merchant on the board (l4dd.js drawMerchant): facing the way he walks, fading as he jumps off the balcony or
-   drops over the fence, lying on his side once dead; "Sold out" when his stock is gone */
-.l4-merchant .hang-npc-body img {
-  transition: opacity 0.5s;
-}
-.l4-merchant.flip .hang-npc-body img {
-  transform: scaleX(-1);
-}
-.l4-merchant.gone .hang-npc-body img,
-.l4-merchant.gone .hang-npc-name {
-  opacity: 0;
-}
-.l4-merchant.dead .hang-npc-body img {
-  transform: rotate(-90deg) translate(-12%, 18%);
-  transform-origin: 50% 85%;
-}
-.l4-merchant.dead .hang-npc-name {
-  opacity: 0.6;
-}
-/* hurt, he is anyone else (the owner's, Nov 18 15:35Z; l4dd.js drawMerchant): his HP as a player's red blocks behind
-   the letters of his tag once he's lost one, and the thin white (Phil's knife) and blue (his sprint) bars under it as
-   mine; the soldier, whose name is hidden, has a tag that is his HP bar only (as the other ducks' here), nothing until
-   he's hurt */
-.l4-merchant.php:not(.dead) .gduck-hp {
-  display: block;
-}
-.l4-merchant.php:not(.dead) .hang-npc-name {
-  opacity: 0.92;
-  text-shadow:
-    0 0 0.1rem #000,
-    0 0 0.1rem #000,
-    0 0.05rem 0.05rem #000;
-}
-.l4-merchant .hang-npc-name.bar-only {
-  width: 2.6rem;
-  height: 0.42rem;
-  padding: 0;
-}
-.l4-merchant:not(.php) .hang-npc-name.bar-only,
-.l4-merchant.dead .hang-npc-name.bar-only {
-  background: none;
-  outline: none;
-  box-shadow: none;
-}
-.l4-merchant.dead .l4-sprint,
-.l4-merchant.dead .l4-cool {
-  display: none;
-}
-.l4-up.l4-sold {
-  display: block;
-  text-align: center;
-  color: var(--ink);
-  opacity: 0.75;
-}
+
 /* on a phone: the slots are in the specials' slider (hotbar.js), each in its color, the count under it */
 .sp-slot[class*="k-"] {
   background: color-mix(in srgb, var(--c) 34%, rgb(10 12 20 / 0.7));
@@ -16019,304 +15190,10 @@ body:has(> .win-back) .screen > .cabin-end,
     display: none;
   }
 }
-/* Dead Ducks Arcade's power box (l4ddpowerui.js): the box on the balcony (96 x 150, its foot 8 up from the bottom), the
-   count under it after E, its fuel sign's words; a part or a jerry can lying about, bobbing; everyone's pool of parts at
-   the middle left (small on a phone) */
-.l4-pw {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.l4-pw img {
-  position: absolute;
-  left: calc(
-    -61px * var(--k, 1)
-  ); /* (the cabinet's middle over its foot; the fuel sign on its left) */
-  top: calc(-142px * var(--k, 1));
-  width: calc(96px * var(--k, 1));
-  height: calc(150px * var(--k, 1));
-  filter: drop-shadow(0 0 0 #0000);
-}
-.l4-pw.on img {
-  filter: drop-shadow(0 0 calc(6px * var(--k, 1)) #7dff9a66);
-}
-.l4-pw-n,
-.l4-pw-fuel {
-  position: absolute;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-weight: 800;
-  color: #f4f4f0;
-  text-shadow:
-    0 1px 2px #000,
-    0 0 4px #000;
-}
-.l4-pw-n {
-  left: calc(
-    -24px * var(--k, 1)
-  ); /* (under the box's left half: a duck at it stands in front of its middle) */
-  top: calc(4px * var(--k, 1));
-  font-size: calc(18px * var(--k, 1));
-  padding: 0 0.4em;
-  border-radius: 0.4em;
-  background: rgba(10, 12, 24, 0.7);
-}
-.l4-pw-fuel {
-  left: calc(-46px * var(--k, 1));
-  top: calc(-116px * var(--k, 1));
-  font-size: calc(11px * var(--k, 1));
-}
-/* the gas meter under the power box (l4ddpowerui.js gasMeter): twelve boxes, yellow, a little see-through */
-.l4-pw-gas {
-  position: absolute;
-  left: calc(-61px * var(--k, 1));
-  top: calc(30px * var(--k, 1));
-  width: calc(96px * var(--k, 1));
-}
-.l4-gas {
-  display: flex;
-  gap: calc(1.5px * var(--k, 1));
-  padding: calc(2px * var(--k, 1));
-  box-sizing: border-box;
-  background: rgba(18, 12, 4, 0.55);
-  border: calc(1.5px * var(--k, 1)) solid rgba(60, 44, 8, 0.7);
-  border-radius: calc(3px * var(--k, 1));
-  opacity: 0.85;
-}
-.l4-gas i {
-  flex: 1;
-  height: calc(7px * var(--k, 1));
-  min-width: 0;
-  border-radius: calc(1px * var(--k, 1));
-  background: rgba(255, 255, 255, 0.08);
-}
-.l4-gas i.on {
-  background: linear-gradient(#fff1a0 0 25%, #ffd92e 25% 65%, #d9a800 65%);
-}
-/* the Angel machine on the stage (l4ddangelui.js: 130 x 150, its foot 8 up from the bottom, in the middle) */
-.l4-am {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.l4-am img {
-  position: absolute;
-  left: calc(-65px * var(--k, 1));
-  top: calc(-142px * var(--k, 1));
-  width: calc(130px * var(--k, 1));
-  height: calc(150px * var(--k, 1));
-}
-.l4-am.thru img,
-.l4-am.thru .l4-am-static,
-.l4-am.thru .l4-am-label {
-  opacity: 0.38;
-} /* (Downpour: over my duck behind it, as the walls: .hp.thru) */
-/* its static (the owner's, Nov 17 17:41Z): see-through grey and white specks over the whole machine, cut to its shape
-   (l4ddangelui.js sets the mask to its drawing), fizzing all the time */
-.l4-am-static {
-  position: absolute;
-  left: calc(-65px * var(--k, 1));
-  top: calc(-142px * var(--k, 1));
-  width: calc(130px * var(--k, 1));
-  height: calc(150px * var(--k, 1));
-  background-size: calc(48px * var(--k, 1));
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
-  opacity: 0.32;
-  animation: am-static 0.36s steps(1) infinite;
-}
-.l4-am.thru .l4-am-static {
-  opacity: 0.12;
-}
-@keyframes am-static {
-  0% {
-    background-position: 0 0;
-  }
-  25% {
-    background-position: calc(-31px * var(--k, 1)) calc(-17px * var(--k, 1));
-  }
-  50% {
-    background-position: calc(-13px * var(--k, 1)) calc(-41px * var(--k, 1));
-  }
-  75% {
-    background-position: calc(-43px * var(--k, 1)) calc(-7px * var(--k, 1));
-  }
-}
-/* its name on its base's front, in my book site's terminal letters and burnt amber, glowing */
-.l4-am-label {
-  position: absolute;
-  left: calc(-59px * var(--k, 1));
-  top: calc(-20px * var(--k, 1));
-  width: calc(118px * var(--k, 1));
-  height: calc(14px * var(--k, 1));
-  display: grid;
-  place-items: center;
-  font-family: "NWK VT", "NWK Plex", Consolas, monospace;
-  font-size: calc(13px * var(--k, 1));
-  line-height: 1;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: #ffad4d;
-  text-shadow:
-    0 0 calc(2px * var(--k, 1)) #ff8a1f,
-    0 0 calc(5px * var(--k, 1)) #ff8a1f99;
-  background: #0e0904d9;
-  border: calc(1px * var(--k, 1)) solid #3d2410;
-  border-radius: calc(2px * var(--k, 1));
-}
-.l4-pk {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(40px * var(--k, 1));
-  height: calc(40px * var(--k, 1));
-  margin: calc(-46px * var(--k, 1)) 0 0 calc(-20px * var(--k, 1));
-  pointer-events: none;
-}
-.l4-pk.on-top {
-  margin-top: calc(-40px * var(--k, 1));
-}
-.l4-pk i {
-  position: absolute;
-  inset: 0;
-  display: block;
-  filter: drop-shadow(0 0 3px #ffe9a0) drop-shadow(0 0 8px #ffd23f88);
-  animation: l4-drop-bob 1.6s ease-in-out infinite;
-}
-.l4-pk svg,
-.l4-parts svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.l4-parts {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 31000;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 10px;
-  background: rgba(10, 12, 24, 0.45);
-  pointer-events: none;
-}
-/* its two rows: the parts found, then the jerry cans (l4ddpowerui.js), each can with its gas in percent under it */
-.l4-row {
-  display: flex;
-  gap: 6px;
-}
-.l4-part {
-  position: relative;
-  display: block;
-  width: 40px;
-  height: 40px;
-  animation: l4-part-in 0.5s ease-out;
-}
-.l4-cans .l4-part {
-  margin-bottom: 0.7rem;
-}
-.l4-part small {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  transform: translateX(-50%);
-  font-size: 0.62rem;
-  font-weight: 700;
-  line-height: 1.1;
-  color: #ffd2a0;
-  text-shadow: 0 1px 2px #000;
-  white-space: nowrap;
-}
-.l4-cans-max {
-  font-size: 0.55rem;
-  line-height: 1;
-  color: var(--dim, #b8b8c8);
-  white-space: nowrap;
-}
-/* a jerry can on the ground, in its orange orb (it glows: .l4orb.c-orange) */
-.l4-pk.k-can i {
-  filter: none;
-}
-.l4-pk.k-can .l4orb {
-  width: 100%;
-  height: 100%;
-}
-.l4-pk.k-can .l4orb svg {
-  width: 72%;
-  height: 72%;
-}
-@keyframes l4-part-in {
-  0% {
-    transform: scale(1.8);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-@media (max-width: 760px), (max-height: 520px) {
-  .l4-parts {
-    left: 6px;
-    gap: 3px;
-    padding: 3px;
-    border-radius: 7px;
-  }
-  .l4-part {
-    width: 22px;
-    height: 22px;
-  }
-  .l4-row {
-    gap: 3px;
-  }
-  .l4-part small {
-    font-size: 0.5rem;
-  }
-  .l4-cans .l4-part {
-    margin-bottom: 0.55rem;
-  }
-}
+
 /* Quacky Zombies' drops: the symbol floats over the floor, bobbing, with a green glow and a ring of light under it; in
    its last 10 s it blinks (l4dddrops.js draws them) */
-/* Downpour's roof flare while it burns (l4dd.js flareDraw): a red glow that flickers, fading at the end (--f) */
-.l4-flare {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.l4-flare-px {
-  position: absolute;
-  image-rendering: pixelated;
-  opacity: var(--f, 1);
-  mix-blend-mode: screen;
-} /* (its glow: pixels of the grid's size, drawn by l4dd.js flarePic, flickering there) */
-.l4-crate {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(44px * var(--k, 1));
-  height: calc(52px * var(--k, 1));
-  margin: calc(-52px * var(--k, 1)) 0 0 calc(-22px * var(--k, 1));
-  pointer-events: none;
-}
-.l4-crate svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+
 .l4-drop {
   position: absolute;
   left: 0;
@@ -16403,12 +15280,6 @@ body:has(> .win-back) .screen > .cabin-end,
   gap: 0.3rem;
   width: max-content;
   max-width: calc(100% - 1rem);
-}
-.l4-on.low {
-  /* (under the Ready / End turn button between rounds) */
-  top: calc(
-    5.6rem + clamp(1.7rem, 4.6vw, 2.8rem) + clamp(1rem, 2.6vw, 1.45rem)
-  );
 }
 .l4-on-k em {
   font-style: normal;
@@ -16498,39 +15369,7 @@ body:has(> .win-back) .screen > .cabin-end,
   background: #fff;
   opacity: 0;
 }
-/* Sale: the Butler and the fireplace breathe a shiny gold */
-.l4-sale {
-  animation: l4-sale 1.8s ease-in-out infinite;
-}
-@keyframes l4-sale {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 0.15rem #ffd23f88);
-  }
-  50% {
-    filter: drop-shadow(0 0 0.55rem #ffd23f) drop-shadow(0 0 0.15rem #fff6c0)
-      brightness(1.12);
-  }
-}
-/* the Sale's word, in gold metal letters (l4dd.js l4Got) */
-.l4-got-gold {
-  font-size: 1.3em;
-  letter-spacing: 0.03em;
-  color: #ffd23f;
-  background: linear-gradient(
-    180deg,
-    #fff6c0 0%,
-    #ffd23f 38%,
-    #c98a12 52%,
-    #ffe58a 70%,
-    #b07408 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.04em #5a3a00;
-  filter: drop-shadow(0 0.05em 0 #3a2400) drop-shadow(0 0 0.35em #ffd23f88);
-}
+
 /* Max Ammo: every hotbar box flashes in its own color, quickly fading (l4dd.js l4Got) */
 .l4-flash {
   animation: l4-flash 0.7s ease-out;
@@ -16628,33 +15467,6 @@ body:has(> .win-back) .screen > .cabin-end,
   100% {
     opacity: 0;
   }
-}
-/* "The Merchant has Arrived" stays 3 s, then fades over 1 s (the owner's, Nov 19 12:59Z: "shouldnt be too short or too long
-   and then fade away"; it was 2.2 s in all, the fade only the last half second) */
-.l4-got.merchant.on {
-  animation: l4-got-merchant 4s ease-out forwards;
-}
-@keyframes l4-got-merchant {
-  0% {
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-} /* (fading in and out, no pop: the owner's, Nov 30 04:25Z, "it doesn't have to ... sound like a party") */
-/* its words: the HUD's own crimson, font and size ("Round N", .l4-hud), not party letters (the owner's, Nov 30 04:25Z:
-   "smaller in text and size ... matches the UI of the Dead Duck arcade and color scheme, maybe red") */
-.l4-got-merchant {
-  font-size: clamp(1rem, 2.6vw, 1.45rem);
-  color: #dc143c;
-  -webkit-text-stroke: 0.07em #2a0408;
-  white-space: nowrap;
 }
 /* the Nuke (l4dd.js nukeScreen, owner 2026-11-16): grey pixel static over the whole board, the map grey for 7 s, then
    its colors slowly coming back; "Nuke" in crimson blood letters that hold still through it; its bodies lie 15 s */
@@ -17348,39 +16160,7 @@ html.keyboard .hp-pop:not(.small) {
     transform: translateY(-1.4rem);
   }
 }
-.l4-burst {
-  position: absolute;
-  z-index: 39;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.l4-burst i {
-  position: absolute;
-  left: calc(var(--r) / -2);
-  top: calc(var(--r) / -2);
-  width: var(--r);
-  height: var(--r);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e0384c, #7d1424 70%);
-  animation: l4-blood 0.75s cubic-bezier(0.2, 0.7, 0.4, 1) both;
-}
-.l4-spray i {
-  animation-duration: 0.55s; /* (the neck's small spurts: quicker, one after another) */
-}
-@keyframes l4-blood {
-  0% {
-    transform: translate(0, 0) scale(0.6);
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--x), calc(var(--y) + 1.6rem)) scale(1);
-    opacity: 0;
-  }
-}
+
 /* a miss: "missed" over the zombie, small and white, rising and fading as the HP numbers (game.js, the l4miss fx) */
 .l4-miss {
   position: absolute;
@@ -18492,7 +17272,6 @@ html.pixel .hpm-stam,
 html.pixel .invent [type="color"],
 html.pixel .jumps-slot.jk,
 html.pixel .l4-board .gduck-name,
-html.pixel .l4-cat-it,
 html.pixel .l4-line,
 html.pixel .l4-map,
 html.pixel .l4-on-k,
@@ -18502,7 +17281,6 @@ html.pixel .l4-cool,
 html.pixel .l4-ammo,
 html.pixel .l4-heat,
 html.pixel .l4-heat i,
-html.pixel .l4-up,
 html.pixel .l4hp i,
 html.pixel .l4s,
 html.pixel .l4s small,
@@ -18518,13 +17296,11 @@ html.pixel .lord-name,
 html.pixel .lord-tip,
 html.pixel .map-carnival .col-name,
 html.pixel .map-collage .col-name,
-html.pixel .map-nwk .col-name,
 html.pixel .map-euclid .col-name,
 html.pixel .map-pixel .col-name,
 html.pixel .map-rabbit .col-name,
 html.pixel .map-sky .col-name,
 html.pixel .map-stars .col-name,
-html.pixel .map-vellum .col-name,
 html.pixel .mbar,
 html.pixel .mbar-def,
 html.pixel .mc-b,
@@ -18630,33 +17406,6 @@ html.pixel.map-is-nwk input[type="text"],
 html.pixel.map-is-nwk kbd,
 html.pixel.map-is-nwk select,
 html.pixel.map-is-nwk textarea,
-html.pixel.map-is-vellum #jumps,
-html.pixel.map-is-vellum .award,
-html.pixel.map-is-vellum .btn,
-html.pixel.map-is-vellum .cols,
-html.pixel.map-is-vellum .ctx,
-html.pixel.map-is-vellum .dock-panel,
-html.pixel.map-is-vellum .hk,
-html.pixel.map-is-vellum .hpm-blocks i,
-html.pixel.map-is-vellum .hpm-stam,
-html.pixel.map-is-vellum .jumps-slot,
-html.pixel.map-is-vellum .l4s,
-html.pixel.map-is-vellum .panel,
-html.pixel.map-is-vellum .pmenu,
-html.pixel.map-is-vellum .pod-title,
-html.pixel.map-is-vellum .question,
-html.pixel.map-is-vellum .sp-slot,
-html.pixel.map-is-vellum .statbox,
-html.pixel.map-is-vellum .tile,
-html.pixel.map-is-vellum .toast,
-html.pixel.map-is-vellum .votebox,
-html.pixel.map-is-vellum .who-chip,
-html.pixel.map-is-vellum .win,
-html.pixel.map-is-vellum input:not([type]),
-html.pixel.map-is-vellum input[type="text"],
-html.pixel.map-is-vellum kbd,
-html.pixel.map-is-vellum select,
-html.pixel.map-is-vellum textarea,
 html.pixel input:not([type]),
 html.pixel input[type="text"],
 html.pixel kbd,
@@ -18853,9 +17602,7 @@ html.pixel .l4s {
 html.pixel .l4s:disabled {
   cursor: var(--cur-arrow), default;
 }
-html.pixel .l4-cat-it > summary {
-  cursor: var(--cur-hand), pointer;
-}
+
 html.pixel .tv-mark {
   cursor: var(--cur-hand), pointer;
 }
@@ -19259,53 +18006,8 @@ html.phone-land .front-btns .btn.big {
 }
 
 /* ---------- Dead Ducks Arcade's glows (the owner, Nov 17) ---------- */
-/* between rounds: the thin yellow square round each of Downpour's gas pumps (l4dd.js restSquares) */
-.l4-restsq {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  z-index: 3; /* (on the floor, under the ducks) */
-  pointer-events: none;
-}
-.l4-restsq polygon {
-  fill: #ffd23f14;
-  stroke: #ffd23f;
-  stroke-width: calc(2.4px * var(--k, 1));
-  stroke-linejoin: round;
-}
-/* the Angel machine breathes a soft crimson; the generator (the power box, and Downpour's)
-   an electric yellow; the Butler and the Priest a soft golden metal */
-html.moving .l4-board .l4-am img {
-  animation: l4-glow-am 2.6s ease-in-out infinite;
-}
-@keyframes l4-glow-am {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 calc(4px * var(--k, 1)) #c0182e99);
-  }
-  50% {
-    filter: drop-shadow(0 0 calc(12px * var(--k, 1)) #e0283eee)
-      drop-shadow(0 0 calc(3px * var(--k, 1)) #ff6a7acc);
-  }
-}
-html.moving .l4-board .l4-pw img,
-html.moving .l4-board .hp-generator {
-  animation: l4-glow-gen 2.2s ease-in-out infinite;
-}
-@keyframes l4-glow-gen {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 calc(4px * var(--k, 1)) #ffe03a99);
-  }
-  50% {
-    filter: drop-shadow(0 0 calc(11px * var(--k, 1)) #fff27aee)
-      drop-shadow(0 0 calc(3px * var(--k, 1)) #fffbe0cc);
-  }
-}
-html.moving .l4-board .l4-butler:not(.l4-sale, .dead) {
+/* the Butler glows a soft golden metal */
+html.moving .l4-board .l4-butler:not(.dead) {
   animation: l4-glow-gold 3s ease-in-out infinite;
 }
 @keyframes l4-glow-gold {
@@ -21758,7 +20460,6 @@ svg image {
 .dock-l,
 .dock-r,
 .dock-b,
-.l4-hud,
 .l4bar,
 .win-back > .win,
 .act-row {

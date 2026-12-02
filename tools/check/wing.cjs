@@ -7,59 +7,29 @@ const { fakedPage, fail, noErrors } = require("./lib.cjs");
 (async () => {
   const { b, p, errs } = await fakedPage();
   const got = await p.evaluate(async () => {
-    const net = await import("./js/net.js"),
-      R = await import("./js/l4ddrules.js"),
+    const R = await import("./js/l4ddrules.js"),
       Z = await import("./js/zombies.js"),
       Lay = await import("./js/hangout/layout.js"),
       { ARMS } = await import("./js/guns.js"),
       G = await import("./js/gamedefaults.js"),
       BF = await import("./js/boardfire.js");
     Lay.useMode("l4dd", "downpour");
-    window.__fake = true;
-    window.__now = 1.8e12;
-    const room = net.createLocalRoom({ name: "P", test: true, computers: 0 });
-    room.send({
-      t: "options",
-      options: {
-        modePick: "host",
-        mapPick: "host",
-        mode: "l4dd",
-        map: "downpour",
-        botWait: 1,
-        wildJustin: 0,
-      },
-    });
-    room.send({ t: "start" });
+    const { l4Room, oneZombie } = await import("./tools/check/l4room.js");
+    const room = await l4Room("P", (r) => !!r.state.hang.zp, 0, 1);
     const tick = () => {
       window.__now += 100;
       room.send({ t: "tick", id: room.me });
     };
-    for (let k = 0; k < 600; k++) {
-      const L = room.state.hang && room.state.hang.l4,
-        w = L && L.wait;
-      if (w)
-        for (const id of room.state.seat)
-          if (!(w.v || {})[id])
-            room.send({ t: "hang", k: "l4", do: "endturn", on: true, id });
-      if (L && !L.wait && room.state.hang.zp) break;
-      tick();
-    }
     const s = () => room.state,
       me = room.me,
       X = 2000,
       Y = 2600;
     s().pos[me] = { ...s().pos[me], x: X / Lay.W, y: Y / Lay.H, j: 0 };
     const reach = G.ZOMBIE_ROOM.RX * G.ZOMBIE_ROOM.CLAW,
-      plain = (dx) =>
-        Object.assign(Z.newZombie(s(), s().hang.l4, 0, []), {
-          x: X + dx,
-          y: Y,
-          st: 2,
-          hp: 3,
-        });
-    s().hang.l4 = { ...s().hang.l4, n: 999 };
-    const near = plain(reach - 6),
-      far = plain(-(reach + 12));
+      z0 = [await oneZombie(room), await oneZombie(room)],
+      plain = (dx, k) => ({ ...z0[k], x: X + dx, y: Y, st: 2, hp: 3 });
+    const near = plain(reach - 6, 0),
+      far = plain(-(reach + 12), 1);
     Z.store(s(), [near, far], false);
     const wear = () => {
         const k = R.kitOf(s(), me);

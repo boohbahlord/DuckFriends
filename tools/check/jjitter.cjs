@@ -57,8 +57,6 @@ const INIT = path.resolve(__dirname, "../npc-golden/init.js"),
         for (const id of [r.me, J])
           if (l4p[id] && !keep[id]) keep[id] = l4p[id];
         s.hang = { ...s.hang, l4p: { ...l4p, ...keep } };
-        if (s.hang.l4 && s.hang.l4.wait && !(s.hang.l4.wait.v || {})[r.me])
-          r.send({ t: "hang", k: "l4", do: "endturn", on: true, id: r.me });
         beat();
         const q = r.state.pos[J];
         if (q) tr.push([q.x * LY.W, q.y * LY.H]);

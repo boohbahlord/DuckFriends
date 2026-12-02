@@ -48,7 +48,6 @@ export const DROP_OL = {
   nuke: "#a46bff", // (Nuke: violet)
   speed: "#ffffff", // (Speed Boost: white)
   double: "#c8ff3a", // (Double Points: lime, the dollar's)
-  sale: "#ff7aa8", // (Sale: pink)
   coins: "#ffd23f", // (Justin's pocket change: gold)
   can: "#ff8a1a", // (a jerry can, gas: orange)
 };

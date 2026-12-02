@@ -139,7 +139,6 @@ js/front.js TS2339 Property 'onclick' does not exist on type 'Element'.
 js/front.js TS2339 Property 'onclick' does not exist on type 'Element'.
 js/front.js TS2339 Property 'onclick' does not exist on type 'Element'.
 js/front.js TS2339 Property 'onclick' does not exist on type 'Element'.
-js/front.js TS2339 Property 'onclick' does not exist on type 'Element'.
 js/front.js TS2353 Object literal may only specify known properties, and 'onOpen' does not exist in type '{ cls?: string; cover?: boolean; }'.
 js/game.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any, any]'.
 js/game.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any, any]'.
@@ -182,8 +181,6 @@ js/hangout/book.js TS2339 Property 'blur' does not exist on type 'Element'.
 js/hangout/book.js TS2339 Property 'key' does not exist on type 'Event'.
 js/hangout/book.js TS2339 Property 'onclick' does not exist on type 'Element'.
 js/hangout/bricks.js TS2345 Argument of type '{ poly: any[][]; n: number[]; c: number; }' is not assignable to parameter of type '{ poly: any; top: any; }'.
-js/hangout/cabinend.js TS2339 Property 'closest' does not exist on type 'EventTarget'.
-js/hangout/cabinend.js TS2339 Property 'closest' does not exist on type 'EventTarget'.
 js/hangout/cats.js TS2554 Expected 0 arguments, but got 1.
 js/hangout/characters.js TS2339 Property 'style' does not exist on type 'Element'.
 js/hangout/characters.js TS2339 Property 'style' does not exist on type 'Element'.
@@ -235,7 +232,6 @@ js/hangout/layout.js TS2339 Property 'b' does not exist on type 'number | { x0: 
 js/hangout/layout.js TS2339 Property 'block' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'block' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'box' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
-js/hangout/layout.js TS2339 Property 'car' does not exist on type '{ kind: string; x0: number; y0: number; x1: number; y1: number; h: number; key: number; holes: ({ id: string; x0: number; y0: number; x1: number; y1: number; corner?: undefined; } | { id: string; x0: number; y0: number; x1: number; y1: number; corner: string; })[]; bldg: number; }'.
 js/hangout/layout.js TS2339 Property 'fit' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'fit' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'id' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
@@ -251,7 +247,6 @@ js/hangout/layout.js TS2339 Property 'plat' does not exist on type '{ kind: any;
 js/hangout/layout.js TS2339 Property 'roof' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'solid' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'solid' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
-js/hangout/layout.js TS2339 Property 'solid' does not exist on type '{ kind: string; x0: number; y0: number; x1: number; y1: number; h: number; key: number; holes: ({ id: string; x0: number; y0: number; x1: number; y1: number; corner?: undefined; } | { id: string; x0: number; y0: number; x1: number; y1: number; corner: string; })[]; bldg: number; }'.
 js/hangout/layout.js TS2339 Property 'top' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'top' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
 js/hangout/layout.js TS2339 Property 'top' does not exist on type '{ kind: any; x: any; y: any; w: any; d: any; h: any; z: any; }'.
@@ -264,7 +259,6 @@ js/hangout/layout.js TS2365 Operator '<' cannot be applied to types 'number' and
 js/hangout/layoutheights.js TS2345 Argument of type '{ at: number; x0: number; x1: number; side: string; } | { at: number; y0: number; y1: number; side: string; }' is not assignable to parameter of type '{ at: number; x0: number; x1: number; side: string; }'.
 js/hangout/layoutheights.js TS2345 Argument of type '{ at: number; x0: number; x1: number; side: string; } | { at: number; y0: number; y1: number; side: string; }' is not assignable to parameter of type '{ at: number; x0: number; x1: number; side: string; }'.
 js/hangout/npc.js TS2554 Expected 0 arguments, but got 2.
-js/hangout/npcart.js TS2345 Argument of type '{ color: string; face: { id: string; }; outfit: { id: string; }; }' is not assignable to parameter of type '{ color: string; pattern: string; patternColor: string; metal: string; image: any; hat: any; face: any; eyes: string; beak: string; beakColor: string; beakColor2: string; build: number; size: number; special: any; keys: any; spc: any; style: string; outfit: any; }'.
 js/hangout/npcart.js TS2345 Argument of type '{ color: string; face: { id: string; }; outfit: { id: string; }; }' is not assignable to parameter of type '{ color: string; pattern: string; patternColor: string; metal: string; image: any; hat: any; face: any; eyes: string; beak: string; beakColor: string; beakColor2: string; build: number; size: number; special: any; keys: any; spc: any; style: string; outfit: any; }'.
 js/hangout/npcart.js TS2345 Argument of type '{ color: string; face: { id: string; }; outfit: { id: string; }; }' is not assignable to parameter of type '{ color: string; pattern: string; patternColor: string; metal: string; image: any; hat: any; face: any; eyes: string; beak: string; beakColor: string; beakColor2: string; build: number; size: number; special: any; keys: any; spc: any; style: string; outfit: any; }'.
 js/hangout/npcart.js TS2345 Argument of type '{ color: string; }' is not assignable to parameter of type '{ color: string; pattern: string; patternColor: string; metal: string; image: any; hat: any; face: any; eyes: string; beak: string; beakColor: string; beakColor2: string; build: number; size: number; special: any; keys: any; spc: any; style: string; outfit: any; }'.
@@ -348,7 +342,6 @@ js/hangout/stationmap.js TS2339 Property 'x' does not exist on type '{ j: number
 js/hangout/stationmap.js TS2339 Property 'x' does not exist on type '{ j: number; a: any; b: number; }'.
 js/hangout/stationmap.js TS2339 Property 'x' does not exist on type '{ j: number; a: any; b: number; }'.
 js/hangout/stationmap.js TS2339 Property 'x' does not exist on type '{ j: number; a: any; b: number; }'.
-js/hangout/stationmap.js TS2353 Object literal may only specify known properties, and 'hAt' does not exist in type '{ kind: string; x0: number; y0: number; x1: number; y1: number; h: number; key: number; holes: ({ id: string; x0: number; y0: number; x1: number; y1: number; corner?: undefined; } | { id: string; x0: number; y0: number; x1: number; y1: number; corner: string; })[]; bldg: number; }'.
 js/hangout/stationparts.js TS2339 Property 'x' does not exist on type '{ j: number; a: any; b: number; } | { x: any; a: number; b: number; }'.
 js/hangout/stationparts.js TS2339 Property 'x' does not exist on type '{ j: number; a: any; b: number; } | { x: any; a: number; b: number; }'.
 js/hangout/stationparts.js TS2339 Property 'x' does not exist on type '{ j: number; a: any; b: number; }'.
@@ -393,29 +386,15 @@ js/hotbar.js TS2339 Property 'tabIndex' does not exist on type 'Element'.
 js/hotpick.js TS2554 Expected 0 arguments, but got 1.
 js/hpmeter.js TS2339 Property '_fv' does not exist on type 'Element'.
 js/hpmeter.js TS2339 Property '_fv' does not exist on type 'Element'.
-js/hpmeter.js TS2339 Property '_ov' does not exist on type 'Element'.
-js/hpmeter.js TS2339 Property '_ov' does not exist on type 'Element'.
 js/hpmeter.js TS2339 Property '_wh' does not exist on type 'HTMLDivElement'.
 js/hpmeter.js TS2339 Property '_wh' does not exist on type 'HTMLDivElement'.
 js/hpmeter.js TS2339 Property 'hidden' does not exist on type 'Element'.
 js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
 js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
 js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
-js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
-js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
-js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
-js/hpmeter.js TS2339 Property 'style' does not exist on type 'Element'.
 js/hpmeter.js TS2345 Argument of type 'number' is not assignable to parameter of type 'string'.
 js/itemtip.js TS2339 Property 'dataset' does not exist on type 'Element'.
-js/l4dd.js TS2339 Property 'blur' does not exist on type 'Element'.
-js/l4dd.js TS2339 Property 'classList' does not exist on type 'ChildNode'.
-js/l4dd.js TS2339 Property 'classList' does not exist on type 'ChildNode'.
-js/l4dd.js TS2339 Property 'closest' does not exist on type 'EventTarget'.
-js/l4dd.js TS2339 Property 'closest' does not exist on type 'EventTarget'.
-js/l4dd.js TS2339 Property 'closest' does not exist on type 'EventTarget'.
-js/l4dd.js TS2339 Property 'closest' does not exist on type 'EventTarget'.
 js/l4dd.js TS2339 Property 'offsetWidth' does not exist on type 'Element'.
-js/l4dd.js TS2339 Property 'onclick' does not exist on type 'Element'.
 js/l4dd.js TS2339 Property 'style' does not exist on type 'ChildNode'.
 js/l4dd.js TS2339 Property 'style' does not exist on type 'ChildNode'.
 js/l4dd.js TS2339 Property 'style' does not exist on type 'ChildNode'.
@@ -433,12 +412,6 @@ js/l4ddart.js TS2345 Argument of type '{ outfit?: { id: string; }; face?: { id: 
 js/l4ddbar.js TS2339 Property '_k' does not exist on type 'Element'.
 js/l4ddbar.js TS2339 Property '_k' does not exist on type 'Element'.
 js/l4ddbar.js TS2339 Property '_k' does not exist on type 'Element'.
-js/l4ddcatalog.js TS2339 Property 'join' does not exist on type 'string | string[]'.
-js/l4ddmap.js TS2339 Property 'offsetParent' does not exist on type 'Element'.
-js/l4ddpower.js TS2554 Expected 0 arguments, but got 1.
-js/l4ddpowerui.js TS2339 Property 'fuel' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; }'.
-js/l4ddpowerui.js TS2339 Property 'gas' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; }'.
-js/l4ddpowerui.js TS2339 Property 'img' does not exist on type '{ el: HTMLDivElement; sig: string; tr: string; k: number; }'.
 js/l4ddrules.js TS1345 An expression of type 'void' cannot be tested for truthiness.
 js/l4ddrules.js TS2339 Property 'ammo' does not exist on type 'Readonly<{}>'.
 js/l4ddrules.js TS2339 Property 'ammoP' does not exist on type 'Readonly<{}>'.
@@ -459,8 +432,6 @@ js/l4ddrules.js TS2345 Argument of type 'number[]' is not assignable to paramete
 js/l4ddrules.js TS2345 Argument of type 'number[]' is not assignable to parameter of type '[any, any]'.
 js/l4ddrules.js TS2345 Argument of type 'number[]' is not assignable to parameter of type '[any, any]'.
 js/l4ddrules.js TS2345 Argument of type 'number[]' is not assignable to parameter of type '[any, any]'.
-js/l4ddrules.js TS2362 The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
-js/l4ddrules.js TS2363 The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
 js/laserart.js TS2339 Property 'map' does not exist on type 'number | number[]'.
 js/laserart.js TS2362 The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
 js/laserart.js TS2363 The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
@@ -523,7 +494,6 @@ js/music.js TS2339 Property 'at' does not exist on type '() => void'.
 js/music.js TS2339 Property 'at' does not exist on type '() => void'.
 js/music.js TS2339 Property 'at' does not exist on type '() => void'.
 js/music.js TS2345 Argument of type 'string | number' is not assignable to parameter of type 'string'.
-js/net.js TS2339 Property 'umap' does not exist on type '{ open: boolean; passkey: string; max: number; hostId: any; options: { submitTime: number; order: string; share: number; sbMap: string; answerTime: number; catchUp: number; writeCatch: number; endBtn: number; ... 73 more ...; modeRules: {}; }; ... 25 more ...; test: boolean; }'.
 js/notes.js TS2339 Property 'hidden' does not exist on type 'Element'.
 js/notes.js TS2339 Property 'hidden' does not exist on type 'Element'.
 js/notes.js TS2339 Property 'onclick' does not exist on type 'Element'.
@@ -742,8 +712,6 @@ js/specials.js TS2345 Argument of type 'string[]' is not assignable to parameter
 js/specials.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any]'.
 js/specials.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any]'.
 js/specials.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any]'.
-js/specials.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any]'.
-js/specials.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any]'.
 js/stats.js TS2345 Argument of type 'string[]' is not assignable to parameter of type '[any, any, any]'.
 js/stats.js TS2353 Object literal may only specify known properties, and 'onOpen' does not exist in type '{ cls?: string; cover?: boolean; }'.
 js/trivia.js TS2554 Expected 0 arguments, but got 1.
@@ -790,9 +758,7 @@ js/wounds.js TS2339 Property 'dead' does not exist on type '{}'.
 js/wounds.js TS2339 Property 'head' does not exist on type '{}'.
 js/wounds.js TS2339 Property 'look' does not exist on type '{}'.
 js/wounds.js TS2345 Argument of type 'number[]' is not assignable to parameter of type '[any, any, any]'.
-js/zombieroofs.js TS2339 Property 'hood' does not exist on type '{ kind: string; x0: number; y0: number; x1: number; y1: number; h: number; key: number; holes: ({ id: string; x0: number; y0: number; x1: number; y1: number; corner?: undefined; } | { id: string; x0: number; y0: number; x1: number; y1: number; corner: string; })[]; bldg: number; }'.
 js/zombieroofs.js TS2339 Property 'rev' does not exist on type 'Map<any, any>'.
-js/zombieroofs.js TS2339 Property 'solid' does not exist on type '{ kind: string; x0: number; y0: number; x1: number; y1: number; h: number; key: number; holes: ({ id: string; x0: number; y0: number; x1: number; y1: number; corner?: undefined; } | { id: string; x0: number; y0: number; x1: number; y1: number; corner: string; })[]; bldg: number; }'.
 js/zombies.js TS2345 Argument of type 'number[]' is not assignable to parameter of type '[any, any]'.
 js/zombies.js TS2345 Argument of type 'number[]' is not assignable to parameter of type '[any, any]'.
 js/zombies.js TS2363 The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.

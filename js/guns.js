@@ -198,7 +198,7 @@ const pistol = (cool, cal, barrel, mag, reload, speed = ARM_SPEED.handgun) => ({
 export const ARMS = {
   knife: {
     kind: "melee",
-    dur: MELEE_DUR,
+    dur: 600, // (a starting one, at 25%, deals 150 before it breaks: the owner's, Dec 2 00:56Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtQHbRfS7Ti7mUCz814Bhk6b)
     cool: ARM_COOL.knife,
     dmg: 1,
     swing: ARM_SWING.knife,
@@ -808,22 +808,6 @@ const perSecond = (A) =>
   A.critReload
     ? (A.mag * 1000) / (A.mag * A.cool + A.mag * A.shell)
     : ((A.burst || 1) * 1000) / A.cool;
-/* a gun's damage a second, on average: a hit's damage (its range's middle, the .50 BMG's rolls by their weights) times
-   its pellets and its hits a second (the director: director.js firepower); 0 for anything not a gun */
-const midOf = ([lo, hi]) => (lo + hi) / 2;
-const avgDmg = (A) =>
-  A.rolls
-    ? A.rolls.reduce((t, [k, r]) => t + k * midOf(r), 0) /
-      A.rolls.reduce((t, [k]) => t + k, 0)
-    : Array.isArray(A.dmg)
-      ? midOf(A.dmg)
-      : +A.dmg || 1;
-export const dpsOf = (w) => {
-  const A = ARMS[w];
-  return A && A.kind === "ranged" && A.cool
-    ? avgDmg(A) * (A.pellets || 1) * perSecond(A)
-    : 0;
-};
 export const critOf = (w, dr = 0) => {
   if (chargedFull(w, dr)) return 1; // (a bow drawn or a swing charged full: a sure crit, bowdraw.js)
   const A = ARMS[w];

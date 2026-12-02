@@ -23,7 +23,7 @@ const ROOT = path.join(__dirname, ".."),
 /* [the original in tools/pixel-src, its size in pixels (width, height), how it's made]. A size is about the most the
    game ever shows it at, one pixel to the grid's square on a computer (about 2 css px: pixel.js grid), so the game
    never has to show it bigger than its own pixels. How: "avg" (each pixel the average of what it covers, the game's
-   colors) or "keep" (already pixel art, of its own colors: every 4th pixel of it, as it is) */
+   colors) */
 const MODES = [
   "aod",
   "bb",
@@ -42,8 +42,6 @@ const TV = ["bath", "board", "ec", "kitten", "rabbit", "stars", "static"];
 const ITEMS = [
   ["maps/rabbit-hole.jpg", 640, 360, "avg"],
   ["maps/starry-night.jpg", 720, 405, "avg"],
-  ["maps/ethers-crossroads.png", 320, 180, "keep"], // (drawn 4 times its size: its own pixels, back at their size)
-  ["maps/vellum.webp", 565, 835, "avg"],
   ["maps/duck-cabin.jpg", 640, 534, "avg"],
   ["maps/downpour.jpg", 640, 360, "avg"],
   ...MODES.map((m) => [`modes/${m}.webp`, 480, 270, "avg"]),
@@ -51,9 +49,7 @@ const ITEMS = [
 ];
 /* the map vote's pictures (the owner's, Nov 19 20:04Z: its pictures were made on the device, black for seconds on a
    slow phone). Each is the map's own drawing (tools/pixel-src/backdrops.js), drawn big in the page and made into
-   pixels the same way; the size is about the most the vote ever shows one at (a quarter of its 70rem box). Nous Within
-   Kenoma's are a still of the map itself instead (its static, its one-pixel strings and its lights are drawn as pixels
-   already: the still is taken at the grid's size, one of its pixels for each) */
+   pixels the same way; the size is about the most the vote ever shows one at (a quarter of its 70rem box) */
 const VOTE = [160, 90];
 /* the lobby's and Game Settings' picture of each map (and Sandbox's whole-map looks), the same way: art.js artBackdrop
    shows it, and no drawing of the map ships (the owner's, Nov 19 23:26Z: "we don't have the leftover image behind.
@@ -110,87 +106,23 @@ async function madeTile(page, id, w, h) {
     [id, w, h],
   );
 }
-/* a still of a map itself (Nous Within Kenoma's), as the map vote showed it moving: the map in a box of w × h of the
-   grid's squares (2 css px each, at one screen pixel to a css px), a screenshot, then one of its pixels for each square
-   (the one the pixel filter keeps: pxbake.js grid) through the game's colors. A PNG's bytes, as base64 */
-async function madeStill(page, id, w, h) {
-  const G = 2;
-  await page.evaluate(
-    async ([id, w, h, G]) => {
-      if (!document.querySelector("link[data-app]")) {
-        const l = document.createElement("link");
-        l.rel = "stylesheet";
-        l.href = "/css/app.css";
-        l.dataset.app = "";
-        document.head.append(l);
-        await new Promise((ok) => (l.onload = ok));
-      }
-      document.body.style.margin = "0";
-      const box = document.createElement("div");
-      box.id = "still";
-      box.style.cssText = `position:relative;width:${w * G}px;height:${h * G}px;overflow:hidden;background:#000`;
-      document.body.replaceChildren(box);
-      const { mountPreview } = await import("/js/maps.js");
-      window.__still = mountPreview(box, id);
-      for (let i = 0; i < 30; i++) {
-        window.__still.update(performance.now());
-        await new Promise((ok) => requestAnimationFrame(ok));
-      }
-    },
-    [id, w, h, G],
-  );
-  await page.waitForTimeout(300);
-  const shot = await page.locator("#still").screenshot();
-  return page.evaluate(
-    async ([b64, w, h, G]) => {
-      const { applyPalette } = await import("/js/pixelpalette.js");
-      window.__still.destroy();
-      const img = new Image();
-      img.src = "data:image/png;base64," + b64;
-      await img.decode();
-      const a = document.createElement("canvas");
-      a.width = img.naturalWidth;
-      a.height = img.naturalHeight;
-      const ax = a.getContext("2d", { willReadFrequently: true });
-      ax.drawImage(img, 0, 0);
-      const src = ax.getImageData(0, 0, a.width, a.height).data,
-        out = new ImageData(w, h),
-        at = G / 2 - 1;
-      for (let j = 0; j < h; j++)
-        for (let i = 0; i < w; i++) {
-          const s = ((j * G + at) * a.width + i * G + at) * 4,
-            o = (j * w + i) * 4;
-          for (let k = 0; k < 4; k++) out.data[o + k] = src[s + k];
-          out.data[o + 3] = 255;
-        }
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      c.getContext("2d").putImageData(applyPalette(out), 0, 0);
-      return c.toDataURL("image/png").split(",")[1];
-    },
-    [shot.toString("base64"), w, h, G],
-  );
-}
 /* the maps' pictures: [file, w, h, how]. The vote's, one for each map (a form shows its map's: vote.js mapTile); the
-   lobby's, one for each map and form, and Duck Cabin. how: "tile" (from its drawing) or "still" (from the map) */
+   lobby's, one for each map and form, and Duck Cabin, each from its drawing */
 async function mapPics(page) {
   return page.evaluate(
     async ([VOTE, PIC]) => {
       const { VOTE_MAPS } = await import("/js/rules.js");
       const { mapForm } = await import("/js/maps.js");
-      const { isNwk } = await import("/js/nwk.js");
-      const how = (m) => (isNwk(m) ? "still" : "tile");
       return [
         ...[...new Set(VOTE_MAPS.map((id) => mapForm(id).map))].map((m) => [
           `vote/${m}.webp`,
           ...VOTE,
-          how(m),
+          "tile",
         ]),
         ...[...VOTE_MAPS, "cabin"].map((id) => [
           `pic/${id}.webp`,
           ...PIC,
-          how(id),
+          "tile",
         ]),
       ];
     },
@@ -234,9 +166,9 @@ function serve() {
 }
 
 /* one picture made into pixels in the page: a PNG's bytes, as base64 */
-async function made(page, src, w, h, how) {
+async function made(page, src, w, h) {
   return page.evaluate(
-    async ([src, w, h, how]) => {
+    async ([src, w, h]) => {
       const { applyPalette } = await import("/js/pixelpalette.js");
       const img = new Image();
       img.src = "/src/" + src;
@@ -245,32 +177,27 @@ async function made(page, src, w, h, how) {
       c.width = w;
       c.height = h;
       const x = c.getContext("2d", { willReadFrequently: true });
-      if (how === "keep") {
-        x.imageSmoothingEnabled = false; // (one of its own pixels for each)
-        x.drawImage(img, 0, 0, w, h);
-      } else {
-        x.imageSmoothingEnabled = true;
-        x.imageSmoothingQuality = "high"; // (as pixel.js make)
-        /* cut to the box's shape first, from the middle, as the game shows it (cover) */
-        const k = Math.max(w / img.naturalWidth, h / img.naturalHeight),
-          sw = w / k,
-          sh = h / k;
-        x.drawImage(
-          img,
-          (img.naturalWidth - sw) / 2,
-          (img.naturalHeight - sh) / 2,
-          sw,
-          sh,
-          0,
-          0,
-          w,
-          h,
-        );
-        x.putImageData(applyPalette(x.getImageData(0, 0, w, h)), 0, 0);
-      }
+      x.imageSmoothingEnabled = true;
+      x.imageSmoothingQuality = "high"; // (as pixel.js make)
+      /* cut to the box's shape first, from the middle, as the game shows it (cover) */
+      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight),
+        sw = w / k,
+        sh = h / k;
+      x.drawImage(
+        img,
+        (img.naturalWidth - sw) / 2,
+        (img.naturalHeight - sh) / 2,
+        sw,
+        sh,
+        0,
+        0,
+        w,
+        h,
+      );
+      x.putImageData(applyPalette(x.getImageData(0, 0, w, h)), 0, 0);
       return c.toDataURL("image/png").split(",")[1];
     },
-    [src, w, h, how],
+    [src, w, h],
   );
 }
 
@@ -288,9 +215,7 @@ async function made(page, src, w, h, how) {
     const png = Buffer.from(
         await (how === "tile"
           ? madeTile(page, path.basename(src, ".webp"), w, h)
-          : how === "still"
-            ? madeStill(page, path.basename(src, ".webp"), w, h)
-            : made(page, src, w, h, how)),
+          : made(page, src, w, h)),
         "base64",
       ),
       out = path.join(OUT, src.replace(/\.\w+$/, ".webp")),
@@ -304,9 +229,7 @@ async function made(page, src, w, h, how) {
       out,
     ]); // (lossless: the pixels stay exactly as made)
     fs.unlinkSync(tmp);
-    const a = /tile|still/.test(how)
-        ? 0
-        : fs.statSync(path.join(SRC, src)).size, // (a map's picture has no original file: the drawing)
+    const a = how === "tile" ? 0 : fs.statSync(path.join(SRC, src)).size, // (a map's picture has no original file: the drawing)
       z = fs.statSync(out).size;
     before += a;
     after += z;

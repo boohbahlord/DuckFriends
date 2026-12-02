@@ -399,9 +399,9 @@ const woundSkin = (ids) => ({
 /* a zombie's picture, made once for each look, marks and wounds (the same ones are the same picture): 64 px wide, its
    shadow under it; n is its number, which picks its marks; hits, its wounds from hits (s.hang.zw) */
 const LOOKS = new Map();
-export function zombieURL(l, n = 0, hits = "", wing = null) {
+export function zombieURL(l, n = 0, hits = "") {
   const w = woundsOf(n, l[6] >= 0),
-    k = [l[3], l[4], l[5], l[6], l[7], l[8], w.join("+"), hits, wing].join();
+    k = [l[3], l[4], l[5], l[6], l[7], l[8], w.join("+"), hits].join();
   if (!LOOKS.has(k)) {
     if (LOOKS.size > 600) LOOKS.clear(); // (wounds make many pictures: I keep only the newest few hundred)
     const sk = woundSkin(w),
@@ -415,7 +415,6 @@ export function zombieURL(l, n = 0, hits = "", wing = null) {
           dead: true,
           skin: { body: sk.body, head: [...sk.head, ...h.inner], out: h.out },
           gone: h.gone,
-          wing, // (its wing lifted in a swing: duck.js POSES)
         }),
       ),
     );
@@ -434,7 +433,7 @@ const unq = (s) =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
-export function zombieDK(l, n = 0, hits = "", wing = null) {
+export function zombieDK(l, n = 0, hits = "") {
   const base = zombieURL(l, n, "");
   let b = DKS.get(base);
   if (b === undefined) {
@@ -447,7 +446,6 @@ export function zombieDK(l, n = 0, hits = "", wing = null) {
   const h = hitsOf(hits);
   return {
     ...b,
-    ...(wing ? { wp: wing } : {}),
     gone: h.gone,
     sk: {
       body: b.sk.body,

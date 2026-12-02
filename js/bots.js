@@ -60,11 +60,8 @@ import {
   l4Up,
   l4Cool,
   kitOf,
-  ptsOf,
   upOf,
-  priceFor,
   maxHp,
-  SHOP,
   isHelper,
   laserHeat,
   wildCrying,
@@ -74,8 +71,6 @@ import {
 } from "./l4ddrules.js";
 import { kindOf, ARMS } from "./guns.js";
 import { cooks } from "./bowdraw.js";
-import { ANGEL } from "./l4ddangel.js";
-import { powerOn } from "./l4ddpower.js";
 import { gunsIn, itemsIn } from "./kitslots.js";
 import { lootAt } from "./l4ddloot.js";
 import { zOf } from "./heights.js";
@@ -837,12 +832,10 @@ function storyBot(s, id, now, wait, late, people, out) {
    A computer goes to a downed teammate and holds E by it; otherwise it shoots the nearest zombie it can see (a ranged
    weapon with something left in it, the melee weapon up close, the medkit when it's hurt), backs away from one that's
    too close, throws a grenade into a crowd now and then, and keeps near the middle of the great room. With no zombie in
-   sight it spends its points on the upgrade the merchant offers it. A ghost or a downed computer does nothing. */
+   sight it goes back near its start spot. A ghost or a downed computer does nothing. */
 const SEE = 460; // world px: how far a computer looks for a zombie to shoot
 const TOO_CLOSE = 95;
 const STEP_MS = 200; // (the TEST room's heartbeat: how far it walks each time)
-const AT = 90; // world px: near enough to the Angel machine
-const readyAt = new Map(); // "computer round" → when it presses End turn (Ready in round 0): a few seconds into the wait
 
 /* the one walk on a walkable map: steps of px toward (tx, ty), as far as far, each one only if ok(nx, ny, z, x, y) lets it
    (z: the height where it stands); [x, y, stopped] */
@@ -948,15 +941,7 @@ export function l4Bot(s, id, now, out) {
   if (lootAt(s, p.x * W, p.y * H, now, zOf(p)))
     out.push({ t: "hang", k: "l4", do: "pick", id }); // (on something on the ground: E, as a player presses it, l4ddloot.js)
   if (isHelper(s, id)) return justinBot(s, id, now, out); // (the fireplace's Justin: his own, better brain)
-  const wait = h.l4.wait;
-  if (wait && !wait.v[id]) {
-    const k = `${id} ${h.l4.r}`;
-    if (!readyAt.has(k)) readyAt.set(k, now + 1500 + Math.random() * 2500);
-    if (now >= readyAt.get(k)) {
-      readyAt.delete(k);
-      out.push({ t: "hang", k: "l4", do: "endturn", on: true, id });
-    }
-  }
+
   const x = p.x * W,
     y = p.y * H,
     far = WALK * walkOf(s, id) * (STEP_MS / 1000) * (upOf(s, id).sp ? 1.1 : 1), // (as fast as my duck: the Walking speed, the Butler's Speed)
@@ -992,7 +977,6 @@ export function l4Bot(s, id, now, out) {
   }
   const home = startSpot(s.seat.indexOf(id));
   if (!best) {
-    if (shopping(s, id, now, x, y, far, m, send, out)) return;
     const [nx, ny] =
       Math.hypot(home.x - x, home.y - y) > 140
         ? mapWalk(
@@ -1055,38 +1039,12 @@ export function l4Bot(s, id, now, out) {
   if (!none && now - (u[w] || 0) >= l4Cool(s, id, w))
     out.push(useOf(id, w, ax, ay));
 }
-/* no zombie in sight: walk to the Angel machine and buy an upgrade, the first it can still get and pay for; true while
-   it's busy with that */
-function shopping(s, id, now, x, y, far, m, send, out) {
-  const pts = ptsOf(s, id),
-    hand = m.sl[1],
-    up = upOf(s, id),
-    want = SHOP.find(
-      (it) =>
-        (up[it.id] || 0) < it.most &&
-        pts >= priceFor(s, id, it.id, up[it.id] || 0),
-    );
-  if (!want || !powerOn(s)) return false; // (it works only with the power on)
-  const [ex, ey] = ANGEL.E,
-    d = Math.hypot(ex - x, ey - y);
-  if (d < AT) {
-    send(x, y, hand, ex - x || 1, ey - y);
-    out.push({ t: "hang", k: "l4", do: "angel", what: want.id, id });
-    return true;
-  }
-  const way = wayTo(x, y, ex, ey, now) || [ex, ey],
-    [nx, ny] = mapWalk(x, y, way[0], way[1], far);
-  send(nx, ny, hand, way[0] - x, way[1] - y);
-  return true;
-}
-
 /* ---------- the fireplace's Justin (the owner's, Nov 4: "make his npc decent or good at the game") ----------
    He plays by every rule a duck does, through the same actions, only better than the computers above: a gun over the
    knife whenever one has anything in it, the knife only once every gun is empty and nothing can be bought. He keeps
    his distance: each heartbeat he tries 16 ways to step and takes the one that leaves him farthest from every zombie with the most open floor ahead (so never into a
    corner), sprinting (with a duck's own 7 seconds of breath) when one gets too close. He revives a downed duck when no
-   zombie is on it, ends the turn between rounds, and shops like the others when the room is clear (no ammo to buy:
-   the merchants never sell it, the owner's, Nov 18 13:46Z). He walks exactly as fast as a duck would: by the time since his last step, at the Walking speed, the
+   zombie is on it. He walks exactly as fast as a duck would: by the time since his last step, at the Walking speed, the
    Butler's Speed and an adrenaline shot (a Speed Boost) */
 const KEEP = 240, // world px: the room he keeps from every zombie
   CLOSE = 150, // nearer than this he sprints away
@@ -1202,9 +1160,8 @@ function justinBot(s, id, now, out) {
     if (seen && gun) shoot(s, id, now, m, gun, seen.z.x - x, seen.z.y - y, out);
     return;
   }
-  /* nothing to fear and nothing to shoot: shop like the others, else stay by the nearest duck */
+  /* nothing to fear and nothing to shoot: stay by the nearest duck */
   if (!seen && d0 > KEEP * 1.5) {
-    if (shopping(s, id, now, x, y, run(false), m, send, out)) return;
     const mate = s.seat
         .filter((t) => t !== id && s.pos[t] && l4Up(s, t))
         .map((t) => ({ x: s.pos[t].x * W, y: s.pos[t].y * H }))

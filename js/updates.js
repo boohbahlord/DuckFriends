@@ -12,6 +12,18 @@ import { openReport, reportLinkHTML } from "./report.js";
 
 export const UPDATES = [
   {
+    id: "v297",
+    deployment: 297,
+    date: "Dec 1, 2026",
+    title: "A smaller game",
+    news: [
+      "Dead Ducks Arcade is gone for good, with its merchant, Flyers, Giants and shop. Downpour lives on in Sandbox, always lit.",
+      "The Nous Within Kenoma maps and The King's Festival are gone.",
+      "The knife lasts longer: a starting one deals 150 damage before it breaks.",
+    ],
+    fixed: ["A weapon a killed zombie drops lands on the floor it fell on."],
+  },
+  {
     id: "v296",
     deployment: 296,
     date: "Dec 1, 2026",

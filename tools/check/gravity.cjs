@@ -40,10 +40,10 @@ const { url, fail, noErrors } = require("./lib.cjs");
       land(d, ARMS.glauncher.speed, false),
     );
     out.reach = D.NADE.REACH;
-    /* 3: a fall's, the Flyer's and a throw's way down: its height's second difference over time */
+    /* 3: a fall's and a throw's way down: its height's second difference over time */
     out.roof = ZR.FALL.g;
-    const accel = (L, v, rise, up) => {
-      const [h, p] = ZR.arcOf(L, v, rise, up),
+    const accel = (L, v) => {
+      const [h, p] = ZR.arcOf(L, v),
         z = (u) =>
           ZR.jumpZ({ x: u * L, y: 0, j: [0, 0, L, 0, 0, 0, 0, v, h, p] }),
         dt = 0.02,
@@ -51,10 +51,7 @@ const { url, fail, noErrors } = require("./lib.cjs");
         u = 0.97 - du;
       return +(-(z(u + du) - 2 * z(u) + z(u - du)) / dt ** 2).toFixed(0);
     };
-    const F = D.SPECIAL_Z.flyer,
-      T = D.SPECIAL_Z.giant.toss;
-    out.flyer = [120, 300].map((L) => accel(L, F.fly, F.peak, F.up));
-    out.toss = [200, 500].map((L) => accel(L, T.fly, 0.5));
+    out.toss = [200, 500].map((L) => accel(L, 420));
     out.zjump = (() => {
       const L = 150,
         v = ZR.JUMP.speed,
@@ -107,7 +104,6 @@ const { url, fail, noErrors } = require("./lib.cjs");
   if (Math.round(got.roof) !== g)
     fail(`a zombie off a roof falls by ${got.roof}`);
   for (const [k, v] of [
-    ["the Flyer", got.flyer],
     ["a thrown zombie", got.toss],
     ["a zombie's jump", [got.zjump]],
   ])

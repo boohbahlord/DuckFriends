@@ -193,62 +193,6 @@
     "ready": ".tpad-jump"
   },
   {
-    "name": "dda-downpour",
-    "options": {
-      "mode": "l4dd"
-    },
-    "frames": 780,
-    "input": [
-      ["key", 10, "KeyD", 800],
-      ["key", 70, "KeyS", 500],
-      ["key", 120, "KeyA", 600],
-      ["key", 120, "KeyW", 600],
-      ["key", 200, "ShiftLeft", 1200],
-      ["key", 200, "KeyD", 1200],
-      ["key", 300, "Space", 100],
-      ["key", 330, "KeyA", 700],
-      ["key", 380, "Space", 100],
-      ["key", 420, "ArrowUp", 500],
-      ["key", 480, "ArrowRight", 400],
-      ["key", 520, "Space", 100],
-      ["key", 540, "KeyS", 700],
-      ["key", 540, "ShiftRight", 700],
-      ["mouse", 5, 0.7, 0.5],
-      ["key", 560, "Digit2", 100],
-      ["click", 580, 0.7, 0.5],
-      ["click", 600, 0.3, 0.4, 500],
-      ["key", 640, "KeyR", 100],
-      ["key", 680, "Digit1", 100],
-      ["click", 690, 0.6, 0.5],
-      ["wheel", 720, 100],
-      ["click", 740, 0.4, 0.6, 300]
-    ],
-    "computers": 1
-  },
-  {
-    "name": "dda-phone",
-    "phone": 1,
-    "options": {
-      "mode": "l4dd"
-    },
-    "frames": 720,
-    "input": [
-      ["drag", 10, 0.5, 0.55, 0.68, 0.55, 250, 900],
-      ["drag", 100, 0.5, 0.55, 0.5, 0.4, 250, 600],
-      ["drag", 180, 0.4, 0.6, 0.55, 0.6, 120, 0],
-      ["drag", 200, 0.4, 0.6, 0.55, 0.6, 120, 1200],
-      ["press", 300, ".tpad-jump"],
-      ["drag", 340, 0.5, 0.6, 0.38, 0.66, 250, 700],
-      ["press", 400, ".tpad-jump"],
-      ["tap", 460, 0.5, 0.5],
-      ["swipe", 520, ".gduck.mine", -0.12, 0, 300],
-      ["swipe", 580, ".tpad-atk", 0.13, 0, 150, 700],
-      ["swipe", 640, ".gduck.mine", 0.12, 0, 300]
-    ],
-    "computers": 1,
-    "ready": ".tpad-jump"
-  },
-  {
     "name": "sb-board",
     "options": {
       "mode": "sandbox",
@@ -424,40 +368,6 @@
       ["press", 450, ".tpad-jump"]
     ],
     "computers": 1
-  },
-  {
-    "name": "dda-pick",
-    "options": {
-      "mode": "l4dd",
-      "wildJustin": 0
-    },
-    "kit": {
-      "sl": ["knife", "handgun", "bow", "adrenaline", "chair"],
-      "g": 2
-    },
-    "frames": 720,
-    "input": [
-      ["mouse", 5, 0.3, 0.5],
-      ["key", 20, "Digit2", 100],
-      ["click", 40, 0.3, 0.5, 100],
-      ["key", 80, "Digit5", 100],
-      ["key", 110, "Digit5", 100],
-      ["key", 140, "Digit5", 100],
-      ["click", 160, 0.3, 0.5, 100],
-      ["click", 200, 0.3, 0.5, 100],
-      ["key", 240, "Digit6", 100],
-      ["click", 260, 0.35, 0.5, 100],
-      ["key", 300, "Digit6", 100],
-      ["key", 330, "Digit3", 100],
-      ["key", 360, "Digit7", 100],
-      ["click", 380, 0.3, 0.45, 100],
-      ["click", 460, 0.3, 0.55, 100],
-      ["click", 540, 0.3, 0.5, 100],
-      ["click", 580, 0.3, 0.5, 100],
-      ["key", 620, "Digit7", 100],
-      ["key", 640, "Digit1", 100],
-      ["click", 660, 0.3, 0.5, 100]
-    ]
   },
   {
     "name": "board-reload",

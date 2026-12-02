@@ -1,8 +1,8 @@
 /* how busy a frame is, steadily enough to judge a change by (Adam's ask, Nov 21 04:47Z): one busy scene, played the
    same way each time, and from a Chrome trace the main thread's and the graphics card's (the GPU process's) busy time
    in each frame: the median and the 95th percentile, with frames a second.
-   The scene: Dead Ducks Arcade on Downpour (or Duck Cabin, or Survival), 3 computers, round 21 by the test command's
-   action, every duck kept up (so a run doesn't change with when they go down). Headless Chromium has no graphics card:
+   The scene: Downpour (or Duck Cabin), every duck kept up (so a run doesn't change with when they go down); with no
+   rounds since Dead Ducks Arcade went (Dec 2), zombies come only from a REPLAY recording. Headless Chromium has no graphics card:
    with GPU=1 (the default) it draws with SwiftShader, a stand-in that does the card's work on the processor, so the
    card's share is seen at all.
    node tools/perf/frames.cjs [runs]   env: MAP (downpour|cabin), MODE (l4dd), SECS (the window, 15), GPU (1|0), SLOW (4),
@@ -20,7 +20,6 @@ const RUNS = +(process.argv[2] || 3),
   GPU = process.env.GPU !== "0",
   RECORD = process.env.RECORD, // (a file: this run's room states are written there, gzipped, for replays)
   REPLAY = process.env.REPLAY, // (a recording played to the screen instead of the rules: the same scene every run)
-  ROUND = +(process.env.ROUND || 21), // (the round the test command jumps to, Dead Ducks Arcade)
   LONG = process.env.LONG, // (the page's long tasks: how many over 16 and 50 ms, and what each is, from a processor profile)
   CSS = process.env.CSS, // (a style added before the window, e.g. one layer hidden, to see what that layer costs)
   BOTS = +(process.env.BOTS || 0), // (computers: none by default, so the zombies crowd my duck the same way every run)
@@ -191,15 +190,7 @@ async function once(url) {
       step();
     }, rec);
     await p.waitForTimeout(rec.lead || 3000); // (into the recording before the window starts)
-  } else {
-    if (MODE === "l4dd")
-      await p.evaluate(
-        (ROUND) =>
-          window._r.send({ t: "hang", k: "cheat", do: "round", n: ROUND }),
-        ROUND,
-      ); // (cheat round 21, or ROUND: cheats.js)
-    await p.waitForTimeout(12000); // (the zombies in)
-  }
+  } else await p.waitForTimeout(12000);
   if (cssNow) await p.addStyleTag({ content: cssNow });
   /* WATCH: a css selector; what changes inside those elements during the window (attributes, text, children), counted
      by element and kind, to find what makes a layer paint again */

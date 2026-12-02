@@ -369,7 +369,6 @@ export const SOLDIER = { x: 1580, y: 780 };
 /* the trooper's middle (stationart.js CORPSES.trooper): inside the gas station, south of the counter's long arm and west
    of the east wall, where the owner circled it (Nov 18 10:38Z) */
 export const TROOPER = { x: 3190, y: 1410 };
-export const FLARE = { x: SOLDIER.x + 92, y: SOLDIER.y + 18 };
 const CAR_LOOKS = [
   { smash: "front" },
   {},
@@ -479,7 +478,7 @@ function turnSouth(t, x0, x1) {
     }
   return y > -Infinity ? y : t.y;
 }
-export const PUMPS = [
+const PUMPS = [
   { x0: 1700, y0: 2180, x1: 2000, y1: 2260 },
   { x0: 2600, y0: 2180, x1: 2900, y1: 2260 },
 ];
@@ -1379,7 +1378,7 @@ for (const o of [
   scaled(o);
 for (const o of [PRIEST, ANGEL, START, CARS, PUMPS, CANOPY, FALLEN]) scaled(o);
 for (const o of [DUMPSTER, PALLETS, TURNED]) scaled(o);
-for (const o of [BODY_AT, SOLDIER, FLARE, TROOPER]) scaled(o);
+for (const o of [BODY_AT, SOLDIER, TROOPER]) scaled(o);
 for (const o of [PART_SPOTS, PUMP_E, LINE_SPOTS, MERCH_SPOTS]) scaled(o);
 GS_W *= K;
 GS_H *= K;

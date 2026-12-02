@@ -16,7 +16,6 @@ const { chromium } = require("playwright");
       "rabbit",
       "collage",
       "euclid",
-      "vellum",
       "tiles",
     ]) {
       const p = await b.newPage({ viewport: vp });

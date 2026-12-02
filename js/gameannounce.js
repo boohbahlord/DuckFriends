@@ -16,7 +16,7 @@ let sayJob = 0;
 export const stopSays = () => ++sayJob;
 
 /* ---------- the cloud's words: letters that fade in (with a sparkle) and out (with a breath) ---------- */
-export function say(text, small = false) {
+function say(text, small = false) {
   const el = S && $(".topover .lord-say", S);
   if (!el) return;
   let i = 0;
@@ -36,7 +36,7 @@ function unsay() {
   el.classList.add("out");
   sfx.fade();
 }
-export const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 /* a question starts: "Vote" once voting opens; the votes are in: the news, then the question to talk over */
 export async function announce(phase) {
   if (isQuack(R.state)) return announceQuack(R.state);

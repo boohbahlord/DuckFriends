@@ -80,9 +80,7 @@ function wyrBoxHTML(s, id) {
 function totalsHTML(p, t, mode = "aod") {
   if (!t) return '<p class="dim">No all-time stats from this player yet.</p>';
   const tab = statsOf(mode),
-    name = tab.title
-      ? ` · ${mode === "l4r16" ? "Round 16 Start" : tab.title}`
-      : "";
+    name = tab.title ? ` · ${tab.title}` : "";
   return `<article class="statbox"><header>${duckSVG(seenDuck(p), { size: 46, shadow: false, title: p.name })}<div>${nameHTML(p.name, seenName(p))}<div class="small dim">all time${name}</div></div></header>
     <dl>${tab.rows
       .map((r) => statRow(r, t))

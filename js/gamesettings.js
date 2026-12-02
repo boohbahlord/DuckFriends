@@ -7,7 +7,14 @@
 import { SB_WORLDS, SB_WORLD_NAMES, sbOnBoard } from "./sandboxrules.js";
 import { esc, openWindow, setHTML } from "./ui.js";
 
-import { modesFor, modeOf, modeName, CABIN_MODES, CATS } from "./modes.js";
+import {
+  modesFor,
+  modeOf,
+  modeName,
+  CABIN_MODES,
+  CATS,
+  isOff,
+} from "./modes.js";
 
 import { modesNow, loadModes } from "./gmodes.js";
 
@@ -312,19 +319,15 @@ export function openGameSettings(R, start = null) {
       const dis = !host() || dodOn(s, "vote");
       return (
         head("Duck Cabin") +
-        `<div class="arm-body"><ul class="arm-list">${CABIN_MODES.filter(
-          (id) => !modeOf(id).l4map,
-        )
-          .map((id) =>
-            row(
-              `data-mode="${id}"`,
-              modeOf(id).name,
-              "",
-              !o.modePick && o.mode === id,
-              dis,
-            ),
-          )
-          .join("")}</ul></div>`
+        `<div class="arm-body"><ul class="arm-list">${CABIN_MODES.map((id) =>
+          row(
+            `data-mode="${id}"`,
+            modeOf(id).name,
+            "",
+            !o.modePick && o.mode === id,
+            dis,
+          ),
+        ).join("")}</ul></div>`
       );
     }
     if (page === "map") {
@@ -427,17 +430,15 @@ export function openGameSettings(R, start = null) {
       `<div class="gs-pic gs-keep">${keep}</div><div class="gs-text">`,
     );
   }
-  /* the map the options name, as its row says it: Dead Ducks Arcade's Duck Cabin is Downpour */
-  const mapShown = (o) => (modeOf(o.mode).l4map ? "downpour" : o.map);
   function stageCard(s, o) {
     let p = peek;
     if (!p)
       p = isWorldMap(page)
-        ? CABIN_MODES.includes(o.mode) && !modeOf(o.mode).l4map
+        ? CABIN_MODES.includes(o.mode)
           ? { kind: "mode", id: o.mode }
           : { kind: "map", id: "cabin" }
         : page === "map"
-          ? { kind: "map", id: o.mapPick || mapShown(o) }
+          ? { kind: "map", id: o.mapPick || o.map }
           : page === "opts"
             ? { kind: "opts" }
             : page && page.startsWith("cat:")
@@ -479,17 +480,15 @@ export function openGameSettings(R, start = null) {
           .join(", "),
       );
     if (p.kind === "map") {
-      if (p.id === "downpour")
-        return card("Downpour", "", mapPic(s, "cabin", "l4dd")); // (Dead Ducks Arcade's own map)
       if (p.id === "vote" || p.id === "random")
         return card(
           p.id === "vote" ? "Vote Mode & Map" : "Random",
           PICK_TEXT[p.id === "vote" ? "vote" : "mapRandom"],
         );
       const mode = isWorldMap(p.id)
-          ? CABIN_MODES.includes(o.mode) && !modeOf(o.mode).l4map
+          ? CABIN_MODES.includes(o.mode)
             ? o.mode
-            : "hang" // (the Duck Cabin row shows the cabin, never Downpour)
+            : "hang"
           : CABIN_MODES.includes(o.mode)
             ? o.mode
             : o.modePick
@@ -596,7 +595,7 @@ export function openGameSettings(R, start = null) {
     else if (r && r.dataset.p === "mode")
       p = { kind: "mode", id: S().options.modePick || S().options.mode };
     else if (r && r.dataset.p === "map")
-      p = { kind: "map", id: S().options.mapPick || mapShown(S().options) };
+      p = { kind: "map", id: S().options.mapPick || S().options.map };
     else if (r && r.dataset.p === "opts") p = { kind: "opts" };
     else if (set) p = describe(set.dataset.d);
     if (!p || JSON.stringify(p) === JSON.stringify(peek)) return;
@@ -657,7 +656,16 @@ export function openGameSettings(R, start = null) {
           }
           if (a && a.dataset.a === "load") {
             const x = slots()[+a.dataset.n];
-            if (x && boss && s.phase === "lobby") send({ ...x.options });
+            if (x && boss && s.phase === "lobby")
+              send(
+                isOff(x.options.mode)
+                  ? {
+                      ...x.options,
+                      mode: OPTIONS_DEFAULT.mode,
+                      map: OPTIONS_DEFAULT.map,
+                    } // (a slot saved on Dead Ducks Arcade, which we took out: the room's default game and map)
+                  : { ...x.options },
+              );
             return;
           }
           if (a && a.dataset.a === "reset" && boss) {
@@ -740,10 +748,6 @@ export function openGameSettings(R, start = null) {
             return;
           }
           if (isWorldMap(r.dataset.map)) return go("cabin"); // (Duck Cabin's own games, on a page of their own)
-          if (r.dataset.map === "downpour") {
-            if (boss) send({ mode: "l4dd" }); // (Downpour: Dead Ducks Arcade's own map)
-            return;
-          }
           if (r.dataset.map && boss) {
             const f = mapForm(r.dataset.map); // (Vote Maps and Random go off: rules.js)
             send(

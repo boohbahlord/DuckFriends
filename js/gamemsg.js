@@ -5,7 +5,7 @@
    owner's, Nov 28 21:10Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtL1GGtx6Ev8VzE1gjTzD4vk). gameMsg(text) is the game's (the owner's, Nov 28 04:05Z, cmsg_01LTpp6fzv8sfYUR5KoHADKtBFSt5xGqKea6TT5ehvSw7H,
    his UI principle: one module): a line like chat's, only on my screen and never in the chat's history, its text a
    little bigger, with a soft double ding and two soft blinks as it comes. The same words again while they still show:
-   that line blinks and dings again. "The Merchant has Arrived" stays big at the top (l4dd.js l4Got) */
+   that line blinks and dings again. */
 import { el } from "./ui.js";
 import { sfx } from "./sound.js";
 

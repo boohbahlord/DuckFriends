@@ -10,11 +10,8 @@ const { fail, noErrors, fakedPage } = require("./lib.cjs");
       Z = await import("./js/zombies.js"),
       LY = await import("./js/hangout/layout.js"),
       { l4Room } = await import("./tools/check/l4room.js");
-    const room = await l4Room(
-      "D",
-      (r) =>
-        r.state.hang?.l4?.r >= 1 &&
-        Z.zombies(r.state).some((z) => z.st !== 3 && !z.wk),
+    const room = await l4Room("D", (r) =>
+      Z.zombies(r.state).some((z) => z.st !== 3),
     );
     const s = room.state,
       me = room.me,

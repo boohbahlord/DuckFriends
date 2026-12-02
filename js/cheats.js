@@ -1,31 +1,23 @@
-/* ---------- test commands: round N, give WEAPON, goto PLACE ----------
+/* ---------- test commands: give WEAPON, goto PLACE ----------
    The owner's, Nov 21 00:31Z: "If you need to make codes in the terminal to make testing easier and more usage
    efficient, you can. Just have it to where that disables stats within a game when those certain things are turned on".
    A test sends { t: 'hang', k: 'cheat', do, … } itself (the command line that typed it is gone); the host runs it here. The first one used
-   marks the game (cheatflag.js): no stats, unlocks, records or jumps for the rest of it. Dead Ducks Arcade; Sandbox has
-   no rounds to jump to. */
+   marks the game (cheatflag.js): no stats, unlocks, records or jumps for the rest of it. On the zombie maps (Sandbox on
+   Downpour). */
 import { rule } from "./hangout/registry.js";
-import { GO_MS, give, kitOf, merchantGo, newRound } from "./l4ddrules.js";
+import { give, kitOf } from "./l4ddrules.js";
 import { W, H, floorAt } from "./hangout/layout.js";
 import { DECKS } from "./hangout/stationmap.js";
 import { ARMS } from "./guns.js";
-import { isSb } from "./sandboxrules.js";
 import { may } from "./roomrules.js";
 import { markCheat } from "./cheatflag.js";
 
-const ROUND_MAX = 999;
 const game = (s) => s && s.hang && s.hang.l4;
-const noRounds = isSb;
 
 function act(s, a, now) {
   const L = game(s);
   if (!L || L.over || !may(s, a.id, "cansettings")) return false;
-  if (a.do === "round") {
-    const n = Math.floor(+a.n);
-    if (noRounds(s) || !(n >= 1 && n <= ROUND_MAX)) return false;
-    if (L.wait) merchantGo(s, now); // (between rounds: the zombies are coming, he runs)
-    newRound(s, n, now, GO_MS);
-  } else if (a.do === "give") {
+  if (a.do === "give") {
     const ids = a.who === "all" ? s.seat || [] : [a.who];
     if (!ARMS[a.w]) return false;
     let any = false;

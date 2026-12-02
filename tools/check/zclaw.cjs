@@ -32,9 +32,8 @@ const BEATS = 75, // (15 seconds at 200 ms)
       });
       room.send({ t: "start" });
       for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
+      await (await import("./tools/check/l4room.js")).zombiesIn(room, 12); // (zombies come only from spawns now)
       (await import("./js/l4ddrules.js")).helperOut(room.state);
-      room.state.hang = { ...room.state.hang, l4m: null, l4mx: [] }; // (no merchants or criminals: only my duck counts)
-      room.state.hidden = { ...room.state.hidden, l4mhx: [] };
       for (let k = 0; k < 600 && Z.zombies(room.state).length < 3; k++) beat();
       const spot = [1545, 977], // (where my duck stood in that run: open ground north of the gas station)
         from = [0, 1, 2].map((k) => {
@@ -70,14 +69,6 @@ const BEATS = 75, // (15 seconds at 200 ms)
             l4p: { ...s.hang.l4p, [room.me]: JSON.parse(hp0) },
           };
         }
-        if (s.hang.l4 && s.hang.l4.wait && !(s.hang.l4.wait.v || {})[room.me])
-          room.send({
-            t: "hang",
-            k: "l4",
-            do: "endturn",
-            on: true,
-            id: room.me,
-          });
         beat();
       }
       window.__fake = false;

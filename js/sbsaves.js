@@ -506,7 +506,7 @@ const picOf = (sv) => {
   if (sv.world === "downpour") return "assets/px/maps/downpour.webp";
   if (sv.world === "cabin") return "assets/px/maps/duck-cabin.webp";
   const m = mapForm(sv.map || "board").map;
-  return `assets/px/vote/${["board", "carnival", "collage", "euclid", "pixel", "rabbit", "sky", "stars", "tiles", "vellum"].includes(m) ? m : "board"}.webp`;
+  return `assets/px/vote/${["board", "carnival", "collage", "euclid", "pixel", "rabbit", "sky", "stars", "tiles"].includes(m) ? m : "board"}.webp`;
 };
 const placeOf = (sv) =>
   sv.world

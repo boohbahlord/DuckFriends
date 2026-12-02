@@ -101,25 +101,18 @@ const PIN = path.join(__dirname, "knock.json");
           mode: "l4dd",
           map: "downpour",
           botWait: 1,
-          wildJustin: 0,
         },
       });
       room.send({ t: "start" });
       const beat = () => {
         window.__now = now += 200;
-        const w =
-          room.state.hang && room.state.hang.l4 && room.state.hang.l4.wait;
-        for (const id of room.state.seat)
-          if (w && !(w.v || {})[id])
-            room.send({ t: "hang", k: "l4", do: "endturn", on: true, id });
         room.send({ t: "tick", id: room.me });
       };
       for (let k = 0; k < 600 && room.state.phase !== "hang"; k++) beat();
+      await (await import("./tools/check/l4room.js")).zombiesIn(room, 12); // (zombies come only from spawns now)
       for (
         let k = 0;
-        k < 400 &&
-        (Z.zombies(room.state).filter((z) => z.st !== 3 && !z.wk).length < 2 ||
-          !(room.state.hang.l4.r >= 1)); // (a round's zombies, not a rest's walkers)
+        k < 400 && Z.zombies(room.state).filter((z) => z.st !== 3).length < 2;
         k++
       )
         beat();
