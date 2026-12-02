@@ -36,6 +36,7 @@ import {
   walkPush,
   liftOn,
   airMs,
+  stagger,
 } from "./push.js";
 
 import { jumpDodges } from "./jump.js";
@@ -144,6 +145,7 @@ export function soaks(s, id, now, dmg = 1, by, raw = false) {
     rest = { ...s.php };
   delete rest[id];
   s.php = n >= max ? rest : { ...rest, [id]: { n, t: now } };
+  stagger(s, id, now); // (a mode with a stagger: it walks slower a moment, push.js)
   return n < max;
 }
 /* what Sandbox's spawns borrow (sbspawn.js): the ducks up on the board, and a zombie's swipe on one (dmg: its spawn's
