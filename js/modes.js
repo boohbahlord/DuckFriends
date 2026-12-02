@@ -250,9 +250,14 @@ export const modeName = (s) =>
     : modeOf(s.options.mode).name;
 /* Single Player (the owner's, Nov 18): the room on the device with no internet plays only these, and everything that
    lists the games (the votes, Random, Game Settings) lists only these there */
-export const SOLO_MODES = ["hang", "l4dd", "sandbox"];
+export const SOLO_MODES = ["hang", "sandbox"];
+/* games taken out of every list (the votes, Random, Game Settings, Single Player): Dead Ducks Arcade (the owner's,
+   Dec 2 00:51Z, cmsg_01LTpp6fzv8sfYUR5KoHADKt9KvBc3X3X5G24qShJNpBNk: we give up on the zombie mode and go back to the
+   basics; its code goes next) */
+const OFF = ["l4dd"];
+const LISTED = MODES.filter((m) => !OFF.includes(m.id));
 export const modesFor = (s) =>
-  s && s.solo ? MODES.filter((m) => SOLO_MODES.includes(m.id)) : MODES;
+  s && s.solo ? LISTED.filter((m) => SOLO_MODES.includes(m.id)) : LISTED;
 export const CABIN_MODES = ["hang", "l4dd"]; // (Duck Cabin's own games: picking one picks the map)
 /* the three kinds of game on the Game Settings screen's Game mode page. Duck Cabin's own games sit with the others
    (Hangout with the social games, Quacky Zombies by Mad God Justin with the special ones); the Map page's Duck Cabin

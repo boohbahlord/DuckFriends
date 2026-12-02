@@ -144,7 +144,7 @@ maps.js 1119 maps: the world behind
 merchantlines.js 91 what the merchants say
 merchants.js 471 the merchants
 meters.js 143 the thin bars under
-modes.js 368 the game modes
+modes.js 373 the game modes
 music.js 587 the music: our own
 musicbar.js 169 the music bar: the
 name.js 147 fonts and how a

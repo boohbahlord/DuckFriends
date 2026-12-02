@@ -44,7 +44,7 @@ function playSolo() {
         computers: 0,
         max: 1,
         solo: true,
-        options: { dod: 0, mode: "l4dd" },
+        options: { dod: 0, mode: "hang" },
       }),
     ),
   );

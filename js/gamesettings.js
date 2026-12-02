@@ -349,7 +349,7 @@ export function openGameSettings(R, start = null) {
                   ),
                 )
                 .join("") // (Sandbox: the maps with a world of their own, walked whole: sandboxrules.js)
-            : `${row('data-map="cabin"', "Duck Cabin", "", isWorldMap(o.map) && !modeOf(o.mode).l4map, pickDis)}${row('data-map="downpour"', "Downpour", "", !!modeOf(o.mode).l4map, pickDis)}`
+            : `${row('data-map="cabin"', "Duck Cabin", "", isWorldMap(o.map) && !modeOf(o.mode).l4map, pickDis)}`
         }${LINE}${MAPS.map(([id, name]) =>
           row(
             `data-map="${id}"`,
